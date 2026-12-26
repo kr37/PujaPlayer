@@ -440,3 +440,4 @@ Topics: desktop-app
 - **Not changed:** `37player-reports` (private, its own name; feedback.php writes to it by name), and the comment in desktop-latest.yml (a workflow file, pushed only by kr37).
 - **Stability:** none touched.
 - **Tests:** cargo test (updates.rs's two addresses).
+- **On the iPad, 26 Dec:** built at the desk (debug, with dev's page 2.14.016, the first whose Drive sign-in goes through pujaplayer.com) and installed over the cord; its log says it opened with 2.14.016, the library read in 1.2 s. The Pixel still has 2.14.3. A Google sign-in in it is kr37's to press: the iPad's page can't be driven from the Mac.
