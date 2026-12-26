@@ -39,8 +39,8 @@ when it finishes, and brings the rest up to date.
   **Left, kr37's:** Google's "View issues" on Branding, a day after
   26 Dec and once `main`'s home page says PujaPlayer.
 - **For kr37 to try:** the Bell, Stitch, speed and kept places
-  (2.14.018–020): branch `claude/project-thread-hb9zg1`, page only, its
-  pull request into `dev` open. [2.14 · 2.14.018 to 2.14.020]
+  (2.14.018–020; #85), on `dev`, page only, not yet heard by ear.
+  [2.14 · 2.14.018 to 2.14.020]
 - **On `dev`, not yet in `main`:** 2.13.035–2.14.004: an import's review
   knows a track with no recording here and plays both sides (tried by
   kr37, 25 Dec); the page, Help, site, manifests and .well-known say
