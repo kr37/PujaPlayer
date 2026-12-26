@@ -32,9 +32,6 @@ when it finishes, and brings the rest up to date.
 - **In progress:** the apps become PujaPlayer, `com.pujaplayer.app`:
   branch `pujaplayer` (from `desktop`). Its first build is 121d (25
   Dec, on kr37's go), offered to every d install; not yet tried there.
-- **In progress:** Android keeps a hidden second copy of a library's
-  records (kr37, 26 Dec: "Records in both is great."); artwork named
-  by its type. Shell 2.14.5 (`pujaplayer`), page (`dev`).
 - **In progress:** the site moves to pujaplayer.com (kr37, 26 Dec;
   platforms.md, "The site's address"). Done: the droplet (both
   names), the page (2.14.005), the apps' links (shell 2.14.3), Google
@@ -108,6 +105,9 @@ Agreed work. kr37 orders and numbers these.
 - To send, if wanted: docs/DRAFT-pcloud-request.md, a note to
   pCloud's developers (Inbox, 16 Dec).
 
+- To prove at Play's closed test (shell 2.14.5): Android's copy and
+  Google's backup carry a library's second copy of its records. Not
+  built: renaming artwork named .img. [2.14 · 2.14.017]
 - To try (2.14.011), the iPad app at 130%: a dialog in the middle, and
   the text sharp. [2.14 · 2.14.011]
 - To try, the iPad and Android apps (2.13.020–021): a removed library's
