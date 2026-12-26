@@ -368,6 +368,9 @@ pub fn mkdir(root: &Path, rel: &str) -> Result<(), String> {
 
 // ---- Commands
 fn roots(app: &tauri::AppHandle) -> tauri::State<'_, Roots> { app.state::<Roots>() }
+// Android's second copy of a library's records (spare.rs), told of every
+// change made in a library's folder; it does nothing on other systems.
+fn spare(app: &tauri::AppHandle) -> tauri::State<'_, crate::spare::Spare> { app.state::<crate::spare::Spare>() }
 
 #[tauri::command]
 pub fn fs_roots(app: tauri::AppHandle) -> BTreeMap<String, String> { roots(&app).list() }
@@ -920,7 +923,10 @@ pub async fn fs_root_use_found(app: tauri::AppHandle, id: String, path: String) 
         let base = place(&app)?;
         if p.parent() != Some(base.as_path()) { return Err("not a folder in the libraries' place".into()); }
         match read_marker(&p) { Some((mid, _)) if mid == id => {}, _ => return Err("not that library's folder".into()) }
-        roots(&app).set(&format!("lib-{}", id), p)
+        let rid = format!("lib-{}", id);
+        roots(&app).set(&rid, p.clone())?;
+        spare(&app).fill(&rid, &p); // another folder is this library's now: its second copy follows
+        Ok(())
     }).await
 }
 
@@ -1081,7 +1087,7 @@ pub fn rel_under(base: &Path, file: &Path) -> Option<String> {
 }
 
 #[tauri::command]
-pub async fn fs_root_forget(app: tauri::AppHandle, id: String) -> Result<(), String> { crate::blocking(move || roots(&app).forget(&id)).await }
+pub async fn fs_root_forget(app: tauri::AppHandle, id: String) -> Result<(), String> { crate::blocking(move || { roots(&app).forget(&id)?; spare(&app).forget(&id); Ok(()) }).await }
 
 // Every file command below: its body on a thread of its own (see
 // crate::blocking; shell 2.6.1, the audit's fix E). Each still reads at most
@@ -1200,14 +1206,19 @@ pub async fn fs_write(app: tauri::AppHandle, request: tauri::ipc::Request<'_>) -
 // server's (fileserver.rs, PUT), the same roots and checks.
 pub fn write_piece(app: &tauri::AppHandle, root: &str, path: &str, bytes: &[u8], adding: bool, at: Option<u64>) -> Result<(), String> {
     let r = roots(app).get(root)?;
-    if adding { append_at(&r, path, bytes, at) } else { write(&r, path, bytes) }
+    if adding { append_at(&r, path, bytes, at) } else { write(&r, path, bytes) }?;
+    spare(app).sync(root, &r, path);
+    Ok(())
 }
 
 #[tauri::command]
 pub async fn fs_copy(app: tauri::AppHandle, root: String, from: String, to_root: Option<String>, to: String, replace: Option<bool>) -> Result<(), String> {
     crate::blocking(move || {
         let r = roots(&app);
-        copy(&r.get_read(&root, &from)?, &from, &r.get(to_root.as_deref().unwrap_or(&root))?, &to, replace.unwrap_or(false))
+        let (to_id, to_base) = (to_root.as_deref().unwrap_or(&root), r.get(to_root.as_deref().unwrap_or(&root))?);
+        copy(&r.get_read(&root, &from)?, &from, &to_base, &to, replace.unwrap_or(false))?;
+        spare(&app).sync(to_id, &to_base, &to);
+        Ok(())
     }).await
 }
 
@@ -1239,13 +1250,23 @@ pub async fn fs_tidy_leftovers(app: tauri::AppHandle, root: String) -> Result<Ti
 pub async fn fs_rename(app: tauri::AppHandle, root: String, from: String, to_root: Option<String>, to: String, replace: Option<bool>) -> Result<(), String> {
     crate::blocking(move || {
         let r = roots(&app);
-        rename(&r.get(&root)?, &from, &r.get(to_root.as_deref().unwrap_or(&root))?, &to, replace.unwrap_or(false))
+        let (from_base, to_id) = (r.get(&root)?, to_root.as_deref().unwrap_or(&root));
+        let to_base = r.get(to_id)?;
+        rename(&from_base, &from, &to_base, &to, replace.unwrap_or(false))?;
+        spare(&app).sync(&root, &from_base, &from);
+        spare(&app).sync(to_id, &to_base, &to);
+        Ok(())
     }).await
 }
 
 #[tauri::command]
 pub async fn fs_remove(app: tauri::AppHandle, root: String, path: String, recursive: Option<bool>) -> Result<bool, String> {
-    crate::blocking(move || remove(&roots(&app).get(&root)?, &path, recursive.unwrap_or(false))).await
+    crate::blocking(move || {
+        let base = roots(&app).get(&root)?;
+        let gone = remove(&base, &path, recursive.unwrap_or(false))?;
+        spare(&app).sync(&root, &base, &path);
+        Ok(gone)
+    }).await
 }
 
 #[tauri::command]

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 12 and later: what goes into Google's backup and what is copied
+     to a new phone. See the manifest's note and src/spare.rs. -->
+<data-extraction-rules>
+    <cloud-backup>
+        <include domain="root" path="roots.json" />
+        <include domain="root" path="device.json" />
+        <include domain="root" path="device.json.bak" />
+        <include domain="root" path="spare" />
+    </cloud-backup>
+    <device-transfer>
+        <include domain="root" path="roots.json" />
+        <include domain="root" path="device.json" />
+        <include domain="root" path="device.json.bak" />
+        <include domain="root" path="spare" />
+    </device-transfer>
+</data-extraction-rules>

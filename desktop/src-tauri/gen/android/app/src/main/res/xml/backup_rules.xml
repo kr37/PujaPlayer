@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 11 and older: the same list as data_extraction_rules.xml. -->
+<full-backup-content>
+    <include domain="root" path="roots.json" />
+    <include domain="root" path="device.json" />
+    <include domain="root" path="device.json.bak" />
+    <include domain="root" path="spare" />
+</full-backup-content>

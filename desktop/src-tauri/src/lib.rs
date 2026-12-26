@@ -44,6 +44,7 @@ mod ios_native;
 mod mp3gain;
 mod watch;
 mod renamed;
+mod spare;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 use tauri::{Emitter, Manager, RunEvent, WindowEvent};
@@ -150,7 +151,7 @@ const BRIDGE: u32 = 2;
 // Never on iOS.
 fn can_update_itself() -> bool { !cfg!(mobile) && (!cfg!(target_os = "linux") || std::env::var_os("APPIMAGE").is_some()) }
 #[derive(serde::Serialize)]
-struct ShellInfo { version: String, bridge: u32, pages: bool, device: bool, updates: bool, zoom: bool, trash: bool, trash_files: bool, files_choose: bool, watch: bool, append_range: bool, typed_path: bool, opened: bool, slow_route: bool, close_seen: bool, silence: bool, append_at: bool, page_progress: bool, update_progress: bool, mp3_gain: bool, native_audio: bool, system: Option<String>, files_http: Option<String>, bytes_http: Option<String>, save_out: bool, busy: bool, offering: bool, links: bool, disk_free: bool, local_network: bool, app_name: &'static str, zoom_min: f64, carried: Option<String> }
+struct ShellInfo { version: String, bridge: u32, pages: bool, device: bool, updates: bool, zoom: bool, trash: bool, trash_files: bool, files_choose: bool, watch: bool, append_range: bool, typed_path: bool, opened: bool, slow_route: bool, close_seen: bool, silence: bool, append_at: bool, page_progress: bool, update_progress: bool, mp3_gain: bool, native_audio: bool, system: Option<String>, files_http: Option<String>, bytes_http: Option<String>, save_out: bool, busy: bool, offering: bool, links: bool, disk_free: bool, local_network: bool, app_name: &'static str, zoom_min: f64, carried: Option<String>, spare: Option<Vec<spare::Restored>> }
 
 // The shell's version is the page's version as of the shell's own last
 // change (tauri.conf.json "version"), like sync.php's.
@@ -213,7 +214,9 @@ fn p37_shell_info(app: tauri::AppHandle) -> ShellInfo {
         // zoom_min: the smallest size p37_zoom goes to (shell 2.14.2; 1 in the shells before, which don't say).
         zoom_min: ZOOM_MIN,
         // carried: at this start, what was brought from 37 Player's data folder, or why it couldn't be, for the page's log (renamed.rs, shell 2.14.0).
-        carried: renamed::CARRIED.get().cloned().flatten() }
+        carried: renamed::CARRIED.get().cloned().flatten(),
+        // spare: on Android, a second copy of each library's records is kept in the app's data (spare.rs, shell 2.14.5); the list is what this start put back from it into libraries' folders (on a phone the copy wasn't made on), for the page to say. Not there on other systems.
+        spare: cfg!(target_os = "android").then(|| app.state::<spare::Spare>().report()) }
 }
 
 // The Mac's version, from the kernel (kern.osproductversion, macOS 10.13.4
@@ -747,7 +750,22 @@ pub fn run() {
         })
         .setup(move |app| {
             let roots_file = app.path().app_data_dir().map(|d| d.join("roots.json")).unwrap_or_else(|_| std::path::PathBuf::from("roots.json"));
-            app.manage(files::Roots::load(roots_file));
+            let roots = files::Roots::load(roots_file);
+            // Android's second copy of each library's records (spare.rs): put
+            // back, on a phone it wasn't made on, before the roots are there
+            // for the page to ask about a folder; then gone through on a
+            // thread of its own.
+            #[cfg(target_os = "android")]
+            let spare = match app.path().app_data_dir() {
+                Ok(d) => { let s = spare::Spare::at(d.join("spare")); s.at_start(&roots.list(), &d.join("no_backup").join("spare-here")); s }
+                Err(_) => spare::Spare::off(),
+            };
+            #[cfg(not(target_os = "android"))]
+            let spare = spare::Spare::off();
+            app.manage(roots);
+            app.manage(spare);
+            #[cfg(target_os = "android")]
+            { let h = app.handle().clone(); std::thread::spawn(move || { let list = h.state::<files::Roots>().list(); h.state::<spare::Spare>().fill_all(&list); }); }
             // Android's outbox (ios_native::p37_save_out): a file the page made
             // waits here to be saved where the person says. Emptied at each start.
             #[cfg(target_os = "android")]
