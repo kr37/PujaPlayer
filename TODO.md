@@ -98,9 +98,9 @@ Agreed work. kr37 orders and numbers these.
 - To send, if wanted: docs/DRAFT-pcloud-request.md, a note to
   pCloud's developers (Inbox, 16 Dec).
 
-- To prove at Play's closed test (shell 2.14.5): Android's copy and
-  Google's backup carry a library's second copy of its records. Not
-  built: renaming artwork named .img. [2.14 · 2.14.017]
+- To see at Play's closed test (shell 2.14.5; `bmgr` did, 26 Dec): a
+  phone-to-phone copy and Google's backup carry a library's records.
+  Unbuilt: renaming artwork named .img. [2.14 · 2.14.017]
 - To try (2.14.011), the iPad app at 130%: a dialog in the middle, and
   the text sharp. [2.14 · 2.14.011]
 - To try, the iPad and Android apps (2.13.020–021): a removed library's

@@ -415,8 +415,12 @@ Safari on a Mac, iPads and iPhones, the Mac app; WebKitGTK too.
   about, never made again. The manifest names what travels (the list of
   folders, device.json, the copy), so the web view's storage stays behind
   and is filled as after a wipe. Not needed on iOS, whose libraries are
-  in the app's Documents, which Apple copies whole. Unproven until Play's
-  test: Android carries data only for an app it installs itself.
+  in the app's Documents, which Apple copies whole. Android's own backup
+  and restore, run at a desk into the phone's local test store (`bmgr`,
+  26 Dec 2026), took exactly those files, 38 KB of the app's 30 MB, and
+  the library came back; the copy between two phones and Google's own
+  store wait for Play's test, since Android carries data only for an app
+  it installs itself.
   [2.14 · 2.14.017]
 - **Artwork is named by its type, or by its first bytes** when it says
   none (`artworkExtFor`, 2.14.017): .jpg, .png, .gif, .webp, and `.img`
