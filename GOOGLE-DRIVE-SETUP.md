@@ -145,7 +145,7 @@ with nobody signed in. That takes two things beside the sign-in above:
 
   ```
   RewriteEngine On
-  RewriteRule ^/offering$ /pujaplayer.html [PT,L]
+  RewriteRule ^/offering$ /puja-player.html [PT,L]
   ```
 
   (In an `.htaccess` beside the page instead: `RewriteRule ^offering$

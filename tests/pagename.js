@@ -1,9 +1,9 @@
-// The page's name at the site: pujaplayer.html (2.14.007; kr37, 26 Dec 2026).
+// The page's name at the site: puja-player.html (2.14.014; kr37, 26 Dec 2026).
 // The same file is still served as 37-player.html. Here the site's own name
 // is pretended for real (Chrome is told pujaplayer.com is this computer),
 // with a small server of its own (port 8864) that serves the page under both
 // names, at /offering, and sw.js. Checked: at the site the page names itself
-// pujaplayer.html (an offering's link, the address to carry on from, the
+// puja-player.html (an offering's link, the address to carry on from, the
 // manifest it asks for), anywhere else 37-player.html as before; and each
 // name's service worker takes a new version, whichever looked first (one
 // state between the two left the second on its old copy).
@@ -22,7 +22,7 @@ const PORT = 8864, SITE = 'http://pujaplayer.com:' + PORT, ELSEWHERE = 'http://l
 const server = http.createServer((req, res)=>{
   const p = req.url.split('?')[0];
   if(p === '/sw.js'){ res.writeHead(200, {'Content-Type': 'text/javascript', 'Cache-Control': 'no-cache'}); return res.end(SW); }
-  if(p === '/37-player.html' || p === '/pujaplayer.html' || p === '/offering'){ res.writeHead(200, {'Content-Type': 'text/html', 'Cache-Control': 'no-cache'}); return res.end(page); }
+  if(p === '/37-player.html' || p === '/puja-player.html' || p === '/offering'){ res.writeHead(200, {'Content-Type': 'text/html', 'Cache-Control': 'no-cache'}); return res.end(page); }
   res.writeHead(404); res.end('');
 });
 (async()=>{
@@ -35,22 +35,22 @@ const server = http.createServer((req, res)=>{
   const looked = async ()=>{ for(let i = 0; i < 40 && !(await p.evaluate(()=> !!navigator.serviceWorker.controller)); i++){ await sleep(250); if(i === 12) await p.reload({waitUntil: 'load'}); } return p.evaluate(()=> !!navigator.serviceWorker.controller); };
   const here = ()=> p.evaluate(async()=>({path: location.pathname, scope: ((await navigator.serviceWorker.getRegistration()) || {}).scope || '', manifest: document.querySelector('link[rel="manifest"]').href, carryOn: window.__pageName.carryOn(), update: window.__pageName.update, token: (()=>{ try{ return sessionStorage.getItem('37player.offeringLink'); }catch(e){ return null; } })()}));
 
-  // ---- At the site, as pujaplayer.html
-  await p.goto(SITE + '/pujaplayer.html', {waitUntil: 'load'});
-  ok(await looked(), 'pujaplayer.html at the site: a service worker looks after it');
+  // ---- At the site, as puja-player.html
+  await p.goto(SITE + '/puja-player.html', {waitUntil: 'load'});
+  ok(await looked(), 'puja-player.html at the site: a service worker looks after it');
   await p.reload({waitUntil: 'load'}); await sleep(1500);
   let h = await here();
-  ok(h.scope === SITE + '/pujaplayer.html', 'its worker is that page\'s alone (' + h.scope + ')');
-  ok(h.manifest === SITE + '/manifest.php?app=pujaplayer.html', 'its manifest is manifest.php, told the name (' + h.manifest + ')');
-  ok(h.carryOn === SITE + '/pujaplayer.html#try' && h.update === 'https://pujaplayer.com/pujaplayer.html', 'the address to carry on from, and the update address (' + h.carryOn + ' | ' + h.update + ')');
-  await p.goto(SITE + '/pujaplayer.html?lang=it&sk=g&sf=1AbC_d-9', {waitUntil: 'load'}); await sleep(600);
+  ok(h.scope === SITE + '/puja-player.html', 'its worker is that page\'s alone (' + h.scope + ')');
+  ok(h.manifest === SITE + '/manifest.php?app=puja-player.html', 'its manifest is manifest.php, told the name (' + h.manifest + ')');
+  ok(h.carryOn === SITE + '/puja-player.html#try' && h.update === 'https://pujaplayer.com/puja-player.html', 'the address to carry on from, and the update address (' + h.carryOn + ' | ' + h.update + ')');
+  await p.goto(SITE + '/puja-player.html?lang=it&sk=g&sf=1AbC_d-9', {waitUntil: 'load'}); await sleep(600);
   h = await here();
-  ok(h.manifest === SITE + '/manifest.php?lang=it&sk=g&sf=1AbC_d-9&app=pujaplayer.html', 'with choices carried, both (' + h.manifest + ')');
+  ok(h.manifest === SITE + '/manifest.php?lang=it&sk=g&sf=1AbC_d-9&app=puja-player.html', 'with choices carried, both (' + h.manifest + ')');
 
   // ---- An offering's link: the address becomes the page's own
   await p.goto(SITE + '/offering#g.1AbC_def-123', {waitUntil: 'load'}); await sleep(800);
   h = await here();
-  ok(h.path === '/pujaplayer.html' && h.token === 'g.1AbC_def-123', 'at the site an offering\'s link becomes pujaplayer.html, the offering kept (' + h.path + ', ' + h.token + ')');
+  ok(h.path === '/puja-player.html' && h.token === 'g.1AbC_def-123', 'at the site an offering\'s link becomes puja-player.html, the offering kept (' + h.path + ', ' + h.token + ')');
   await p.evaluate(()=>{ try{ sessionStorage.clear(); }catch(e){} });
 
   // ---- The old name at the site still opens, with a worker of its own
@@ -66,10 +66,10 @@ const server = http.createServer((req, res)=>{
   await p.reload({waitUntil: 'load'}); await sleep(2500); // the saved copy at once; the server's meanwhile
   await p.reload({waitUntil: 'load'}); await sleep(1500);
   ok(await shown() === '9.9.003', '37-player.html: the new version at the next refresh (' + await shown() + ')');
-  await p.goto(SITE + '/pujaplayer.html', {waitUntil: 'load'}); await sleep(2500);
+  await p.goto(SITE + '/puja-player.html', {waitUntil: 'load'}); await sleep(2500);
   const first = await shown();
   await p.reload({waitUntil: 'load'}); await sleep(1500);
-  ok(await shown() === '9.9.003', 'pujaplayer.html, looked at second: the new version too (' + first + ', then ' + await shown() + ')');
+  ok(await shown() === '9.9.003', 'puja-player.html, looked at second: the new version too (' + first + ', then ' + await shown() + ')');
 
   // ---- Anywhere else, the page's name is 37-player.html as before
   const q = await b.newPage();

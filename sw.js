@@ -6,12 +6,12 @@
 // and lets every other request go straight to the network untouched (apart
 // from files shared to the app, below). That matters because the app can
 // share a site with other pages: at pujaplayer.com the app is
-// /pujaplayer.html (the same file as /37-player.html, its name before and
+// /puja-player.html (the same file as /37-player.html, its name before and
 // still served), next to an about page (/index.html) and the libraries/
 // folder, none of which this should ever cache or intercept.
 //
 // Which page is "the app" comes from the registration scope, which the app
-// sets when registering: its own file (e.g. /pujaplayer.html) under the
+// sets when registering: its own file (e.g. /puja-player.html) under the
 // current layout, or a folder (e.g. /live/) under the older one, where the
 // app is that folder's index.html.
 //
