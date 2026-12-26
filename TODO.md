@@ -38,6 +38,10 @@ when it finishes, and brings the rest up to date.
   Google and the Drive sign-in (2.14.016), support@pujaplayer.com.
   **Left, kr37's:** Google's "View issues" on Branding, a day after
   26 Dec and once `main`'s home page says PujaPlayer.
+- **In progress:** Next #12 (playback speed, places kept), #13 (Stitch,
+  silences of part of a second) and the Bell (kr37, 26 Dec): branch
+  `claude/project-thread-hb9zg1` (from `dev`), page only. It touches
+  Playing's and Edit Playlists' toolbars, the silence dialog, evening out.
 - **On `dev`, not yet in `main`:** 2.13.035–2.14.004: an import's review
   knows a track with no recording here and plays both sides (tried by
   kr37, 25 Dec); the page, Help, site, manifests and .well-known say
