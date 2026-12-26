@@ -103,8 +103,9 @@ Agreed work. kr37 orders and numbers these.
 
 - To decide, before Google Play (kr37, 26 Dec): Android's copy to a new
   phone takes the app's data folder but only audio and pictures from
-  Android › media, so a library arrives without its records. A copy of
-  its small files in the data folder could rebuild them. [2.14 · 2.14.010]
+  Android › media (no .m3u8), so a library arrives without its records.
+  Keep them in the data folder: as a spare copy, or, kr37, only there
+  ("fine if the other stuff would be in hidden storage"). [2.14 · 2.14.010]
 - To try (2.14.011), the iPad app at 130%: a dialog in the middle, and
   the text sharp. [2.14 · 2.14.011]
 - To try, the iPad and Android apps (2.13.020–021): a removed library's
