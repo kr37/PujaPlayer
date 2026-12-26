@@ -41,10 +41,9 @@ when it finishes, and brings the rest up to date.
   and the Drive sign-in (2.14.016), the mailbox.
   **Left, kr37's:** Google's "View issues" on Branding, a day after
   26 Dec and once `main`'s home page says PujaPlayer.
-- **In progress:** Next #12 (playback speed, places kept), #13 (Stitch,
-  silences of part of a second) and the Bell (kr37, 26 Dec): branch
-  `claude/project-thread-hb9zg1` (from `dev`), page only. It touches
-  Playing's and Edit Playlists' toolbars, the silence dialog, evening out.
+- **For kr37 to try:** the Bell, Stitch, speed and kept places
+  (2.14.018–020): branch `claude/project-thread-hb9zg1`, page only, its
+  pull request into `dev` open. [2.14 · 2.14.018 to 2.14.020]
 - **On `dev`, not yet in `main`:** 2.13.035–2.14.004: an import's review
   knows a track with no recording here and plays both sides (tried by
   kr37, 25 Dec); the page, Help, site, manifests and .well-known say
@@ -83,12 +82,6 @@ Agreed work. kr37 orders and numbers these.
 #1. **The App Store and Google Play** (kr37, 22 Dec): the iPhone and iPad app (built from `desktop`, tried on the iPad since 16 Dec: "Playback perfect.") and the Android app, submitted once the features needing shell changes are in. Start now: support@pujaplayer.com (done), the Play account and its 14-day closed test (12+ testers), the App Store record. [desktop/PLAN-stores.md]
 
 #9. On Duplicates, try to put together the best package for the user to decide on. If one track has no audio on this device, use a different track's audio, but if somehow the track without audio is the only one with an image, then Take from this copy: Artwork. If another track is the only one with an artist, use that one's artist. And in any event, give some note for any track that doesn't have audio (or maybe we even should have a dialog warning?
-
-#12. **Personal use mode:** playback speed (for spoken voice) and each playlist's place kept on this device; switches in All settings, off to begin with. kr37, 14 Dec. [list 14 Dec]
-
-#13. **Stitch,** the Splitter's opposite: join consecutive selected tracks into one, from Edit Playlists' toolbar; and silences of a fraction of a second? kr37, 14 Dec. [list 14 Dec]
-
-(Not numbered yet.) **Bell:** a button in Edit Playlists beside Add stop and Add silence (kr37, 25 Dec). Its dialog: a drop-down of bells, some of which kr37 will provide; "Import new bell track", from a file or from the library ("handy because of our nice splitter"), so it needs a way to choose a track; a text field for the new bell's name. "Not sure if there's any reason to make the bell track name changeable on a per-playlist-placement basis (it's just a bell) but some might like a ding or slow double-gong, so I think we need to allow different tracks." Suggested: each bell is an ordinary library track with a mark, so it plays, syncs and exports as any track does, on older versions too, and has one name everywhere. To settle: where kr37's bells come from on a device offline (in the page, or fetched once).
 
 #15. **Ways of sharing** (assessed 19–20 Dec): steps 1 and 2 released (#78, #79; in the apps, shell 2.12.0–1); 3–5 and 6 on the droplet released (#80, 2.12.015–021; sync.php 2.12.021 deployed 23 Dec); 6 on Drive not to be built (kr37, 23 Dec; the plan says why). [desktop/PLAN-sharing.md; google-drive.md, "Offerings"]
 
@@ -352,7 +345,6 @@ Agreed work. kr37 orders and numbers these.
   link: the API key"; docs/notes/sync.md]
 - **Use in place in Chrome and Edge.** Agreed 14 Nov, not built; to check
   on real machines first. [2.5 · 14 Nov; docs/notes/libraries.md]
-- **Stitch,** the opposite of the Splitter. kr37, 17 Nov. [2.5 · 17 Nov]
 - **Help for each screen,** and on-screen guidance for a newcomer (Edit
   Playlists' columns). kr37, 6 Nov. [1.x · 6 Nov; 1.x · "First-time guidance"]
 - **Shared Library Management inside 37 Player** (what `sync.php list` and
@@ -361,7 +353,7 @@ Agreed work. kr37 orders and numbers these.
   offered. [desktop/PLAN-protections.md, "Later"]
 - **A shared library's storage filling up.** kr37, 30 Oct. [1.x · 30 Oct]
 - **Playing controls:** arrow keys seek, a chooser for the jump's length,
-  a playback speed control. [list 11 Nov]
+  playback speed in the iPad app (its own player; needs the shell). [list 11 Nov]
 - **A magnifier on Playing's waveform seekbar.** [list 11 Nov]
 - **Bringing back a replaced recording.** [list 11 Nov]
 - **In-playlist loudness:** set the loudness of any track in a playlist,

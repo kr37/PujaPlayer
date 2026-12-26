@@ -266,9 +266,9 @@ A change here can reach these; read the other file's part first.
   On for a new device (`autoHideOnForNewDevice`, at its first run, if
   nothing was chosen); a device updating keeps it off (kr37, 13 Dec 2026).
   [1.x · 1.4.128; 2.0-2.4 · 2.2.005; 2.9 · 2.9.059, 2.9.062]
-- **Edit Playlists** (`#edCtxBar`, across all four columns): Undo, Redo |
-  Wrap, Waveforms, Player (`showEdPreviewBar`) | Edit, Split | Copy,
-  Paste (n), Delete | Silence, Stop.
+- **Edit Playlists** (`#edCtxBar`): Undo, Redo |
+  Wrap, Waveforms, Player (`showEdPreviewBar`) | Edit, Split,
+  Stitch | Copy, Paste (n), Delete | Silence, Stop, Bell.
 - **Library:** the top bar chooses what's shown: Browse | Table, search,
   **Show** (`renderLibShow`, `libQuickFilter`: All, Last import, missing
   details, Can't be played, Missing audio, Damaged files, Kept originals,

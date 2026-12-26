@@ -1,0 +1,85 @@
+// Personal use (2.14.020): the Speed menu on Playing, and each playlist's
+// place kept, both off until All settings turns them on.
+//   node personal.js        (needs only the http server of serve.sh)
+const puppeteer = require('puppeteer-core'); const sleep = ms=>new Promise(r=>setTimeout(r,ms));
+const fs = require('fs'), path = require('path'), os = require('os'), {execFileSync} = require('child_process');
+const APP = 'http://localhost:8861/37-player.html';
+let fails = 0; const ok=(c,m)=>{ console.log((c?'ok   ':'FAIL ')+m); if(!c) fails++; };
+const clickText = (p, sel, src) => p.evaluate((sel, src)=>{ const re=new RegExp(src); const el=[...document.querySelectorAll(sel)].find(e=>e.offsetParent!==null && re.test(e.textContent.trim())); if(el){ el.click(); return true; } return false; }, sel, src);
+const until = async (p, fn, arg, tries = 60)=>{ for(let i = 0; i < tries; i++){ if(await p.evaluate(fn, arg)) return true; await sleep(100); } return false; };
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'p37-pers-')); process.on('exit', ()=> fs.rmSync(tmp, {recursive: true, force: true}));
+const tone = (f, d)=>{ const o = path.join(tmp, f + '.mp3'); execFileSync('ffmpeg', ['-loglevel', 'error', '-y', '-f', 'lavfi', '-i', 'sine=f=' + f + ':d=' + d, '-b:a', '64k', o]); return fs.readFileSync(o).toString('base64'); };
+(async()=>{
+  const b = await puppeteer.launch({executablePath: process.env.CHROME || '/usr/bin/google-chrome', args:['--no-sandbox', '--autoplay-policy=no-user-gesture-required', ...(process.env.CHROME_ARGS||'').split(' ').filter(Boolean)]});
+  const p = await b.newPage(); await p.setViewport({width:1300,height:900});
+  p.on('pageerror', e=>{ console.log('PAGE ERROR:', e.message); fails++; }); p.on('dialog', d=> d.dismiss());
+  await p.evaluateOnNewDocument(()=>{ window.__noAutoConverter = true; });
+  await p.goto(APP, {waitUntil:'networkidle0'}); await sleep(800);
+  for(const x of ['^English$','^Start a library on this device$','^No, just start$','^Skip for now$','^Finish$']){ await clickText(p,'.modal button',x); await sleep(300); }
+  await p.evaluate(async files=>{
+    const r = window.__dbg.getRoot(); r.tree = []; delete r.settings.starterPlaylistId;
+    for(const [id, b64, d] of files){ await window.__idbPut('audio', {id, blob: new File([Uint8Array.from(atob(b64), c=> c.charCodeAt(0))], id + '.mp3', {type: 'audio/mpeg'})}); r.library.push({id, name: id, artist: 'x', album: 'y', duration: d, peaks: new Array(400).fill(0.3), filename: id + '.mp3', loudness: {i: -18, peak: 0.5}}); }
+    const pl = (id, refs, order)=> r.tree.push({id, kind: 'playlist', name: id, order, items: refs.map((x, i)=> ({id: id + i, kind: 'track', refId: x, order: i}))});
+    pl('teaching', ['t1', 't2'], 0); pl('prayers', ['t3', 't4'], 1);
+    await window.__dbg.saveState(); window.__dbg.setMode('playing');
+  }, [['t1', tone(300, 30), 30], ['t2', tone(400, 40), 40], ['t3', tone(500, 20), 20], ['t4', tone(600, 2), 2]]); await sleep(300);
+  const now = ()=> p.evaluate(()=> window.__personal.now());
+  const until2 = (id, playing)=> until(p, ([id, playing])=>{ const n = window.__personal.now(); return n.id === id && (!playing || (!n.paused && n.at > 0)); }, [id, playing]);
+  const queue = async (id)=>{ await p.evaluate(id=> window.__personal.queueList(id), id); await sleep(500); };
+  const seek = t=> p.evaluate(t=>{ document.getElementById('audioEl').currentTime = t; }, t);
+  const pause = async ()=>{ if(!(await now()).paused) await p.evaluate(()=> window.__personal.toggle()); await sleep(300); };
+
+  // Off to begin with.
+  await p.evaluate(()=> window.__personal.play('teaching1')); await until2('teaching1', true); await seek(20); await sleep(300); await pause();
+  await queue('prayers'); await queue('teaching');
+  ok((await now()).id === 'teaching0' && (await now()).at < 1 && !Object.keys(await p.evaluate(()=> window.__personal.places())).length, 'off to begin with: a playlist queued again starts at its beginning, and nothing is kept');
+  ok(!(await p.$('#playingSpeed')), 'and there is no Speed menu');
+  // Turned on in All settings.
+  await p.evaluate(()=> window.__dbg4.settings()); await sleep(400); await clickText(p, '#settingsNav .settings-nav-item', '^All settings$'); await sleep(400);
+  const flip = name=> p.evaluate(name=>{ const tr = [...document.querySelectorAll('.all-settings tbody tr')].find(r=> r.querySelector('.all-name')?.textContent === name); if(!tr) return false; const c = tr.querySelector('input[type=checkbox]'); if(c.checked) return false; c.click(); return true; }, name);
+  ok(await flip('Playback speed') && await flip('Keep my place in each playlist'), 'All settings has both, off, and turns them on'); await sleep(300);
+  await p.evaluate(()=> window.__dbg.setMode('playing')); await sleep(300);
+
+  // Speed, by playlist.
+  ok(await p.evaluate(()=>{ const s = document.getElementById('playingSpeed'); return s && s.value === '1' && s.options.length === 9; }), 'Playing\'s toolbar has the Speed menu, at 1×');
+  await p.screenshot({path: 'shots/personal.png'});
+  const speed = v=> p.evaluate(v=>{ const s = document.getElementById('playingSpeed'); s.value = v; s.dispatchEvent(new Event('change')); }, v);
+  await p.evaluate(()=> window.__personal.play('teaching1')); await until2('teaching1', true);
+  await speed('1.5'); const a = await now(), t0 = Date.now(); await sleep(2000); const z = await now(), took = (Date.now() - t0) / 1000;
+  ok(z.rate === 1.5 && Math.abs((z.at - a.at) / took - 1.5) < 0.12, 'it plays at 1.5× (' + ((z.at - a.at) / took).toFixed(2) + ')');
+  ok(await p.evaluate(()=> document.getElementById('audioEl').preservesPitch), 'the pitch is kept');
+  await seek(20); await sleep(400);
+  await p.evaluate(()=> window.__personal.play('prayers0')); await until2('prayers0', true);
+  ok((await now()).rate === 1 && await p.evaluate(()=> document.getElementById('playingSpeed').value) === '1', 'another playlist plays at its own speed, 1×');
+
+  // The place in the playlist left.
+  await seek(12); await sleep(400);
+  let pl = await p.evaluate(()=> window.__personal.places()); const k = id=> pl[Object.keys(pl).find(x=> x.endsWith('|' + id))];
+  ok(k('teaching') && k('teaching').item === 'teaching1' && Math.abs(k('teaching').pos - 20.5) < 1.5, 'the place in the teaching was kept as the prayers were started: ' + JSON.stringify(pl));
+  await pause(); await queue('teaching'); await sleep(500);
+  let n = await now();
+  ok(n.id === 'teaching1' && Math.abs(n.at - 20.5) < 1.5 && n.paused && n.rate === 1.5, 'queued again: at the place, not playing, at its speed: ' + JSON.stringify(n));
+  ok(/Where you left off: “t2”, 0:2\d/.test(await p.evaluate(()=> (document.querySelector('#toast.show') || {}).textContent || '')), 'and it says so');
+  await p.evaluate(()=> window.__personal.toggle()); await until(p, ()=> window.__personal.now().at > 21);
+  ok(!(await now()).paused, 'Play goes on from there'); await pause();
+  // Looked at from the playlist that isn't playing.
+  await p.evaluate(()=> window.__personal.overlay('prayers')); await sleep(400);
+  ok(await p.evaluate(()=> (document.querySelector('.plov-list .place-note') || {}).textContent) === 'Your place: 0:12', 'another playlist looked at shows its place on the row');
+  await p.screenshot({path: 'shots/personal-place.png'});
+  await p.keyboard.press('Escape'); await sleep(300);
+
+  // Kept across a reload; a row started by itself starts at its beginning.
+  await p.reload({waitUntil: 'networkidle0'}); await sleep(1200);
+  await queue('prayers'); await sleep(500); n = await now();
+  ok(n.id === 'prayers0' && Math.abs(n.at - 12) < 1.5, 'after closing and opening PujaPlayer too: ' + JSON.stringify(n));
+  await p.evaluate(()=> window.__personal.play('teaching1')); await until2('teaching1', true);
+  ok((await now()).at < 3, 'a track started by itself starts at its beginning');
+  // Played to the end: no place any more.
+  await p.evaluate(()=> window.__personal.play('prayers1')); await until2('prayers1', true);
+  await until(p, ()=>{ const x = window.__personal.now(); return x.id !== 'prayers1'; }, null, 80); await sleep(300);
+  pl = await p.evaluate(()=> window.__personal.places());
+  ok(!k('prayers'), 'played to its end, the playlist starts at the beginning next time: ' + JSON.stringify(pl));
+  await queue('prayers'); ok((await now()).id === 'prayers0' && (await now()).at < 1, '(and does)');
+  // Not in the iPad app, whose own player has no speed.
+  console.log(fails ? fails + ' FAILED' : 'ALL OK'); await b.close(); process.exit(fails ? 1 : 0);
+})();

@@ -735,6 +735,15 @@ the track playable here).
   (`slicePeaks`); its `fileTags` is empty, so the library's details are the
   ones. [1.x · 1.4.079, 1.4.086, 1.4.127]
 
+### Stitch
+
+Selected items one after another (`stitchSelection`; a stop refuses), one
+new track (`stitchTracks`): MP3s of one rate by their frames, copied, with
+a Xing header (`stitchMp3`); else the converter; else a WAV. A silence is
+that much silence. The parts keep their levels beside each other
+(`stitchLevels`: only turned down); the artwork is the first track's that
+has any. One save, so one Undo. [2.14 · 2.14.019]
+
 ### Export
 
 - **What:** a small tree of what's open (`exportChoices`): the library, an
@@ -908,11 +917,6 @@ happens by itself. [1.x · 1.4.194; 2.0-2.4 · 2.2.010]
 - **Deleting a track stops the work on it** (its upload, its conversion,
   its waveform; kr37, 17 Nov 2026): between pieces, check the track still
   exists at the same revision. [2.5 · 17 Nov, "From kr37's tests"]
-- **Stitch,** the opposite of the Splitter (kr37, 17 Nov 2026): on Edit
-  Playlists, several consecutive items become one track, offered in place
-  of them; a silence becomes that much silence. Open: stops in the
-  selection, and the new track's details (probably the first track's).
-  [2.5 · 17 Nov, "Stitch"]
 - **Whole files still pass through the page** in exports, the Splitter
   and Damaged files' check, and a browser's converter holds its input
   whole. [2.5 · 2.5.035, "Less of a recording in memory"]
@@ -947,7 +951,7 @@ converted: a test that needs one kept sets `when: 'untouched'`.
 - Check library: chksteps, checkwave, chkart, nativerate, sizecheck,
   chkincomplete (a track read again that still lacks a detail goes on its
   own line, not among the fixed), lengths (the tenth step).
-- The Splitter: split, splitter, splreplay, mp3crc (needs `lame`).
+- Stitch: stitch. The Splitter: split, splitter, splreplay, mp3crc (needs `lame`).
 - Export: exportfile, silencemp3; big files: diskblob, bigfile.
 - names (no top-level name declared twice: 2.5.037's `sameBytes` once
   replaced the tag writers' own).

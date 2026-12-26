@@ -166,7 +166,31 @@ A change here can reach these; read the other file's part first.
   network error (2), whose buffered sound may still be playing.
   [2.8 · 2.8.016; 2.11 · 2.11.011]
 
+### Speed, and a place kept in each playlist
+
+Both off until All settings turns them on, on this device only (kr37, 14
+Dec 2026: for one person's listening, voice above all). [2.14 · 2.14.020]
+
+- **Speed** (`playingSpeedControl`, `speedOf`, `applySpeed`): the playing
+  playlist's own, 0.5 to 2×, on Playing's player only; the voice keeps its
+  pitch. `defaultPlaybackRate` holds it, since loading a track goes back to
+  that; whatever sets `playbackRate` (`holdClockForSound`, 0 and back) puts
+  it back to that and not to 1. A silence keeps its length. Not in the iPad
+  and iPhone app: its own player (`speedPossible`) has no speed yet.
+- **Places** (`placeKeep`, `placeOf`, `goToPlace`): an item and how far
+  into it, noted with the session's place and as another item is taken up;
+  let go at the playlist's end (`placeForget`). Queueing or starting the
+  playlist goes there and says so in a note at the bottom; a row pressed
+  starts at its beginning. A new way for a playlist to end, or to be taken
+  up, must call these.
+
 ### Silences and stops
+
+A silence's length may be part of a second, to a hundredth (2.14.019):
+`fmtSilence` writes it, `silenceNameFor` names it, and an import reads it
+back from that name (`secondsOfSilenceName`), since the exported file is
+whole MP3 frames.
+
 
 - They live only inside playlists, each one independent, never shared.
   Portable exports write them as `STOP - name.wav` / `SILENCE - name.wav`.
@@ -200,6 +224,16 @@ A change here can reach these; read the other file's part first.
   per task (`albumTracksByKey`). A track's own Volume (✎, `volumeDb`) is
   added on top in either mode, and with evening out off. [2.9 · 2.9.011,
   2.9.012]
+- **A bell** (a track marked `bell`, from Edit Playlists' Bell; 2.14.018)
+  isn't evened out by itself, which would make it as loud as the chanting
+  (`bellLevelDb`): in an album it is plainly the soft part of, that album's
+  gain; anywhere else it plays at `BELL_PLAYS_LUFS`, −41.4, where kr37's
+  bell came out in its own album. The same By album and By track. A bell
+  never counts in its album's loudness. Its own Volume goes on top, set in
+  the Bell dialog or in ✎, for every place it's used (kr37, 26 Dec). The
+  page carries kr37's bell at its end (bells/embed_bells.py); a page older
+  than 2.14.018 on another device of a shared library doesn't know the mark
+  and turns a bell up.
 - **No limit at the peak** (`trackLevel`, `over`): evening out and a
   track's own boost go past the peak if that's what it takes; the details
   say how far, and loud moments clip.
@@ -469,9 +503,9 @@ one), so a shared library is sent only its own.
   output gain (the test page does it; whether Apple's Safari applies it
   is still to try), WAV and AIFF sample by sample in a copy, AAC by a
   parser. [2.8 · 29 Nov, "Loudness without Web Audio"]
-- **Personal use mode** (kr37, 26 Nov 2026): a fairly hidden setting for
-  what individuals want and a temple never does: phone interruptions
-  given more weight, playback speed. [2.6-2.7 · 2.7.020]
+- **The rest of Personal use** (kr37, 26 Nov 2026): phone interruptions
+  given more weight, as a setting. [2.6-2.7 · 2.7.020] And speed in the
+  iPad app's own player, which needs the shell.
 - **The lock screen's time while paused:** keep the media session on the
   track (`playbackState` "paused", `setPositionState`), if cheap.
   [2.5 · 17 Nov, "iPad lock screen after pausing"]
@@ -491,6 +525,7 @@ Run the ones for what you changed (tests/README.md).
 - The screen off and the lock screen, run as an iPad: ph, stoplock,
   bridge3, lockguard (the guard, the tap, ±10 s, a silence paused off
   screen), awk2, pausesync, phonetakes (the phone taking the sound). Computers: noloop, wakeplay.
+- Speed and places: personal. Bells: bell.
 - Loudness: playloud, hookin (the hold, hooking in, the engine at start),
   levelwatch, soundinterrupt, mp3turnup, mp3turnshell, mp3gain and
   opusgain (the test page, against ffmpeg), clocklead.
