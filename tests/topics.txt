@@ -135,6 +135,9 @@ startnote       screens
 p37             backups            quick
 restore         backups
 copylib         libraries
+bell            playback           quick
+personal        playback
+stitch          import-and-files
 playloud        playback           quick
 levelwatch      playback
 hookin          playback
