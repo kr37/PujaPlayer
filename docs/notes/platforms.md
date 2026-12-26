@@ -394,6 +394,36 @@ Safari on a Mac, iPads and iPhones, the Mac app; WebKitGTK too.
   records or playlists. Such a folder isn't a library (libraries.md,
   "Found again"); a whole one goes across as a .37p, by joining its shared
   library again, or as its folder copied by a computer. [2.14 · 2.14.010]
+- **So the Android app keeps a second copy of each library's records**
+  in its own data folder, which Android does carry, phone to phone and in
+  Google's backup (shell 2.14.5, `spare.rs` on the apps' branch; kr37, 26
+  Dec 2026: "Records in both is great. Keeping the present functionality,
+  plus the hidden record."). The folder stays the library, whole as on
+  every system; the copy holds every .json, .m3u8 and .txt outside
+  `music/`, less the waveforms and the library record's spare, which are
+  made again and are most of the size (a library of 2,057 tracks: about
+  3 MB without them, 25 MB with; Google's backup takes 25 MB for a whole
+  app). The shell makes the copy's entry match after each change it makes
+  in a library's folder and goes through each library once at a start.
+  It is read only at the first start on a phone it wasn't made on (a
+  mark in the app's no_backup folder, which never travels, tells): there
+  the shell puts the records into each listed library's folder that has
+  no marker, before the page asks about it, making the folder if Android
+  hasn't brought it; the page logs it and says so once
+  (`showBroughtBackNote`, p37_shell_info's `spare`). On the phone the copy
+  was made on nothing is put back: a folder deleted by hand is asked
+  about, never made again. The manifest names what travels (the list of
+  folders, device.json, the copy), so the web view's storage stays behind
+  and is filled as after a wipe. Not needed on iOS, whose libraries are
+  in the app's Documents, which Apple copies whole. Unproven until Play's
+  test: Android carries data only for an app it installs itself.
+  [2.14 · 2.14.017]
+- **Artwork is named by its type, or by its first bytes** when it says
+  none (`artworkExtFor`, 2.14.017): .jpg, .png, .gif, .webp, and `.img`
+  only when neither tells. Artwork received from a shared library says
+  none and was all named `.img`, which Android's copy doesn't take for a
+  picture (192 of 199 on kr37's old Pixel). Files already named `.img`
+  keep the name until written again. [2.14 · 2.14.017]
 - **Copy a file input's files before clearing its value:** Chromium 141
   empties the input's FileList in place when its value is cleared
   (`Array.from()` first).

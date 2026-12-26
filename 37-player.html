@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.14.016">
+<meta name="app-version" content="2.14.017">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">PujaPlayer</title>
@@ -3399,7 +3399,7 @@ class FolderLibraryStore {
         return {$place: v.p37root, $at: v.p37path, type: v.type || "", size: v.size, name: v.name, lastModified: v.lastModified};
       const isBuf = v instanceof ArrayBuffer || ArrayBuffer.isView(v);
       if(isBlobLike(v) || isBuf){
-        let ext = isBuf ? ".bin" : path === "blob" && store === "audio" ? extensionFor(v) : path === "blob" && store === "artwork" ? imageExtensionFor(v) : ".bin";
+        let ext = isBuf ? ".bin" : path === "blob" && store === "audio" ? extensionFor(v) : path === "blob" && store === "artwork" ? await artworkExtFor(v) : ".bin";
         let ph;
         if(base && path === "blob" && !isBuf){
           ext = await recordingExtFor(v); // a readable name: what's inside decides (2.5.048)
@@ -4360,6 +4360,25 @@ async function showDesktopStartNote(){
   await myModalTurn(""); // in its turn in the dialog queue, after the start's other questions
   const body = n.names.length === 1 ? t("desktopFoundBodyOne", {path: n.path}) : t("desktopFoundBody", {count: n.names.length, path: n.path});
   await askChoice(t("desktopFoundTitle"), `<p>${escapeHtmlText(body)}</p><ul>${n.names.map(x=> `<li>${escapeHtmlText(x)}</li>`).join("")}</ul><p class="settings-note">${escapeHtmlText(t("desktopFoundAfter"))}</p>`,
+    [{label: t("ok"), value: "ok", kind: "primary"}]);
+}
+/* A library brought to a new phone (2.14.017; shell 2.14.5, spare.rs).
+   Android's copy to a new phone brings a library's folder with its
+   recordings and pictures only, and the app's own data, where the Android
+   shell keeps a second copy of each library's records; at its first start
+   there the shell puts them back into the folder before the page asks about
+   it, and p37_shell_info's `spare` lists what it did. Logged for each library,
+   and said for this one, once in a run of the app (the shell's list stays the
+   same through a reload of the window). */
+async function showBroughtBackNote(){
+  const list = desktopShell && Array.isArray(desktopShell.spare) ? desktopShell.spare : [];
+  if(!list.length) return;
+  try{ if(sessionStorage.getItem("37player.broughtBackSaid")) return; sessionStorage.setItem("37player.broughtBackSaid", "1"); }catch(err){}
+  for(const r of list) bgLogLib("this library's records were put back from the app's own copy (" + r.files + " files); its folder " + (r.folder ? "was here, with what Android had brought" : "wasn't here yet"), String(r.root).replace(/^lib-/, ""));
+  const mine = list.find(r=> r.root === desktopRootOf(LIBRARY_ID));
+  if(!mine) return;
+  await myModalTurn(""); // in its turn in the dialog queue, after the start's other questions
+  await askChoice(t("broughtBackTitle"), `<p>${escapeHtmlText(t(mine.folder ? "broughtBackBody" : "broughtBackBodyNoFolder"))}</p><p class="settings-note">${escapeHtmlText(t("broughtBackAfter"))}</p>`,
     [{label: t("ok"), value: "ok", kind: "primary"}]);
 }
 /* Find a library folder… in the phone and tablet apps, whose shell has no
@@ -7509,6 +7528,10 @@ const STRINGS = {
     "desktopFindHereNothing": "No library folder was found in {path}. A library's folder has the file “{file}” in it; a folder that holds only recordings isn't one.",
     "desktopStartNewBtn": "Start a new library",
     "desktopStartNewBody": "A new, empty library opens instead. “{name}” stays on your list of libraries, so it can open again if its folder comes back.",
+    "broughtBackTitle": "Your library was brought to this device",
+    "broughtBackBody": "Android copied this library's recordings here, and PujaPlayer put its playlists and details back from its own copy. If Android is still copying, recordings play as they arrive.",
+    "broughtBackBodyNoFolder": "PujaPlayer put this library's playlists and details back from its own copy. Its recordings haven't been brought here: if Android is still copying them, they play as they arrive.",
+    "broughtBackAfter": "Recordings that never arrive are listed in Settings → Library cleanup, under “Tracks with missing audio”.",
     "libTrashBtnWin": "Remove and move its folder to the Recycle Bin…",
     "libTrashLooking": "Looking at what's in it…",
     "libTrashTitle": "Move “{name}” to the Trash?",
@@ -10265,6 +10288,10 @@ const STRINGS = {
     "desktopFindHereNothing": "No se encontró ninguna carpeta de biblioteca en {path}. La carpeta de una biblioteca contiene el archivo «{file}»; una carpeta que solo tiene grabaciones no lo es.",
     "desktopStartNewBtn": "Empezar una biblioteca nueva",
     "desktopStartNewBody": "Se abrirá en su lugar una biblioteca nueva y vacía. «{name}» sigue en tu lista de bibliotecas, así que podrá abrirse de nuevo si su carpeta vuelve.",
+    "broughtBackTitle": "Tu biblioteca se trajo a este dispositivo",
+    "broughtBackBody": "Android copió aquí las grabaciones de esta biblioteca, y PujaPlayer repuso sus listas y detalles desde su propia copia. Si Android aún está copiando, las grabaciones se podrán reproducir a medida que lleguen.",
+    "broughtBackBodyNoFolder": "PujaPlayer repuso las listas y los detalles de esta biblioteca desde su propia copia. Sus grabaciones no se han traído aquí: si Android aún las está copiando, se podrán reproducir a medida que lleguen.",
+    "broughtBackAfter": "Las grabaciones que no lleguen nunca aparecen en Ajustes → Limpieza de la biblioteca, en «Pistas sin audio».",
     "libTrashBtnWin": "Quitar y mover su carpeta a la Papelera de reciclaje…",
     "libTrashLooking": "Mirando qué contiene…",
     "libTrashTitle": "¿Mover «{name}» a la Papelera?",
@@ -13020,6 +13047,10 @@ const STRINGS = {
     "desktopFindHereNothing": "Aucun dossier de bibliothèque n'a été trouvé dans {path}. Le dossier d'une bibliothèque contient le fichier « {file} » ; un dossier qui ne contient que des enregistrements n'en est pas un.",
     "desktopStartNewBtn": "Commencer une nouvelle bibliothèque",
     "desktopStartNewBody": "Une nouvelle bibliothèque vide s'ouvrira à la place. « {name} » reste dans votre liste de bibliothèques : elle pourra se rouvrir si son dossier revient.",
+    "broughtBackTitle": "Votre bibliothèque a été apportée sur cet appareil",
+    "broughtBackBody": "Android a copié ici les enregistrements de cette bibliothèque, et PujaPlayer a remis ses listes et ses détails à partir de sa propre copie. Si Android copie encore, les enregistrements se lisent à mesure qu'ils arrivent.",
+    "broughtBackBodyNoFolder": "PujaPlayer a remis les listes et les détails de cette bibliothèque à partir de sa propre copie. Ses enregistrements n'ont pas été apportés ici : si Android les copie encore, ils se lisent à mesure qu'ils arrivent.",
+    "broughtBackAfter": "Les enregistrements qui n'arrivent jamais sont listés dans Réglages → Nettoyage de la bibliothèque, sous « Pistes sans audio ».",
     "libTrashBtnWin": "Retirer et mettre son dossier à la Corbeille…",
     "libTrashLooking": "Examen de son contenu…",
     "libTrashTitle": "Mettre « {name} » à la Corbeille ?",
@@ -15775,6 +15806,10 @@ const STRINGS = {
     "desktopFindHereNothing": "Não foi encontrada nenhuma pasta de biblioteca em {path}. A pasta de uma biblioteca tem o arquivo «{file}»; uma pasta só com gravações não é uma biblioteca.",
     "desktopStartNewBtn": "Começar uma biblioteca nova",
     "desktopStartNewBody": "Abre-se em vez dela uma biblioteca nova e vazia. «{name}» continua na sua lista de bibliotecas e poderá abrir-se de novo se a pasta voltar.",
+    "broughtBackTitle": "A sua biblioteca foi trazida para este dispositivo",
+    "broughtBackBody": "O Android copiou para aqui as gravações desta biblioteca, e o PujaPlayer repôs as listas e os detalhes a partir da sua própria cópia. Se o Android ainda estiver copiando, as gravações tocam à medida que chegam.",
+    "broughtBackBodyNoFolder": "O PujaPlayer repôs as listas e os detalhes desta biblioteca a partir da sua própria cópia. As gravações não foram trazidas para aqui: se o Android ainda as estiver copiando, tocam à medida que chegam.",
+    "broughtBackAfter": "As gravações que nunca chegarem aparecem em Configurações → Limpeza da biblioteca, em «Faixas sem áudio».",
     "libTrashBtnWin": "Remover e mover a pasta para a Lixeira…",
     "libTrashLooking": "Vendo o que há nela…",
     "libTrashTitle": "Mover “{name}” para o Lixo?",
@@ -18530,6 +18565,10 @@ const STRINGS = {
     "desktopFindHereNothing": "In {path} wurde kein Bibliotheksordner gefunden. Der Ordner einer Bibliothek enthält die Datei „{file}“; ein Ordner, in dem nur Aufnahmen liegen, ist keiner.",
     "desktopStartNewBtn": "Eine neue Bibliothek beginnen",
     "desktopStartNewBody": "Stattdessen wird eine neue, leere Bibliothek geöffnet. „{name}“ bleibt in Ihrer Liste der Bibliotheken und kann wieder geöffnet werden, wenn ihr Ordner zurückkommt.",
+    "broughtBackTitle": "Ihre Bibliothek wurde auf dieses Gerät gebracht",
+    "broughtBackBody": "Android hat die Aufnahmen dieser Bibliothek hierher kopiert, und PujaPlayer hat ihre Wiedergabelisten und Angaben aus der eigenen Kopie zurückgelegt. Falls Android noch kopiert, lassen sich die Aufnahmen abspielen, sobald sie ankommen.",
+    "broughtBackBodyNoFolder": "PujaPlayer hat die Wiedergabelisten und Angaben dieser Bibliothek aus der eigenen Kopie zurückgelegt. Ihre Aufnahmen wurden nicht hierher gebracht: Falls Android sie noch kopiert, lassen sie sich abspielen, sobald sie ankommen.",
+    "broughtBackAfter": "Aufnahmen, die nie ankommen, stehen unter Einstellungen → Bibliothek aufräumen bei „Titel ohne Audio“.",
     "libTrashBtnWin": "Entfernen und den Ordner in den Papierkorb legen…",
     "libTrashLooking": "Inhalt wird angesehen…",
     "libTrashTitle": "„{name}“ in den Papierkorb legen?",
@@ -21285,6 +21324,10 @@ const STRINGS = {
     "desktopFindHereNothing": "在 {path} 中没有找到曲库文件夹。曲库的文件夹里有文件“{file}”；只有录音的文件夹不是曲库。",
     "desktopStartNewBtn": "开始一个新曲库",
     "desktopStartNewBody": "将改为打开一个新的空曲库。“{name}”仍保留在你的曲库列表中，文件夹回来后可以再次打开。",
+    "broughtBackTitle": "你的曲库已带到这台设备",
+    "broughtBackBody": "Android 把这个曲库的录音复制到了这里，PujaPlayer 用自己保存的副本恢复了它的播放列表和详细信息。如果 Android 还在复制，录音到达后即可播放。",
+    "broughtBackBodyNoFolder": "PujaPlayer 用自己保存的副本恢复了这个曲库的播放列表和详细信息。它的录音还没有带到这里：如果 Android 还在复制，录音到达后即可播放。",
+    "broughtBackAfter": "始终没有到达的录音，列在“设置 → 曲库整理”的“缺少音频的曲目”下。",
     "libTrashBtnWin": "移除并将其文件夹移到回收站…",
     "libTrashLooking": "正在查看其中内容…",
     "libTrashTitle": "将“{name}”移到废纸篓？",
@@ -24040,6 +24083,10 @@ const STRINGS = {
     "desktopFindHereNothing": "Không tìm thấy thư mục thư viện nào trong {path}. Thư mục của một thư viện có tệp “{file}” bên trong; thư mục chỉ chứa bản ghi âm thì không phải là thư viện.",
     "desktopStartNewBtn": "Bắt đầu một thư viện mới",
     "desktopStartNewBody": "Một thư viện mới, trống sẽ được mở thay thế. “{name}” vẫn ở trong danh sách thư viện của bạn, nên có thể mở lại nếu thư mục của nó trở lại.",
+    "broughtBackTitle": "Thư viện của bạn đã được đưa sang thiết bị này",
+    "broughtBackBody": "Android đã sao chép các bản ghi âm của thư viện này sang đây, và PujaPlayer đã đặt lại danh sách phát và thông tin của nó từ bản sao riêng. Nếu Android vẫn đang sao chép, các bản ghi âm sẽ phát được khi chúng đến.",
+    "broughtBackBodyNoFolder": "PujaPlayer đã đặt lại danh sách phát và thông tin của thư viện này từ bản sao riêng. Các bản ghi âm của nó chưa được đưa sang đây: nếu Android vẫn đang sao chép, chúng sẽ phát được khi đến.",
+    "broughtBackAfter": "Những bản ghi âm không bao giờ đến được liệt kê trong Cài đặt → Dọn dẹp thư viện, dưới “Bài bị thiếu âm thanh”.",
     "libTrashBtnWin": "Gỡ và chuyển thư mục vào Thùng rác (Recycle Bin)…",
     "libTrashLooking": "Đang xem bên trong có gì…",
     "libTrashTitle": "Chuyển “{name}” vào Thùng rác?",
@@ -26795,6 +26842,10 @@ const STRINGS = {
     "desktopFindHereNothing": "Δεν βρέθηκε κανένας φάκελος βιβλιοθήκης στο {path}. Ο φάκελος μιας βιβλιοθήκης περιέχει το αρχείο «{file}»· ένας φάκελος μόνο με ηχογραφήσεις δεν είναι βιβλιοθήκη.",
     "desktopStartNewBtn": "Έναρξη νέας βιβλιοθήκης",
     "desktopStartNewBody": "Στη θέση της θα ανοίξει μια νέα, κενή βιβλιοθήκη. Η «{name}» μένει στη λίστα των βιβλιοθηκών σας και μπορεί να ανοίξει ξανά αν επιστρέψει ο φάκελός της.",
+    "broughtBackTitle": "Η βιβλιοθήκη σας μεταφέρθηκε σε αυτή τη συσκευή",
+    "broughtBackBody": "Το Android αντέγραψε εδώ τις ηχογραφήσεις αυτής της βιβλιοθήκης, και το PujaPlayer επανέφερε τις λίστες και τα στοιχεία της από το δικό του αντίγραφο. Αν το Android αντιγράφει ακόμη, οι ηχογραφήσεις παίζουν καθώς φτάνουν.",
+    "broughtBackBodyNoFolder": "Το PujaPlayer επανέφερε τις λίστες και τα στοιχεία αυτής της βιβλιοθήκης από το δικό του αντίγραφο. Οι ηχογραφήσεις της δεν έχουν μεταφερθεί εδώ: αν το Android τις αντιγράφει ακόμη, παίζουν καθώς φτάνουν.",
+    "broughtBackAfter": "Οι ηχογραφήσεις που δεν φτάνουν ποτέ εμφανίζονται στις Ρυθμίσεις → Τακτοποίηση βιβλιοθήκης, στα «Κομμάτια χωρίς ήχο».",
     "libTrashBtnWin": "Αφαίρεση και μεταφορά του φακέλου στον Κάδο Ανακύκλωσης…",
     "libTrashLooking": "Εξετάζεται τι περιέχει…",
     "libTrashTitle": "Μεταφορά της «{name}» στον Κάδο;",
@@ -29550,6 +29601,10 @@ const STRINGS = {
     "desktopFindHereNothing": "Nessuna cartella di libreria trovata in {path}. La cartella di una libreria contiene il file «{file}»; una cartella con solo registrazioni non lo è.",
     "desktopStartNewBtn": "Inizia una nuova libreria",
     "desktopStartNewBody": "Al suo posto si apre una libreria nuova e vuota. «{name}» resta nel tuo elenco di librerie e potrà riaprirsi se la sua cartella torna.",
+    "broughtBackTitle": "La tua libreria è stata portata su questo dispositivo",
+    "broughtBackBody": "Android ha copiato qui le registrazioni di questa libreria, e PujaPlayer ha rimesso le sue playlist e i suoi dettagli dalla propria copia. Se Android sta ancora copiando, le registrazioni si possono riprodurre man mano che arrivano.",
+    "broughtBackBodyNoFolder": "PujaPlayer ha rimesso le playlist e i dettagli di questa libreria dalla propria copia. Le sue registrazioni non sono state portate qui: se Android le sta ancora copiando, si possono riprodurre man mano che arrivano.",
+    "broughtBackAfter": "Le registrazioni che non arrivano mai sono elencate in Impostazioni → Pulizia libreria, sotto «Tracce senza audio».",
     "libTrashBtnWin": "Rimuovi e sposta la sua cartella nel Cestino…",
     "libTrashLooking": "Controllo del contenuto…",
     "libTrashTitle": "Spostare “{name}” nel Cestino?",
@@ -58548,6 +58603,21 @@ function imageExtensionFor(blob){
   const map = {"image/png":".png","image/jpeg":".jpg","image/jpg":".jpg","image/webp":".webp","image/gif":".gif"};
   return (blob && map[blob.type]) || ".img";
 }
+// An artwork file's ending in a library's folder (2.14.017): what the picture
+// says it is, or, when it says nothing (artwork received from a shared library
+// arrives as plain bytes), what its first bytes show; ".img" only when neither
+// tells. Android's copy to a new phone takes a file for a picture by its
+// ending: of 199 artwork files on kr37's old Pixel 192 were named .img, and
+// none of those came across (26 Dec 2026).
+async function artworkExtFor(blob){
+  const named = imageExtensionFor(blob);
+  if(named !== ".img" || !blob || typeof blob.slice !== "function") return named;
+  let b = null;
+  try{ b = new Uint8Array(await blob.slice(0, 12).arrayBuffer()); }catch(err){ return named; }
+  if(b.length >= 12 && latin1Str(b.subarray(0, 4)) === "RIFF" && latin1Str(b.subarray(8, 12)) === "WEBP") return ".webp";
+  const m = b.length >= 2 ? sniffImageMime(b, "none") : "none";
+  return m === "image/png" ? ".png" : m === "image/jpeg" ? ".jpg" : m === "image/gif" ? ".gif" : named;
+}
 function imageMimeForFilename(name){
   const ext = (name.match(/\.([a-z0-9]+)$/i)||[])[1]||"";
   return {png:"image/png", jpg:"image/jpeg", jpeg:"image/jpeg", webp:"image/webp", gif:"image/gif"}[ext.toLowerCase()] || "application/octet-stream";
@@ -75085,6 +75155,7 @@ function housekeepingStart(){
   followLookInit(); // a followed offering: its look for a new edition, 3 s on (2.12.010)
   nearbyGiveStart().catch(err=> bgLog("offerings given from this device: " + errText(err))); // into its room, if this library gives any (2.13.017)
   showDesktopStartNote(); // the libraries the app found: the start's last question
+  showBroughtBackNote(); // a library whose records the Android app put back on a new phone
   openedFilesNowReady();
   takeSharedFiles();
   { const tk = offeringStartToken(); if(tk) offeringOpen(tk); } // opened by an offering's link: its card, in its turn (2.11.038)
