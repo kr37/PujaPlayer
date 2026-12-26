@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.14.015">
+<meta name="app-version" content="2.14.016">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">PujaPlayer</title>
@@ -63177,12 +63177,12 @@ function peerWithin(promise, ms){
    A browser-only sign-in would last an hour. See GOOGLE-DRIVE-SETUP.md. */
 const GDRIVE_API = window.__p37DriveApi || "https://www.googleapis.com";
 // The site's own token.php, so the test site signs in through its own copy
-// (each site's address is a redirect URI of the Google client: 37player.com's
-// two still are, and pujaplayer.com's two once kr37 has added them at
-// Google). The 37dakinis.net names never were, so there it is 37player.com's.
-// The apps and a downloaded copy: 37player.com's, until pujaplayer.com's is
-// known to be a redirect URI (DRIVE_SIGNIN_HOST; TODO.md).
-const DRIVE_SIGNIN_HOST = "37player.com";
+// (each site's address is a redirect URI of the Google client: pujaplayer.com's
+// two since kr37 added them at Google on 26 Dec 2026, and 37player.com's two
+// still). The 37dakinis.net names never were, so there it is pujaplayer.com's,
+// as it is in the apps and in a downloaded copy (DRIVE_SIGNIN_HOST, 2.14.016;
+// 37player.com until then).
+const DRIVE_SIGNIN_HOST = SITE_HOST;
 const GDRIVE_TOKEN_URL = window.__p37TokenUrl
   || (/\.37dakinis\.net$/.test(location.hostname) ? "https://" + (/^playertest\./.test(location.hostname) ? "test." : "") + DRIVE_SIGNIN_HOST + "/token.php"
   : location.protocol === "https:" && !window.__TAURI_INTERNALS__ ? new URL("token.php", location.href).href
@@ -73855,9 +73855,10 @@ function moveOldAddresses(settings){
   if(!settings) return;
   ["sharedLastUrl", "serverUrl", "librariesUrl", "updateUrl"].forEach(k=>{ if(settings[k]) settings[k] = newAddressFor(settings[k]); });
   const sh = settings.sharedLibrary;
-  // (Not a Drive library's tokenUrl from 37player.com: that token.php is the
-  // one Google knows, DRIVE_SIGNIN_HOST.)
-  if(sh){ if(sh.url) sh.url = newAddressFor(sh.url); if(sh.tokenUrl && /37dakinis\.net/i.test(sh.tokenUrl)) sh.tokenUrl = sh.tokenUrl.replace(/^https?:\/\/(player|playertest)\.37dakinis\.net(?=[\/:?#]|$)/i, (m, sub)=> "https://" + (sub.toLowerCase() === "player" ? "" : "test.") + DRIVE_SIGNIN_HOST); }
+  // (A Drive library's saved tokenUrl too, since Google knows pujaplayer.com's
+  // token.php, 2.14.016: a refresh token is the Google client's, whichever
+  // of the site's names traded for it.)
+  if(sh){ if(sh.url) sh.url = newAddressFor(sh.url); if(sh.tokenUrl) sh.tokenUrl = newAddressFor(sh.tokenUrl); }
 }
 async function neverUsedHere(){
   try{

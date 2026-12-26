@@ -102,9 +102,9 @@ async function page(ctx, moved){
   // "No server named" is the same server under either name (tokens and links made by a page before 2.14.005).
   const d = await p2.evaluate(()=> ['https://pujaplayer.com/sync.php', 'https://37player.com/sync.php', 'https://player.37dakinis.net/sync.php', 'https://test.37player.com/sync.php', 'https://example.org/sync.php', ''].map(window.__moved.isDefault));
   ok(d.join() === 'true,true,true,false,false,false', 'the site\'s sync.php is the default server under its new name and its old ones: ' + d.join());
-  // A Drive library's token.php stays at the name Google knows.
+  // A Drive library's saved token.php follows too (2.14.016: Google knows pujaplayer.com's).
   const tk = await p2.evaluate(()=>{ const s = {sharedLibrary: {kind: 'gdrive', url: 'gdrive', tokenUrl: 'https://37player.com/token.php'}}; window.__moved.settings(s); const s2 = {sharedLibrary: {kind: 'gdrive', url: 'gdrive', tokenUrl: 'https://playertest.37dakinis.net/token.php'}}; window.__moved.settings(s2); return [s.sharedLibrary.tokenUrl, s2.sharedLibrary.tokenUrl]; });
-  ok(tk[0] === 'https://37player.com/token.php' && tk[1] === 'https://test.37player.com/token.php', 'a Drive library keeps signing in through 37player.com\'s token.php, which Google knows: ' + tk.join(' | '));
+  ok(tk[0] === 'https://pujaplayer.com/token.php' && tk[1] === 'https://test.pujaplayer.com/token.php', 'a Drive library\'s saved token.php follows to pujaplayer.com\'s: ' + tk.join(' | '));
   await ctx.close();
   await b.close();
   console.log(fails ? 'FAILED: ' + fails : 'ALL OK');

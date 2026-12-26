@@ -26,7 +26,11 @@ as of October 2026.
    (the site's address until 2.14.005, still served). A privacy policy link is asked
    for when publishing; a short page on the site saying that 37 Player
    keeps libraries in the person's own Drive and nothing on the server is
-   enough.
+   enough. Google shows the name and logo on its sign-in screen only once
+   it has verified them, which needs the home page's domain proved in
+   Search Console (a TXT record; done for pujaplayer.com on 26 Dec), then
+   "View issues" on this page a day later. Until then it shows the site's
+   address, and sign-in works all the same.
 2. **Audience:** *External*.
 3. **Data access:** add the scope
    `https://www.googleapis.com/auth/drive.file` ("See, edit, create, and
@@ -45,8 +49,8 @@ as of October 2026.
   - `https://test.pujaplayer.com/token.php`
   - `https://37player.com/token.php` and
     `https://test.37player.com/token.php`: the site's former names, where
-    browsers with a library still sign in, and which the apps use until
-    the page's `DRIVE_SIGNIN_HOST` changes
+    browsers with a library still sign in, and apps on a page before
+    2.14.016
 
   Exactly these, with no `?` or anything after them.
 - *Authorized JavaScript origins* aren't needed (sign-in is a redirect, not
@@ -85,7 +89,7 @@ sudo chmod 640 /etc/37player/google-config.php
 
 ## 5. Check it
 
-- <https://37player.com/token.php?op=status> should say
+- <https://pujaplayer.com/token.php?op=status> should say
   `{"configured":true}`.
 - In 37 Player: Settings → Shared library → **Use Google Drive…** → sign in
   → **Make a new library on Google Drive**. A folder "37 Player – <name>"

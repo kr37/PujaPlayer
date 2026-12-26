@@ -10,6 +10,11 @@ as seller), Google Play's terms as found on 18 Dec (now here, below), and
 not written up as a plan yet). How it went is in docs/history/2.12.md,
 "The App Store and Google Play: the plan" (22 Dec).
 
+**Since then** (kr37, 25 and 26 Dec) the app is PujaPlayer,
+`com.pujaplayer.app`, at pujaplayer.com, with support@pujaplayer.com.
+What is still to do says so below; the record of what was done on 22 Dec
+for 37player.com is left as it was.
+
 ## Decided
 
 - **Both stores.** The iPhone and iPad app through the App Store
@@ -32,10 +37,11 @@ not written up as a plan yet). How it went is in docs/history/2.12.md,
   account's legal name, its country and the developer email; the full
   address only for an account that earns money (Play Console Help,
   "Required information to create a Play Console developer account").
-- **support@37player.com** is the public contact (kr37, 22 Dec): the
+- **support@pujaplayer.com** is the public contact (kr37, 26 Dec;
+  support@37player.com since 22 Dec, which stays as well): the
   stores, the privacy and support pages, Google's sign-in screen, kept
   with iCloud+ (The mailbox, below).
-- **The EU:** a non-trader under the Digital Services Act (37 Player
+- **The EU:** a non-trader under the Digital Services Act (PujaPlayer
   earns nothing). A trader's address, phone and email would be shown on
   the EU store pages.
 - **Store builds follow `main`'s pages** (an m build's channel).
@@ -64,14 +70,15 @@ whatever else is ready.
 
 ## Now, no code (kr37)
 
-1. **support@37player.com** set up first (done 22 Dec): Play's account
+1. **support@pujaplayer.com** set up first (done 26 Dec, as
+   support@37player.com was on 22 Dec): Play's account
    setup proves the developer email with a code.
 2. **The Play Console account:** US$25 once (as last known), and a check
    of kr37's identity that can take days. Worth considering a Google
-   account made just for 37 Player to own it (and to receive support@'s
+   account made just for PujaPlayer to own it (and to receive support@'s
    mail, if forwarding is chosen).
-3. **App Store Connect:** create the app record now (name "37 Player",
-   bundle ID `com.player37.app`). It reserves the name and gives the
+3. **App Store Connect:** create the app record now (name "PujaPlayer",
+   bundle ID `com.pujaplayer.app`). It reserves the name and gives the
    App Store address for the home page and the Install guide. Declare
    non-trader status (Business → Agreements → Compliance). Turn off Mac
    availability.
@@ -79,7 +86,7 @@ whatever else is ready.
    confirm it's "In production" (GOOGLE-DRIVE-SETUP.md, 2). Its user
    support email can only be the signed-in Google account's own address
    or a Google Group it manages, so support@ gets there only as a Google
-   account of its own: one made with support@37player.com as its sign-in
+   account of its own: one made with support@pujaplayer.com as its sign-in
    ("use your existing email"), added to the Cloud project as an owner.
    That same account can own the Play Console.
 5. **Find the Android testers.**
@@ -121,10 +128,15 @@ Namecheap, plus `_dmarc` TXT `v=DMARC1; p=none`), support@ created and
 set as the iCloud account's sending address; the first test message
 arrived in Junk, and a reply from support@ reached Gmail with SPF, DKIM
 (37player.com) and DMARC all passing. The catch-all stays off.
+pujaplayer.com was added to iCloud+ the same way on 26 Dec (its MX, SPF,
+DKIM and `_dmarc` records answer from outside), and kr37 found
+support@pujaplayer.com "functional" that day. A mail program that isn't
+Apple's signs in with an app-specific password made at account.apple.com,
+not with a password of the mailbox's own.
 
 ## Automatic restore's cookie
 
-The only cookie 37 Player sets, on the website only, and only for someone
+The only cookie PujaPlayer sets, on the website only, and only for someone
 who turns Automatic restore on; the apps never set it, so it changes
 nothing for the stores. kr37 looked in the droplet's access logs on
 22 Dec: two different addresses had sent it an entry
@@ -133,7 +145,7 @@ nothing for the stores. kr37 looked in the droplet's access logs on
 - **Proposed:** it goes with the browser as a try-it-out mode (19 Dec):
   restore.php, its box in Settings → Backups (`renderAutoRestoreSetting`,
   `offerAutoRestore`, `autoRestoreEntry`), its test, and its section of
-  the privacy page, which can then say 37 Player sets no cookies.
+  the privacy page, which can then say PujaPlayer sets no cookies.
   **Open:** now, with that work, or not.
 
 ## The website and Help (page only, on `dev`)
@@ -177,10 +189,10 @@ nothing for the stores. kr37 looked in the droplet's access logs on
   the apps first; Install on an iPhone, iPad or Android device pointing
   to its store (the two store addresses as constants, turned on at
   launch). Play's is known now:
-  `https://play.google.com/store/apps/details?id=com.player37.app`.
+  `https://play.google.com/store/apps/details?id=com.pujaplayer.app`.
 - **THIRD-PARTY-NOTICES.md:** ffmpeg.wasm isn't listed. Its standard
   core includes GPL parts, as far as is known; keep it a download from
-  37player.com rather than part of the store builds, and list it with
+  pujaplayer.com rather than part of the store builds, and list it with
   where its source is (the `ffmpeg-nosimd` branch's workflow).
 - Perhaps a README for the public repository.
 
@@ -231,9 +243,8 @@ nothing for the stores. kr37 looked in the droplet's access logs on
   network without it. Still to do for Play: a line on why in its Data
   safety and permissions pages (recordings copied between the person's own
   devices on one Wi-Fi).
-- **iOS:** `NSLocalNetworkUsageDescription` in Info.ios.plist ("37 Player
-  copies a shared library's recordings between its devices on the same
-  Wi-Fi."). Apple's TN3179 says a WKWebView's traffic needs no local
+- **iOS:** `NSLocalNetworkUsageDescription` in Info.ios.plist ("PujaPlayer
+  copies recordings straight between devices on the same Wi-Fi."). Apple's TN3179 says a WKWebView's traffic needs no local
   network permission, so the prompt probably never shows; the sentence is
   there in case it does. Still to do: the review notes say what the local
   network is used for.
@@ -280,7 +291,7 @@ the page it shipped with.
 - **Privacy answers** (Apple's App Privacy, Play's Data safety), roughly:
   no tracking, advertising or analytics. Send feedback: an email address
   if given, the message, the chosen logs, for support. A shared library on
-  37player.com: its recordings, playlists, device names and logs, for the
+  pujaplayer.com: its recordings, playlists, device names and logs, for the
   app's working. Google Drive: between the device and the person's own
   Drive, never ours. Removal on request (Send feedback, support@).
 - **Ratings:** Apple's age questions; Play's content rating (IARC) and
