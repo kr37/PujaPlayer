@@ -236,8 +236,8 @@ A change here can reach these; read the other file's part first.
 - **Library** is warm in Browse and cool in Table's data
   (`--lib-table-*`).
 - **The icon** (1.4.122): five bars on black with a centre line, gold
-  left, blue right, a red middle bar, drawn on whole pixels at 16, 32 and
-  48 px (`art/37player-icon.svg`).
+  left, blue right, a red middle bar, drawn on whole pixels at 16, 32,
+  48 px (`art/pujaplayer-icon.svg`).
 
 ### Toolbars
 
