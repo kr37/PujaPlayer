@@ -32,6 +32,9 @@ when it finishes, and brings the rest up to date.
 - **In progress:** the apps become PujaPlayer, `com.pujaplayer.app`:
   branch `pujaplayer` (from `desktop`). Its first build is 121d (25
   Dec, on kr37's go), offered to every d install; not yet tried there.
+  122d (shell 2.14.5) started 27 Dec. Being built there (kr37, 27 Dec):
+  speed in the iPhone, iPad and Android apps' own players, and the
+  stores' code-only items; the page's part is `speedPossible`.
 - **In progress:** the site moves to pujaplayer.com (kr37, 26 Dec;
   platforms.md, "The site's address"). Done: the droplet (both
   names), the page (2.14.005), the apps' links (shell 2.14.3), Google
