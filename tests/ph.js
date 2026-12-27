@@ -23,7 +23,7 @@ let fails=0; const ok=(c,m)=>{ console.log((c?'ok   ':'FAIL ')+m); if(!c) fails+
   await p.evaluate(()=> window.__ah.pause()); await sleep(500);
   await p.evaluate(()=> window.__ah.pause()); await sleep(800);
   s = await p.evaluate(()=> window.__st());
-  ok(s.paused && s.pauseHold, 'a pause while held is ignored (2.11.036: it resumed; the lock screen shows play now)');
+  ok(s.paused && !s.pauseHold && !s.ka, 'a pause while held resumes nothing (2.11.036) and ends the hold, the loop with it: the phone is taking the sound (2.13.034.1)');
   await p.evaluate(()=> window.__ah.play()); await sleep(800);
   s = await p.evaluate(()=> window.__st());
   ok(!s.paused, 'and play resumes');

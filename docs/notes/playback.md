@@ -293,9 +293,10 @@ silence, or a track not routed, plays on. [2.6-2.7 · 2.7.012, 2.7.020]
     moment:** a `play()` right after a `pause()` doesn't happen there.
     [2.6-2.7 · 2.7.032]
 - **The lock screen's buttons:** "play" only plays and "pause" only
-  pauses (they never toggle); a pause while paused is ignored, under the
-  pause hold and while syncing goes on too (it resumed until 2.11.036:
-  an iPhone sends one as another app takes the sound). Under the pause
+  pauses (they never toggle); a pause while paused resumes nothing, under
+  the pause hold and while syncing goes on too (it resumed until 2.11.036:
+  an iPhone sends one as another app takes the sound), and under the
+  pause hold it ends the hold (next point). Under the pause
   hold the lock screen is told "paused" again as the loop really starts
   (WebKit sets "playing" then), so it shows play. Back and forward 10 s move the track by the
   lock screen's `seekOffset`, or in a silence the silence's own time;
@@ -304,13 +305,23 @@ silence, or a track not routed, plays on. [2.6-2.7 · 2.7.012, 2.7.020]
   [2.6-2.7 · 2.7.030, 2.7.031, 2.7.032]
 - **The phone taking the sound lets 37 Player go** (2.11.036; report
   2026-12-20-053053-6f1bb1, an iPhone recording a WhatsApp voice
-  message): a pause of the loop 37 Player didn't make ends the pause
-  hold, and a pause of a playing track it didn't make
+  message): the phone's pause while paused under the pause hold ends the
+  hold, the loop with it (2.13.034.1; report 2026-12-27-091221-44107f,
+  an iPhone paused for a WhatsApp voice message: the phone hands the
+  sound back within a second, WebKit starts the loop again by itself,
+  and the message is cut off; the pause comes first). A pause of the
+  loop 37 Player didn't make ends it too, where it comes (in four of ten
+  such moments in the reports it didn't, or too late), and a pause of a
+  playing track it didn't make
   (`mainPauseIntendedAt` older than the last `playing`) sets none, so
   the loop isn't started into the other app; screen-off syncing is held
   the same way. Then the lock screen may let 37 Player go, and play
   needs the app opened. Temple first is untouched: a dedicated iPad
-  isn't recording.
+  isn't recording, and under the hold its lock screen shows play, so no
+  pause is pressed there. **Not changed, kr37's to decide:** a track
+  playing as the other app starts is paused by the phone and started
+  again by WebKit within the second (the same report), which
+  `mainWantsPlaying` lets through as the system resuming.
 - **The player plays only when 37 Player asks** (`mainWantsPlaying`):
   iPadOS sometimes starts the player by itself at an unlock. A `play`
   event the page didn't ask for, after a pause it did ask for, is paused

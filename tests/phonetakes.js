@@ -6,6 +6,9 @@
 // - under the pause hold, the lock screen is told "paused" again as the loop
 //   really starts (WebKit sets "playing" then), so it shows ▶;
 // - a lock-screen pause while paused is ignored; play still resumes;
+// - under the pause hold that pause also ends the hold, the loop with it
+//   (2.13.034.1; report 2026-12-27-091221-44107f: the loop's own pause came
+//   too late, and the loop cut off a WhatsApp voice message);
 // - the phone pausing the loop ends the pause hold, and the loop stays off;
 // - the phone pausing a playing track sets no pause hold (nothing restarts).
 // The "phone" is the media element's own pause, past the page's wrapper.
@@ -36,13 +39,28 @@ let fails=0; const ok=(c,m)=>{ console.log((c?'ok   ':'FAIL ')+m); if(!c) fails+
   // 2. WebKit sets "playing" as the loop really starts: told "paused" again.
   ok(await p.evaluate(()=> window.__loopReallyStarts()) === 'paused', 'the loop really starting: the lock screen is told "paused" again');
 
-  // 3. A lock-screen pause while paused (what an iPhone sends as another app takes the sound): ignored.
+  // 3. A lock-screen pause while paused under the hold (what an iPhone sends as another app takes the sound):
+  // the track isn't resumed, and the hold ends there, the loop with it (2.13.034.1; report 2026-12-27-091221-44107f).
   let n = await logLen();
   await p.evaluate(()=> window.__ah.pause()); await sleep(800);
   s = await p.evaluate(()=> window.__st());
   let t = await tail(n);
-  ok(s.paused && s.pauseHold && s.ka, 'a pause while paused: still paused, the hold and the loop as they were');
-  ok(/pause \(already paused: ignored\)/.test(t) && !/resuming/.test(t), 'and the log says it was ignored (' + t + ')');
+  ok(s.paused && !s.pauseHold && !s.ka && !s.hold, 'a pause while paused under the hold: still paused, the hold ended, the loop off (' + JSON.stringify({paused: s.paused, hold: s.pauseHold, ka: s.ka, loopHold: s.hold}) + ')');
+  ok(/pause \(already paused: ignored\)/.test(t) && /pause hold ended \(the phone took the sound\)/.test(t) && /silent loop off/.test(t) && !/resuming|silent loop on/.test(t), 'and the log says so (' + t + ')');
+  await sleep(1500);
+  s = await p.evaluate(()=> window.__st());
+  ok(s.paused && !s.pauseHold && !s.ka, 'nothing sets the hold or starts the loop again');
+  // 3b. A second such pause, with no hold: ignored as before.
+  n = await logLen();
+  await p.evaluate(()=> window.__ah.pause()); await sleep(500);
+  t = await tail(n);
+  ok((await p.evaluate(()=> window.__st())).paused && /pause \(already paused: ignored\)/.test(t) && !/pause hold ended/.test(t), 'a pause with no hold: ignored (' + t + ')');
+  // The lock screen's play resumes, and its pause sets the hold again, for the next step.
+  await p.evaluate(()=> window.__ah.play()); await sleep(1200);
+  ok(!(await p.evaluate(()=> window.__st())).paused, 'lock-screen play resumes after that');
+  await p.evaluate(()=> window.__ah.pause()); await sleep(800);
+  s = await p.evaluate(()=> window.__st());
+  ok(s.paused && s.pauseHold && s.ka, 'and its pause sets the pause hold again');
 
   // 4. The phone pauses the loop: the hold ends, and the loop isn't started again.
   n = await logLen();
