@@ -39,7 +39,7 @@ when it finishes, and brings the rest up to date.
   and the Drive sign-in (2.14.016), the mailbox.
   **Left, kr37's:** Google's "View issues" on Branding, a day after
   26 Dec and once `main`'s home page says PujaPlayer.
-- **On `dev`, not yet in `main`:** 2.13.035–2.14.028 (027: the same as `main`'s 2.13.034.1; 028: a waiting Wi-Fi offering's card says Cancel). Tried by kr37, 26–27 Dec:
+- **On `dev`, not yet in `main`:** 2.13.035–2.14.029 (027: the same as `main`'s 2.13.034.1; 028: a waiting Wi-Fi offering's card says Cancel; 029: a track the phone restarts within 5 s of pausing it stays paused, to try on an iPhone with WhatsApp). Tried by kr37, 26–27 Dec:
   the Bell, Stitch, part seconds, speed (Safari), kept places, Free up
   space…, Show its folder [2.14 · 2.14.018 to 2.14.025]. Also an import's review
   knows a track with no recording here and plays both sides (tried by

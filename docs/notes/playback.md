@@ -364,15 +364,28 @@ silence, or a track not routed, plays on. [2.6-2.7 · 2.7.012, 2.7.020]
   the same way. Then the lock screen may let 37 Player go, and play
   needs the app opened. Temple first is untouched: a dedicated iPad
   isn't recording, and under the hold its lock screen shows play, so no
-  pause is pressed there. **Not changed, kr37's to decide:** a track
-  playing as the other app starts is paused by the phone and started
-  again by WebKit within the second (the same report), which
-  `mainWantsPlaying` lets through as the system resuming.
+  pause is pressed there.
+- **The sound given straight back isn't taken** (2.14.029; the same
+  report: a track playing as the voice message was started). The phone
+  paused the track and, within the second, WebKit started it again and
+  sent the lock screen's "play", five times in seven seconds, cutting
+  the message off each time. For five seconds after a pause the phone
+  made off screen (`phoneBackSoon`), a start PujaPlayer didn't ask for
+  is paused again and the phone's "play" is ignored; the track stays
+  paused, its place kept, with no pause hold, until someone plays it.
+  Later than that it carries on by itself as before (a call that has
+  ended). kr37, 27 Dec: "Devices that receive interruptions like this
+  are personal devices, not devices that are used for pujas in centers.
+  If there is an interruption, we don't need to restart. So, yes,
+  restart if it's clear we're not interfering, otherwise don't." What
+  it costs: headphones taken out and put back within five seconds
+  don't start it again by themselves.
 - **The player plays only when 37 Player asks** (`mainWantsPlaying`):
   iPadOS sometimes starts the player by itself at an unlock. A `play`
   event the page didn't ask for, after a pause it did ask for, is paused
   again at once and logged. A start after a pause the page didn't make (a
-  call, headphones) is the system resuming, and is left alone.
+  call, headphones) is the system resuming, and is left alone, unless
+  it comes within five seconds of that pause (the point above).
   [2.6-2.7 · 2.7.019]
 - **A phone that pauses a track within 5 s of its start,** off screen and
   with no press, gets it restarted once. Later pauses are respected.
