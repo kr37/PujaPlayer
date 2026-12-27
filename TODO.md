@@ -82,7 +82,7 @@ Agreed work. kr37 orders and numbers these.
 
 #15. **Ways of sharing** (assessed 19–20 Dec): steps 1 and 2 released (#78, #79; in the apps, shell 2.12.0–1); 3–5 and 6 on the droplet released (#80, 2.12.015–021; sync.php 2.12.021 deployed 23 Dec); 6 on Drive not to be built (kr37, 23 Dec; the plan says why). [desktop/PLAN-sharing.md; google-drive.md, "Offerings"]
 
-(Not numbered yet.) **Nearby: an offering given from one device over the same Wi-Fi** (kr37, 24 Dec), in place of the Wi-Fi share, whose two-way library with no cloud copy is not to be built ("OK, option 1 and 2 are out"). Give and Follow as today's offerings, the recordings coming from the giver's device. Steps 1 to 4 are built and released (#84). Left open by step 2: "What it holds…" on its rows, a QR code of the link. [desktop/PLAN-nearby.md, "Step 2, as built"]
+(Not numbered yet.) **Nearby: an offering given from one device over the same Wi-Fi** (kr37, 24 Dec), in place of the Wi-Fi share, whose two-way library with no cloud copy is not to be built ("OK, option 1 and 2 are out"). Give and Follow as today's offerings, the recordings coming from the giver's device. Steps 1 to 4 are built and released (#84). Left open by step 2: "What it holds…" on its rows (the picker, as on a cloud offering's). No QR code of the link (kr37, 27 Dec). [desktop/PLAN-nearby.md, "Step 2, as built"]
 
 (Not numbered yet.) **Assess the changes since the audits of Nov-Dec** (kr37, 26 Dec 2026: another conversation, soon) against NOTES.md's stability questions. Start with question 3: the iPad app's player came after them, and a question to it with no limit stopped the seekbar for good (2.14.021). Its other calls (`iosNativeCmd`) and `desktopInvoke`'s have none still; perhaps a test that finds such waits. [2.14 · 2.14.021]
 (Not numbered yet.) **Free up space, what's left** (kr37, 17 and 26 Dec 2026; Undo's kept files done in 2.14.022): converted tracks' kept originals and audio not in the library on the same page (both are on Library cleanup now); in a folder library, the files already on the waiting list (`FILES_GRACE_MS`). [docs/notes/history-and-undo.md]
@@ -122,9 +122,8 @@ Agreed work. kr37 orders and numbers these.
   5 Dec: every library in it is readable), then Finish on the
   offering's row. To try (2.11.044): the link after that; an iPhone. **Google
   refuses the key's downloads for a while after heavy use** (403, an
-  HTML page): PLAN-sharing.md, "Open". To decide: the word for "offering", maybe in
-  English too (kr37, 22 Dec; what Kadampa's books say: PLAN-sharing.md,
-  "Open"); whether to say when recordings stop coming.
+  HTML page): PLAN-sharing.md, "Open". The word stays "offering" (kr37,
+  27 Dec). To decide: whether to say when recordings stop coming.
   [2.11 · 2.11.037–2.11.044]
 
 - To try (2.9.078–2.10.004, build 105d): Check library's box (run two,

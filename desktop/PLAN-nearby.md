@@ -266,7 +266,9 @@ what was chosen in building it, for kr37 before step 3.
   playing": the card says "<the device> is playing, and gives nothing
   while it plays".
 - **Follow isn't offered** on a Nearby offering's card: step 3.
-- **No QR code:** the page has nothing that draws one; the link is
+- **No QR code,** and none to come (kr37, 27 Dec: "Let's drop the QR
+  code as that smacks a bit too much of very broad copyright
+  infringement"): the page has nothing that draws one; the link is
   copied, or sent with its instructions, which add "Its recordings
   come straight from my device: open the link while we are on the
   same local Wi-Fi."

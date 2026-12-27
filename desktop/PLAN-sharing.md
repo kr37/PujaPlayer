@@ -640,10 +640,12 @@ desktop/PLAN-nearby.md.
   taking the same offering.
 - The shell's reading and the link opening the app, on the iPad and on
   Windows: not tried.
-- **The word "offering"** (22 Dec). kr37 asked for the word from the
+- **The word "offering": it stays** (kr37, 27 Dec: "Let's just leave the
+  word as offering"). On 22 Dec he had asked for the word from the
   Seven-Limb Prayer as Kadampa's own books translate it, then: "Let's not
   change it now. Make note of what you found. I still may have us change
-  the word entirely even in English." Found in Modern Buddhism (Tharpa's
+  the word entirely even in English." What was found, kept for the
+  other languages' words: in Modern Buddhism (Tharpa's
   free editions), the prayer's second line or the list of the seven limbs:
   German **Gabe(n)** ("Und bringe Gaben dar, sowohl vorhandene wie
   vorgestellte", Band 3, the German PDF on emodernbuddhism.com); Spanish
