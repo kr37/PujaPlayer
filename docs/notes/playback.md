@@ -179,7 +179,8 @@ Dec 2026: for one person's listening, voice above all). [2.14 · 2.14.020]
   and iPhone app: its own player (`speedPossible`) has no speed yet.
 - **Places** (`placeKeep`, `placeOf`, `goToPlace`): an item and how far
   into it, noted with the session's place and as another item is taken up;
-  let go at the playlist's end (`placeForget`). Queueing or starting the
+  let go at the playlist's end, where the first item is queued, not playing
+  (`playlistFinished`; kr37, 26 Dec 2026). Queueing or starting the
   playlist goes there and says so in a note at the bottom; a row pressed
   starts at its beginning. A new way for a playlist to end, or to be taken
   up, must call these.

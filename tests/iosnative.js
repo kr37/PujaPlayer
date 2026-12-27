@@ -179,6 +179,17 @@ const st = p=> p.evaluate(()=> window.__st());
 
   // The end of the playlist.
   ok(await waitFor(p, ()=> window.__nat.atEnd && !window.__st().cur, 6000), 'at the playlist\'s end the page ends too');
+  // With places kept, its first item is queued, not playing (2.14.022).
+  const ends = await p.evaluate(async()=>{
+    const r = window.__dbg.getRoot(), items = window.__nat.items; r.settings.keepPlaces = true;
+    await window.__play(items[items.length - 1].id);
+    const until = async f=>{ for(let i = 0; i < 80; i++){ if(f()) return true; await new Promise(x=> setTimeout(x, 100)); } return false; };
+    const ended = await until(()=> window.__nat.atEnd) && await until(()=> window.__st().cur === items[0].id);
+    await new Promise(x=> setTimeout(x, 1500));
+    const s = window.__st(), out = {ended, cur: s.cur, first: items[0].id, paused: s.paused, t: s.t, native: window.__nat.playing};
+    r.settings.keepPlaces = false; return out;
+  });
+  ok(ends.ended && ends.cur === ends.first && ends.paused && !ends.native && ends.t < 0.5, 'with places kept, the first track is queued there and nothing plays (' + JSON.stringify(ends) + ')');
   // A silence started here plays there.
   await p.evaluate(()=> window.__play('s1'));
   await sleep(600); n = await nat(p);

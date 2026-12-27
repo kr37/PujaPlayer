@@ -87,7 +87,12 @@ const tone = (f, d)=>{ const o = path.join(tmp, f + '.mp3'); execFileSync('ffmpe
   await until(p, ()=>{ const x = window.__personal.now(); return x.id !== 'prayers1'; }, null, 80); await sleep(300);
   pl = await p.evaluate(()=> window.__personal.places());
   ok(!k('prayers'), 'played to its end, the playlist starts at the beginning next time: ' + JSON.stringify(pl));
-  await queue('prayers'); ok((await now()).id === 'prayers0' && (await now()).at < 1, '(and does)');
+  n = await now();
+  ok(n.id === 'prayers0' && n.at < 1 && n.paused, 'and its first track is queued, not playing (2.14.022): ' + JSON.stringify(n));
+  await sleep(1500); ok((await now()).paused, 'and stays so');
+  await p.reload({waitUntil: 'networkidle0'}); await sleep(1200); n = await now();
+  ok(n.id === 'prayers0' && n.at < 1 && n.paused, 'after closing and opening PujaPlayer too: ' + JSON.stringify(n));
+  await queue('prayers'); ok((await now()).id === 'prayers0' && (await now()).at < 1, '(and queued by hand, at its start)');
   // Not in the iPad app, whose own player has no speed.
   console.log(fails ? fails + ' FAILED' : 'ALL OK'); await b.close(); process.exit(fails ? 1 : 0);
 })();

@@ -713,10 +713,11 @@ one with a PIN is asked for it first (`askOtherLibraryPin`, 2.11.022).
   the only copy of this library". The shell's `fs_root_trash` moves only a
   library's own folder holding its marker. Nothing is ever deleted
   outright. [2.5 · 2.5.032]
-- **Where the app can't use the Trash** (the iPad and Android apps;
+- **Where the app can't use the Trash** (the iPad and Android apps:
+  `trash_files: false`, though they say `trash`;
   `canShowLibraryFolders`; kr37, 24 Dec 2026): Remove from list… says so,
-  with what to do in Files and **Show its folder** under that line
-  (`fs_root_show`; the question stays open). 37 Player deletes nothing.
+  with **Show its folder** under it (`fs_root_show`; the question stays
+  open).
   [2.13 · 2.13.021]
 - **A removed library's folder isn't made again:** `desktopLibraryDir`
   never makes a folder for a library that's off the list and isn't this
@@ -745,6 +746,7 @@ one with a PIN is asked for it first (`askOtherLibraryPin`, 2.11.022).
   (`sharedStoreBackoff`); one file that can't be stored for another reason
   is skipped, and three in a row stop the round (2.7.024).
   [1.x · 1.4.060; 2.6-2.7 · 2.7.024]
+
 
 ### Storage that comes back empty
 

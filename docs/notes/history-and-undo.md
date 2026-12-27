@@ -115,6 +115,14 @@ A change here can reach these; read the other file's part first.
   its own, not as the record it came from, which WebKit would otherwise
   drop with that record (platforms.md; 2.11.012). [2.5 · 2.5.012;
   2.5 · 2.5.059]
+- **It can go at once: Free up space…** (2.14.022, `openFreeRoom`): each
+  library on the device with what its recordings take and what Undo keeps
+  (`roomLook`), freed where ticked (`roomFree`), one with a PIN only from
+  itself. The 36 hours are counted only while a library is open, so a closed
+  one keeps its files until then. The steps that needed the files go, and
+  all before them (`roomStepsLeft`): History walks back through the steps
+  and can't have a gap. In a folder the files go at once (`delNow`), not
+  after the waiting list's day. [2.14 · 2.14.022]
 - **Undoing** (`undoApply`, which runs `undoPlan`): only records still as
   the step left them are put back; one changed since (on another device,
   say) stays. A track a playlist still uses is kept. The tree is rebuilt

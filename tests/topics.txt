@@ -122,6 +122,7 @@ dbl             sync
 hist            history-and-undo
 rollback        history-and-undo
 undohist        history-and-undo
+room            history-and-undo libraries
 undofiles       history-and-undo
 changes         history-and-undo
 bringback       history-and-undo

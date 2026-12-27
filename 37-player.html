@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.14.021">
+<meta name="app-version" content="2.14.022">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">PujaPlayer</title>
@@ -3959,6 +3959,22 @@ class FolderLibraryStore {
       let gone = [];
       for(const k of keys) gone = gone.concat(await this.removeRecord(store, k));
       await this.addOrphans(gone, Date.now() - FILES_GRACE_MS);
+    });
+  }
+  // As del, its files gone at once, with no day on the waiting list (the
+  // person asked for the room: roomFree). One that can't be removed now (open
+  // in a player on Windows) goes on the list as already a day old.
+  delNow(store, keys){
+    keys = Array.isArray(keys) ? keys : [keys];
+    return this.locked(async()=>{
+      const left = [];
+      for(const k of keys){
+        for(const p of await this.removeRecord(store, k)){
+          try{ if(p.startsWith("/")) await this.removePath(p.slice(1)); else await (await this.sub(store)).removeEntry(p.slice(store.length + 1)); }
+          catch(err){ if(!err || err.name !== "NotFoundError") left.push(p); }
+        }
+      }
+      await this.addOrphans(left, Date.now() - FILES_GRACE_MS);
     });
   }
   // A record moved to a new key, its file left where it is: only its .json
@@ -8605,6 +8621,15 @@ const STRINGS = {
     "notSavingFullShort": "Device full: not saving",
     "notSavingWorkedAgain": "Saving works again. You can close this.",
     "notSavingTooltip": "Changes made here aren't being saved. Tap for more.",
+    "roomTitle": "Free up space on this device",
+    "roomIntro": "When a track is deleted, or its recording or picture is replaced, the old files stay for 36 hours so that Undo can bring them back. A library that isn't opened keeps them until it is. Here they can go now.",
+    "roomRow": "Recordings here: {held}. Old files that can go: {size}.",
+    "roomRowNone": "Recordings here: {held}. No old files.",
+    "roomPin": "It has a PIN: switch to it to free its space.",
+    "roomWarn": "This can't be undone. In the libraries ticked, Undo then only goes back to just after those changes. The tracks and playlists they have now stay as they are.",
+    "roomGo": "Free up {size}",
+    "roomNothing": "No old files are waiting. To make more room, keep less of a shared library on this device, or remove a library you no longer need.",
+    "roomWorking": "Freeing up space…",
     "notSavingTitle": "Changes here aren't being saved",
     "notSavingFullBody": "This device is out of storage space, so PujaPlayer can't save anything right now. Changes made here since {time} will be lost if PujaPlayer is closed, and nothing new can be stored (imports, files from a shared library). Playing what's already here still works. Free up some space (on an iPad: Settings → General → iPad Storage). PujaPlayer keeps trying, and saves everything as soon as there's room.",
     "notSavingFullOwnBody": "This device is out of storage space, so PujaPlayer can't save anything right now, and PujaPlayer is probably what filled it: {n} files from the shared library are still to come here. Changes made here since {time} will be lost if PujaPlayer is closed. Playing what's already here still works. To make room, free up some space (on an iPad: Settings → General → iPad Storage), or bring less here with What's on this device…: clear what this device doesn't need (the shared library keeps it). PujaPlayer keeps trying, and saves everything as soon as there's room.",
@@ -11411,6 +11436,15 @@ const STRINGS = {
     "notSavingFullShort": "Dispositivo lleno: no se guarda",
     "notSavingWorkedAgain": "Ya se guarda de nuevo. Puedes cerrar esto.",
     "notSavingTooltip": "Los cambios hechos aquí no se están guardando. Toca para saber más.",
+    "roomTitle": "Liberar espacio en este dispositivo",
+    "roomIntro": "Cuando se borra una pista, o se sustituye su grabación o su imagen, los archivos antiguos se guardan 36 horas para que Deshacer pueda recuperarlos. Una biblioteca que no se abre los guarda hasta que se abra. Aquí pueden eliminarse ya.",
+    "roomRow": "Grabaciones aquí: {held}. Archivos antiguos que pueden eliminarse: {size}.",
+    "roomRowNone": "Grabaciones aquí: {held}. No hay archivos antiguos.",
+    "roomPin": "Tiene un PIN: ábrela para liberar su espacio.",
+    "roomWarn": "Esto no se puede deshacer. En las bibliotecas marcadas, Deshacer solo llegará hasta justo después de esos cambios. Las pistas y listas que tienen ahora se quedan como están.",
+    "roomGo": "Liberar {size}",
+    "roomNothing": "No hay archivos antiguos pendientes. Para tener más espacio, guarda menos de una biblioteca compartida en este dispositivo o quita una biblioteca que ya no necesites.",
+    "roomWorking": "Liberando espacio…",
     "notSavingTitle": "Los cambios de aquí no se están guardando",
     "notSavingFullBody": "Este dispositivo se ha quedado sin espacio de almacenamiento, así que PujaPlayer no puede guardar nada ahora mismo. Los cambios hechos aquí desde las {time} se perderán si se cierra PujaPlayer, y no se puede guardar nada nuevo (importaciones, archivos de una biblioteca compartida). Reproducir lo que ya está aquí sigue funcionando. Libera algo de espacio (en un iPad: Ajustes → General → Almacenamiento del iPad). PujaPlayer sigue intentándolo y lo guarda todo en cuanto haya sitio.",
     "notSavingFullOwnBody": "Este dispositivo se ha quedado sin espacio de almacenamiento, así que PujaPlayer no puede guardar nada ahora mismo, y lo más probable es que lo haya llenado el propio PujaPlayer: aún faltan {n} archivos de la biblioteca compartida por llegar aquí. Los cambios hechos aquí desde las {time} se perderán si se cierra PujaPlayer. Reproducir lo que ya está aquí sigue funcionando. Para hacer sitio, libera algo de espacio (en un iPad: Ajustes → General → Almacenamiento del iPad) o trae menos aquí con «Qué hay en este dispositivo…»: desmarca lo que este dispositivo no necesita (la biblioteca compartida lo conserva). PujaPlayer sigue intentándolo y lo guarda todo en cuanto haya sitio.",
@@ -14216,6 +14250,15 @@ const STRINGS = {
     "notSavingFullShort": "Appareil plein : rien n'est enregistré",
     "notSavingWorkedAgain": "L'enregistrement refonctionne. Vous pouvez fermer ceci.",
     "notSavingTooltip": "Les modifications faites ici ne sont pas enregistrées. Touchez pour en savoir plus.",
+    "roomTitle": "Libérer de la place sur cet appareil",
+    "roomIntro": "Quand une piste est supprimée, ou que son enregistrement ou son image est remplacé, les anciens fichiers restent 36 heures pour qu'Annuler puisse les rétablir. Une bibliothèque qui n'est pas ouverte les garde jusqu'à ce qu'elle le soit. Ici, ils peuvent partir tout de suite.",
+    "roomRow": "Enregistrements ici : {held}. Anciens fichiers qui peuvent partir : {size}.",
+    "roomRowNone": "Enregistrements ici : {held}. Aucun ancien fichier.",
+    "roomPin": "Elle a un code PIN : ouvrez-la pour libérer sa place.",
+    "roomWarn": "C'est irréversible. Dans les bibliothèques cochées, Annuler ne remontera plus que juste après ces changements. Les pistes et playlists actuelles restent telles quelles.",
+    "roomGo": "Libérer {size}",
+    "roomNothing": "Aucun ancien fichier en attente. Pour gagner de la place, gardez moins d'une bibliothèque partagée sur cet appareil, ou retirez une bibliothèque dont vous n'avez plus besoin.",
+    "roomWorking": "Libération de la place…",
     "notSavingTitle": "Les modifications faites ici ne sont pas enregistrées",
     "notSavingFullBody": "Cet appareil n'a plus d'espace de stockage, donc PujaPlayer ne peut rien enregistrer pour l'instant. Les modifications faites ici depuis {time} seront perdues si PujaPlayer est fermé, et rien de nouveau ne peut être stocké (importations, fichiers d'une bibliothèque partagée). La lecture de ce qui est déjà ici fonctionne toujours. Libérez un peu d'espace (sur un iPad : Réglages → Général → Stockage iPad). PujaPlayer continue d'essayer et enregistre tout dès qu'il y a de la place.",
     "notSavingFullOwnBody": "Cet appareil n'a plus d'espace de stockage, donc PujaPlayer ne peut rien enregistrer pour l'instant, et c'est probablement PujaPlayer lui-même qui l'a rempli : {n} fichiers de la bibliothèque partagée doivent encore arriver ici. Les modifications faites ici depuis {time} seront perdues si PujaPlayer est fermé. La lecture de ce qui est déjà ici fonctionne toujours. Pour faire de la place, libérez un peu d'espace (sur un iPad : Réglages → Général → Stockage iPad) ou amenez-en moins ici avec « Ce qui est sur cet appareil… » : décochez ce dont cet appareil n'a pas besoin (la bibliothèque partagée le garde). PujaPlayer continue d'essayer et enregistre tout dès qu'il y a de la place.",
@@ -17021,6 +17064,15 @@ const STRINGS = {
     "notSavingFullShort": "Dispositivo cheio: não está salvando",
     "notSavingWorkedAgain": "Salvar voltou a funcionar. Você pode fechar isto.",
     "notSavingTooltip": "As alterações feitas aqui não estão sendo salvas. Toque para saber mais.",
+    "roomTitle": "Liberar espaço neste dispositivo",
+    "roomIntro": "Quando uma faixa é apagada, ou a gravação ou imagem dela é substituída, os arquivos antigos ficam por 36 horas para que Desfazer possa trazê-los de volta. Uma biblioteca que não é aberta os guarda até ser aberta. Aqui eles podem ir embora já.",
+    "roomRow": "Gravações aqui: {held}. Arquivos antigos que podem sair: {size}.",
+    "roomRowNone": "Gravações aqui: {held}. Nenhum arquivo antigo.",
+    "roomPin": "Ela tem um PIN: abra-a para liberar o espaço dela.",
+    "roomWarn": "Isto não pode ser desfeito. Nas bibliotecas marcadas, Desfazer só voltará até logo depois dessas alterações. As faixas e playlists que elas têm agora ficam como estão.",
+    "roomGo": "Liberar {size}",
+    "roomNothing": "Não há arquivos antigos esperando. Para ter mais espaço, mantenha menos de uma biblioteca compartilhada neste dispositivo ou remova uma biblioteca de que não precisa mais.",
+    "roomWorking": "Liberando espaço…",
     "notSavingTitle": "As alterações feitas aqui não estão sendo salvas",
     "notSavingFullBody": "Este dispositivo ficou sem espaço de armazenamento, então o PujaPlayer não consegue salvar nada agora. As alterações feitas aqui desde {time} serão perdidas se o PujaPlayer for fechado, e nada novo pode ser guardado (importações, arquivos de uma biblioteca compartilhada). Tocar o que já está aqui continua funcionando. Libere algum espaço (no iPad: Ajustes → Geral → Armazenamento do iPad). O PujaPlayer continua tentando e salva tudo assim que houver espaço.",
     "notSavingFullOwnBody": "Este dispositivo ficou sem espaço de armazenamento, então o PujaPlayer não consegue salvar nada agora, e provavelmente foi o próprio PujaPlayer que o encheu: ainda faltam {n} arquivos da biblioteca compartilhada para chegar aqui. As alterações feitas aqui desde {time} serão perdidas se o PujaPlayer for fechado. Tocar o que já está aqui continua funcionando. Para abrir espaço, libere armazenamento (no iPad: Ajustes → Geral → Armazenamento do iPad) ou traga menos para cá com «O que há neste dispositivo…»: desmarque o que este dispositivo não precisa (a biblioteca compartilhada continua com ele). O PujaPlayer continua tentando e salva tudo assim que houver espaço.",
@@ -19826,6 +19878,15 @@ const STRINGS = {
     "notSavingFullShort": "Gerät voll: speichert nicht",
     "notSavingWorkedAgain": "Speichern funktioniert wieder. Du kannst dies schließen.",
     "notSavingTooltip": "Änderungen hier werden nicht gespeichert. Tippen für mehr.",
+    "roomTitle": "Platz auf diesem Gerät schaffen",
+    "roomIntro": "Wird ein Titel gelöscht oder seine Aufnahme oder sein Bild ersetzt, bleiben die alten Dateien 36 Stunden, damit Rückgängig sie zurückholen kann. Eine Bibliothek, die nicht geöffnet wird, behält sie bis zum nächsten Öffnen. Hier können sie sofort weg.",
+    "roomRow": "Aufnahmen hier: {held}. Alte Dateien, die weg können: {size}.",
+    "roomRowNone": "Aufnahmen hier: {held}. Keine alten Dateien.",
+    "roomPin": "Sie hat eine PIN: Öffnen Sie sie, um ihren Platz freizugeben.",
+    "roomWarn": "Das lässt sich nicht rückgängig machen. In den angekreuzten Bibliotheken reicht Rückgängig dann nur noch bis kurz nach diesen Änderungen zurück. Die jetzigen Titel und Playlists bleiben, wie sie sind.",
+    "roomGo": "{size} freigeben",
+    "roomNothing": "Es warten keine alten Dateien. Für mehr Platz behalten Sie weniger von einer geteilten Bibliothek auf diesem Gerät, oder entfernen Sie eine Bibliothek, die Sie nicht mehr brauchen.",
+    "roomWorking": "Platz wird geschaffen…",
     "notSavingTitle": "Änderungen hier werden nicht gespeichert",
     "notSavingFullBody": "Auf diesem Gerät ist kein Speicherplatz mehr frei, daher kann PujaPlayer gerade nichts speichern. Änderungen, die hier seit {time} gemacht wurden, gehen verloren, wenn PujaPlayer geschlossen wird, und nichts Neues kann abgelegt werden (Importe, Dateien aus einer gemeinsamen Bibliothek). Abspielen, was schon hier ist, funktioniert weiterhin. Gib etwas Speicherplatz frei (auf einem iPad: Einstellungen → Allgemein → iPad-Speicher). PujaPlayer versucht es weiter und speichert alles, sobald Platz ist.",
     "notSavingFullOwnBody": "Auf diesem Gerät ist kein Speicherplatz mehr frei, daher kann PujaPlayer gerade nichts speichern, und sehr wahrscheinlich hat PujaPlayer selbst es gefüllt: Es fehlen noch {n} Dateien aus der gemeinsamen Bibliothek. Änderungen, die hier seit {time} gemacht wurden, gehen verloren, wenn PujaPlayer geschlossen wird. Abspielen, was schon hier ist, funktioniert weiterhin. Um Platz zu schaffen, gib etwas Speicherplatz frei (auf einem iPad: Einstellungen → Allgemein → iPad-Speicher) oder hol weniger hierher, über „Was auf diesem Gerät ist…“: Entferne das Häkchen bei allem, was dieses Gerät nicht braucht (die gemeinsame Bibliothek behält es). PujaPlayer versucht es weiter und speichert alles, sobald Platz ist.",
@@ -22631,6 +22692,15 @@ const STRINGS = {
     "notSavingFullShort": "设备已满：无法保存",
     "notSavingWorkedAgain": "保存已恢复正常。可以关闭此窗口。",
     "notSavingTooltip": "在这里所做的更改没有被保存。点按了解更多。",
+    "roomTitle": "腾出此设备的空间",
+    "roomIntro": "删除曲目，或替换其录音或图片后，旧文件会保留 36 小时，以便“撤销”能把它们找回来。未打开的曲库会一直保留到下次打开。在这里可以立即清除它们。",
+    "roomRow": "此处的录音：{held}。可清除的旧文件：{size}。",
+    "roomRowNone": "此处的录音：{held}。没有旧文件。",
+    "roomPin": "它设有 PIN：请切换到该曲库来腾出空间。",
+    "roomWarn": "此操作无法撤销。在勾选的曲库中，“撤销”之后只能回到这些更改之后。现有的曲目和播放列表保持不变。",
+    "roomGo": "腾出 {size}",
+    "roomNothing": "没有等待清除的旧文件。如需更多空间，请在此设备上少保留一些共享曲库的内容，或移除不再需要的曲库。",
+    "roomWorking": "正在腾出空间…",
     "notSavingTitle": "这里的更改没有被保存",
     "notSavingFullBody": "此设备的存储空间已用完，所以 PujaPlayer 现在无法保存任何内容。自 {time} 起在这里所做的更改，如果关闭 PujaPlayer 就会丢失，而且无法存入任何新内容（导入、来自共享曲库的文件）。播放已有的内容仍然正常。请释放一些空间（iPad 上：设置 → 通用 → iPad 储存空间）。PujaPlayer 会继续尝试，一有空间就保存全部内容。",
     "notSavingFullOwnBody": "此设备的存储空间已用完，所以 PujaPlayer 现在无法保存任何内容，而很可能正是 PujaPlayer 自己占满了它：共享曲库还有 {n} 个文件要来这里。自 {time} 起在这里所做的更改，如果关闭 PujaPlayer 就会丢失。播放已有的内容仍然正常。要腾出空间，请释放一些空间（iPad 上：设置 → 通用 → iPad 储存空间），或用“此设备上的内容…”减少这里的内容：取消勾选此设备不需要的（共享曲库会保留它们）。PujaPlayer 会继续尝试，一有空间就保存全部内容。",
@@ -25436,6 +25506,15 @@ const STRINGS = {
     "notSavingFullShort": "Thiết bị đầy: không lưu được",
     "notSavingWorkedAgain": "Việc lưu đã hoạt động lại. Bạn có thể đóng cửa sổ này.",
     "notSavingTooltip": "Các thay đổi ở đây không được lưu. Chạm để biết thêm.",
+    "roomTitle": "Giải phóng dung lượng trên thiết bị này",
+    "roomIntro": "Khi một bản nhạc bị xóa, hoặc bản ghi hay hình của nó được thay, các tệp cũ được giữ 36 giờ để Hoàn tác có thể đưa chúng trở lại. Thư viện không được mở sẽ giữ chúng cho đến khi được mở. Ở đây có thể xóa chúng ngay.",
+    "roomRow": "Bản ghi ở đây: {held}. Tệp cũ có thể xóa: {size}.",
+    "roomRowNone": "Bản ghi ở đây: {held}. Không có tệp cũ.",
+    "roomPin": "Thư viện này có mã PIN: hãy mở nó để giải phóng dung lượng.",
+    "roomWarn": "Không thể hoàn tác việc này. Trong các thư viện được chọn, Hoàn tác sau đó chỉ trở lại đến ngay sau những thay đổi ấy. Các bản nhạc và danh sách phát hiện có vẫn giữ nguyên.",
+    "roomGo": "Giải phóng {size}",
+    "roomNothing": "Không có tệp cũ nào đang chờ. Để có thêm chỗ, hãy giữ ít hơn từ thư viện chung trên thiết bị này, hoặc gỡ một thư viện bạn không còn cần.",
+    "roomWorking": "Đang giải phóng dung lượng…",
     "notSavingTitle": "Các thay đổi ở đây không được lưu",
     "notSavingFullBody": "Thiết bị này đã hết dung lượng lưu trữ, nên PujaPlayer hiện không thể lưu gì. Các thay đổi làm ở đây từ {time} sẽ mất nếu đóng PujaPlayer, và không thể lưu thêm gì mới (nhập tệp, tệp từ thư viện dùng chung). Phát những gì đã có ở đây vẫn hoạt động. Hãy giải phóng bớt dung lượng (trên iPad: Cài đặt → Cài đặt chung → Dung lượng iPad). PujaPlayer sẽ tiếp tục thử và lưu tất cả ngay khi có chỗ.",
     "notSavingFullOwnBody": "Thiết bị này đã hết dung lượng lưu trữ, nên PujaPlayer hiện không thể lưu gì, và rất có thể chính PujaPlayer đã làm đầy nó: còn {n} tệp từ thư viện dùng chung sẽ chuyển đến đây. Các thay đổi làm ở đây từ {time} sẽ mất nếu đóng PujaPlayer. Phát những gì đã có ở đây vẫn hoạt động. Để có chỗ, hãy giải phóng bớt dung lượng (trên iPad: Cài đặt → Cài đặt chung → Dung lượng iPad) hoặc chuyển ít hơn về đây bằng “Trên thiết bị này có gì…”: bỏ chọn những gì thiết bị này không cần (thư viện dùng chung vẫn giữ chúng). PujaPlayer sẽ tiếp tục thử và lưu tất cả ngay khi có chỗ.",
@@ -28241,6 +28320,15 @@ const STRINGS = {
     "notSavingFullShort": "Συσκευή γεμάτη: δεν αποθηκεύεται",
     "notSavingWorkedAgain": "Η αποθήκευση λειτουργεί ξανά. Μπορείτε να κλείσετε αυτό.",
     "notSavingTooltip": "Οι αλλαγές εδώ δεν αποθηκεύονται. Πατήστε για περισσότερα.",
+    "roomTitle": "Ελευθέρωση χώρου σε αυτή τη συσκευή",
+    "roomIntro": "Όταν διαγράφεται ένα κομμάτι, ή αντικαθίσταται η ηχογράφηση ή η εικόνα του, τα παλιά αρχεία μένουν 36 ώρες ώστε η Αναίρεση να μπορεί να τα επαναφέρει. Μια βιβλιοθήκη που δεν ανοίγεται τα κρατά μέχρι να ανοιχτεί. Εδώ μπορούν να φύγουν τώρα.",
+    "roomRow": "Ηχογραφήσεις εδώ: {held}. Παλιά αρχεία που μπορούν να φύγουν: {size}.",
+    "roomRowNone": "Ηχογραφήσεις εδώ: {held}. Κανένα παλιό αρχείο.",
+    "roomPin": "Έχει PIN: ανοίξτε την για να ελευθερώσετε τον χώρο της.",
+    "roomWarn": "Αυτό δεν αναιρείται. Στις επιλεγμένες βιβλιοθήκες, η Αναίρεση θα φτάνει πλέον μόνο ως αμέσως μετά από αυτές τις αλλαγές. Τα κομμάτια και οι λίστες που έχουν τώρα μένουν όπως είναι.",
+    "roomGo": "Ελευθέρωση {size}",
+    "roomNothing": "Δεν περιμένουν παλιά αρχεία. Για περισσότερο χώρο, κρατήστε λιγότερα από μια κοινόχρηστη βιβλιοθήκη σε αυτή τη συσκευή ή αφαιρέστε μια βιβλιοθήκη που δεν χρειάζεστε πια.",
+    "roomWorking": "Ελευθέρωση χώρου…",
     "notSavingTitle": "Οι αλλαγές εδώ δεν αποθηκεύονται",
     "notSavingFullBody": "Αυτή η συσκευή δεν έχει άλλο αποθηκευτικό χώρο, οπότε το PujaPlayer δεν μπορεί να αποθηκεύσει τίποτα αυτή τη στιγμή. Οι αλλαγές που έγιναν εδώ από τις {time} θα χαθούν αν κλείσει το PujaPlayer, και τίποτα νέο δεν μπορεί να αποθηκευτεί (εισαγωγές, αρχεία από κοινόχρηστη βιβλιοθήκη). Η αναπαραγωγή όσων υπάρχουν ήδη εδώ λειτουργεί κανονικά. Ελευθερώστε λίγο χώρο (σε iPad: Ρυθμίσεις → Γενικά → Αποθηκευτικός χώρος iPad). Το PujaPlayer συνεχίζει να προσπαθεί και αποθηκεύει τα πάντα μόλις υπάρξει χώρος.",
     "notSavingFullOwnBody": "Αυτή η συσκευή δεν έχει άλλο αποθηκευτικό χώρο, οπότε το PujaPlayer δεν μπορεί να αποθηκεύσει τίποτα αυτή τη στιγμή, και πιθανότατα το ίδιο το PujaPlayer τη γέμισε: ακόμη {n} αρχεία της κοινόχρηστης βιβλιοθήκης πρόκειται να έρθουν εδώ. Οι αλλαγές που έγιναν εδώ από τις {time} θα χαθούν αν κλείσει το PujaPlayer. Η αναπαραγωγή όσων υπάρχουν ήδη εδώ λειτουργεί κανονικά. Για να γίνει χώρος, ελευθερώστε λίγο χώρο (σε iPad: Ρυθμίσεις → Γενικά → Αποθηκευτικός χώρος iPad) ή φέρτε λιγότερα εδώ με το «Τι υπάρχει σε αυτή τη συσκευή…»: αποεπιλέξτε ό,τι δεν χρειάζεται αυτή η συσκευή (η κοινόχρηστη βιβλιοθήκη το κρατά). Το PujaPlayer συνεχίζει να προσπαθεί και αποθηκεύει τα πάντα μόλις υπάρξει χώρος.",
@@ -31046,6 +31134,15 @@ const STRINGS = {
     "notSavingFullShort": "Dispositivo pieno: non salva",
     "notSavingWorkedAgain": "Il salvataggio funziona di nuovo. Puoi chiudere questo.",
     "notSavingTooltip": "Le modifiche fatte qui non vengono salvate. Tocca per saperne di più.",
+    "roomTitle": "Libera spazio su questo dispositivo",
+    "roomIntro": "Quando si elimina una traccia, o se ne sostituisce la registrazione o l'immagine, i vecchi file restano 36 ore perché Annulla possa recuperarli. Una libreria che non viene aperta li conserva finché non la si apre. Qui possono andarsene subito.",
+    "roomRow": "Registrazioni qui: {held}. Vecchi file che possono andarsene: {size}.",
+    "roomRowNone": "Registrazioni qui: {held}. Nessun vecchio file.",
+    "roomPin": "Ha un PIN: aprila per liberarne lo spazio.",
+    "roomWarn": "Non si può annullare. Nelle librerie spuntate, Annulla tornerà indietro solo fino a subito dopo quelle modifiche. Le tracce e le playlist attuali restano come sono.",
+    "roomGo": "Libera {size}",
+    "roomNothing": "Nessun vecchio file in attesa. Per avere più spazio, tieni meno di una libreria condivisa su questo dispositivo, o rimuovi una libreria che non ti serve più.",
+    "roomWorking": "Liberazione dello spazio…",
     "notSavingTitle": "Le modifiche fatte qui non vengono salvate",
     "notSavingFullBody": "Questo dispositivo ha esaurito lo spazio di archiviazione, quindi PujaPlayer non può salvare niente al momento. Le modifiche fatte qui dalle {time} andranno perse se PujaPlayer viene chiuso, e non si può memorizzare nulla di nuovo (importazioni, file da una libreria condivisa). La riproduzione di ciò che è già qui funziona ancora. Libera un po' di spazio (su un iPad: Impostazioni → Generali → Spazio iPad). PujaPlayer continua a provare e salva tutto appena c'è posto.",
     "notSavingFullOwnBody": "Questo dispositivo ha esaurito lo spazio di archiviazione, quindi PujaPlayer non può salvare niente al momento, e probabilmente l'ha riempito proprio PujaPlayer: restano {n} file della libreria condivisa da portare qui. Le modifiche fatte qui dalle {time} andranno perse se PujaPlayer viene chiuso. La riproduzione di ciò che è già qui funziona ancora. Per fare posto, libera un po' di spazio (su un iPad: Impostazioni → Generali → Spazio iPad) oppure porta qui meno con «Cosa c'è su questo dispositivo…»: togli la spunta a ciò che non serve a questo dispositivo (la libreria condivisa lo conserva). PujaPlayer continua a provare e salva tutto appena c'è posto.",
@@ -32557,8 +32654,10 @@ function openNotSavingDialog(){
   openModal(`<h3>${escapeHtmlText(t("notSavingTitle"))}</h3>
     <p>${escapeHtmlText(body)}</p>${saveFailing.denied ? `<p><b id="notSavingFolder"></b></p>` : ""}
     <p class="settings-note" id="notSavingStatus"></p>
-    <div class="modal-actions">${toCome ? `<button class="btn" id="notSavingChoose" type="button">${escapeHtmlText(t("chooseBtn"))}</button>` : ""}<button class="btn ghost" id="notSavingRetry" type="button">${escapeHtmlText(t("notSavingTryNow"))}</button><button class="btn primary" data-close>${escapeHtmlText(t("ok"))}</button></div>`);
+    <div class="modal-actions">${saveFailing.full ? `<button class="btn" id="notSavingRoom" type="button">${escapeHtmlText(t("tidyBtn"))}</button>` : ""}${toCome ? `<button class="btn" id="notSavingChoose" type="button">${escapeHtmlText(t("chooseBtn"))}</button>` : ""}<button class="btn ghost" id="notSavingRetry" type="button">${escapeHtmlText(t("notSavingTryNow"))}</button><button class="btn primary" data-close>${escapeHtmlText(t("ok"))}</button></div>`);
   if(saveFailing.denied) libraryFolderShown().then(f=>{ const el = document.getElementById("notSavingFolder"); if(el) el.textContent = f; });
+  const room = document.getElementById("notSavingRoom");
+  if(room) room.addEventListener("click", ()=>{ closeModal(); withPin(()=> setTimeout(openFreeRoom, 0)); });
   const choose = document.getElementById("notSavingChoose");
   if(choose) choose.addEventListener("click", ()=>{ closeModal(); openSharedChoose(); });
   document.getElementById("notSavingRetry").addEventListener("click", async ()=>{
@@ -33027,6 +33126,136 @@ async function undoTrashPurge(){
       await idbDelete("state", key).catch(()=>{});
     }
   }catch(err){}
+}
+/* ---- Free up space on this device (2.14.022; kr37, 17 and 26 Dec 2026) ----
+   What Undo keeps aside (the "undotrash" marks and files above) can go at
+   once, in any library on this device: the 36 hours are counted only while a
+   library is open (undoInit, undoHourly), so one that's never opened again
+   keeps its files for good. Each library is listed with what its recordings
+   take and what can go. Nothing the library has now is touched: a kept track
+   that's back in it is passed over, as in undoTrashPurge. The steps that
+   needed those files go too, and all before them, so neither Undo nor
+   History (which walks back through the steps) meets a gap. */
+// What can go in one library: [{key, id, kept, token, bytes}], and `held`,
+// what its recordings here take. Files used where they lie count as nothing.
+async function roomLook(store, library){
+  const here = new Set(library.map(tr=> tr.id)), places = store.placeRefs ? await store.placeRefs() : new Map(), items = [];
+  const size = async (kind, id)=>{
+    if(places.has(id)) return 0;
+    if(store.blobSize) return (await store.blobSize(kind, id).catch(()=> 0)) || 0;
+    const rec = await store.get(kind, id).catch(()=> null);
+    return (rec && rec.blob && rec.blob.size) || 0;
+  };
+  for(const key of await store.keys("state", "undotrash:")){
+    const parts = String(key).split(":"), id = parts[2];
+    const file = parts.length > 3; // a replaced recording or picture, not a deleted track
+    if(!id || (!file && here.has(id))) continue;
+    if(file && store === libStore && undoPendingFiles.some(f=> f.side.token && key.endsWith(":" + f.kind + f.side.token))) continue; // its step isn't saved yet
+    if(!file && store === libStore && trackHeldByAPlayer(id)) continue;
+    const rec = await store.get("state", key).catch(()=> null);
+    if(!rec) continue;
+    let bytes = 0;
+    if(rec.kept) bytes = await size("audio", id) + await size("audio", ORIGINAL_KEY_PREFIX + id) + await size("artwork", id);
+    else [rec.file, rec.audio, rec.art].forEach(r=>{ if(r && r.blob) bytes += r.blob.size || 0; });
+    items.push({key, id, kept: !!rec.kept, token: file ? parts.slice(3).join(":") : null, bytes});
+  }
+  const keys = otherLibHere(await store.keys("audio"));
+  const held = library.reduce((n, tr)=> n + (keys.has(tr.id) && !places.has(tr.id) && tr.fileSize > 1 ? tr.fileSize : 0), 0);
+  return {items, bytes: items.reduce((n, x)=> n + x.bytes, 0), held};
+}
+// The steps left once these files are gone: those after the newest that
+// needs one of them.
+function roomStepsLeft(steps, items){
+  const ids = new Set(items.filter(x=> !x.token).map(x=> x.id)), tokens = new Set(items.map(x=> x.token).filter(Boolean));
+  let from = 0;
+  steps.forEach((st, i)=>{ if(Object.keys(st.full || {}).some(id=> ids.has(id)) || (st.files || []).some(f=> f.side && f.side.token && tokens.has(f.kind + f.side.token))) from = i + 1; });
+  return steps.slice(from);
+}
+async function roomFree(store, library){
+  const {items} = await roomLook(store, library()), mine = store === libStore;
+  if(!items.length) return 0;
+  let steps;
+  if(mine){ clearTimeout(undoSaveTimer); steps = {undo: undoStack = roomStepsLeft(undoStack, items), redo: redoStack = roomStepsLeft(redoStack, items)}; updateUndoButtons(); }
+  else { const r = await store.get("state", "undo").catch(()=> null), v = (r && r.value) || {}; steps = {undo: roomStepsLeft(v.undo || [], items), redo: roomStepsLeft(v.redo || [], items)}; }
+  // The steps first, so none is left without its files; on a full device
+  // that write can fail, and is made again once there's room.
+  const keepSteps = ()=> store.put("state", {key: "undo", value: mine ? {undo: undoStack, redo: redoStack} : steps});
+  const early = await keepSteps().then(()=> true, ()=> false);
+  const drop = (kind, keys)=> store.delNow ? store.delNow(kind, keys) : store.del(kind, keys);
+  let freed = 0, failed = null;
+  for(const x of items){
+    if(x.kept && library().some(tr=> tr.id === x.id)) continue; // back in the library meanwhile
+    try{
+      if(x.kept){ await drop("audio", [x.id, ORIGINAL_KEY_PREFIX + x.id]); await drop("artwork", [x.id]); }
+      await drop("state", [x.key]);
+      freed += x.bytes;
+    }catch(err){ failed = err; }
+  }
+  if(!early) await keepSteps();
+  if(failed) throw failed;
+  return freed;
+}
+async function openFreeRoom(){
+  openModal(`<h3>${escapeHtmlText(t("roomTitle"))}</h3><p class="settings-note" style="margin-top:0;">${escapeHtmlText(t("roomIntro"))}</p>
+    <div id="roomList"></div><p class="settings-note" id="roomMsg">${escapeHtmlText(t("checkingLabel"))}</p>
+    <div class="modal-actions"><button class="btn ghost" data-close type="button">${escapeHtmlText(t("cancel"))}</button><button class="btn danger" id="roomGo" type="button" disabled>${escapeHtmlText(t("roomGo", {size: fmtBytes(0)}))}</button></div>`, "wide");
+  const list = document.getElementById("roomList"), msg = document.getElementById("roomMsg"), go = document.getElementById("roomGo"), rows = [];
+  const say = ()=>{
+    const on = rows.filter(r=> r.box.checked);
+    go.disabled = !on.length;
+    go.textContent = t("roomGo", {size: fmtBytes(on.reduce((n, r)=> n + r.bytes, 0))});
+  };
+  const all = readLibraryList().list, mine = all.filter(l=> l.id === LIBRARY_ID);
+  for(const l of mine.concat(all.filter(l=> l.id !== LIBRARY_ID))){
+    const row = document.createElement("label"); row.className = "export-format";
+    row.innerHTML = `<input type="checkbox" disabled><span><b></b><br><span class="settings-note"></span></span>`;
+    const box = row.querySelector("input"), note = row.querySelector(".settings-note");
+    row.querySelector("b").textContent = libraryDisplayName(l); note.textContent = t("checkingLabel");
+    list.appendChild(row);
+    try{
+      const look = await roomWith(l.id, roomLook);
+      const some = look.items.length > 0, pin = some && l.id !== LIBRARY_ID && !!(await otherLibraryPin(l.id));
+      note.textContent = t(some ? "roomRow" : "roomRowNone", {held: fmtBytes(look.held), size: fmtBytes(look.bytes)}) + (pin ? " " + t("roomPin") : "");
+      if(some && !pin){ box.disabled = false; box.checked = true; box.addEventListener("change", say); rows.push({id: l.id, box, bytes: look.bytes}); }
+    }catch(err){ note.textContent = t("railLibCantRead"); bgLogLib("free up space: “" + libraryDisplayName(l) + "” couldn't be read: " + errText(err), l.id); }
+    if(!list.isConnected) return; // closed meanwhile
+    say();
+  }
+  msg.textContent = t(rows.length ? "roomWarn" : "roomNothing");
+  go.addEventListener("click", async ()=>{
+    const on = rows.filter(r=> r.box.checked);
+    if(!on.length) return;
+    closeModal();
+    let freed = 0, failed = null;
+    setActiveOperationProgress(t("roomWorking"), null, "room");
+    for(const r of on){
+      try{
+        const n = await roomWith(r.id, roomFree);
+        freed += n;
+        bgLogLib("freed " + fmtBytes(n) + " kept for Undo", r.id);
+      }catch(err){ failed = err; bgLogLib("freeing what Undo kept stopped: " + errText(err), r.id); }
+    }
+    clearActiveOperation("room");
+    if(failed) alert(t("tidyFailed", {error: errText(failed)})); else showToast(t("tidyDone", {size: fmtBytes(freed)}));
+    if(saveFailing) saveState().catch(()=>{});
+  });
+}
+// A library's store and tracks, for the two above: this window's own (not
+// while a sync is taking tracks in, which may use what's kept again), or
+// another's, opened for the moment; storage that isn't there is never made.
+async function roomWith(id, fn){
+  if(id === LIBRARY_ID){
+    if(libraryNotLoaded || libraryUnreadable) throw notLoadedError(); // its tracks aren't known, so neither is what's no longer used
+    if(fn === roomLook) return fn(libStore, root.library);
+    return lockWait(libScoped("37player-sharedsync"), ()=> fn(libStore, ()=> root.library), "freeing up space");
+  }
+  if(!(await libraryStorageThere(id))) throw new Error("its storage isn't on this device");
+  const store = storageOpen(id);
+  try{
+    const rec = await store.get("state", "root"), library = rec && rec.value && rec.value.library;
+    if(!Array.isArray(library)) throw new Error("it has no library record");
+    return await fn(store, fn === roomLook ? library : ()=> library);
+  } finally { try{ store.close(); }catch(err){} }
 }
 // A long press on Undo, or a right-click, opens History (kr37, 14 Nov 2026).
 (function(){
@@ -51762,7 +51991,7 @@ function passByNotHere(itemId, autoplay, opts){
   playLog("passed by “" + ((findLibraryTrack(c.item.refId) || {}).name || "?") + "”: its recording isn't on this device, and its library isn't the open one", libOfId(itemId));
   const items = sortedItems(c.playlist), next = items[items.findIndex(x=> x.id === itemId) + opts.passBy];
   if(next) return activateItem(next.id, autoplay, opts);
-  if(opts.passBy > 0){ placeForget(); endPlayBridge("end of playlist"); stopPlayback(); currentItemId = null; renderPlayer(); }
+  if(opts.passBy > 0){ endPlayBridge("end of playlist"); playlistFinished(); }
 }
 /* A track still on its way, pressed (2.8.019; kr37, 3 Dec 2026): ⏭ to it,
    during his MacBook's long catch-up, played on the track before ("if the
@@ -51979,6 +52208,19 @@ function placeForget(){
   const ctx = placesOn() ? findPlayingContext() : null; if(!ctx) return;
   const all = keptByPlaylist(PLACE_IN_KEY), key = playlistKey(ctx.playlist);
   if(all[key]){ delete all[key]; placesWrite(all); }
+}
+// Played past its last item: nothing is queued any more, or, with places
+// kept, its first item is, at its start and not playing (2.14.022; kr37, 26
+// Dec 2026: "when we finish a playlist, the pointer should reset to the first
+// track (though not repeat on its own)"). A restart finds it there too.
+function playlistFinished(){
+  const ctx = placesOn() ? findPlayingContext() : null, first = ctx ? sortedItems(ctx.playlist)[0] : null;
+  placeForget();
+  stopPlayback(); currentItemId = null; renderPlayer();
+  if(!first) return;
+  root.session = root.session || {};
+  root.session.currentItemId = first.id; root.session.positionSeconds = 0; saveSessionOnly();
+  queueItem(first.id);
 }
 // {item, pos}, if it has one and the item is still there.
 function placeOf(pl){
@@ -52684,7 +52926,7 @@ function skip(dir){
     const idx = items.findIndex(x=>x.id===currentItemId);
     next = items[idx+dir];
   }
-  if(next) playItem(next.id, {passBy: dir}); else { placeForget(); endPlayBridge("end of playlist"); stopPlayback(); currentItemId=null; renderPlayer(); }
+  if(next) playItem(next.id, {passBy: dir}); else { endPlayBridge("end of playlist"); playlistFinished(); }
 }
 // The ⏮ / ⏭ buttons (and a keyboard's or headset's media keys). Unlike
 // skip() — which is also the automatic move on at the end of a track —
@@ -52724,7 +52966,7 @@ function userSkip(dir){
   }
   if(!next){
     if(dir < 0) return; // already at the first item, at its start
-    placeForget(); stopPlayback(); currentItemId = null; renderPlayer(); return; // past the last, as before
+    playlistFinished(); return; // past the last
   }
   if(wasPlaying) playItem(next.id, {passBy: dir}); else queueItem(next.id, {passBy: dir});
 }
@@ -55595,8 +55837,10 @@ async function renderSettingsSection(fromTimer){
       <table class="settings-table info-types" id="fileTypeTable"><tr><td>${t("checkingLabel")}</td><td></td></tr></table>
       <h3 class="settings-h3">${t("storageLabel")}</h3>
       <p id="storageInfo">${t("checkingLabel")}</p>
+      <button class="btn ghost" id="freeRoom" type="button">${t("tidyBtn")}</button>
       <button class="btn ghost" id="requestPersist" type="button" style="display:none;">${t("requestPersistBtn")}</button>`;
     renderLibrariesSection(document.getElementById("libsMoreBody"));
+    document.getElementById("freeRoom").addEventListener("click", openFreeRoom);
     document.getElementById("libsMore").addEventListener("toggle", (e)=>{ libsMoreOpen = e.target.open; });
     document.getElementById("infoThis").textContent = t("infoThisLibrary", {name: currentLibraryName()});
     // This library's PIN (2.11.022: here, with what each library has for
@@ -75108,7 +75352,10 @@ async function libraryTrashFacts(id){
   try{ const info = await desktopInvoke("fs_root_trash", {id: desktopRootOf(id), dry: true}); if(info && info.present) out.bytes = info.bytes; }catch(err){ out.error = errText(err); }
   return out;
 }
-function canTrashLibraries(){ return STORAGE_KIND === "desktop" && !!(desktopShell && desktopShell.trash); }
+// (The iPad and Android shells say `trash` too, though they have none; only
+// their trash_files is false. Taken at its word, `trash` offered a Trash that
+// failed and hid Show its folder. 2.14.022; kr37, 26 Dec 2026.)
+function canTrashLibraries(){ return STORAGE_KIND === "desktop" && !!(desktopShell && desktopShell.trash && desktopShell.trash_files !== false); }
 function trashWord(key, vars){ return t(deviceOs() === "windows" ? key + "Win" : key, vars); } // Trash or Recycle Bin
 /* Where the app can't move a library's folder to the Trash (the iPad and
    Android apps; a shell before 2.5.2), the question before removing a
@@ -75974,9 +76221,7 @@ async function iosNativeSync(){
     if(n.atEnd){
       if(!iosNative.endSeen && currentItemId){
         iosNative.endSeen = true;
-        placeForget();
-        st.adopt = "end"; endPlayBridge("end of playlist"); stopPlayback(); st.adopt = null;
-        currentItemId = null; renderPlayer();
+        st.adopt = "end"; endPlayBridge("end of playlist"); playlistFinished(); st.adopt = null;
       }
       return;
     }
