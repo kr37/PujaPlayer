@@ -23,10 +23,12 @@
 //    through SessionPlayer, the same code as the page's buttons: Play goes
 //    on past a stop, previous first goes back to an item's start, ±10 s.
 //  - Audio focus: a call or another app's sound pauses (ExoPlayer's own
-//    handling), and it stays paused when that is over: ExoPlayer would play
-//    on after a short loss, so the player is paused at its start, and only
-//    a person starts it again (kr37, 27 Dec 2026; shell 2.14.7, as the page
-//    since 2.14.030). Headphones pulled out pause.
+//    handling), and after a short loss ExoPlayer plays on by itself: so on
+//    a Center's device, and on any the page hasn't spoken for. On a
+//    Personal device (`waits`, with `play` and by itself; shell 2.14.9,
+//    the page's Use of this device; kr37, 27 Dec 2026) the player is paused
+//    at the loss's start, and only a person starts it again. Headphones
+//    pulled out pause.
 //  - Speed (shell 2.14.6; `rate`, and with `play`): 0.25 to 4×, the pitch
 //    kept (ExoPlayer's own, Sonic), for tracks only: a silence and a stop
 //    are played at 1×, so a silence keeps its length.
@@ -126,6 +128,7 @@ class PlayArgs {
   var position: Double = 0.0
   var playing: Boolean = false
   var rate: Double? = null // the playlist's speed (none: 1)
+  var waits: Boolean? = null // after an interruption, wait for a press of play (none: carry on)
 }
 
 @InvokeArg
@@ -187,6 +190,7 @@ class NativeAudioPlugin(private val activity: Activity) : Plugin(activity) {
       P37.start(activity)
       P37.connect()
       P37.setSpeed(a.rate ?: 1.0)
+      P37.setWaits(a.waits ?: false)
       P37.play(a.items.toList(), a.index, a.position, a.playing)
       invoke.resolve()
     }
@@ -222,6 +226,13 @@ class NativeAudioPlugin(private val activity: Activity) : Plugin(activity) {
   fun seek(invoke: Invoke) {
     val to = try { invoke.parseArgs(ValueArgs::class.java).value ?: 0.0 } catch (e: Exception) { 0.0 }
     button(invoke) { P37.seek(to) }
+  }
+
+  // Whether an interruption's end waits for a press of play (the page's Use of this device, changed).
+  @Command
+  fun waits(invoke: Invoke) {
+    val v = try { invoke.parseArgs(ValueArgs::class.java).value ?: 0.0 } catch (e: Exception) { 0.0 }
+    P37.main.post { P37.setWaits(v != 0.0); invoke.resolve(P37.stateNow(Int.MAX_VALUE)) }
   }
 
   // The speed tracks play at, from now on (the playlist's, or the person changed it).
@@ -547,11 +558,13 @@ object P37 {
       }
       override fun onPlaybackSuppressionReasonChanged(reason: Int) {
         // A short loss of the sound (a call, an alarm, a voice message): ExoPlayer holds the player and
-        // would play on when it is over. Paused here instead, so only a person starts it again (shell 2.14.7).
+        // plays on when it is over. On a Personal device it is paused here instead, so only a person
+        // starts it again (shell 2.14.9, the page's Use of this device).
         if (reason == Player.PLAYBACK_SUPPRESSION_REASON_TRANSIENT_AUDIO_FOCUS_LOSS) {
-          if (exo.playWhenReady) { note("interrupted (a call, an alarm, another app's sound…): paused, for a press of play"); exo.playWhenReady = false }
-          else note("interrupted (a call, an alarm, another app's sound…)")
+          if (waitsForPress && exo.playWhenReady) { note("interrupted (a call, an alarm, another app's sound…): paused, for a press of play"); exo.playWhenReady = false }
+          else note("interrupted for a moment (a call, an alarm…)")
         }
+        else if (reason == Player.PLAYBACK_SUPPRESSION_REASON_NONE && exo.playWhenReady && has) note("interruption over: playing on")
       }
       override fun onPlayerError(error: PlaybackException) {
         val it = cur ?: return
@@ -581,6 +594,12 @@ object P37 {
   }
 
   // A track plays at the speed; a silence or a stop at 1×.
+  var waitsForPress = false // a Personal device (the page's Use of this device)
+  fun setWaits(on: Boolean) {
+    if (on != waitsForPress) note(if (on) "after an interruption: waits for a press of play" else "after an interruption: carries on by itself")
+    waitsForPress = on
+  }
+
   fun setSpeed(v: Double) {
     val s = (if (v.isFinite() && v > 0) v else 1.0).coerceIn(0.25, 4.0).toFloat()
     if (s == speed) return

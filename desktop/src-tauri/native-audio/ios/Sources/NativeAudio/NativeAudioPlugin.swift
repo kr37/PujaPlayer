@@ -37,12 +37,15 @@
 //    ends it), next and previous (keeping playing or paused; previous first
 //    goes back to the start of an item past its first half second), and the
 //    position slider.
-//  - An interruption (a call, an alarm, another app's sound) pauses, and
-//    it stays paused when the interruption ends, "should resume" or not:
-//    only a person starts it again (kr37, 27 Dec 2026; shell 2.14.7, as the
-//    page since 2.14.030: what took the sound can't be known, and a voice
-//    message is often followed by another). Headphones pulled out pause. A
-//    change of the sound's route restarts the engine where it was.
+//  - An interruption (a call, an alarm, another app's sound) pauses. What
+//    happens at its end is the page's Use of this device (`waits`, with
+//    `play` and by itself; shell 2.14.9, kr37, 27 Dec 2026). A Center's
+//    device, and any device the page hasn't spoken for: when it ends with
+//    "should resume", playing goes on. A Personal device: it stays paused,
+//    "should resume" or not, and only a person starts it again (what took
+//    the sound can't be known, and a voice message is often followed by
+//    another). Headphones pulled out pause. A change of the sound's route
+//    restarts the engine where it was.
 //  - A player of the page's own (a preview, on Edit Playlists or the
 //    Library) asks this one to let go first (`release`: paused where it
 //    was, the engine stopped, the audio session given up), or iOS took
@@ -95,6 +98,7 @@ struct PlayArgs: Decodable {
   let position: Double
   let playing: Bool
   let rate: Double?  // the playlist's speed (none: 1)
+  let waits: Bool?  // after an interruption, wait for a press of play (none: carry on)
 }
 
 struct UpdateArgs: Decodable {
@@ -149,6 +153,7 @@ class NativeAudioPlugin: Plugin {
   private var clock: Timer?
   private var failedId: String?
   private var interruptedPlaying = false
+  private var waitsForPress = false  // a Personal device (the page's Use of this device)
   private var log: [(Int, String)] = []
   private var logSeq = 0
   private var commandsOn = false
@@ -228,6 +233,7 @@ class NativeAudioPlugin: Plugin {
       let it = args.index >= 0 && args.index < args.items.count ? args.items[args.index] : nil
       self.note("given \(args.items.count) items: \(args.playing ? "play" : "queue") \(self.name(it))\(args.position > 0.5 ? " at \(Int(args.position)) s" : "")")
       self.setSpeed(args.rate ?? 1, restart: false)  // (go starts the engine again)
+      self.setWaits(args.waits ?? false)
       self.go(args.index, at: args.position, play: args.playing)
       invoke.resolve()
     }
@@ -282,6 +288,17 @@ class NativeAudioPlugin: Plugin {
   @objc public func rate(_ invoke: Invoke) throws {
     let v = (try? invoke.parseArgs(ValueArgs.self))?.value ?? 1
     DispatchQueue.main.async { self.setSpeed(v, restart: true); invoke.resolve(self.stateNow(since: Int.max)) }
+  }
+
+  // Whether an interruption's end waits for a press of play (the page's Use of this device, changed).
+  @objc public func waits(_ invoke: Invoke) throws {
+    let v = (try? invoke.parseArgs(ValueArgs.self))?.value ?? 0
+    DispatchQueue.main.async { self.setWaits(v != 0); invoke.resolve(self.stateNow(since: Int.max)) }
+  }
+
+  private func setWaits(_ on: Bool) {
+    if on != waitsForPress { note(on ? "after an interruption: waits for a press of play" : "after an interruption: carries on by itself") }
+    waitsForPress = on
   }
 
   @objc public func next(_ invoke: Invoke) throws {
@@ -696,11 +713,18 @@ class NativeAudioPlugin: Plugin {
         if let c = self.cur, c.kind == "track" { self.gen += 1; self.node.stop(); self.scheduled = false }
         self.note("interrupted (a call, an alarm…)")
       } else {
-        // Only a person starts it again (shell 2.14.7): the system's "should resume" is logged, not acted on.
+        // A Center's device plays on when the system says "should resume"; a Personal one waits for a
+        // person (shell 2.14.9, the page's Use of this device), the system's word logged, not acted on.
         let opts = (n.userInfo?[AVAudioSessionInterruptionOptionKey] as? UInt).map { AVAudioSession.InterruptionOptions(rawValue: $0) }
         let asked = opts?.contains(.shouldResume) == true
-        self.note("interruption over\(self.interruptedPlaying ? ": stays paused, for a press of play\(asked ? " (the system would have played on)" : "")" : "")")
-        if self.has { self.ensureEngine() }
+        if self.interruptedPlaying, asked, !self.waitsForPress {
+          self.note("interruption over: playing on")
+          _ = self.sessionOn()
+          self.resume()
+        } else {
+          self.note("interruption over\(self.interruptedPlaying ? ": stays paused\(self.waitsForPress ? ", for a press of play\(asked ? " (the system would have played on)" : "")" : "")" : "")")
+          if self.has { self.ensureEngine() }
+        }
         self.interruptedPlaying = false
       }
     }

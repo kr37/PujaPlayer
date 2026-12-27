@@ -54,17 +54,20 @@ fn with_files(app: &tauri::AppHandle, items: Vec<Item>) -> Vec<serde_json::Value
 
 // Plays the playlist from item `index`, `position` seconds in (or queues it
 // there), its tracks at `rate` times their speed (shell 2.14.6; none: 1).
+// `waits` (shell 2.14.9; none: false): after an interruption the player
+// waits for a press of play (a Personal device) or carries on by itself (a
+// Center's), as the page's Use of this device says.
 #[tauri::command]
-pub async fn p37_native_play(app: tauri::AppHandle, items: Vec<Item>, index: usize, position: f64, playing: bool, rate: Option<f64>) -> Result<(), String> {
+pub async fn p37_native_play(app: tauri::AppHandle, items: Vec<Item>, index: usize, position: f64, playing: bool, rate: Option<f64>, waits: Option<bool>) -> Result<(), String> {
     #[cfg(mobile)]
     {
         crate::blocking(move || {
             let list = with_files(&app, items);
-            run(&app, "play", serde_json::json!({ "items": list, "index": index, "position": position, "playing": playing, "rate": rate })).map(|_| ())
+            run(&app, "play", serde_json::json!({ "items": list, "index": index, "position": position, "playing": playing, "rate": rate, "waits": waits.unwrap_or(false) })).map(|_| ())
         }).await
     }
     #[cfg(desktop)]
-    { let _ = (app, items, index, position, playing, rate); Err("only in the iOS and Android apps".into()) }
+    { let _ = (app, items, index, position, playing, rate, waits); Err("only in the iOS and Android apps".into()) }
 }
 
 // The same playlist changed (an edit, its loudness, the slider): what plays
@@ -83,14 +86,15 @@ pub async fn p37_native_update(app: tauri::AppHandle, items: Vec<Item>, index: i
 }
 
 // The player's buttons, its speed ("rate": `value` times, 0.25 to 4, tracks
-// only), and where it is ("state", with its log lines after `value`).
+// only), whether it waits for a press after an interruption ("waits":
+// `value` 1 or 0), and where it is ("state", with its log lines after `value`).
 #[tauri::command]
 pub async fn p37_native_cmd(app: tauri::AppHandle, cmd: String, value: Option<f64>) -> Result<serde_json::Value, String> {
     #[cfg(mobile)]
     {
         let name: &'static str = match cmd.as_str() {
             "state" => "state", "pause" => "pause", "resume" => "resume", "seek" => "seek",
-            "next" => "next", "previous" => "previous", "rate" => "rate", "halt" => "halt", "release" => "release", "relayout" => "relayout",
+            "next" => "next", "previous" => "previous", "rate" => "rate", "waits" => "waits", "halt" => "halt", "release" => "release", "relayout" => "relayout",
             _ => return Err(format!("no such command: {}", cmd)),
         };
         crate::blocking(move || run(&app, name, serde_json::json!({ "value": value.unwrap_or(0.0) }))).await
