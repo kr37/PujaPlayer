@@ -290,6 +290,7 @@ lostfolder      libraries
 newphone        libraries
 artshrink       import-and-files
 iosnative       playback
+nativespeed     playback
 placeconv       libraries
 notes           testing            apart
 mp3gain         playback           apart

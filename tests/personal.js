@@ -119,6 +119,6 @@ const tone = (f, d)=>{ const o = path.join(tmp, f + '.mp3'); execFileSync('ffmpe
   ok(q.id === 'sit1' && !q.on && Math.abs(q.at - was - 1.5) < 2, 'after closing and opening PujaPlayer too: ' + JSON.stringify(q));
   await p.evaluate(()=> window.__personal.play('sit1')); await sleep(400); q = await sil();
   ok(q.on && q.at < 2, 'the silence started by itself starts at its beginning: ' + JSON.stringify(q));
-  // Not in the iPad app, whose own player has no speed.
+  // (The iPhone, iPad and Android apps, whose own player plays: nativespeed.js.)
   console.log(fails ? fails + ' FAILED' : 'ALL OK'); await b.close(); process.exit(fails ? 1 : 0);
 })();

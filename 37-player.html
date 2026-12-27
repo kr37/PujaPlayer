@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.14.025">
+<meta name="app-version" content="2.14.026">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">PujaPlayer</title>
@@ -36451,11 +36451,17 @@ playingCtxBar.className = "ctx-bar ctx-playing"; playingCtxBar.setAttribute("rol
    I'd be more interested in voice"). Off until All settings turns it on (this
    device). The speed belongs to the playlist, on this device: a teaching heard
    at 1.5× doesn't leave the next puja at 1.5×. Only Playing's player; the
-   voice keeps its pitch (the browser's own); a silence keeps its length. Not
-   in the iPad and iPhone app, whose own player has no speed yet. */
+   voice keeps its pitch (the browser's own); a silence keeps its length. In
+   the iPhone, iPad and Android apps the speed is their own player's
+   (2.14.026, shell 2.14.6: the plugin marks the page, window.__p37NativeSpeed,
+   before its scripts; an older app has no speed and shows no control). The
+   page's stand-in for that player (iosNativeElement) takes `playbackRate` as
+   any player does and passes it on: with Play (p37_native_play's `rate`), at
+   once when the playing track's speed changes, and again from iosNativeSync
+   if the player says another speed than the playlist's. */
 const SPEEDS_KEY = "37player.speeds"; // {"<library>|<playlist>": speed}, on this device; 1 isn't kept
 const SPEED_CHOICES = [0.5, 0.75, 0.9, 1, 1.1, 1.25, 1.5, 1.75, 2];
-function speedPossible(){ return !window.__p37NativeAudio; }
+function speedPossible(){ return !window.__p37NativeAudio || !!window.__p37NativeSpeed; }
 function speedOn(){ return speedPossible() && !!(root.settings && root.settings.speedControl); }
 function playlistKey(pl){ const p = otherIdParts(pl.id); return libOfId(pl.id) + "|" + (p ? p.id : pl.id); }
 function keptByPlaylist(key){ try{ const v = JSON.parse(localStorage.getItem(key) || "null"); return v && typeof v === "object" ? v : {}; }catch(err){ return {}; } }
@@ -76062,15 +76068,19 @@ async function iosNativePlayFrom(id, position, playing){
     if(!q) throw new Error("no playlist playing");
     const index = q.items.findIndex(x=> x.id === String(id));
     if(index < 0) throw new Error("not in the playing playlist");
-    await iosNativeAnswer(desktopInvoke("p37_native_play", {items: q.items, index, position: position || 0, playing: !!playing}), "Play", 3 * IOS_NATIVE_ANSWER_MS);
+    const args = {items: q.items, index, position: position || 0, playing: !!playing};
+    if(window.__p37NativeSpeed) args.rate = iosNativeSpeed();
+    await iosNativeAnswer(desktopInvoke("p37_native_play", args), "Play", 3 * IOS_NATIVE_ANSWER_MS);
     iosNative.sentKey = q.key; iosNative.endSeen = false;
-    iosNative.state = Object.assign({}, iosNative.state || {}, {has: true, id: String(id), atEnd: false, playing: !!playing, position: position || 0});
+    iosNative.state = Object.assign({}, iosNative.state || {}, {has: true, id: String(id), atEnd: false, playing: !!playing, position: position || 0}, args.rate ? {rate: args.rate} : {});
   } finally {
     if(--iosNative.pending === 0) iosNative.pendingId = null;
     setTimeout(iosNativeSync, 150);
   }
 }
 function iosNativeSays(err){ playLog("app's player: " + ((err && err.message) || err), libOfId(currentItemId)); }
+// The playing playlist's speed, as the app's player should have it (1 where speed is off).
+function iosNativeSpeed(){ const c = findPlayingContext(); return speedOf(c && c.playlist); }
 // The page's main player, standing in for the app's player (above).
 function iosNativeElement(el){
   // Any other player of the page's (the previews, the Splitter's) asks the app's player to let go of the
@@ -76089,7 +76099,7 @@ function iosNativeElement(el){
   el._p37native = st;
   const fire = type=> el.dispatchEvent(new Event(type));
   const def = (k, get, set)=> Object.defineProperty(el, k, {configurable: true, get, set: set || (()=>{})});
-  const now = ()=> st.playing ? Math.min(st.dur > 0 ? st.dur : Infinity, st.pos + (performance.now() - st.at) / 1000) : st.pos;
+  const now = ()=> st.playing ? Math.min(st.dur > 0 ? st.dur : Infinity, st.pos + (performance.now() - st.at) / 1000 * rate) : st.pos;
   const native = ()=> iosNative.state;
   const holdsIt = ()=>{ const n = native(); return !!(n && n.has && !n.atEnd && st.item && n.id === st.item); };
   let vol = 1, muted = false, rate = 1, co = null;
@@ -76120,7 +76130,13 @@ function iosNativeElement(el){
   def("seeking", ()=> false);
   def("volume", ()=> vol, v=>{ vol = +v; });
   def("muted", ()=> muted, v=>{ muted = !!v; });
-  def("playbackRate", ()=> rate, v=>{ rate = +v || 1; });
+  // The speed: the stand-in's clock runs at it, and the app's player is told at once when it holds this track
+  // (a track not given to it yet takes its speed with Play; a silence has none).
+  def("playbackRate", ()=> rate, v=>{
+    const r = +v || 1; if(r === rate) return;
+    st.pos = now(); st.at = performance.now(); rate = r;
+    if(window.__p37NativeSpeed && holdsIt() && !st.fresh) iosNativeCmd("rate", r).catch(()=>{});
+  });
   def("crossOrigin", ()=> co, v=>{ co = v; });
   const ranges = ()=> ({length: st.rs >= 1 ? 1 : 0, start: ()=> 0, end: ()=> st.dur > 0 ? st.dur : 0});
   def("buffered", ranges); def("seekable", ranges);
@@ -76264,6 +76280,12 @@ async function iosNativeSync(){
         if(silenceState.active) tickSilence(); else { if(silenceState.raf){ cancelAnimationFrame(silenceState.raf); silenceState.raf = null; } updateSilenceUI(); setTimeout(sayPlaying, 0); }
         updatePlayIcon();
       }
+    }
+    // The player at another speed than the playing playlist's (a call that was lost, the setting changed in a silence): told again.
+    if(window.__p37NativeSpeed && typeof n.rate === "number" && Math.abs(n.rate - iosNativeSpeed()) > 0.001){
+      const v = iosNativeSpeed();
+      if(audioEl.playbackRate !== v) audioEl.playbackRate = v;
+      await iosNativeAnswer(iosNativeCmd("rate", v), "a speed").catch(()=>{});
     }
     // The playlist changed here (an edit, its loudness, the slider): the player's copy too.
     const ctx = findPlayingContext();

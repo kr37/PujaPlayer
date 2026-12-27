@@ -175,8 +175,13 @@ Dec 2026: for one person's listening, voice above all). [2.14 · 2.14.020]
   playlist's own, 0.5 to 2×, on Playing's player only; the voice keeps its
   pitch. `defaultPlaybackRate` holds it, since loading a track goes back to
   that; whatever sets `playbackRate` (`holdClockForSound`, 0 and back) puts
-  it back to that and not to 1. A silence keeps its length. Not in the iPad
-  and iPhone app: its own player (`speedPossible`) has no speed yet.
+  it back to that and not to 1. A silence keeps its length. In the iPhone,
+  iPad and Android apps the speed is their own player's (2.14.026, shell
+  2.14.6, which marks the page: `speedPossible`); an older app shows no
+  control. The stand-in passes `playbackRate` on: with Play, at once when
+  the playing track's changes, and again from `iosNativeSync` if the
+  player says another speed than the playlist's (`iosNativeSpeed`). The
+  list of speeds is the page's; the players take any from 0.25 to 4×.
 - **Places** (`placeKeep`, `placeOf`, `goToPlace`): an item and how far
   into it, a silence too (its own clock; it's taken up part-way by
   `activateItem`'s `at`, one step, so the iPad app's player is told once),
