@@ -189,6 +189,17 @@ const st = p=> p.evaluate(()=> window.__st());
   await sleep(400); n = await nat(p);
   ok(n.playing && n.calls.slice(-1)[0] === 'resume', 'and Play resumes it');
 
+  // Another playlist queued while the player is paused in this one: it stays queued, with its place kept (2.14.021).
+  await p.evaluate(()=>{ window.__nat.trackLen = 9; const r = window.__dbg.getRoot(), tk = r.library[0].id; r.settings.keepPlaces = true; ['T', 'U'].forEach((id, k)=> r.tree.push({id, kind: 'playlist', name: id, order: 5 + k, items: [0, 1].map(i=> ({id: id + i, kind: 'track', refId: tk, order: i}))})); return window.__dbg.saveState(); });
+  await p.evaluate(()=> window.__personal.play('T1')); await sleep(900);
+  await p.evaluate(()=>{ document.getElementById('audioEl').currentTime = 5; }); await sleep(300);
+  await p.evaluate(()=> window.__personal.play('U0')); await sleep(900);
+  await p.evaluate(()=> window.__personal.toggle()); await sleep(700);
+  await p.evaluate(()=> window.__personal.queueList('T')); await sleep(1600); s = await st(p);
+  ok(s.cur === 'T1' && s.paused && Math.abs(s.t - 5) < 1, 'a playlist queued while the player is paused in another stays queued, at its place: ' + s.cur + ' ' + s.t);
+  await p.evaluate(()=> window.__personal.toggle()); await sleep(900); n = await nat(p); s = await st(p);
+  ok(n.id === 'T1' && n.playing && n.pos > 4.9 && !s.paused && s.t > 5, 'and Play starts it there, the time moving: ' + s.t.toFixed(1));
+
   const web = await p.evaluate(()=> ({n: window.__webPlays, ids: window.__webPlayIds || [], ka: window.__st().ka}));
   ok(web.ids.every(id=> id === 'edPreviewAudio'), 'no sound of WebKit\'s own on Playing, only the preview asked for (' + JSON.stringify(web) + ')');
   const log = await p.evaluate(()=> window.__log());

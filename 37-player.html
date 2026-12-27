@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.14.020">
+<meta name="app-version" content="2.14.021">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">PujaPlayer</title>
@@ -75971,6 +75971,9 @@ async function iosNativeSync(){
       return;
     }
     iosNative.endSeen = false;
+    // Something else queued here and not played yet: the player, paused where it
+    // was, knows nothing of it until Play, and isn't followed back (2.14.021).
+    if(n.id !== String(currentItemId) && !n.playing && st.fresh && !st.playing && st.item === String(currentItemId)) return;
     if(n.id !== String(currentItemId)){ await iosNativeFollow(n); return; }
     if(n.kind === "track") audioEl._p37nativeFrom(n);
     else if(n.kind === "silence"){
