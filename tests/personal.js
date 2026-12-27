@@ -42,7 +42,7 @@ const tone = (f, d)=>{ const o = path.join(tmp, f + '.mp3'); execFileSync('ffmpe
 
   // The seekbar and the time move as it plays, and go on to the next track by themselves (kr37, 26 Dec 2026: they stood still).
   const bar = ()=> p.evaluate(()=>{ const c = document.getElementById('waveform'), x = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for(let i = 0; i < x.length; i += 4) if(x[i] === 217 && x[i + 1] === 164) n++; return {time: document.getElementById('timeCur').textContent, length: document.getElementById('timeDur').textContent, played: n, n: window.__personal.now()}; });
-  await p.evaluate(()=> window.__personal.play('teaching0')); await until2('teaching0', true); await sleep(2500);
+  await p.evaluate(()=> window.__personal.play('teaching0')); await until2('teaching0', true); await until(p, ()=> window.__personal.now().at > 1.5, null, 60); // (WebKit on a slow runner starts late)
   const b1 = await bar(); await sleep(2500); const b2 = await bar();
   ok(b1.time !== '0:00' && b2.time !== b1.time && b2.played > b1.played && b1.played > 0, 'the time and the seekbar move as it plays: ' + JSON.stringify([b1, b2]));
   await seek(29); await until2('teaching1', true); await sleep(2000);
@@ -87,7 +87,12 @@ const tone = (f, d)=>{ const o = path.join(tmp, f + '.mp3'); execFileSync('ffmpe
   await until(p, ()=>{ const x = window.__personal.now(); return x.id !== 'prayers1'; }, null, 80); await sleep(300);
   pl = await p.evaluate(()=> window.__personal.places());
   ok(!k('prayers'), 'played to its end, the playlist starts at the beginning next time: ' + JSON.stringify(pl));
-  await queue('prayers'); ok((await now()).id === 'prayers0' && (await now()).at < 1, '(and does)');
+  n = await now();
+  ok(n.id === 'prayers0' && n.at < 1 && n.paused, 'and its first track is queued, not playing (2.14.022): ' + JSON.stringify(n));
+  await sleep(1500); ok((await now()).paused, 'and stays so');
+  await p.reload({waitUntil: 'networkidle0'}); await sleep(1200); n = await now();
+  ok(n.id === 'prayers0' && n.at < 1 && n.paused, 'after closing and opening PujaPlayer too: ' + JSON.stringify(n));
+  await queue('prayers'); ok((await now()).id === 'prayers0' && (await now()).at < 1, '(and queued by hand, at its start)');
   // Not in the iPad app, whose own player has no speed.
   console.log(fails ? fails + ' FAILED' : 'ALL OK'); await b.close(); process.exit(fails ? 1 : 0);
 })();
