@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.14.026">
+<meta name="app-version" content="2.14.027">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">PujaPlayer</title>
@@ -52392,6 +52392,15 @@ if("mediaSession" in navigator){
     // back, again and again, and cut into the recording.
     playLog("lock screen / phone: pause" + (mainPlaying() ? "" : " (already paused: ignored)"));
     pausedPauseAt = mainPlaying() ? 0 : Date.now();
+    // Under the pause hold that pause is the phone's: the hold ends here,
+    // the loop with it, before the loop can take the sound back
+    // (2.13.034.1; report 2026-12-27-091221-44107f, an iPhone paused for
+    // a WhatsApp voice message). The loop's own pause, which ended the hold
+    // until now, came too late or not at all in four of ten such moments in
+    // the reports: the phone hands the sound back within a second, WebKit
+    // starts the loop again by itself, and the other app is cut off. Under
+    // the hold the lock screen shows play, so nobody presses pause there.
+    if(pauseHold && !mainPlaying()) setPauseHold(false, "the phone took the sound");
     if(awakeOnly()){
       // Syncing with the screen off: the lock screen's pause holds it off
       // (until 37 Player is back on screen or plays); a paused track stays
