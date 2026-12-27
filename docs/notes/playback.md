@@ -365,27 +365,26 @@ silence, or a track not routed, plays on. [2.6-2.7 · 2.7.012, 2.7.020]
   needs the app opened. Temple first is untouched: a dedicated iPad
   isn't recording, and under the hold its lock screen shows play, so no
   pause is pressed there.
-- **The sound given straight back isn't taken** (2.14.029; the same
-  report: a track playing as the voice message was started). The phone
-  paused the track and, within the second, WebKit started it again and
-  sent the lock screen's "play", five times in seven seconds, cutting
-  the message off each time. For five seconds after a pause the phone
-  made off screen (`phoneBackSoon`), a start PujaPlayer didn't ask for
-  is paused again and the phone's "play" is ignored; the track stays
-  paused, its place kept, with no pause hold, until someone plays it.
-  Later than that it carries on by itself as before (a call that has
-  ended). kr37, 27 Dec: "Devices that receive interruptions like this
-  are personal devices, not devices that are used for pujas in centers.
-  If there is an interruption, we don't need to restart. So, yes,
-  restart if it's clear we're not interfering, otherwise don't." What
-  it costs: headphones taken out and put back within five seconds
-  don't start it again by themselves.
+- **Once the phone has paused Playing, only a person starts it again**
+  (2.14.030; the same report: a track playing as the voice message was
+  started). The phone paused the track and, within the second, WebKit
+  started it again and sent the lock screen's "play", five times in
+  seven seconds, cutting the message off each time. A page is told
+  "paused" and later started again, never which app took the sound or
+  whether it has finished. So after a pause PujaPlayer didn't make
+  (`phoneTookAt`: a "pause" with none of the page's own just before
+  it; the page often pauses and plays again in one breath),
+  a start it didn't ask for is paused again, at once or minutes later,
+  with no pause hold, and the "play" WebKit sends with that start is
+  ignored; a pressed play, on the lock screen or in the app, plays.
+  Not covered: the iPhone and iPad app's own player (the shell's), and
+  Playing paused by PujaPlayer itself for a silenced engine
+  (`levelInterruptionPause`, which carries on when the engine runs).
 - **The player plays only when 37 Player asks** (`mainWantsPlaying`):
   iPadOS sometimes starts the player by itself at an unlock. A `play`
   event the page didn't ask for, after a pause it did ask for, is paused
-  again at once and logged. A start after a pause the page didn't make (a
-  call, headphones) is the system resuming, and is left alone, unless
-  it comes within five seconds of that pause (the point above).
+  again at once and logged. So is a start after a pause the page didn't
+  make (a call, another app; the point above; left alone until 2.14.030).
   [2.6-2.7 · 2.7.019]
 - **A phone that pauses a track within 5 s of its start,** off screen and
   with no press, gets it restarted once. Later pauses are respected.
@@ -464,9 +463,21 @@ one), so a shared library is sent only its own.
   engine reads "interrupted" whenever a page is hidden and nothing sounds
   through it, so a locked iPad in a silence could have paused a puja.
   [2.6-2.7 · 2.7.020]
-- **An interruption carries on by itself afterwards** (kr37, 23 Nov
-  2026): his case is his phone in the car, hands-free. It can't cut into
-  a call: the system holds the sound for all of it. [2.6-2.7 · 2.7.012]
+- **After the phone has paused Playing, only a person starts it again**
+  (kr37, 27 Dec 2026): "Devices that receive interruptions like this are
+  personal devices, not devices that are used for pujas in centers. If
+  there is an interruption, we don't need to restart", then "It's
+  seeming to me that we just can't know what's going on and so it's
+  difficult to make the right decision. When recording on Whatsapp, it's
+  common to make back-to-back recordings within a few seconds", and to
+  never restarting by itself: "Yes, let's do that." It replaces "an
+  interruption carries on by itself afterwards" (kr37, 23 Nov, his phone
+  in the car, hands-free: after a call, play is pressed now). Tried the
+  same day and dropped: refusing only a start within five seconds
+  (2.14.029), which left the teaching playing between two recordings.
+  What it costs a Center's iPad: a pause from outside (Siri woken by
+  mistake, an alarm) holds the puja until someone presses play.
+  [2.6-2.7 · 2.7.012; 2.14 · 2.14.029, 2.14.030]
 - **Evening out is followed every time** (kr37, 20 Nov 2026): "If
   loudness is on, then we need to play according to loudness, and if it's
   off we don't. Not willy nilly." So a track that wants turning up waits

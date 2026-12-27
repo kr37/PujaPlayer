@@ -39,10 +39,12 @@ const waitFor = async(p, fn, ms)=>{ for(let t=0; t<ms; t+=250){ if(await p.evalu
   // 37 Player's own play still plays.
   await p.evaluate(()=> window.__pause()); await sleep(800);
   ok(await p.evaluate(()=> !document.getElementById('audioEl').paused), 'Playing\'s own play plays');
-  // The system pauses it (a call), then starts it again: left alone.
+  // The system pauses it (a call, another app), then starts it again: paused again (left alone until 2.14.030).
   await p.evaluate(()=> HTMLMediaElement.prototype.pause.call(document.getElementById('audioEl'))); await sleep(300);
   await p.evaluate(()=> HTMLMediaElement.prototype.play.call(document.getElementById('audioEl')).catch(()=>{})); await sleep(800);
-  ok(await p.evaluate(()=> !document.getElementById('audioEl').paused), 'after a pause the system made, its start again stays');
+  ok(await p.evaluate(()=> document.getElementById('audioEl').paused) && /started again by the phone 0\.\d s after it paused it: paused again/.test(await p.evaluate(()=> window.__log().join('\n'))), 'after a pause the system made, its start again is paused again: only a person starts it (2.14.030)');
+  await sleep(1600); await p.evaluate(()=> window.__pause()); await sleep(800);
+  ok(await p.evaluate(()=> !document.getElementById('audioEl').paused), 'and a person\'s play plays');
   // Skipping into a silence, paused: the lock screen names the silence; the player holding the track can't be started by the system.
   await p.evaluate(()=> window.__pause()); await sleep(300);
   await p.evaluate(()=> window.__userSkip(1)); await sleep(500);

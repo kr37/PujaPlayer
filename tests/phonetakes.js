@@ -11,10 +11,10 @@
 //   too late, and the loop cut off a WhatsApp voice message);
 // - the phone pausing the loop ends the pause hold, and the loop stays off;
 // - the phone pausing a playing track sets no pause hold (nothing restarts).
-// - the phone giving the sound straight back (2.14.029; the same report of
-//   27 Dec, a track playing as the voice message was started): a start
-//   within PHONE_BACK_SOON_MS of the phone's pause is paused again and the
-//   phone's "play" ignored; later than that it carries on as before.
+// - after the phone has paused the track, only a person starts it again
+//   (2.14.030; the same report of 27 Dec, a track playing as the voice
+//   message was started): a start by the phone, at once or later, is paused
+//   again and the "play" that comes with it ignored; a pressed play plays.
 // The "phone" is the media element's own pause, past the page's wrapper.
 //   node phonetakes.js
 const puppeteer = require('puppeteer-core'); const sleep=ms=>new Promise(r=>setTimeout(r,ms));
@@ -80,23 +80,22 @@ let fails=0; const ok=(c,m)=>{ console.log((c?'ok   ':'FAIL ')+m); if(!c) fails+
   ok(!s.paused && s.ka, 'lock-screen play resumes, the loop on again for playing off screen');
 
   // 6. The phone pauses the playing track (over 5 s after its start): no pause hold, the loop goes off.
-  await p.evaluate(()=>{ window.__phoneBackSoonMs = 2500; });
   await sleep(5200);
   n = await logLen();
   await p.evaluate(()=> window.__phoneTakes('track')); await sleep(300);
-  // 6a. It gives the sound straight back (2.14.029; report 2026-12-27-091221-44107f: WebKit starts the track again
-  // and the lock screen's "play" comes, within the second, while the other app is still using the sound):
-  // the track is paused again, the "play" is ignored, and no pause hold comes of that pause either.
+  // 6a. The phone starts it again (2.14.030; report 2026-12-27-091221-44107f: WebKit starts the track again and the
+  // lock screen's "play" comes, within the second, while the other app is still using the sound): only a person
+  // starts it after the phone has paused it. Paused again, that "play" ignored, and no pause hold comes of that pause.
   const sysPlay = ()=> p.evaluate(()=> HTMLMediaElement.prototype.play.call(document.getElementById('audioEl')).catch(()=>{}));
   await sysPlay(); await sleep(500);
   s = await p.evaluate(()=> window.__st());
   t = await tail(n);
   ok(s.paused && !s.pauseHold && !s.ka, 'started again by the phone at once: paused again, no pause hold, the loop off (' + JSON.stringify({paused: s.paused, hold: s.pauseHold, ka: s.ka}) + ')');
-  ok(/started again by the phone 0\.\d s after it took the sound: paused again/.test(t), 'and the log says so (' + t + ')');
+  ok(/started again by the phone 0\.\d s after it paused it: paused again/.test(t), 'and the log says so (' + t + ')');
   await p.evaluate(()=> window.__ah.play()); await sleep(500);
   s = await p.evaluate(()=> window.__st());
   t = await tail(n);
-  ok(s.paused && !s.ka && /lock screen \/ phone: play, ignored: \d\.\d s after the phone took the sound/.test(t), 'the phone\'s "play" right then is ignored (' + JSON.stringify({paused: s.paused, ka: s.ka}) + ')');
+  ok(s.paused && !s.ka && /lock screen \/ phone: play, ignored: the phone's own, as it started the player again/.test(t), 'the phone\'s "play" right then is ignored (' + JSON.stringify({paused: s.paused, ka: s.ka}) + ')');
   await sleep(700);
   s = await p.evaluate(()=> window.__st());
   t = await tail(n);
@@ -111,19 +110,23 @@ let fails=0; const ok=(c,m)=>{ console.log((c?'ok   ':'FAIL ')+m); if(!c) fails+
   s = await p.evaluate(()=> window.__st());
   ok(s.paused && s.pauseHold && s.ka, 'after play, a lock-screen pause: the pause hold again');
 
-  // 8. The phone pauses the track and gives the sound back later than that (a call that ended): it carries on, as before.
+  // 8. The phone pauses the track and starts it again later (a recording or a call that ended): paused again all the same.
   await p.evaluate(()=> window.__ah.play()); await sleep(1200);
+  ok(!(await p.evaluate(()=> window.__st())).paused, 'a person\'s play from the lock screen plays');
   n = await logLen();
   await p.evaluate(()=> window.__phoneTakes('track')); await sleep(3000);
   ok((await p.evaluate(()=> window.__st())).paused, 'paused by the phone, and left so meanwhile');
   await sysPlay(); await sleep(800);
   s = await p.evaluate(()=> window.__st());
   t = await tail(n);
-  ok(!s.paused && s.ka && !/started again by the phone/.test(t), 'started again by the phone after the window: it carries on (' + JSON.stringify({paused: s.paused, ka: s.ka}) + ')');
-  // 9. And the phone's "play" then, with the track paused by the phone again and the window past: it plays.
-  await p.evaluate(()=> window.__phoneTakes('track')); await sleep(3000);
+  ok(s.paused && !s.pauseHold && !s.ka && /started again by the phone 3\.\d s after it paused it: paused again/.test(t), 'started again by the phone three seconds later: paused again, no hold, no loop (' + JSON.stringify({paused: s.paused, hold: s.pauseHold, ka: s.ka}) + ')');
+  // 9. Again, with nothing asked between (the next recording ends): still paused.
+  await sysPlay(); await sleep(800);
+  ok((await p.evaluate(()=> window.__st())).paused, 'and a second start by the phone is paused too');
+  // 10. A person's play, once that start's own "play" is past: it plays, and the phone's pause and start count afresh.
+  await sleep(1000);
   await p.evaluate(()=> window.__ah.play()); await sleep(1000);
-  ok(!(await p.evaluate(()=> window.__st())).paused, 'the lock screen\'s play after the window plays');
+  ok(!(await p.evaluate(()=> window.__st())).paused, 'the lock screen\'s play, pressed, plays');
 
   console.log(fails? fails+' FAILED':'ALL OK'); await b.close();
 })();

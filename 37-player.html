@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.14.029">
+<meta name="app-version" content="2.14.030">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">PujaPlayer</title>
@@ -52299,23 +52299,34 @@ async function goToPlace(place, play){
    headphones) is left alone, as before: that's the system resuming what it
    stopped. */
 let mainWantsPlaying = false;
-/* The phone gave the sound back too soon to be trusted (2.14.029; report
+/* Once the phone has paused Playing, only a person starts it again
+   (2.14.030; kr37, 27 Dec: "It's seeming to me that we just can't know
+   what's going on and so it's difficult to make the right decision", and to
+   "never restarts by itself after the phone has paused it": "Yes, let's do
+   that."). A page is told "paused" and, later, started again; never which
+   app took the sound or whether it has finished. Report
    2026-12-27-091221-44107f, an iPhone playing as a WhatsApp voice message
    was started: five times in seven seconds the phone paused the track and,
    within the second, WebKit started it again and sent the lock screen's
-   "play", cutting the message off each time). A call that has ended gives
-   the sound back after its length; an app that takes it and "returns" it
-   at once is still using it. So for PHONE_BACK_SOON_MS after a pause the
-   phone made off screen, a start PujaPlayer didn't ask for is paused again
-   and the phone's "play" is ignored, and the track stays paused, its place
-   kept, until someone plays it. Later than that it carries on by itself as
-   before (kr37, 27 Dec: "restart if it's clear we're not interfering,
-   otherwise don't"; these are personal devices, not a Center's).
-   phoneTookAt: when the phone last paused the playing track off screen;
-   0 once PujaPlayer itself has asked to play since. */
-let phoneTookAt = 0, phoneRepausedAt = 0; // (phoneRepausedAt: that pause is PujaPlayer's own, whatever "playing" says after it)
-const PHONE_BACK_SOON_MS = ()=> window.__phoneBackSoonMs || 5000;
-const phoneBackSoon = ()=> !!phoneTookAt && Date.now() - phoneTookAt < PHONE_BACK_SOON_MS();
+   "play", cutting the message off each time. 2.14.029 refused such a start
+   for five seconds; but a recording of twenty seconds gives the sound back
+   later than that, with the next recording a moment away.
+   phoneTookAt: when the player was last paused by something other than
+   PujaPlayer (a "pause" with no pause of the page's own just before it:
+   pagePausedAt; not by what the page wants at that moment, since it often
+   pauses and plays again in one breath, to start the sound engine or swap
+   in a copy, and the "pause" arrives after the play); 0 once PujaPlayer
+   itself has asked to play since. While it is set, a start PujaPlayer
+   didn't ask for is paused again, and that pause sets no pause hold (the
+   silent loop would take the sound as well). The lock screen's "play" that
+   WebKit sends with such a start (phoneGaveBackAt) is ignored; a person's
+   play, there or in the app, plays. It replaces "an interruption carries
+   on by itself afterwards" (kr37, 23 Nov, his phone in the car: after a
+   call, play is pressed). Not covered: the iPhone and iPad app's own
+   player, which the shell pauses and starts; and Playing paused by
+   PujaPlayer itself for a silenced sound engine (levelInterruptionPause),
+   which carries on when the engine runs again. */
+let phoneTookAt = 0, phoneGaveBackAt = 0, pagePausedAt = 0, phoneRepausedAt = 0; // (phoneRepausedAt: that pause is PujaPlayer's own, whatever "playing" says after it)
 (function(){
   const play = audioEl.play, pause = audioEl.pause;
   audioEl.play = function(){
@@ -52324,20 +52335,24 @@ const phoneBackSoon = ()=> !!phoneTookAt && Date.now() - phoneTookAt < PHONE_BAC
     try{ if(navigator.userActivation && navigator.userActivation.isActive) primeSilentLoop(); }catch(err){}
     return play.apply(this, arguments);
   };
-  audioEl.pause = function(){ mainWantsPlaying = false; return pause.apply(this, arguments); };
+  audioEl.pause = function(){ mainWantsPlaying = false; pagePausedAt = Date.now(); return pause.apply(this, arguments); };
   audioEl.addEventListener("ended", ()=>{ mainWantsPlaying = false; });
-  const backSoon = ()=>{
-    if(!mainWantsPlaying || audioEl.paused || !phoneBackSoon()) return false;
-    playLog("started again by the phone " + ((Date.now() - phoneTookAt) / 1000).toFixed(1) + " s after it took the sound: paused again, so as not to cut into another app (play carries on)");
-    phoneRepausedAt = Date.now();
+  const phoneStarts = ()=>{
+    if(!mainWantsPlaying || audioEl.paused || !phoneTookAt) return false;
+    const secs = (Date.now() - phoneTookAt) / 1000;
+    playLog("started again by the phone " + (secs < 10 ? secs.toFixed(1) : Math.round(secs)) + " s after it paused it: paused again, its place kept (only a person's play carries on)", libOfId(currentItemId));
+    phoneGaveBackAt = phoneRepausedAt = Date.now();
     pauseMain();
     return true;
   };
-  audioEl.addEventListener("playing", backSoon);
+  audioEl.addEventListener("playing", phoneStarts);
+  // (not the apps' own player: its lock screen's pause and play reach the page the same way as the phone's own, iosNativeElement)
+  audioEl.addEventListener("pause", ()=>{ if(!audioEl.ended && Date.now() - pagePausedAt > 250 && !iosNativeOn()) phoneTookAt = Date.now(); });
   audioEl.addEventListener("play", ()=>{
-    if(backSoon() || mainWantsPlaying) return;
+    if(phoneStarts() || mainWantsPlaying) return;
     let what = "?"; try{ what = playerStateNote(); }catch(err){}
     playLog("the player started without PujaPlayer asking (" + (document.hidden ? "off screen" : "on screen") + "): paused again. " + what, libOfId(currentItemId));
+    pagePausedAt = Date.now();
     pause.call(audioEl); // not through the wrapper: 37 Player still wants it paused
   });
 })();
@@ -52394,8 +52409,8 @@ if("mediaSession" in navigator){
   navigator.mediaSession.setActionHandler("play", ()=>{
     ensureLevelCtx(); // a play from outside the window may let the sound engine start (guardLevelOnPlay)
     if(stopHold){ continueFromLockScreen("play"); return; }
-    // The phone's own "play" as it gives the sound back at once (phoneBackSoon, above).
-    if(document.hidden && phoneBackSoon()){ playLog("lock screen / phone: play, ignored: " + ((Date.now() - phoneTookAt) / 1000).toFixed(1) + " s after the phone took the sound"); return; }
+    // The "play" WebKit sends as the phone starts the player again (phoneTookAt, above): not a person's.
+    if(Date.now() - phoneGaveBackAt < 1500){ playLog("lock screen / phone: play, ignored: the phone's own, as it started the player again"); return; }
     const wakePlay = useSilenceClock() && pausedPauseAt && Date.now() - pausedPauseAt > WAKE_PLAY_AFTER_MS && !mainPlaying();
     pausedPauseAt = 0;
     if(wakePlay){ playLog("lock screen / phone: play, ignored: the computer's own, on waking (it was already paused when the computer said pause)"); return; }
@@ -52854,7 +52869,7 @@ document.addEventListener("visibilitychange", ()=>{
     // a pause the phone made means another app has the sound, and the
     // silent loop would take it back (2.11.036; report
     // 2026-12-20-053053-6f1bb1: a WhatsApp recording).
-    // (phoneTookAt: nor after the pause that answers its giving the sound straight back: 2.14.029)
+    // (phoneTookAt: nor after the pause that answers the phone starting the player again: 2.14.030)
     if(phoneTookAt || mainPauseIntendedAt < mainLastPlayingAt){ playLog("lock screen not kept ready: the phone took the sound"); return; }
     setPauseHold(true);
   }, 0));
@@ -53064,7 +53079,7 @@ audioEl.addEventListener("pause", ()=>{
   if(mainPauseIntendedAt >= mainLastPlayingAt || Date.now() - phoneRepausedAt < 1000) return; // 37 Player paused it (stop, pause, next track; a start the phone made too soon)
   // Screen-off syncing stays off too until 37 Player is back on screen or
   // plays: its loop would take the sound back from the other app (2.11.036).
-  if(Date.now() - mainTrackStartedAt > 5000 || mainTrackResumed) { playLog("paused by the phone at " + fmtTime(audioEl.currentTime || 0)); sharedAwakeHeld = true; phoneTookAt = Date.now(); return; }
+  if(Date.now() - mainTrackStartedAt > 5000 || mainTrackResumed) { playLog("paused by the phone at " + fmtTime(audioEl.currentTime || 0)); sharedAwakeHeld = true; return; }
   mainTrackResumed = true;
   playLog("paused by the phone right after starting; starting it again");
   startPlayBridge("resuming");
