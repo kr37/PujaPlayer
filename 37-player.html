@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.14.031">
+<meta name="app-version" content="2.14.032">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">PujaPlayer</title>
@@ -52351,7 +52351,10 @@ let phoneTookAt = 0, phoneGaveBackAt = 0, pagePausedAt = 0, phoneRepausedAt = 0;
   audioEl.addEventListener("pause", ()=>{
     if(audioEl.ended || Date.now() - pagePausedAt <= 250 || iosNativeOn()) return;
     phoneTookAt = Date.now();
-    if(!document.hidden) playLog("paused from outside PujaPlayer at " + fmtTime(audioEl.currentTime || 0) + ", on screen (the device or another app took the sound)", libOfId(currentItemId));
+    // (2.14.032: with what Safari says of its audio session, where it says: "interrupted" is another app or a call,
+    // "active" a pause of the browser's own; report 2026-12-27-160519-ce01fb, Safari pausing with nothing else open)
+    const ses = navigator.audioSession && navigator.audioSession.state;
+    if(!document.hidden) playLog("paused from outside PujaPlayer at " + fmtTime(audioEl.currentTime || 0) + ", on screen (the device or another app took the sound" + (ses ? "; the browser's audio session: " + ses : "") + ")", libOfId(currentItemId));
   });
   audioEl.addEventListener("play", ()=>{
     if(phoneStarts() || mainWantsPlaying) return;
