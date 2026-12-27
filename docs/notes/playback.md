@@ -381,7 +381,7 @@ silence, or a track not routed, plays on. [2.6-2.7 · 2.7.012, 2.7.020]
   pause is pressed there.
 - **Once the phone has paused Playing, only a person starts it again,
   on a Personal device** (`personalUse`; a Center's carries on by itself,
-  as every device did to 2.14.028) (2.14.030, 2.14.033, 2.14.034; the same report: a track playing as the voice message was
+  as every device did to 2.14.028) (2.14.030, 2.14.033 to 2.14.035; the same report: a track playing as the voice message was
   started). The phone paused the track and, within the second, WebKit
   started it again and sent the lock screen's "play", five times in
   seven seconds, cutting the message off each time. A page is told
@@ -393,10 +393,13 @@ silence, or a track not routed, plays on. [2.6-2.7 · 2.7.012, 2.7.020]
   with no pause hold, and the "play" WebKit sends with that start is
   ignored; a pressed play, on the lock screen or in the app, plays.
   At the phone's pause the page pauses the player as well (2.14.034),
-  which by WebKit's source keeps it from starting the track at the
-  interruption's end at all (it starts only what the interruption
-  itself paused; history, 2.14.034); until a report shows it,
-  that is a reading, and the pausing again stays underneath.
+  which keeps WebKit from starting the track at the interruption's end
+  at all: it starts only what the interruption itself paused (shown on
+  kr37's iPad, report 2026-12-27-183502-0fa9c0; the pausing again stays
+  underneath). The silent loop is paused with it (2.14.035): the phone
+  pauses the loop too, and a player the page hasn't paused itself is
+  started again, as the loop was for a moment under the first recording.
+  A new player that sounds off screen must be paused there as well.
   While that holds, leaving the screen keeps no lock screen ready
   either (2.14.031: on an iPad another app can take the sound with
   PujaPlayer still on screen), and the log says "paused from outside

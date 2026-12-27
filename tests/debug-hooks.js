@@ -78,6 +78,7 @@ window.__editStop = (it)=> openEditStopItem(it);
 window.__aw = ()=> !!sharedAwake;
 // The phone taking the sound (2.11.036): its own pause of a player, not one
 // 37 Player made (through the prototype, past the page's wrapper).
+window.__loopEl = ()=> silentKeepAliveEl;
 window.__phoneTakes = (which)=>{ const el = which === 'loop' ? silentKeepAliveEl : which === 'awake' ? (sharedAwake && sharedAwake.el) : audioEl; if(el) HTMLMediaElement.prototype.pause.call(el); return !!el; };
 // WebKit setting its media session "playing" as the silent loop really starts (2.11.013).
 window.__loopReallyStarts = ()=>{ navigator.mediaSession.playbackState = 'playing'; silentKeepAliveEl.dispatchEvent(new Event('playing')); return navigator.mediaSession.playbackState; };

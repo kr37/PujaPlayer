@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.14.034">
+<meta name="app-version" content="2.14.035">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">PujaPlayer</title>
@@ -52406,7 +52406,10 @@ let phoneTookAt = 0, phoneGaveBackAt = 0, pagePausedAt = 0, phoneRepausedAt = 0;
     // between says it is to stay paused. So the track isn't started for a moment under a recording's first second
     // (report 2026-12-27-174111-aef819: three such starts in the second after the phone's pause, each paused
     // again, and the first voice message lost). Not through the wrapper: Playing still wants to play, for a person.
-    if(personalUse()) try{ pause.call(audioEl); }catch(err){}
+    // The silent loop with it (2.14.035, report 2026-12-27-183502-0fa9c0: the track stayed paused, and the first
+    // recording still failed): the phone pauses the loop too, PujaPlayer then never paused it itself (it only
+    // pauses a loop that plays), so WebKit started it at the interruption's end, until its first tick stopped it.
+    if(personalUse()) try{ pause.call(audioEl); if(silentKeepAliveEl) silentKeepAliveEl.pause(); }catch(err){}
     // (2.14.032: with what Safari says of its audio session, where it says: "interrupted" is another app or a call,
     // "active" a pause of the browser's own; report 2026-12-27-160519-ce01fb, Safari pausing with nothing else open)
     const ses = navigator.audioSession && navigator.audioSession.state;
@@ -52761,6 +52764,13 @@ function silentKeepAlive(){
   // told "paused" again then, so it shows ▶ over the paused track and its
   // play resumes it (2.11.036).
   el.addEventListener("playing", ()=>{ if(pauseHold) updateMediaSessionPlaybackState(); });
+  // A start of the loop nobody asked for (WebKit, after an interruption that paused it) is stopped at once
+  // and said, not left to the next tick above (2.14.035). Not while a tap is making it ready (primeSilentLoop).
+  el.addEventListener("play", ()=>{
+    if(loopHold || silenceState.active || silentLoopPriming) return;
+    playLog("silent loop started without PujaPlayer asking (" + (document.hidden ? "off screen" : "on screen") + "): stopped again");
+    el.pause();
+  });
   // A pause of the loop 37 Player didn't make (it pauses it only once
   // loopHold is off) is the phone taking the sound: another app recording,
   // a call. Under the pause hold, the hold ends there rather than the loop
@@ -52784,14 +52794,17 @@ function silentKeepAlive(){
 // tap: starting a sound, even a silent one, takes the iPad's sound from
 // another app, which a tap that plays nothing shouldn't do.
 let silentLoopPrimed = false;
+let silentLoopPriming = false;
 function primeSilentLoop(){
   if(silentLoopPrimed || !silentLoopUsed()) return;
   silentLoopPrimed = true;
   const el = silentKeepAlive();
   if(!el.paused) return;
-  const p = el.play();
-  if(p && p.then) p.then(()=>{ if(!loopHold && !silenceState.active) el.pause(); playLog("silent loop made ready (a tap)"); },
-    err=>{ silentLoopPrimed = false; playLog("silent loop not made ready: " + (err && err.name)); });
+  silentLoopPriming = true;
+  let p; try{ p = el.play(); }catch(err){ silentLoopPriming = false; throw err; }
+  if(p && p.then) p.then(()=>{ silentLoopPriming = false; if(!loopHold && !silenceState.active) el.pause(); playLog("silent loop made ready (a tap)"); },
+    err=>{ silentLoopPriming = false; silentLoopPrimed = false; playLog("silent loop not made ready: " + (err && err.name)); });
+  else silentLoopPriming = false;
 }
 // A tap while playing (capturing, so no handler of the page's can stop it);
 // and a tap that starts playing, from the player's own play() (the guard,
