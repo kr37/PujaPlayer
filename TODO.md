@@ -103,9 +103,10 @@ Agreed work. kr37 orders and numbers these.
   phone-to-phone copy and Google's backup carry a library's records.
   Unbuilt: renaming artwork named .img. [2.14 · 2.14.017]
 - To try on the iPad (shell 2.14.6, page 2.14.026; there since 27 Dec;
-  measured on the old Pixel): speed in the apps. All settings, "Playback
-  speed", then Playing's Speed menu: a track at 1.5×, its end going on,
-  a silence its own length, the lock screen's time. [2.14 · 2.14.026]
+  on the old Pixel kr37, 27 Dec: "Yes, it's great."): speed in the apps.
+  All settings, "Playback speed", then Playing's Speed menu: a track at
+  1.5×, its end going on, a silence its own length, the lock screen's
+  time. [2.14 · 2.14.026]
 - To try (2.14.011), the iPad app at 130%: a dialog in the middle, and
   the text sharp. [2.14 · 2.14.011]
 - To try, the iPad and Android apps (2.13.020–021): a removed library's
