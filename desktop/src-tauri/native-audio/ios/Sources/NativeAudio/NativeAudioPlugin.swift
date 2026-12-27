@@ -118,6 +118,10 @@ struct NativeState: Encodable {
   let playing: Bool
   let atEnd: Bool  // past the playlist's last item
   let failed: String?  // the last track that wouldn't play
+  let held: Int  // waiting at a track that can't be played: a number, new for each wait; 0: not waiting
+  let heldWhy: String?  // "missing" (no recording here) or "failed" (it won't open)
+  let heldPlay: Bool  // it was to play
+  let heldFor: Double  // seconds
   let active: Bool  // holds the app's audio session
   let rate: Double  // the speed tracks play at
   let logTo: Int  // the number of the last log line
@@ -152,6 +156,13 @@ class NativeAudioPlugin: Plugin {
   private var holdUntil: Date?  // the engine runs until then while nothing plays (distantFuture: a stop)
   private var clock: Timer?
   private var failedId: String?
+  // Waiting at a track that can't be played: never passed by (kr37, 27 Dec 2026: "Never messing with the
+  // order of prayers"). The page fetches it or says why (its iosNativeHeld).
+  private var held = 0
+  private var holds = 0
+  private var heldWhy: String?
+  private var heldPlay = false
+  private var heldAt = Date()
   private var interruptedPlaying = false
   private var waitsForPress = false  // a Personal device (the page's Use of this device)
   private var log: [(Int, String)] = []
@@ -249,7 +260,7 @@ class NativeAudioPlugin: Plugin {
         self.index = args.index
         let n = args.items[args.index]
         if c.kind == "track", n.db != c.db { self.eq.globalGain = self.gain(n.db) }
-        if n.kind == c.kind, n.file == c.file { self.cur = n }  // its title, length and gain as they are now
+        if n.kind == c.kind, self.held > 0 || n.file == c.file { self.cur = n }  // its title, length and gain as they are now
         if c.kind == "silence", n.kind == "silence" { self.cur = n }
       } else if let c = was, let j = args.items.firstIndex(where: { $0.id == c.id }) {
         self.index = j
@@ -322,6 +333,7 @@ class NativeAudioPlugin: Plugin {
     DispatchQueue.main.async {
       self.stopNode()
       self.has = false
+      self.held = 0
       self.playing = false
       self.cur = nil
       self.items = []
@@ -339,7 +351,8 @@ class NativeAudioPlugin: Plugin {
     let c = cur
     return NativeState(
       has: has, id: c?.id, kind: c?.kind, index: index, position: position(), duration: duration(),
-      playing: playing, atEnd: atEnd, failed: failedId, active: sessionActive, rate: Double(speed), logTo: logSeq, log: lines)
+      playing: playing, atEnd: atEnd, failed: failedId, held: held, heldWhy: heldWhy, heldPlay: heldPlay,
+      heldFor: held > 0 ? Date().timeIntervalSince(heldAt) : 0, active: sessionActive, rate: Double(speed), logTo: logSeq, log: lines)
   }
 
   private func name(_ it: NativeItem?) -> String {
@@ -455,6 +468,7 @@ class NativeAudioPlugin: Plugin {
     file = nil
     lastPos = 0
     silenceDone = 0
+    held = 0
     guard i < items.count else {
       atEnd = true
       playing = false
@@ -495,18 +509,14 @@ class NativeAudioPlugin: Plugin {
 
   private func startTrack(_ it: NativeItem, at: Double, play: Bool) {
     guard let path = it.file, FileManager.default.fileExists(atPath: path) else {
-      note("“\(it.title ?? "?")” has no recording here: passed by")
-      failedId = it.id
-      DispatchQueue.main.async { self.go(self.index + 1, play: play) }
+      holdAt(it, "missing", "has no recording here", play)
       return
     }
     let f: AVAudioFile
     do {
       f = try AVAudioFile(forReading: URL(fileURLWithPath: path))
     } catch {
-      note("“\(it.title ?? "?")” wouldn't open (\(describe(error))): passed by")
-      failedId = it.id
-      DispatchQueue.main.async { self.go(self.index + 1, play: play) }
+      holdAt(it, "failed", "wouldn't open (\(describe(error)))", play)
       return
     }
     connect(f.processingFormat)
@@ -522,6 +532,22 @@ class NativeAudioPlugin: Plugin {
       hold(minutes: 30)
     }
     note("\(play ? "start" : "queued") “\(it.title ?? "?")”\(at > 0.5 ? " at \(Int(at)) s" : "")\(abs(it.db ?? 0) > 0.05 ? String(format: ", %+.1f dB", it.db ?? 0) : "")")
+  }
+
+  // Waits at a track that can't be played, as at a stop: the lock screen's Play tries it again.
+  private func holdAt(_ it: NativeItem, _ why: String, _ words: String, _ play: Bool) {
+    stopNode()
+    file = nil
+    playing = false
+    holds += 1
+    held = holds
+    heldWhy = why
+    heldPlay = play
+    heldAt = Date()
+    failedId = it.id
+    if sessionActive { ensureEngine() }
+    holdUntil = .distantFuture
+    note("“\(it.title ?? "?")” \(words): waits here")
   }
 
   // The track's rest from `at` seconds, in the node (stopped first).
@@ -609,6 +635,7 @@ class NativeAudioPlugin: Plugin {
   private func resume() {
     guard has, let c = cur else { return }
     if atEnd { return }
+    if held > 0 { go(index, play: true); return }  // the track waited at: tried again, never passed by
     switch c.kind {
     case "stop":
       go(index + 1, play: true)  // Play goes on past a stop
@@ -623,6 +650,7 @@ class NativeAudioPlugin: Plugin {
       ensureEngine()
       if !wasRunning || !scheduled || file == nil {
         startTrack(c, at: lastPos, play: true)
+        if held > 0 { nowPlaying(); return }  // (its recording gone meanwhile)
       } else {
         node.play()
       }
@@ -634,7 +662,7 @@ class NativeAudioPlugin: Plugin {
   }
 
   private func pause() {
-    guard has, let c = cur else { return }
+    guard has, let c = cur, held == 0 else { return }
     if c.kind == "track" {
       lastPos = trackPos()
       if engine.isRunning { node.pause() } else { scheduled = false }
@@ -760,7 +788,7 @@ class NativeAudioPlugin: Plugin {
   }
 
   private func restartWhereItWas() {
-    guard let c = cur, !atEnd else { if has { ensureEngine() }; return }
+    guard let c = cur, !atEnd, held == 0 else { if has { ensureEngine() }; return }
     let was = playing
     if c.kind == "track" {
       let at = lastPos

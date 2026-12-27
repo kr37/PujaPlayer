@@ -62,6 +62,7 @@ import android.provider.DocumentsContract
 import android.provider.OpenableColumns
 import androidx.activity.result.ActivityResult
 import android.os.Looper
+import android.os.SystemClock
 import android.webkit.WebView
 import androidx.annotation.OptIn
 import androidx.media3.common.AudioAttributes
@@ -520,6 +521,13 @@ object P37 {
   private var has = false
   private var atEnd = false
   private var failedId: String? = null
+  // Waiting at a track that can't be played (no recording here, or one that won't open): never passed by
+  // (kr37, 27 Dec 2026: "Never messing with the order of prayers"). A number, new for each wait; 0: not waiting.
+  private var held = 0
+  private var holds = 0
+  private var heldWhy: String? = null // "missing" or "failed"
+  private var heldPlay = false // it was to play
+  private var heldAt = 0L
   private var speed = 1f // tracks only
   private val log = ArrayDeque<Pair<Int, String>>()
   private var logSeq = 0
@@ -568,10 +576,10 @@ object P37 {
       }
       override fun onPlayerError(error: PlaybackException) {
         val it = cur ?: return
-        note("“${it.title ?: "?"}” wouldn't play (${error.errorCodeName}): passed by")
-        failedId = it.id
+        if (held > 0) return
         val keep = exo.playWhenReady
-        main.post { go(index + 1, play = keep) }
+        val n = holds
+        main.post { if (cur === it && holds == n && held == 0) holdAt(it, "failed", "wouldn't play (${error.errorCodeName})", keep) }
       }
     })
     sessionPlayer = SessionPlayer(exo)
@@ -616,7 +624,7 @@ object P37 {
       index = i
       val n = list[i]
       if (was.kind == "track" && n.db != was.db) gain.setDb(n.db)
-      if (n.kind == was.kind && n.file == was.file) cur = n // its title and gain as they are now
+      if (n.kind == was.kind && (held > 0 || n.file == was.file)) cur = n // (one waited for: its file, now it's here) its title and gain as they are now
       // (A silence's new length counts from the next time it plays: its sound was made with the old.)
     } else if (was != null && list.indexOfFirst { x -> x.id == was.id } >= 0) {
       index = list.indexOfFirst { x -> x.id == was.id }
@@ -638,6 +646,10 @@ object P37 {
     o.put("playing", playing())
     o.put("atEnd", atEnd)
     o.put("failed", failedId)
+    o.put("held", held)
+    o.put("heldWhy", heldWhy)
+    o.put("heldPlay", heldPlay)
+    o.put("heldFor", if (held > 0) (SystemClock.elapsedRealtime() - heldAt) / 1000.0 else 0.0)
     o.put("active", has)
     o.put("rate", speed.toDouble())
     o.put("logTo", logSeq)
@@ -647,7 +659,7 @@ object P37 {
     return o
   }
 
-  private fun playing() = ctx != null && has && !atEnd && cur?.kind != "stop" && exo.playWhenReady
+  private fun playing() = ctx != null && has && !atEnd && held == 0 && cur?.kind != "stop" && exo.playWhenReady
 
   private fun name(it: NItem?): String = when {
     it == null -> "nothing"
@@ -658,7 +670,7 @@ object P37 {
 
   private fun position(): Double {
     val c = cur ?: return 0.0
-    if (atEnd || ctx == null) return 0.0
+    if (atEnd || held > 0 || ctx == null) return 0.0
     return when (c.kind) {
       "track" -> max(0L, exo.currentPosition) / 1000.0
       "silence" -> min(max(0L, exo.currentPosition) / 1000.0, c.seconds ?: 0.0)
@@ -668,6 +680,7 @@ object P37 {
 
   private fun duration(): Double {
     val c = cur ?: return 0.0
+    if (held > 0) return 0.0
     return when (c.kind) {
       "track" -> if (ctx != null && exo.duration != C.TIME_UNSET) exo.duration / 1000.0 else 0.0
       "silence" -> c.seconds ?: 0.0
@@ -691,6 +704,7 @@ object P37 {
   private fun go(i: Int, at: Double = 0.0, play: Boolean) {
     if (i >= items.size) {
       atEnd = true
+      held = 0
       index = max(0, items.size - 1)
       cur = items.lastOrNull()
       exo.playWhenReady = false
@@ -698,6 +712,7 @@ object P37 {
       return
     }
     atEnd = false
+    held = 0
     index = max(0, i)
     val it = items[index]
     cur = it
@@ -706,9 +721,7 @@ object P37 {
       "track" -> {
         val path = it.file
         if (path == null || !File(path).isFile) {
-          note("“${it.title ?: "?"}” has no recording here: passed by")
-          failedId = it.id
-          main.post { go(index + 1, play = play) }
+          holdAt(it, "missing", "has no recording here", play)
           return
         }
         gain.setDb(it.db)
@@ -739,9 +752,27 @@ object P37 {
     }
   }
 
+  // Waits at a track that can't be played, paused, as at a stop, until Play tries it again. The page
+  // fetches it or says why (its iosNativeHeld). The silent sound keeps the lock screen's buttons.
+  private fun holdAt(it: NItem, why: String, words: String, play: Boolean) {
+    holds += 1
+    held = holds
+    heldWhy = why
+    heldPlay = play
+    heldAt = SystemClock.elapsedRealtime()
+    failedId = it.id
+    note("“${it.title ?: "?"}” $words: waits here")
+    gain.setDb(0.0)
+    exo.setPlaybackSpeed(1f)
+    exo.playWhenReady = false
+    exo.setMediaSource(silence(it, 24L * 3600 * 1_000_000, "?"), 0)
+    exo.prepare()
+  }
+
   fun resume() {
     val c = cur ?: return
     if (!has || atEnd) return
+    if (held > 0) { go(index, play = true); return } // the track waited at: tried again, never passed by
     if (c.kind == "stop") { go(index + 1, play = true); return } // Play goes on past a stop
     if (exo.playbackState == Player.STATE_IDLE) exo.prepare()
     exo.playWhenReady = true
@@ -754,7 +785,7 @@ object P37 {
 
   fun seek(to: Double) {
     val c = cur ?: return
-    if (!has || atEnd) return
+    if (!has || atEnd || held > 0) return
     if (c.kind == "stop") return
     val d = duration()
     if (d > 0 && to >= d - 0.05) { go(index + 1, play = true); return }
@@ -776,6 +807,7 @@ object P37 {
   }
 
   fun halt() {
+    held = 0
     exo.stop()
     exo.clearMediaItems()
     has = false
