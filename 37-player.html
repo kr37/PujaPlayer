@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.14.035">
+<meta name="app-version" content="2.14.036">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">PujaPlayer</title>
@@ -6550,6 +6550,10 @@ function idbGet(store, key){ return (store === "audio" || store === "artwork") &
 // (syncWritingFiles), so they don't count as a change made here.
 let syncWritingFiles = false;
 function newFileRev(){ return Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+// How many times each recording was stored since the start. One arriving from
+// the shared library keeps its revision, so nothing on the track says it came:
+// the phone apps' own player is told by this (iosNativeKey, 2.14.036).
+const audioStoredHere = new Map();
 function idbPut(store, value){
   if(libraryNotLoaded) return Promise.reject(notLoadedError());
   if(value && isOtherId(value.id)) return Promise.reject(new Error("Another library's files aren't changed from here")); // read-only (Playing's own library)
@@ -6583,7 +6587,7 @@ function idbPut(store, value){
   }
   if(store==="audio" || store==="artwork") markBackupDirty(value && value.id);
   const p = libStore.put(store, value);
-  if(store==="audio") p.then(()=> scansSoon(), ()=>{}); // a recording arrived, converted or replaced: its loudness and waveform, if missing
+  if(store==="audio") p.then(()=>{ audioStoredHere.set(value.id, (audioStoredHere.get(value.id) || 0) + 1); scansSoon(); }, ()=>{}); // a recording arrived, converted or replaced: its loudness and waveform, if missing
   return undo ? p.catch(err=>{ undo(); throw err; }) : p;
 }
 // Which audio and artwork records changed since this window's last backup,
@@ -76174,14 +76178,16 @@ function iosNativeKey(ctx){
   return ctx.playlist.id + ":" + mainVolume + ":" + levelMode() + ":" + sortedItems(ctx.playlist).map(x=>{
     if(x.kind !== "track") return x.id + "=" + x.kind + (x.kind === "silence" ? x.seconds : "") + (x.name || "");
     const tr = findLibraryTrack(x.refId) || {};
-    return x.id + "=" + x.refId + "@" + (tr.audioRev || "") + "/" + (tr.volumeDb || 0) + "/" + ((tr.loudness && tr.loudness.i) || "") + (tr.bell ? "b" : "") + "/" + (tr.name || "");
+    return x.id + "=" + x.refId + "@" + (tr.audioRev || "") + "." + (audioStoredHere.get(x.refId) || 0) + "/" + (tr.volumeDb || 0) + "/" + ((tr.loudness && tr.loudness.i) || "") + (tr.bell ? "b" : "") + "/" + (tr.name || "");
   }).join(",");
 }
 let iosNativeQueueCache = null;
-async function iosNativeQueueNow(){
+// A list kept with a track that had no recording isn't used for a Play
+// (`fresh`): it's looked for again, however it came (a folder found again).
+async function iosNativeQueueNow(fresh){
   const ctx = findPlayingContext(); if(!ctx || ctx.orphan) return null;
   const key = iosNativeKey(ctx);
-  if(iosNativeQueueCache && iosNativeQueueCache.key === key) return iosNativeQueueCache;
+  if(iosNativeQueueCache && iosNativeQueueCache.key === key && !(fresh && iosNativeQueueCache.items.some(x=> x.kind === "track" && !x.path))) return iosNativeQueueCache;
   const items = [];
   const slider = 20 * Math.log10(Math.max(1e-5, mainVolumeGain()));
   for(const it of sortedItems(ctx.playlist)){
@@ -76202,7 +76208,7 @@ async function iosNativeQueueNow(){
 async function iosNativePlayFrom(id, position, playing){
   iosNative.pending++; iosNative.pendingId = String(id);
   try{
-    const q = await iosNativeQueueNow();
+    const q = await iosNativeQueueNow(true);
     if(!q) throw new Error("no playlist playing");
     const index = q.items.findIndex(x=> x.id === String(id));
     if(index < 0) throw new Error("not in the playing playlist");
@@ -76376,6 +76382,7 @@ async function iosNativeSnapshot(){
     if(!n || iosNative.pending || !document.hidden) return;
     iosNative.state = Object.assign({}, n, {log: []});
     if(!n.has || n.atEnd || !n.id) return;
+    await iosNativeTell(n.id); // (Android's page runs on off screen: what arrives meanwhile isn't passed by)
     if(n.kind === "track" && n.id === String(currentItemId)) audioEl._p37nativeFrom(n);
     const pos = Math.round((n.position || 0) * 10) / 10, key = n.id + "@" + Math.round(pos);
     if(!n.playing && key === iosNative.savedKey) return; // nothing new to save
@@ -76426,16 +76433,18 @@ async function iosNativeSync(){
       if(audioEl.playbackRate !== v) audioEl.playbackRate = v;
       await iosNativeAnswer(iosNativeCmd("rate", v), "a speed").catch(()=>{});
     }
-    // The playlist changed here (an edit, its loudness, the slider): the player's copy too.
-    const ctx = findPlayingContext();
-    if(ctx && !ctx.orphan && iosNative.sentKey && iosNativeKey(ctx) !== iosNative.sentKey){
-      const q = await iosNativeQueueNow();
-      if(q){
-        await iosNativeAnswer(desktopInvoke("p37_native_update", {items: q.items, index: q.items.findIndex(x=> x.id === String(currentItemId))}), "a changed playlist").catch(iosNativeSays);
-        iosNative.sentKey = q.key;
-      }
-    }
+    await iosNativeTell(currentItemId);
   } finally { iosNative.busy = false; }
+}
+// The playlist changed here (an edit, its loudness, the slider, a recording
+// that arrived): the player's copy too. `at`: the item the player is on.
+async function iosNativeTell(at){
+  const ctx = findPlayingContext();
+  if(!ctx || ctx.orphan || !iosNative.sentKey || iosNativeKey(ctx) === iosNative.sentKey) return;
+  const q = await iosNativeQueueNow();
+  if(!q || iosNative.pending) return; // (a play went out meanwhile, with a list of its own)
+  await iosNativeAnswer(desktopInvoke("p37_native_update", {items: q.items, index: q.items.findIndex(x=> x.id === String(at))}), "a changed playlist").catch(iosNativeSays);
+  iosNative.sentKey = q.key;
 }
 // Only in the iOS app: a computer or a browser starts no clock for it (Stability #4).
 if(window.__p37NativeAudio){

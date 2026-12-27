@@ -237,6 +237,25 @@ const st = p=> p.evaluate(()=> window.__st());
   await sleep(1300); const said = await p.evaluate(()=> ({time: document.getElementById('timeCur').textContent, log: window.__log().some(l=> /no answer to where it is/.test(l))}));
   ok(said.time !== '0:00' && said.log, 'the time moves, and the log says so: ' + JSON.stringify(said));
 
+  // Recordings still arriving as the playlist is started (2.14.036; report 2026-12-27-212622-83a05e): the player is
+  // given them as they come, on screen and off, and a track pressed after it came is played.
+  await p.evaluate(async()=>{ window.__nat.trackLen = 60; const r = window.__dbg.getRoot(), t0 = r.library[0]; ['late1', 'late2', 'late3'].forEach(id=> r.library.push(Object.assign(JSON.parse(JSON.stringify(t0)), {id, name: id})));
+    r.tree.push({id: 'L', kind: 'playlist', name: 'L', order: 9, items: [{id: 'L0', kind: 'track', refId: t0.id, order: 0}, {id: 'L1', kind: 'track', refId: 'late1', order: 1}, {id: 'L2', kind: 'track', refId: 'late2', order: 2}, {id: 'L3', kind: 'track', refId: 'late3', order: 3}]}); await window.__dbg.saveState(); });
+  await p.evaluate(()=> window.__personal.play('L0')); await sleep(1200);
+  const files = ()=> p.evaluate(()=> window.__nat.items.map(x=> x.path ? 1 : 0).join(''));
+  ok(await files() === '1000', 'started before its recordings came: the player has only the first (' + await files() + ')');
+  const arrive = id=> p.evaluate(async id=> window.__arrive(id, await (await fetch('/ten.mp3')).blob()), id);
+  await arrive('late1'); await sleep(1500);
+  n = await nat(p);
+  ok(await files() === '1100' && n.id === 'L0' && n.playing && n.pos > 1.5, 'one that came is given to the player, the track playing carrying on (' + await files() + ', ' + n.id + ' at ' + n.pos.toFixed(1) + ')');
+  await hide(p, true); await arrive('late2'); await sleep(6500);
+  n = await nat(p);
+  ok(await files() === '1110' && n.id === 'L0' && n.playing, 'off screen too, at the next save (' + await files() + ', ' + n.id + ')');
+  await hide(p, false); await sleep(700);
+  await arrive('late3'); await p.evaluate(()=> window.__personal.play('L3')); await sleep(700);
+  const lastPlay = await p.evaluate(()=>{ const c = window.__nat.calls.filter(c=> c.cmd === 'p37_native_play').slice(-1)[0]; return {id: c.items[c.index].id, has: !!c.items[c.index].path}; });
+  ok(lastPlay.id === 'L3' && lastPlay.has, 'one pressed as soon as it came is played, not passed by (' + JSON.stringify(lastPlay) + ')');
+
   const web = await p.evaluate(()=> ({n: window.__webPlays, ids: window.__webPlayIds || [], ka: window.__st().ka}));
   ok(web.ids.every(id=> id === 'edPreviewAudio'), 'no sound of WebKit\'s own on Playing, only the preview asked for (' + JSON.stringify(web) + ')');
   const log = await p.evaluate(()=> window.__log());

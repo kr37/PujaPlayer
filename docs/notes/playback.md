@@ -454,6 +454,16 @@ silence, or a track not routed, plays on. [2.6-2.7 · 2.7.012, 2.7.020]
   page's clocks for it start only there. Off screen, the 5 s save
   (`snapshotIfProgressing`) asks the player where it is
   (`iosNativeSnapshot`). [2.10 · 2.10.003; shell · "A bare iOS test"]
+- **The app's player has a list of files, made by the page**
+  (`iosNativeQueueNow`, `iosNativeTell`): a track with no recording here
+  goes without one, and the player passes it by. The page keeps the list
+  until its key (`iosNativeKey`) changes, so whatever changes which file
+  a track plays must be in the key. A recording arriving from the shared
+  library keeps its revision, and is counted there (`audioStoredHere`,
+  2.14.036); before, a playlist started while it downloaded skipped those
+  tracks for good. Told on screen within half a second, off screen at the
+  5 s save on Android; on the iPhone and iPad the page is asleep off
+  screen, so there what arrives counts once the app is back in front.
 - **The page's questions to the app's player have a limit**
   (`iosNativeAnswer`, 2.14.021): one that iOS's sleep left unanswered kept
   the page from ever following it again, the time and seekbar still.
