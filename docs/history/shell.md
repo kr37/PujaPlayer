@@ -514,3 +514,10 @@ Topics: playback, desktop-app
 - **Stability:** 1 (nothing skipped, nothing started by the player itself); 8 (one place in each player waits).
 - **Tests:** the page's side in tests/iosnative.js on `dev`. **iOS, in the iPad (A16) simulator, iOS 27.3,** a debug build whose page drove itself: a track, one with no recording, a track, one that won't open, a track. It waited at the second (paused, nothing playing 3 s on, the page's dialog up once), the lock screen's Play kept it there, and once its recording came played it, then the third; it waited at the fourth ("wouldn't open"); Next went on to the fifth. The first run found the page still showing a track paused that the lock screen's Play had started; fixed in the page, and the run after was right throughout. (The lock screen's Play was the player's own command, `resume`, sent by the page.) **Android:** compiled only. Untried: any phone or iPad, and the lock screen's own buttons.
 
+### Shell 2.14.11 · 27 Dec 2026 · The apps' players take the playing track's new place when its file has moved
+Topics: playback, desktop-app
+- **Why:** report 2026-12-27-232712-8847fa (the page's 2.14.038, docs/history/2.14.md on `dev`): a library renamed while it played has its folder renamed, and the player's list of whole paths went stale. The page now sends the list again (`update`); the item playing kept its old place, being changed only when its file was the same.
+- **Changed:** `update` in NativeAudioPlugin.swift and NativeAudioPlugin.kt takes the playing item's new file when its old one isn't there any more. The sound goes on from the open file; the new place counts when the track is started again by the player (iOS after an interruption or a restart of the sound engine). A recording only replaced, its old file still there, is kept to the end as before.
+- **Stability:** 1.
+- **Tests:** both compile. Not tried on a device.
+

@@ -260,7 +260,8 @@ class NativeAudioPlugin: Plugin {
         self.index = args.index
         let n = args.items[args.index]
         if c.kind == "track", n.db != c.db { self.eq.globalGain = self.gain(n.db) }
-        if n.kind == c.kind, self.held > 0 || n.file == c.file { self.cur = n }  // its title, length and gain as they are now
+        // Its title, length and gain as they are now; and its file, for one waited for or moved.
+        if n.kind == c.kind, self.held > 0 || n.file == c.file || !FileManager.default.fileExists(atPath: c.file ?? "") { self.cur = n }
         if c.kind == "silence", n.kind == "silence" { self.cur = n }
       } else if let c = was, let j = args.items.firstIndex(where: { $0.id == c.id }) {
         self.index = j

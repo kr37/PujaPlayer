@@ -15,7 +15,7 @@
 // A track comes as its root and path in the library, as the page plays it
 // from p37lib; here it becomes the file's own path (files::file_for, the same
 // roots and checks), since the Swift player can't read p37lib. A track the
-// page had no recording for comes without one, and the player passes it by.
+// page had no recording for comes without one, and the player waits at it.
 //
 // Elsewhere the commands are there (one list of commands for every system)
 // and say no.

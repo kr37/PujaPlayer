@@ -624,7 +624,7 @@ object P37 {
       index = i
       val n = list[i]
       if (was.kind == "track" && n.db != was.db) gain.setDb(n.db)
-      if (n.kind == was.kind && (held > 0 || n.file == was.file)) cur = n // (one waited for: its file, now it's here) its title and gain as they are now
+      if (n.kind == was.kind && (held > 0 || n.file == was.file || was.file?.let { File(it).isFile } != true)) cur = n // (one waited for: its file, now it's here; one moved: its new place) its title and gain as they are now
       // (A silence's new length counts from the next time it plays: its sound was made with the old.)
     } else if (was != null && list.indexOfFirst { x -> x.id == was.id } >= 0) {
       index = list.indexOfFirst { x -> x.id == was.id }
