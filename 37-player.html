@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.14.037">
+<meta name="app-version" content="2.14.038">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">PujaPlayer</title>
@@ -4117,6 +4117,7 @@ class FolderLibraryStore {
         raw.blob = Object.assign({}, ph, {$path: rp}); delete raw.blob.$blob;
         await writeWholeFile(audio, fileKeyOf(id) + ".json", JSON.stringify(raw));
         this.noteRecording(id, raw.blob);
+        if(this.opts.moved) this.opts.moved(id);
         if(!didMove) await this.addOrphans([cur ? "/" + cur : "audio/" + ph.$blob]);
         else if(cur){ // the album and artist it left may be empty now
           const old = await this.pathDir(cur, false);
@@ -6552,7 +6553,8 @@ let syncWritingFiles = false;
 function newFileRev(){ return Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
 // How many times each recording was stored since the start. One arriving from
 // the shared library keeps its revision, so nothing on the track says it came:
-// the phone apps' own player is told by this (iosNativeKey, 2.14.036).
+// the phone apps' own player is told by this (iosNativeKey, 2.14.036). Counted
+// too when its file is moved, its details edited (renameRecordings, 2.14.038).
 const audioStoredHere = new Map();
 function idbPut(store, value){
   if(libraryNotLoaded) return Promise.reject(notLoadedError());
@@ -49961,6 +49963,7 @@ function recordingNameOpts(){
       const p = recordingPathFor(tr);
       return orig ? p.replace(/^music\//, "originals/") : p;
     },
+    moved: (tid)=> audioStoredHere.set(tid, (audioStoredHere.get(tid) || 0) + 1),
     canMove: (tid)=> !trackHeldByAPlayer(tid) && !trackFileReaders.has(tid) && !convertQueue.includes(tid),
   };
 }
@@ -76468,10 +76471,15 @@ async function iosNativeHeld(n){
   p.catch(iosNativeSays);
 }
 // The playlist changed here (an edit, its loudness, the slider, a recording
-// that arrived): the player's copy too. `at`: the item the player is on.
+// that arrived or moved): the player's copy too. `at`: the item the player is on.
+// A page started while the player plays on has sent it nothing yet
+// (sentKey): the list it has is the page before's, whose files may have
+// moved since (a library renamed is a folder renamed, at the start: report
+// 2026-12-27-232712-8847fa, 16 tracks not found), so it's given afresh.
 async function iosNativeTell(at){
   const ctx = findPlayingContext();
-  if(!ctx || ctx.orphan || !iosNative.sentKey || iosNativeKey(ctx) === iosNative.sentKey) return;
+  if(!ctx || ctx.orphan || iosNativeKey(ctx) === iosNative.sentKey) return;
+  if(!iosNative.sentKey && !ctx.playlist.items.some(x=> String(x.id) === String(at))) return;
   const q = await iosNativeQueueNow();
   if(!q || iosNative.pending) return; // (a play went out meanwhile, with a list of its own)
   await iosNativeAnswer(desktopInvoke("p37_native_update", {items: q.items, index: q.items.findIndex(x=> x.id === String(at))}), "a changed playlist").catch(iosNativeSays);

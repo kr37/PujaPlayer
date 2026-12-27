@@ -305,6 +305,22 @@ const st = p=> p.evaluate(()=> window.__st());
   await close(); await p.evaluate(()=> document.getElementById('btnPlay').click());
   ok(await waitFor(p, ()=> window.__nat.playing && window.__nat.items[window.__nat.index].id === 'W3', 4000), 'and Play plays it');
 
+  // A recording's file moved while its playlist plays (its details edited): the player is given its new place (2.14.038).
+  await p.evaluate(()=>{ window.__nat.trackLen = 60; }); await p.evaluate(()=> window.__personal.play('W0')); await sleep(900);
+  const pathOf = i=> p.evaluate(i=> window.__nat.items[i].path, i);
+  const was = await pathOf(1);
+  await p.evaluate(async()=>{ window.__dbg.getRoot().library.find(t=> t.id === 'w1').album = 'Another album'; await window.__dbg.saveState(); });
+  let now = was; for(let i = 0; i < 40 && now === was; i++){ await sleep(200); now = await pathOf(1); }
+  ok(/Another album/.test(now) && now !== was && (await nat(p)).id === 'W0', 'a file moved after an edit: the player is given its new place (' + was + ' → ' + now + ')');
+  // The page started again while the player plays on (its library renamed, say, which renames its folder): the player,
+  // whose list came from the page before, is given it afresh (report 2026-12-27-232712-8847fa).
+  const kept = await p.evaluate(()=>{ const N = window.__nat; return {items: N.items, index: N.index, pos: N.pos}; });
+  await p.evaluate(()=> window.__dbg.saveState()); await sleep(800);
+  await p.evaluateOnNewDocument(k=>{ const N = window.__nat; k.items.forEach(x=>{ if(x.path) x.path = 'old folder/' + x.path; }); Object.assign(N, {items: k.items, index: k.index, pos: k.pos, has: true, playing: true, active: true, trackLen: 60}); }, kept);
+  await p.reload({waitUntil: 'domcontentloaded'});
+  ok(await waitFor(p, ()=>{ const N = window.__nat; return N.items.length && N.items.every(x=> x.kind !== 'track' || !x.path || !/^old folder/.test(x.path)) && N.items[1].path && N.playing && window.__st().cur === 'W0'; }, 15000), 'after a start of the page the player playing on is given the list afresh, and plays on (' + await pathOf(1) + ')');
+  ok(!(await p.evaluate(()=> window.__nat.calls.some(c=> c.cmd === 'p37_native_play' || c.cmd === 'pause'))), 'without stopping it or starting it again');
+
   const web = await p.evaluate(()=> ({n: window.__webPlays, ids: window.__webPlayIds || [], ka: window.__st().ka}));
   ok(web.ids.every(id=> id === 'edPreviewAudio'), 'no sound of WebKit\'s own on Playing, only the preview asked for (' + JSON.stringify(web) + ')');
   const log = await p.evaluate(()=> window.__log());
