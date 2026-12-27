@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.14.023">
+<meta name="app-version" content="2.14.024">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">PujaPlayer</title>
@@ -1553,6 +1553,7 @@
   .bell-art{ display:inline-flex; color:var(--amber); }
   .bell-art.own{ color:var(--folder); }
   .thumb-placeholder{ display:flex; align-items:center; justify-content:center; color:var(--text-faint); font-size:13px; border:1px solid var(--line); }
+  .thumb-placeholder.bell-thumb{ border-color:transparent; background:none; } /* bare, as a silence and a stop are */
   .lib-row .lidx{ width:2.2em; flex-shrink:0; text-align:right; color:var(--text-dim); font-size:13px; font-variant-numeric:tabular-nums; }
   .lib-row .ln{ flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .lib-row .ln.ln-kept > span{ display:block; overflow:hidden; text-overflow:ellipsis; }
@@ -45825,7 +45826,7 @@ function artStandIn(tr, size){
   if(!tr || !tr.bell) return "♪";
   return `<span class="bell-art${tr.bell === 1 ? " own" : ""}">${ctxSvg("bell", size)}</span>`;
 }
-function thumbStandIn(tr){ return `<span class="thumb-placeholder">${artStandIn(tr, 19)}</span>`; }
+function thumbStandIn(tr){ return `<span class="thumb-placeholder${tr && tr.bell ? " bell-thumb" : ""}">${artStandIn(tr, 19)}</span>`; }
 function fillArtworkThumb(slotEl, libraryId, root){
   const hit = artworkThumbCached(libraryId);
   if(hit !== undefined){ if(hit) putArtworkThumb(slotEl, hit); return; }
