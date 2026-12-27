@@ -46,6 +46,17 @@
 //    WebKit's sound for another app's: this player was "interrupted", with
 //    a fade, and the preview's first tap didn't play (kr37's iPad, 16 Dec
 //    2026). Play here, or the lock screen's, takes the session back.
+//  - Speed (shell 2.14.6; `rate`, and with `play`): 0.25 to 4×, tracks
+//    only (a silence keeps its length), the pitch kept by Apple's time-pitch
+//    unit between the mixer and the EQ. The unit is in the sound's path only
+//    while the speed isn't 1, so at 1× the sound is what it always was; it
+//    goes in and comes out with the engine stopped (see above: connections
+//    aren't changed while it runs) and the track started again where it was.
+//    The node's place counts the file's frames, so the place and the track's
+//    end follow the speed by themselves (tried offline on a Mac, 27 Dec 2026:
+//    3.1 s of a file in 2 s at 1.5×; the unit holds about a tenth of a second).
+//  - A track whose end the node never tells (its callback) is moved on from
+//    by the clock, two seconds after its last frame.
 //  - What happened is kept in numbered lines for the page's playback log.
 //
 // Also here, for the shell: `chooseFolder` (a folder from the Files app,
@@ -80,6 +91,7 @@ struct PlayArgs: Decodable {
   let index: Int
   let position: Double
   let playing: Bool
+  let rate: Double?  // the playlist's speed (none: 1)
 }
 
 struct UpdateArgs: Decodable {
@@ -100,6 +112,7 @@ struct NativeState: Encodable {
   let atEnd: Bool  // past the playlist's last item
   let failed: String?  // the last track that wouldn't play
   let active: Bool  // holds the app's audio session
+  let rate: Double  // the speed tracks play at
   let logTo: Int  // the number of the last log line
   let log: [String]  // the lines after the number asked for
 }
@@ -109,6 +122,12 @@ class NativeAudioPlugin: Plugin {
   private let node = AVAudioPlayerNode()
   private let eq = AVAudioUnitEQ(numberOfBands: 0)
   private let conv = AVAudioMixerNode()  // any file's format in, the EQ's fixed format out
+  private let pitch = AVAudioUnitTimePitch()  // the speed, pitch kept: between conv and the EQ while the speed isn't 1
+  private var pitchAttached = false
+  private var pitchIn = false
+  private var speed: Float = 1
+  private var fixed = AVAudioFormat(standardFormatWithSampleRate: 48000, channels: 2)!  // conv's output, the unit's and the EQ's
+  private var pastEnd: Date?  // since when the node has been past the track's last frame
   private var format: AVAudioFormat?
   private var file: AVAudioFile?
   private var segStart: AVAudioFramePosition = 0  // where the scheduled part of the file begins
@@ -141,7 +160,7 @@ class NativeAudioPlugin: Plugin {
     eq.bypass = false
     eq.globalGain = 0
     let rate = engine.outputNode.outputFormat(forBus: 0).sampleRate
-    let fixed = AVAudioFormat(standardFormatWithSampleRate: rate > 0 ? rate : 48000, channels: 2)!
+    fixed = AVAudioFormat(standardFormatWithSampleRate: rate > 0 ? rate : 48000, channels: 2)!
     engine.connect(conv, to: eq, format: fixed)
     engine.connect(eq, to: engine.mainMixerNode, format: fixed)
     connect(AVAudioFormat(standardFormatWithSampleRate: 44100, channels: 2)!)
@@ -205,6 +224,7 @@ class NativeAudioPlugin: Plugin {
       self.commands(on: true)
       let it = args.index >= 0 && args.index < args.items.count ? args.items[args.index] : nil
       self.note("given \(args.items.count) items: \(args.playing ? "play" : "queue") \(self.name(it))\(args.position > 0.5 ? " at \(Int(args.position)) s" : "")")
+      self.setSpeed(args.rate ?? 1, restart: false)  // (go starts the engine again)
       self.go(args.index, at: args.position, play: args.playing)
       invoke.resolve()
     }
@@ -255,6 +275,12 @@ class NativeAudioPlugin: Plugin {
     DispatchQueue.main.async { self.seek(to); invoke.resolve(self.stateNow(since: Int.max)) }
   }
 
+  // The speed tracks play at, from now on (the playlist's, or the person changed it).
+  @objc public func rate(_ invoke: Invoke) throws {
+    let v = (try? invoke.parseArgs(ValueArgs.self))?.value ?? 1
+    DispatchQueue.main.async { self.setSpeed(v, restart: true); invoke.resolve(self.stateNow(since: Int.max)) }
+  }
+
   @objc public func next(_ invoke: Invoke) throws {
     DispatchQueue.main.async { self.step(1); invoke.resolve(self.stateNow(since: Int.max)) }
   }
@@ -293,7 +319,7 @@ class NativeAudioPlugin: Plugin {
     let c = cur
     return NativeState(
       has: has, id: c?.id, kind: c?.kind, index: index, position: position(), duration: duration(),
-      playing: playing, atEnd: atEnd, failed: failedId, active: sessionActive, logTo: logSeq, log: lines)
+      playing: playing, atEnd: atEnd, failed: failedId, active: sessionActive, rate: Double(speed), logTo: logSeq, log: lines)
   }
 
   private func name(_ it: NativeItem?) -> String {
@@ -327,12 +353,49 @@ class NativeAudioPlugin: Plugin {
     guard let f = file else { return lastPos }
     // With the engine stopped (an interruption, `release`) the node has lost its place: the clock's last.
     if !engine.isRunning || !scheduled { return lastPos }
-    let sr = f.processingFormat.sampleRate
+    return min(Double(f.length), Double(nodeFrames())) / f.processingFormat.sampleRate
+  }
+
+  // The node's place in the file's frames; it counts on past the last one.
+  private func nodeFrames() -> AVAudioFramePosition {
     var frames = segStart
     if scheduled, let nt = node.lastRenderTime, nt.isSampleTimeValid, let pt = node.playerTime(forNodeTime: nt) {
       frames += max(0, pt.sampleTime)
     }
-    return min(Double(f.length), Double(frames)) / sr
+    return frames
+  }
+
+  // The speed: the unit's, when it's in the sound's path already and stays
+  // there; otherwise the path is changed with the engine stopped, and
+  // (`restart`) what played is started again where it was.
+  private func setSpeed(_ v: Double, restart: Bool) {
+    let s = Float(max(0.25, min(4, v.isFinite && v > 0 ? v : 1)))
+    if s == speed { return }
+    speed = s
+    note(String(format: "speed %.2f×", s))
+    if (s != 1) == pitchIn {
+      pitch.rate = s
+      nowPlaying()
+      return
+    }
+    let wasRunning = engine.isRunning
+    if let c = cur, c.kind == "track", file != nil { lastPos = trackPos() }
+    gen += 1
+    node.stop()
+    scheduled = false
+    engine.stop()
+    if !pitchAttached { engine.attach(pitch); pitchAttached = true }
+    engine.disconnectNodeOutput(conv)
+    engine.disconnectNodeOutput(pitch)
+    if s != 1 {
+      pitch.rate = s
+      engine.connect(conv, to: pitch, format: fixed)
+      engine.connect(pitch, to: eq, format: fixed)
+    } else {
+      engine.connect(conv, to: eq, format: fixed)
+    }
+    pitchIn = s != 1
+    if restart, wasRunning { restartWhereItWas() }
   }
 
   private func silenceElapsed() -> Double {
@@ -447,6 +510,7 @@ class NativeAudioPlugin: Plugin {
     gen += 1
     node.stop()
     let g = gen
+    pastEnd = nil
     let sr = f.processingFormat.sampleRate
     let start = min(f.length, AVAudioFramePosition(max(0, at) * sr))
     segStart = start
@@ -499,6 +563,17 @@ class NativeAudioPlugin: Plugin {
   private func tick() {
     guard has, let c = cur, !atEnd || holdUntil != nil else { return }
     if c.kind == "track", file != nil, scheduled { lastPos = trackPos() }
+    // Past the track's last frame for two seconds with its end not told: moved on (nothing waits for good).
+    if c.kind == "track", let f = file, scheduled, playing, engine.isRunning, nodeFrames() >= f.length {
+      if let p = pastEnd {
+        if Date().timeIntervalSince(p) >= 2 + AVAudioSession.sharedInstance().outputLatency {  // (a far speaker hears it late)
+          pastEnd = nil
+          note("the track's end wasn't told: moved on")
+          trackDone()
+          return
+        }
+      } else { pastEnd = Date() }
+    } else { pastEnd = nil }
     if c.kind == "silence", silenceSince != nil, silenceElapsed() >= (c.seconds ?? 0) {
       note("silence over")
       go(index + 1, play: true)
@@ -969,7 +1044,7 @@ class NativeAudioPlugin: Plugin {
     let d = duration()
     if d > 0 { info[MPMediaItemPropertyPlaybackDuration] = d }
     info[MPNowPlayingInfoPropertyElapsedPlaybackTime] = position()
-    info[MPNowPlayingInfoPropertyPlaybackRate] = playing ? 1.0 : 0.0
+    info[MPNowPlayingInfoPropertyPlaybackRate] = playing ? (it.kind == "track" ? Double(speed) : 1.0) : 0.0
     MPNowPlayingInfoCenter.default().nowPlayingInfo = info
   }
 

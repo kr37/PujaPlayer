@@ -41,6 +41,9 @@ targets:
         buildPhase: resources
         type: folder
       - path: LaunchScreen.storyboard
+      # The privacy manifest, at the top of the app's bundle (shell 2.14.6).
+      - path: PrivacyInfo.xcprivacy
+        buildPhase: resources
     info:
       path: player37-desktop_iOS/Info.plist
       properties:

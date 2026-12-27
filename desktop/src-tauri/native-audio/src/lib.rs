@@ -15,9 +15,11 @@ pub fn init<R: Runtime>() -> TauriPlugin<R> {
     let b = Builder::new("p37-native-audio");
     // Before any of the page's scripts: the page's main player is this
     // player (the page's `iosNativeElement`), which it must know as it
-    // starts, before it can ask the shell anything.
+    // starts, before it can ask the shell anything. And that this player has
+    // a speed (shell 2.14.6: `rate`, and `rate` with `play`), which the
+    // page's speed control waits for.
     #[cfg(mobile)]
-    let b = b.js_init_script("window.__p37NativeAudio = true;".to_string());
+    let b = b.js_init_script("window.__p37NativeAudio = true; window.__p37NativeSpeed = true;".to_string());
     b
         .setup(|app, api| {
             #[cfg(target_os = "ios")]

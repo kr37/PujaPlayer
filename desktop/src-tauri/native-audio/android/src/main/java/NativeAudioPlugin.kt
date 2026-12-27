@@ -24,6 +24,9 @@
 //    on past a stop, previous first goes back to an item's start, ±10 s.
 //  - Audio focus: a call or another app's sound pauses (ExoPlayer's own
 //    handling); headphones pulled out pause.
+//  - Speed (shell 2.14.6; `rate`, and with `play`): 0.25 to 4×, the pitch
+//    kept (ExoPlayer's own, Sonic), for tracks only: a silence and a stop
+//    are played at 1×, so a silence keeps its length.
 //  - What happened is kept in numbered lines for the page's playback log.
 //
 // Also here, for the shell: `openUrl` (a web page in the browser) and
@@ -119,6 +122,7 @@ class PlayArgs {
   var index: Int = 0
   var position: Double = 0.0
   var playing: Boolean = false
+  var rate: Double? = null // the playlist's speed (none: 1)
 }
 
 @InvokeArg
@@ -179,6 +183,7 @@ class NativeAudioPlugin(private val activity: Activity) : Plugin(activity) {
     P37.main.post {
       P37.start(activity)
       P37.connect()
+      P37.setSpeed(a.rate ?: 1.0)
       P37.play(a.items.toList(), a.index, a.position, a.playing)
       invoke.resolve()
     }
@@ -214,6 +219,13 @@ class NativeAudioPlugin(private val activity: Activity) : Plugin(activity) {
   fun seek(invoke: Invoke) {
     val to = try { invoke.parseArgs(ValueArgs::class.java).value ?: 0.0 } catch (e: Exception) { 0.0 }
     button(invoke) { P37.seek(to) }
+  }
+
+  // The speed tracks play at, from now on (the playlist's, or the person changed it).
+  @Command
+  fun rate(invoke: Invoke) {
+    val v = try { invoke.parseArgs(ValueArgs::class.java).value ?: 1.0 } catch (e: Exception) { 1.0 }
+    P37.main.post { P37.setSpeed(v); invoke.resolve(P37.stateNow(Int.MAX_VALUE)) }
   }
 
   // The page's view, drawn again after a resize: needed on iOS only.
@@ -494,6 +506,7 @@ object P37 {
   private var has = false
   private var atEnd = false
   private var failedId: String? = null
+  private var speed = 1f // tracks only
   private val log = ArrayDeque<Pair<Int, String>>()
   private var logSeq = 0
   private val clock = SimpleDateFormat("HH:mm:ss", Locale.ROOT)
@@ -560,6 +573,15 @@ object P37 {
     go(i, at = position, play = playing)
   }
 
+  // A track plays at the speed; a silence or a stop at 1×.
+  fun setSpeed(v: Double) {
+    val s = (if (v.isFinite() && v > 0) v else 1.0).coerceIn(0.25, 4.0).toFloat()
+    if (s == speed) return
+    speed = s
+    note(String.format(Locale.ROOT, "speed %.2f×", s))
+    if (ctx != null && has && cur?.kind == "track") exo.setPlaybackSpeed(s)
+  }
+
   fun update(list: List<NItem>, i: Int) {
     if (!has) return
     val was = cur
@@ -591,6 +613,7 @@ object P37 {
     o.put("atEnd", atEnd)
     o.put("failed", failedId)
     o.put("active", has)
+    o.put("rate", speed.toDouble())
     o.put("logTo", logSeq)
     val lines = JSArray()
     if (since != Int.MAX_VALUE) for ((n, s) in log) if (n > since) lines.put(s)
@@ -663,6 +686,7 @@ object P37 {
           return
         }
         gain.setDb(it.db)
+        exo.setPlaybackSpeed(speed)
         exo.setMediaItem(MediaItem.Builder().setMediaId(it.id).setUri(Uri.fromFile(File(path))).setMediaMetadata(meta(it, "?")).build(), ms)
         exo.prepare()
         exo.playWhenReady = play
@@ -671,6 +695,7 @@ object P37 {
       }
       "silence" -> {
         gain.setDb(0.0)
+        exo.setPlaybackSpeed(1f)
         exo.setMediaSource(silence(it, ((it.seconds ?: 0.0) * 1_000_000).toLong(), "Silence"), ms)
         exo.prepare()
         exo.playWhenReady = play
@@ -679,6 +704,7 @@ object P37 {
       else -> {
         // A stop: held, paused, until Play (here, the page's, or the lock screen's) goes on past it.
         gain.setDb(0.0)
+        exo.setPlaybackSpeed(1f)
         exo.setMediaSource(silence(it, 24L * 3600 * 1_000_000, "Stop"), 0)
         exo.prepare()
         exo.playWhenReady = false
