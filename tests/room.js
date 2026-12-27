@@ -79,9 +79,10 @@ const free = async p=>{ await p.evaluate(()=> document.getElementById('roomGo').
   ok(await undoN(p) === 1, 'the steps that needed the files are gone, the later one is left (' + await undoN(p) + ')');
   await reloading(p, ()=> location.reload());
   ok(await undoN(p) === 1 && await has(p, 'a1') === MB, 'the same after a reload');
-  await clickText(p, 'button', '^(× |✕ )?Close$'); await sleep(400); // (Settings came back with the page; Undo waits while it's open)
+  // (Settings comes back with the page, sooner or later; Undo waits while it's open.)
+  for(let i = 0; i < 20; i++){ await clickText(p, 'button', '^(× |✕ )?Close$'); await sleep(300); if(i > 2 && await p.evaluate(()=> !document.getElementById('btnUndo').disabled)) break; }
   await p.evaluate(()=> window.__undo.undo()); await sleep(900);
-  ok(await p.evaluate(()=> window.__dbg.getRoot().library.find(x=> x.id === 'a1').name) === 'a 1' && await p.evaluate(()=> window.__dbg.getRoot().library.length) === 2, 'and that step still undoes');
+  ok(await p.evaluate(()=> window.__dbg.getRoot().library.find(x=> x.id === 'a1').name) === 'a 1' && await p.evaluate(()=> window.__dbg.getRoot().library.length) === 2, 'and that step still undoes (' + await p.evaluate(()=> JSON.stringify([window.__dbg.getRoot().library.map(x=> x.name), window.__undo.stacks().undo, document.getElementById('btnUndo').disabled])) + ')');
 
   v = await open(p);
   ok(/No old files/.test(v.rows[0].note) && v.rows[0].off && /can go: 2 MB/.test(v.rows[1].note), 'again: nothing here, Two\'s still waiting');
