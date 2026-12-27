@@ -36,7 +36,8 @@ when it finishes, and brings the rest up to date.
   2.14.7 let a paused track sound again: for kr37 to try). Its newest
   build for computers is 122d (27 Dec, shell 2.14.5), offered to every
   d install; the Surface has taken it (kr37, 27 Dec: "Surface is on
-  2.14.030 and 2.14.5"), his Mac app and the Linux box not yet.
+  2.14.030 and 2.14.5") and so has his Mac app (2.14.5 in
+  /Applications since that morning), the Linux box not yet.
 - **In progress:** the site moves to pujaplayer.com (kr37, 26 Dec;
   platforms.md, "The site's address"). Done: the droplet (both
   names), the page (2.14.005), the apps' links (shell 2.14.3), Google
@@ -80,7 +81,7 @@ Agreed work. kr37 orders and numbers these.
   (the phone had taken the sound?). Not found by reading; the net stays.
   [2.9 · 2.9.055; docs/notes/screens.md, "Redraws"]
 
-(Not numbered yet.) **PujaPlayer everywhere** (kr37, 25 Dec; all of it before #1, since the stores fix the app's ID at the first upload). **Done:** the page, Help, the site's files and both sites' .well-known (2.13.039 to 2.14.016); the apps as `com.pujaplayer.app` on branch `pujaplayer` (docs/notes/desktop-app.md, "PujaPlayer was 37 Player"), on kr37's iPad and both Pixels; the repository (kr37/PujaPlayer), puja-player.html and the icon's files; pujaplayer.com as the site's address, the droplet serving both names (platforms.md, "The site's address"); Google's four steps and the Drive sign-in (kr37, 27 Dec: "Google sign in works on iPad."); support@pujaplayer.com. **Left, in order:** kr37 takes 122d's update on his Mac app (the Surface has it, 27 Dec, so hooks.nsh has run) and installs the .deb on the Linux box; his iPad and Pixel join their shared libraries again, Export/Import for the rest; merge `pujaplayer` into `desktop`, and `dev` into `main`; the releases' and downloads' names (desktop-mac.yml, which only kr37 can push); deploy the site with the first PujaPlayer build (the main site's `/offering` rule becomes puja-player.html in the same visit as its pull). **His:** Google's "View issues" (Right now); renaming `37player-reports` (feedback.php's `FEEDBACK_REPO` at the same moment; he tells the session first). **Open:** whether names on disks and Drives ever change (recommended: no).
+(Not numbered yet.) **PujaPlayer everywhere** (kr37, 25 Dec; all of it before #1, since the stores fix the app's ID at the first upload). **Done:** the page, Help, the site's files and both sites' .well-known (2.13.039 to 2.14.016); the apps as `com.pujaplayer.app` on branch `pujaplayer` (docs/notes/desktop-app.md, "PujaPlayer was 37 Player"), on kr37's iPad and both Pixels; the repository (kr37/PujaPlayer), puja-player.html and the icon's files; pujaplayer.com as the site's address, the droplet serving both names (platforms.md, "The site's address"); Google's four steps and the Drive sign-in (kr37, 27 Dec: "Google sign in works on iPad."); support@pujaplayer.com. **Left, in order:** kr37 installs the .deb on the Linux box (his Mac app and the Surface have 122d, 27 Dec, so hooks.nsh has run); his iPad and Pixel join their shared libraries again, Export/Import for the rest; merge `pujaplayer` into `desktop`, and `dev` into `main`; the releases' and downloads' names (desktop-mac.yml, which only kr37 can push); deploy the site with the first PujaPlayer build (the main site's `/offering` rule becomes puja-player.html in the same visit as its pull). **His:** Google's "View issues" (Right now); renaming `37player-reports` (feedback.php's `FEEDBACK_REPO` at the same moment; he tells the session first). **Open:** whether names on disks and Drives ever change (recommended: no).
 
 #1. **The App Store and Google Play** (kr37, 22 Dec): the iPhone and iPad app (built from `desktop`, tried on the iPad since 16 Dec: "Playback perfect.") and the Android app, submitted once the features needing shell changes are in. Start now: support@pujaplayer.com (done), the Play account and its 14-day closed test (12+ testers), the App Store record. In the shell since 2.14.6 (27 Dec): speed, the iOS privacy manifest, the TV lines out. kr37's: the export-compliance answer (the shell's HTTPS is rustls, not Apple's), signing, Play's certificate in assetlinks.json. [desktop/PLAN-stores.md]
 
@@ -185,6 +186,10 @@ Agreed work. kr37 orders and numbers these.
 
 ## Fixes and small changes
 
+- A report from a computer's app says "Browser: ?, in a browser tab" and
+  no shell version (`setupEnvironment` names only the phone and tablet
+  apps). kr37 sent one titled "version?" to learn his Mac app's, report
+  2026-12-27-160032-e9eec3. Found 27 Dec.
 - piecesup and moreformats failed in the full run of 27 Dec, and on
   main's page too: run them with the Mac's lid open (testing.md, "Full
   runs"). [2.14 · 2.14.026]
