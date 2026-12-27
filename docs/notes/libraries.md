@@ -201,11 +201,11 @@ it (below). [2.11 · 2.11.020]
   `sharedTrackComing`, `sharedEnsureAudio`, `sharedEnsureAudioWithin`,
   `sharedEnsureArtwork`, `sharedTrackMissing`, `sharedNewerComing` and
   `sharedFetchTracksNow` answer nothing for another library's ID. Its
-  track with no recording here is passed by when come to by a track's
-  end, Next or Previous (`passByNotHere`; the log says so); pressed
-  itself, nothing changes and a dialog names its library
-  (`showAudioMissing`, `otherLibNotHereBody`). One that can't be played
-  stops the playlist there, with no Convert or Library cleanup offered.
+  track with no recording here is waited at when come to by a track's
+  end, never passed by (`waitAtItem`, 2.14.037; playback.md); pressed, or
+  come to by Next or Previous, nothing changes and a dialog names its
+  library (`showAudioMissing`). One that can't be played is waited at
+  too, with no Convert or Library cleanup offered.
 - **Few library records:** the active one, the one playing, the one
   looked at (the rail's open header, `railOpenLib`: screens.md, "Several
   libraries on the rail"; an offering taken opens the active one's,

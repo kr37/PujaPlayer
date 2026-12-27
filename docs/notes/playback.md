@@ -73,9 +73,8 @@ A change here can reach these; read the other file's part first.
   `isOtherId`), found in that library's read-only copy by the same
   lookups (`findItemContext`, `findLibraryTrack`); nothing else here
   changes for it. Its track with no recording on this device is never
-  fetched: come to by a track's end, Next or Previous it's passed by
-  (`passByNotHere`, `activateItem`'s `opts.passBy`); pressed itself, a
-  dialog says where it is. Reached from the rail's library headers
+  fetched: the playlist waits at it (below); pressed, a dialog says where
+  it is. Reached from the rail's library headers
   (2.11.021; screens.md). [2.11 · 2.11.020; libraries.md]
 - **A track's length, not only the player's** (2.13.002): Playing's
   progress and times, a press on its waveform, its hover time, ±10 s, a
@@ -103,6 +102,13 @@ A change here can reach these; read the other file's part first.
   still on its way gets its 10 s to arrive and 10 s more for the reads.
   Only Playing's player: the previews are as they were (kr37, 9 Dec 2026).
   [2.9 · 2.9.023]
+- **No track is ever passed by** (`waitAtItem`, 2.14.037; kr37, 27 Dec
+  2026: "waiting and stopping is the correct behavior. Never messing with
+  the order of prayers in a spiritual practice"). Come to by the end of
+  the item before (`activateItem`'s `opts.ended`), one that can't be
+  played now, whatever the reason, becomes the one queued, a dialog says
+  why, and Play tries it again, never the one before. Only a person's Next
+  or press of another track goes past it.
 - **A track still on its way, pressed** (`queueComing`, 2.8.019): a press
   to play it, ⏭ to it or the end of the track before means "this one is
   done": what plays stops, it becomes the one queued at 0:00 (or where a
@@ -456,7 +462,12 @@ silence, or a track not routed, plays on. [2.6-2.7 · 2.7.012, 2.7.020]
   (`iosNativeSnapshot`). [2.10 · 2.10.003; shell · "A bare iOS test"]
 - **The app's player has a list of files, made by the page**
   (`iosNativeQueueNow`, `iosNativeTell`): a track with no recording here
-  goes without one, and the player passes it by. The page keeps the list
+  goes without one, and the player waits at it, as at one that won't open
+  (its `held`, shell 2.14.10; passed by before). The page then does what a
+  browser does (`iosNativeHeld`): fetched first and started within 10 s
+  of the player's coming to it, or said why not. On the iPhone and iPad
+  off screen the page is asleep: the player waits until someone's back.
+  The page keeps the list
   until its key (`iosNativeKey`) changes, so whatever changes which file
   a track plays must be in the key. A recording arriving from the shared
   library keeps its revision, and is counted there (`audioStoredHere`,

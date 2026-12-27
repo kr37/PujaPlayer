@@ -18,13 +18,16 @@ const waitFor = async(p, fn, ms)=>{ for(let t=0; t<ms; t+=100){ if(await p.evalu
 // The fake app's player, answering p37_native_* as the Swift one does.
 function fakeNative(){
   window.__p37NativeAudio = true;
-  const N = window.__nat = {calls: [], items: [], index: 0, pos: 0, playing: false, has: false, atEnd: false, active: false, log: [], seq: 0, trackLen: 3};
+  const N = window.__nat = {calls: [], items: [], index: 0, pos: 0, playing: false, has: false, atEnd: false, active: false, log: [], seq: 0, trackLen: 3, held: 0, holds: 0};
   const cur = ()=> N.items[N.index];
   const note = s=>{ N.seq++; N.log.push([N.seq, s]); };
   const go = (i, at, play)=>{
     if(i >= N.items.length){ N.atEnd = true; N.playing = false; N.index = N.items.length - 1; note('end of the playlist'); return; }
-    N.atEnd = false; N.index = Math.max(0, i); N.pos = at || 0;
-    const it = cur(); N.playing = it.kind === 'stop' ? false : !!play;
+    N.atEnd = false; N.held = 0; N.index = Math.max(0, i); N.pos = at || 0;
+    const it = cur();
+    // A track with no recording, or one that won't open (N.bad), is waited at (shell 2.14.10).
+    if(it.kind === 'track' && (!it.path || (N.bad || []).includes(it.id))){ N.held = ++N.holds; N.heldWhy = it.path ? 'failed' : 'missing'; N.heldPlay = !!play; N.heldAt = performance.now(); N.pos = 0; N.playing = false; note('waits at ' + it.id); return; }
+    N.playing = it.kind === 'stop' ? false : !!play;
     note((play ? 'start ' : 'queued ') + it.kind + ' ' + it.id);
   };
   N.go = go;
@@ -34,8 +37,8 @@ function fakeNative(){
     const it = cur(), len = it.kind === 'track' ? N.trackLen : it.seconds;
     if(N.pos >= len) go(N.index + 1, 0, true);
   }, 100);
-  N.resume = ()=>{ if(N.atEnd) return; if(cur().kind === 'stop') go(N.index + 1, 0, true); else N.playing = true; };
-  const st = ()=>{ const it = cur(); return {has: N.has, id: it ? it.id : null, kind: it ? it.kind : null, index: N.index, position: N.pos, duration: it ? (it.kind === 'track' ? N.trackLen : it.seconds || 0) : 0, playing: N.playing, atEnd: N.atEnd, failed: null, active: N.active, logTo: N.seq, log: []}; };
+  N.resume = ()=>{ if(N.atEnd) return; if(N.held) go(N.index, 0, true); else if(cur().kind === 'stop') go(N.index + 1, 0, true); else N.playing = true; };
+  const st = ()=>{ const it = cur(); return {has: N.has, id: it ? it.id : null, kind: it ? it.kind : null, index: N.index, position: N.pos, duration: it ? (it.kind === 'track' ? N.trackLen : it.seconds || 0) : 0, playing: N.playing, atEnd: N.atEnd, failed: null, held: N.held, heldWhy: N.heldWhy, heldPlay: !!N.heldPlay, heldFor: N.held ? (performance.now() - N.heldAt) / 1000 : 0, active: N.active, logTo: N.seq, log: []}; };
   const orig = window.__TAURI_INTERNALS__.invoke;
   const inv = async (cmd, args, opts)=>{
     if(cmd === 'p37_shell_info'){ const r = await orig(cmd, args, opts); r.native_audio = true; return r; }
@@ -255,6 +258,52 @@ const st = p=> p.evaluate(()=> window.__st());
   await arrive('late3'); await p.evaluate(()=> window.__personal.play('L3')); await sleep(700);
   const lastPlay = await p.evaluate(()=>{ const c = window.__nat.calls.filter(c=> c.cmd === 'p37_native_play').slice(-1)[0]; return {id: c.items[c.index].id, has: !!c.items[c.index].path}; });
   ok(lastPlay.id === 'L3' && lastPlay.has, 'one pressed as soon as it came is played, not passed by (' + JSON.stringify(lastPlay) + ')');
+
+  // A track that can't be played is waited at, never passed by (2.14.037; kr37: "Never messing with the order of prayers").
+  await p.evaluate(async()=>{ const r = window.__dbg.getRoot(), t0 = r.library[0]; ['w1', 'w2', 'w3'].forEach(id=> r.library.push(Object.assign(JSON.parse(JSON.stringify(t0)), {id, name: id})));
+    r.tree.push({id: 'W', kind: 'playlist', name: 'W', order: 10, items: [{id: 'W0', kind: 'track', refId: t0.id, order: 0}, {id: 'W1', kind: 'track', refId: 'w1', order: 1}, {id: 'W2', kind: 'track', refId: 'w2', order: 2}, {id: 'W3', kind: 'track', refId: t0.id, order: 3}]}); await window.__dbg.saveState(); });
+  const body = ()=> p.evaluate(()=> (document.getElementById('audioMissingBody') || {}).textContent || '');
+  const close = ()=> p.evaluate(()=> document.querySelectorAll('.modal [data-close]').forEach(x=> x.click()));
+  const plays = ()=> p.evaluate(()=> window.__nat.calls.filter(c=> c.cmd === 'p37_native_play').length);
+  await p.evaluate(()=>{ window.__nat.trackLen = 3; }); await p.evaluate(()=> window.__personal.play('W0'));
+  ok(await waitFor(p, ()=> window.__nat.held && window.__st().cur === 'W1', 8000) && await waitFor(p, ()=> !!document.getElementById('audioMissingBody'), 4000), 'at a track with no recording the player waits, the page shows that track and says why (' + (await body()).slice(0, 80) + ')');
+  s = await st(p); let c0 = await plays(); await close(); await sleep(2500); n = await nat(p);
+  ok(s.paused && n.id === 'W1' && !n.playing && await plays() === c0 && !(await body()), 'it stays there, said once, nothing started by itself');
+  await p.evaluate(()=> document.getElementById('btnPlay').click()); await sleep(1500); n = await nat(p);
+  ok(n.id === 'W1' && !n.playing && !!(await body()), 'Play tries that track again, not the one before or after (' + n.id + ')'); await close();
+  await arrive('w1'); await sleep(1500);
+  await p.evaluate(()=> document.getElementById('btnPlay').click());
+  ok(await waitFor(p, ()=>{ const N = window.__nat; return N.items[N.index].id === 'W1' && N.playing && !window.__st().paused; }, 4000), 'once it has come, Play plays it');
+  // One that won't open: waited at, said, not tried again by itself.
+  await arrive('w2'); await p.evaluate(()=>{ window.__nat.bad = ['W2']; });
+  ok(await waitFor(p, ()=> window.__nat.held && window.__nat.items[window.__nat.index].id === 'W2' && window.__st().cur === 'W2' && !!document.getElementById('audioMissingBody'), 9000), 'one that won\'t open is waited at too, and said');
+  c0 = await plays(); await close(); await sleep(2500);
+  ok(await plays() === c0 && (await nat(p)).id === 'W2', 'and isn\'t tried again by itself');
+  // The lock screen's Play starts the track waited at, once it can be played: the page shows it playing.
+  await p.evaluate(()=>{ window.__nat.trackLen = 60; window.__nat.bad = []; window.__nat.resume(); });
+  ok(await waitFor(p, ()=> window.__st().cur === 'W2' && !window.__st().paused && window.__st().t > 0.5, 4000) && await plays() === c0, 'the lock screen\'s Play tries it again: it plays, and the page shows it playing');
+  await p.evaluate(()=>{ window.__nat.trackLen = 3; });
+  // One on its way: fetched first, and it starts by itself when it comes within the wait.
+  await p.evaluate(()=>{ window.__nat.bad = []; const r = window.__dbg.getRoot(); r.library.push(Object.assign(JSON.parse(JSON.stringify(r.library[0])), {id: 'w5', name: 'w5'})); r.tree.find(x=> x.id === 'W').items.push({id: 'W5', kind: 'track', refId: 'w5', order: 5});
+    window.__came = null;
+    window.__stubComing(async id=> id === 'w5' && window.__came !== 1, (id, ms)=> id === 'w5' && !window.__came ? new Promise(r=>{ window.__came = ()=>{ window.__came = 1; r('here'); }; setTimeout(()=> r('fetching'), ms); }) : Promise.resolve('here')); });
+  await p.evaluate(()=> window.__personal.play('W3'));
+  ok(await waitFor(p, ()=> typeof window.__came === 'function' && window.__st().cur === 'W5', 8000), 'one on its way: the player waits at it and the page fetches it first');
+  await sleep(1500); n = await nat(p);
+  ok(n.id === 'W5' && !n.playing && !(await body()), 'nothing plays meanwhile, and no dialog yet');
+  await arrive('w5'); await p.evaluate(()=> window.__came());
+  ok(await waitFor(p, ()=>{ const N = window.__nat; return N.items[N.index].id === 'W5' && N.playing && !window.__st().paused && window.__st().cur === 'W5'; }, 4000), 'it comes within the wait, and starts by itself');
+  await p.evaluate(()=> window.__stubComing());
+  // Off screen, the page asleep past the ten seconds (an iPad): back on screen nothing starts by itself.
+  await p.evaluate(()=>{ window.__nat.bad = []; }); await p.evaluate(()=>{ const r = window.__dbg.getRoot(); r.library.push(Object.assign(JSON.parse(JSON.stringify(r.library[0])), {id: 'w4', name: 'w4'})); r.tree.find(x=> x.id === 'W').items[3].refId = 'w4'; });
+  await p.evaluate(()=> window.__personal.play('W2')); await sleep(800);
+  await p.evaluate(()=> Object.defineProperty(document, 'hidden', {get: ()=> true, configurable: true}));
+  await p.evaluate(()=>{ const N = window.__nat; N.go(3, 0, true); N.heldAt -= 60000; });
+  await arrive('w4'); c0 = await plays(); await hide(p, false); await sleep(2500);
+  s = await st(p); n = await nat(p);
+  ok(s.cur === 'W3' && s.paused && n.id === 'W3' && !n.playing && await plays() === c0, 'come to a minute ago, off screen: the page is at it, paused, though it has come meanwhile');
+  await close(); await p.evaluate(()=> document.getElementById('btnPlay').click());
+  ok(await waitFor(p, ()=> window.__nat.playing && window.__nat.items[window.__nat.index].id === 'W3', 4000), 'and Play plays it');
 
   const web = await p.evaluate(()=> ({n: window.__webPlays, ids: window.__webPlayIds || [], ka: window.__st().ka}));
   ok(web.ids.every(id=> id === 'edPreviewAudio'), 'no sound of WebKit\'s own on Playing, only the preview asked for (' + JSON.stringify(web) + ')');

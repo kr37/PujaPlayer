@@ -47,7 +47,7 @@ file stays for the reasons, and for what sharing (#15) will ask of it.
   overlay (`openPlaylistOverlay`): Use this playlist, Play from here, as now.
 - **Other libraries are as of their last sync** (kr37 accepted: they don't
   sync while not open). A track whose recording isn't on this device is
-  passed by, never fetched: only the active library talks to its shared
+  passed by (waited at since 2.14.037), never fetched: only the active library talks to its shared
   library, so `sharedEnsureAudio`, `sharedTrackComing` and the rest don't
   run for another library's track.
 - **A library that can't be read now** (an unplugged drive; a folder

@@ -189,6 +189,7 @@ window.__pieces.more = (b, k)=> analyzeInPieces(b, k);
 window.__idbDel = (store, id)=> idbDelete(store, id);
 // A recording arriving from the shared library: stored without a new revision (sharedFetchFile).
 window.__arrive = async (id, blob)=>{ syncWritingFiles = true; try{ await idbPut("audio", {id, blob}); } finally { syncWritingFiles = false; } };
+window.__stubComing = (coming, within)=>{ const was = window.__stubWas || (window.__stubWas = [sharedTrackComing, sharedEnsureAudioWithin]); [sharedTrackComing, sharedEnsureAudioWithin] = coming ? [coming, within] : was; }; // (a track on its way, without a shared library)
 window.__idbPut = (store, rec)=> idbPut(store, rec); window.__idbGet = (store, key)=> idbGet(store, key); // chkart.js
 window.__pieces.conv = (b)=> analyzeWithConverter(b); window.__pieces.getConverter = ()=> downloadConverter();
 // copying between libraries (copylib.js)

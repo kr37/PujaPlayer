@@ -8,8 +8,8 @@
 //   library's untouched; its album's loudness is its own;
 // - one of its tracks plays its own recording; the log's lines carry its ID;
 //   no Edit on Playing; the address is kept under the ID with its library;
-// - at a track's end, a track with no recording here is passed by (never
-//   fetched), a silence runs, the next track plays; pressed itself, a dialog
+// - at a track's end, a track with no recording here is waited at (never
+//   fetched, never passed by), a silence runs, the next track plays; pressed itself, a dialog
 //   says where it is and what plays carries on;
 // - nothing of it can be written (a put is refused);
 // - a reload puts the session back, its library read again;
@@ -98,12 +98,21 @@ const errors = [];
   ok(s1.log && /start “Two tone”/.test(s1.log.l) && s1.log.b === two, 'the log\'s start line carries that library\'s ID (' + (s1.log && s1.log.b) + ')');
   ok(s1.sess.currentItemId === Q('i1') && s1.sess.viewedPlaylistId === Q('plM'), 'the session is kept with its library');
 
-  // The track's end: "Gone" (no recording here) is passed by, the silence runs, "Two last" plays.
+  // The track's end: "Gone" (no recording here) is waited at, never passed by (2.14.037); chosen past it, the silence runs, "Two last" plays.
+  const waits = await until(p, (it)=> window.__playLib.cur() === it && !!document.getElementById('audioMissingBody'), Q('i2'), 80);
+  const w1 = await p.evaluate(()=>({paused: window.__st().paused, body: (document.getElementById('audioMissingBody') || {}).textContent || '', said: window.__playLib.entries().filter(e=> /waits at/.test(e.l))}));
+  ok(waits && w1.paused && /“Gone”/.test(w1.body), 'at the track\'s end the playlist waits at “Gone”, which has no recording here, and a dialog says so');
+  ok(w1.said.length === 1 && w1.said[0].b === two, 'said once in the log under its library: ' + (w1.said[0] || {}).l);
+  await p.evaluate(()=> document.querySelectorAll('.modal [data-close]').forEach(x=> x.click()));
+  await p.evaluate(()=> document.getElementById('btnPlay').click()); await sleep(600);
+  ok(await p.evaluate((it)=> window.__playLib.cur() === it && window.__st().paused && !!document.getElementById('audioMissingBody'), Q('i2')), 'Play tries it again, not the track before');
+  await p.evaluate(()=> document.querySelectorAll('.modal [data-close]').forEach(x=> x.click()));
+  await p.evaluate((it)=> window.__playLib.play(it), Q('i3'));
   const moved = await until(p, (it)=> window.__playLib.cur() === it && !window.__st().paused && window.__st().t > 0.15, Q('i4'), 80);
   const s2 = await p.evaluate(()=>({cur: window.__playLib.cur(), d: window.__st().d, modal: !!document.querySelector('.modal-backdrop.show .modal, .modal.show'), passed: window.__playLib.entries().filter(e=> /passed by/.test(e.l)), bg: window.__bglog().filter(l=> /Gone|fetch/.test(l))}));
   console.log(JSON.stringify(s2));
-  ok(moved && Math.abs(s2.d - 3) < 0.3, 'at the track\'s end the playlist went on to “Two last”, past the silence');
-  ok(s2.passed.length === 1 && /passed by “Gone”/.test(s2.passed[0].l) && s2.passed[0].b === two, 'the track with no recording here was passed by, said once in the log under its library: ' + (s2.passed[0] || {}).l);
+  ok(moved && Math.abs(s2.d - 3) < 0.3, 'from the silence the playlist went on to “Two last”');
+  ok(!s2.passed.length, 'nothing was passed by');
   ok(!s2.bg.length, 'nothing was fetched for it');
   // Pressed itself: a dialog, and what plays carries on.
   await p.evaluate((it)=> window.__playLib.play(it), Q('i2')); await sleep(600);
@@ -112,11 +121,12 @@ const errors = [];
   ok(/“Gone” has no recording on this device/.test(s3.body) && /“Two”/.test(s3.body), 'pressed itself, a dialog says it isn\'t on this device and names its library');
   ok(s3.cur === Q('i4') && !s3.paused, 'and what was playing carries on');
   await p.evaluate(()=> document.querySelectorAll('.modal [data-close]').forEach(x=> x.click()));
-  // Next from the first track passes it by too (paused: queued).
+  // Next from the first track (paused) doesn't pass it by either: a dialog, nothing changes.
   await p.evaluate(()=> document.getElementById('audioEl').pause()); await sleep(200);
   await p.evaluate((it)=> window.__playLib.queue(it), Q('i1')); await sleep(500);
   await p.evaluate(()=> window.__playLib.userSkip(1)); await sleep(700);
-  ok(await p.evaluate(()=> window.__playLib.cur()) === Q('i3'), 'Next from the first track passes it by: the silence is queued');
+  ok(await p.evaluate(()=> window.__playLib.cur()) === Q('i1') && await p.evaluate(()=> !!document.getElementById('audioMissingBody')), 'Next from the first track doesn\'t pass it by: a dialog, and nothing changes');
+  await p.evaluate(()=> document.querySelectorAll('.modal [data-close]').forEach(x=> x.click()));
   // Read-only.
   const put = await p.evaluate((id)=> window.__dbg3.put('audio', {id, blob: new Blob(['x'])}).then(()=> 'written', e=> String(e && e.message)), Q('m0'));
   ok(/aren't changed from here/.test(put), 'nothing of another library can be written from here: ' + put);

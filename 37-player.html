@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.14.036">
+<meta name="app-version" content="2.14.037">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">PujaPlayer</title>
@@ -33359,7 +33359,7 @@ async function saveSessionOnly(){
    Only the active library talks to its shared library: the shared*
    functions answer nothing for another library's ID, and a track of
    another library whose recording isn't on this device is passed by,
-   never fetched (activateItem, passByNotHere). Recordings and artwork are
+   never fetched (activateItem, waitAtItem). Recordings and artwork are
    read from that library's own store, one at a time (idbGet,
    audioRecordForPlay). With one window of 37 Player at a time (2.11.015)
    a library that isn't the active one can't change while it's played
@@ -51933,7 +51933,7 @@ async function activateItem(itemId, autoplay, opts){
     // count itself as playing something silent): it's said plainly, with a
     // way to convert it, and nothing else changes.
     const cant = trackCantPlay(item.refId);
-    if(cant){ endPlayBridge("can't be played"); showCantPlay(item.refId, cant); return; }
+    if(cant){ endPlayBridge("can't be played"); waitAtItem(itemId, item.refId, opts); showCantPlay(item.refId, cant); return; }
     // On its way from the shared library (2.8.019): see queueComing.
     const coming = await playReadWithin(sharedTrackComing(item.refId), PLAY_READ_MS);
     if(seq !== activateSeq) return;
@@ -51960,13 +51960,10 @@ async function activateItem(itemId, autoplay, opts){
       return {got, url: u, src: await playerSourceFor(item.refId, u)}; // an MP3 turned up in a copy (2.7.040)
     })(), PLAY_READ_MS);
     if(seq !== activateSeq) return;
-    if(read === PLAY_READ_LATE){ playReadLate(item.refId); return; }
-    if(read.got !== "here"){ endPlayBridge("audio not here"); showAudioMissing(item.refId, read.got); return; }
+    if(read === PLAY_READ_LATE){ waitAtItem(itemId, item.refId, opts); playReadLate(item.refId); return; }
+    if(read.got !== "here"){ endPlayBridge("audio not here"); waitAtItem(itemId, item.refId, opts); showAudioMissing(item.refId, read.got); return; }
     url = read.url;
-    // Another library's track with no recording on this device, come to by a
-    // track's end or by Next or Previous: passed by (2.11.020).
-    if(!url && opts && opts.passBy && isOtherId(item.refId)) return passByNotHere(itemId, autoplay, opts);
-    if(!url){ endPlayBridge("audio missing"); showAudioMissing(item.refId); return; }
+    if(!url){ endPlayBridge("audio missing"); waitAtItem(itemId, item.refId, opts); showAudioMissing(item.refId); return; }
     src = read.src;
   }
   // (How the recording reaches the player, for the Linux app's troubles: never the address itself, which holds a secret.)
@@ -52047,24 +52044,23 @@ async function activateItem(itemId, autoplay, opts){
 // The one function that actually starts audio — stops whatever was playing
 // and loads/plays the new item. This, and queueItem below, are the only
 // paths that ever touch audioEl or currentItemId; mere selection never does.
-// opts.passBy (1 or -1): the item was come to by a track's end, Next or
-// Previous, not chosen itself (see passByNotHere).
+// opts.ended: the item was come to by the end of the one before, not
+// pressed (see waitAtItem).
 async function playItem(itemId, opts){ return activateItem(itemId, true, opts); }
-/* Another library's track whose recording isn't on this device (2.11.020;
-   kr37, 19 Dec 2026: other libraries "are as of their last sync"): only the
-   active library talks to its shared library, so such a track is never
-   fetched. Come to by a track's end, Next or Previous, it's passed by: the
-   item after it (before it, for Previous) is taken instead, and the log
-   says so. Past the playlist's last item, playing ends as at any playlist's
-   end. Pressed itself (a row, Enter), nothing changes and a dialog says
-   where it is (showAudioMissing). A track that can't be played at all
-   still stops the playlist there, as in the active library. */
-function passByNotHere(itemId, autoplay, opts){
-  const c = findItemContext(itemId); if(!c) return;
-  playLog("passed by “" + ((findLibraryTrack(c.item.refId) || {}).name || "?") + "”: its recording isn't on this device, and its library isn't the open one", libOfId(itemId));
-  const items = sortedItems(c.playlist), next = items[items.findIndex(x=> x.id === itemId) + opts.passBy];
-  if(next) return activateItem(next.id, autoplay, opts);
-  if(opts.passBy > 0){ endPlayBridge("end of playlist"); playlistFinished(); }
+/* A track come to that can't be played now: no recording here, not sent
+   yet, another library's (never fetched), one that won't open. The playlist
+   waits at it (2.14.037; kr37, 27 Dec 2026: "waiting and stopping is the
+   correct behavior. Never messing with the order of prayers in a spiritual
+   practice"): it's never passed by. At the end of the item before
+   (opts.ended) it becomes the one queued, so Play tries it again and never
+   the one before; a dialog says why. Pressed, or come to by Next or
+   Previous, nothing changes and the same dialog says so. (From 2.11.020
+   another library's track was passed by; the phone apps passed by any.) */
+function waitAtItem(itemId, refId, opts){
+  if(!opts || !opts.ended) return;
+  playLog("waits at “" + ((findLibraryTrack(refId) || {}).name || "?") + "”: it can't be played now", libOfId(itemId));
+  queueComing(itemId, refId);
+  renderPlayer();
 }
 /* A track still on its way, pressed (2.8.019; kr37, 3 Dec 2026): ⏭ to it,
    during his MacBook's long catch-up, played on the track before ("if the
@@ -53093,7 +53089,7 @@ function skip(dir){
     const idx = items.findIndex(x=>x.id===currentItemId);
     next = items[idx+dir];
   }
-  if(next) playItem(next.id, {passBy: dir}); else { endPlayBridge("end of playlist"); playlistFinished(); }
+  if(next) playItem(next.id, {ended: true}); else { endPlayBridge("end of playlist"); playlistFinished(); }
 }
 // The ⏮ / ⏭ buttons (and a keyboard's or headset's media keys). Unlike
 // skip() — which is also the automatic move on at the end of a track —
@@ -53135,7 +53131,7 @@ function userSkip(dir){
     if(dir < 0) return; // already at the first item, at its start
     playlistFinished(); return; // past the last
   }
-  if(wasPlaying) playItem(next.id, {passBy: dir}); else queueItem(next.id, {passBy: dir});
+  if(wasPlaying) playItem(next.id); else queueItem(next.id);
 }
 function updatePlayIcon(){
   const btn = document.getElementById("btnPlay");
@@ -76150,13 +76146,14 @@ document.addEventListener("visibilitychange", ()=> desktopWatchTell());
    out waits for it. The page follows it (iosNativeSync, twice a second on
    screen): where the player has moved on (an item's end, the lock screen),
    the page starts the same item without touching the player
-   (iosNativeFollow, `adopt`); a change of the playlist, its loudness or the
+   (iosNativeFollow, `adopt`); at a track it can't play the player waits,
+   and the page fetches it or says why (iosNativeHeld); a change of the playlist, its loudness or the
    slider goes to the player (p37_native_update); its log lines go into
    the playback log ("app's player: …"). No Web Audio, no silent loop and
    no sound of the page's own on Playing there: the previews still play in
    the page, at their own level. */
 function iosNativeOn(){ return !!window.__p37NativeAudio && IN_DESKTOP_APP; }
-const iosNative = {state: null, logTo: 0, sentKey: "", busy: false, endSeen: false, failedSaid: "", pending: 0, pendingId: null};
+const iosNative = {state: null, logTo: 0, sentKey: "", busy: false, endSeen: false, failedSaid: "", pending: 0, pendingId: null, heldSaid: 0, heldTried: null};
 function iosNativeCmd(cmd, value){
   return desktopInvoke("p37_native_cmd", value === undefined ? {cmd} : {cmd, value}).then(st=>{
     if(st && cmd !== "state" && typeof st === "object") iosNative.state = Object.assign({}, iosNative.state || {}, st, {log: []});
@@ -76217,7 +76214,7 @@ async function iosNativePlayFrom(id, position, playing){
     if(window.__p37NativeWaits) args.waits = personalUse(); // after an interruption: wait for a press (Personal) or carry on (Center)
     await iosNativeAnswer(desktopInvoke("p37_native_play", args), "Play", 3 * IOS_NATIVE_ANSWER_MS);
     iosNative.sentKey = q.key; iosNative.endSeen = false;
-    iosNative.state = Object.assign({}, iosNative.state || {}, {has: true, id: String(id), atEnd: false, playing: !!playing, position: position || 0}, args.rate ? {rate: args.rate} : {});
+    iosNative.state = Object.assign({}, iosNative.state || {}, {has: true, id: String(id), atEnd: false, held: 0, playing: !!playing, position: position || 0}, args.rate ? {rate: args.rate} : {});
   } finally {
     if(--iosNative.pending === 0) iosNative.pendingId = null;
     setTimeout(iosNativeSync, 150);
@@ -76382,8 +76379,9 @@ async function iosNativeSnapshot(){
     if(!n || iosNative.pending || !document.hidden) return;
     iosNative.state = Object.assign({}, n, {log: []});
     if(!n.has || n.atEnd || !n.id) return;
-    await iosNativeTell(n.id); // (Android's page runs on off screen: what arrives meanwhile isn't passed by)
-    if(n.kind === "track" && n.id === String(currentItemId)) audioEl._p37nativeFrom(n);
+    await iosNativeTell(n.id); // (Android's page runs on off screen: what arrives meanwhile is told to the player)
+    if(n.held) await iosNativeHeld(n);
+    else if(n.kind === "track" && n.id === String(currentItemId)) audioEl._p37nativeFrom(n);
     const pos = Math.round((n.position || 0) * 10) / 10, key = n.id + "@" + Math.round(pos);
     if(!n.playing && key === iosNative.savedKey) return; // nothing new to save
     iosNative.savedKey = key;
@@ -76416,7 +76414,10 @@ async function iosNativeSync(){
     // Something else queued here and not played yet: the player, paused where it
     // was, knows nothing of it until Play, and isn't followed back (2.14.021).
     if(n.id !== String(currentItemId) && !n.playing && st.fresh && !st.playing && st.item === String(currentItemId)) return;
-    if(n.id !== String(currentItemId)){ await iosNativeFollow(n); return; }
+    if(n.held){ await iosNativeTell(n.id); await iosNativeHeld(n); return; }
+    if(n.playing) iosNative.heldTried = null;
+    // (Also the track waited at, started from the lock screen once it had come: nothing is loaded here for it yet.)
+    if(n.id !== String(currentItemId) || (n.kind === "track" && n.playing && !st.src)){ await iosNativeFollow(n); return; }
     if(n.kind === "track") audioEl._p37nativeFrom(n);
     else if(n.kind === "silence"){
       silenceState.elapsedMs = (n.position || 0) * 1000; silenceState.lastTick = performance.now();
@@ -76435,6 +76436,36 @@ async function iosNativeSync(){
     }
     await iosNativeTell(currentItemId);
   } finally { iosNative.busy = false; }
+}
+/* The app's player waits at a track it can't play (shell 2.14.10, `held`: a
+   number, new each time it comes to wait): it has no recording here, or one
+   that won't open (`heldWhy`). The page does what it does in a browser at
+   the end of the item before (activateItem): fetches one on its way first
+   and starts it if it comes within PRESS_WAIT_MS, or says why not, the
+   track queued for Play. Come to longer ago than that (the iPhone and iPad
+   app off screen, the page asleep), nothing starts by itself. Started once
+   here and held again, it isn't tried again by itself. */
+async function iosNativeHeld(n){
+  if(iosNative.heldSaid === n.held) return;
+  iosNative.heldSaid = n.held;
+  const c = findItemContext(n.id); if(!c || c.item.kind !== "track") return;
+  const ref = c.item.refId, again = iosNative.heldTried === n.id, cant = trackCantPlay(ref);
+  if(n.heldWhy === "failed" || again){
+    endPlayBridge("audio unreadable");
+    waitAtItem(n.id, ref, {ended: true});
+    if(cant) showCantPlay(ref, cant); else showAudioMissing(ref);
+    return;
+  }
+  const coming = !cant && await playReadWithin(sharedTrackComing(ref), PLAY_READ_MS) === true;
+  let here = false;
+  if(!cant && !coming) try{ const rec = await playReadWithin(audioRecordForPlay(ref), PLAY_READ_MS); here = !!(rec && rec.blob); }catch(err){}
+  if(iosNative.pending) return; // (a play went out meanwhile)
+  const soon = !!n.heldPlay && (n.heldFor || 0) * 1000 < PRESS_WAIT_MS;
+  if(soon && (coming || here)) iosNative.heldTried = n.id;
+  // (Not waited for: the player is followed meanwhile, and told of what arrives.)
+  const p = activateItem(n.id, soon, {ended: true});
+  if(!soon && coming && n.heldPlay) p.then(()=>{ if(String(currentItemId) === n.id && sessionAudioWaiting) showAudioMissing(ref, "fetching"); });
+  p.catch(iosNativeSays);
 }
 // The playlist changed here (an edit, its loudness, the slider, a recording
 // that arrived): the player's copy too. `at`: the item the player is on.
