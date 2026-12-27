@@ -405,9 +405,25 @@ does off screen has to be tried on the phone, with the playback log.
 | 19 Dec 2026 | 2.11.019 | 257 | 255; busy and twolog fail on the page from before 2.11.015 too (TODO.md); readnames was out of date (fixed) |
 | 20 Dec 2026 | 2.11.036 | 268 (260 and the engine's 8) | 266; share and pldetails were out of date since 2.11.021–022 (fixed), busy as on 19 Dec |
 | 11 Dec 2026 | 2.9.054 | 228 (221 and the engine's 7) | 221; drive and reconcile were the tests' (fixed); brake, leaveunsent, missdel and clocklead fail on 2.9.051 too (TODO.md); bkmanual passes but isn't read |
+| 27 Dec 2026 | 2.14.026 | 304 (296 and the engine's 8) | 296, then 302: the MacBook's lid was closed (below); piecesup and moreformats still fail, on main's 2.13.034 too (TODO.md) |
 
-A full run took 15 minutes in October; it takes over an hour now. What the
-failures were each time is in the entries: setup.js still expecting a
+A full run took 15 minutes in October; it takes over three hours now (200
+minutes on 27 Dec, part of that the Mac's sleeping).
+
+**The MacBook's lid open, or Chrome with a stand-in sound output.** With
+its lid closed the MacBook sleeps and half wakes all night ("Clamshell
+Sleep", "DarkWake" in `pmset -g log`) whatever holds it awake, and its
+sound output stops: `afplay` hangs, and in Chrome a player says it is
+playing with its time stuck at 0.023 s and an `AudioContext`'s clock
+still. Every test that waits for a track to move fails then (27 Dec:
+playlib, raillibs, libpin, edlibs, and playaddr after them), and a page
+frozen mid-test gives "detached Frame" (putbackgone, choosefiles, which
+passed alone). `caffeinate -u` wakes it for seconds only. Chrome's
+`--disable-audio-output` gives it an output that runs by the clock: set
+`CHROME` to a two-line script that starts Chrome with that flag and the
+rest of its arguments, and those tests pass with the lid closed.
+
+What the failures were each time is in the entries: setup.js still expecting a
 warning gone since 2.3.002, reconcile.js the sync log's older words,
 desktop.js waiting for the network to go quiet after a reload while a
 restored track kept a paused load open (16 Nov); ipad.js's drags missing

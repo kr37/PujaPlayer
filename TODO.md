@@ -102,10 +102,10 @@ Agreed work. kr37 orders and numbers these.
 - To see at Play's closed test (shell 2.14.5; `bmgr` did, 26 Dec): a
   phone-to-phone copy and Google's backup carry a library's records.
   Unbuilt: renaming artwork named .img. [2.14 · 2.14.017]
-- To try (shell 2.14.6, page 2.14.026; on the iPad since 27 Dec, not
-  yet on a Pixel): speed in the apps. All settings, "Playback speed",
-  then Playing's Speed menu: a track at 1.5×, its end going on, a
-  silence its own length, the lock screen's time. [2.14 · 2.14.026]
+- To try on the iPad (shell 2.14.6, page 2.14.026; there since 27 Dec;
+  measured on the old Pixel): speed in the apps. All settings, "Playback
+  speed", then Playing's Speed menu: a track at 1.5×, its end going on,
+  a silence its own length, the lock screen's time. [2.14 · 2.14.026]
 - To try (2.14.011), the iPad app at 130%: a dialog in the middle, and
   the text sharp. [2.14 · 2.14.011]
 - To try, the iPad and Android apps (2.13.020–021): a removed library's
@@ -192,6 +192,9 @@ Agreed work. kr37 orders and numbers these.
 
 ## Fixes and small changes
 
+- piecesup and moreformats failed in the full run of 27 Dec, and on
+  main's page too: run them with the Mac's lid open (testing.md, "Full
+  runs"). [2.14 · 2.14.026]
 - **Still 37-player.html** in the repository and in a backup folder
   (platforms.md, "The site's address"). Not asked.
 - **A recording deleted in Finder or Files isn't noticed** (found by
