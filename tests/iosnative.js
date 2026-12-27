@@ -212,6 +212,22 @@ const st = p=> p.evaluate(()=> window.__st());
   await p.evaluate(()=> window.__personal.toggle()); await sleep(900); n = await nat(p); s = await st(p);
   ok(n.id === 'T1' && n.playing && n.pos > 4.9 && !s.paused && s.t > 5, 'and Play starts it there, the time moving: ' + s.t.toFixed(1));
 
+  // The place in a silence, there too (2.14.025).
+  await p.evaluate(()=>{ const r = window.__dbg.getRoot(), tk = r.library[0].id; r.tree.push({id: 'V', kind: 'playlist', name: 'V', order: 8, items: [{id: 'V0', kind: 'track', refId: tk, order: 0}, {id: 'V1', kind: 'silence', seconds: 600, name: 'Sit', order: 1}]}); return window.__dbg.saveState(); });
+  await p.evaluate(()=> window.__personal.play('V1')); await sleep(900);
+  await p.evaluate(()=>{ const c = document.getElementById('waveform'), r = c.getBoundingClientRect(); c.dispatchEvent(new MouseEvent('click', {bubbles: true, clientX: r.left + r.width / 2, clientY: r.top + 5})); });
+  await sleep(900); n = await nat(p); ok(n.id === 'V1' && Math.abs(n.pos - 300) < 5, 'a press on the seekbar moves the app\'s player in a silence: ' + n.pos);
+  await p.evaluate(()=> window.__personal.play('U0')); await sleep(900);
+  await p.evaluate(()=> window.__personal.queueList('V')); await sleep(1600); n = await nat(p);
+  let v = await p.evaluate(()=> window.__personal.silence());
+  ok(n.id === 'V1' && !n.playing && Math.abs(n.pos - 300) < 6 && !v.on && Math.abs(v.at - 300) < 6, 'a playlist left in a silence is queued there, in the app\'s player too: ' + JSON.stringify([n.id, n.pos, n.playing, v]));
+  await p.evaluate(()=> window.__personal.toggle()); await sleep(1500); n = await nat(p); v = await p.evaluate(()=> window.__personal.silence());
+  ok(n.id === 'V1' && n.playing && n.pos > 300 && n.pos < 310 && v.on && Math.abs(v.at - n.pos) < 2, 'and Play goes on from there: ' + JSON.stringify([n.pos, v]));
+  // Off screen, the app's player is the one asked.
+  await p.evaluate(()=>{ window.__nat.pos = 420; Object.defineProperty(document, 'hidden', {configurable: true, get: ()=> true}); }); await sleep(6500);
+  const off = await p.evaluate(()=>{ delete document.hidden; const all = window.__personal.places(); return all[Object.keys(all).find(x=> x.endsWith('|V'))]; });
+  ok(off && off.item === 'V1' && off.pos > 418, 'off screen, the place is the app\'s player\'s: ' + JSON.stringify(off));
+
   // A question left without an answer (iOS put the app to sleep under it): the page follows again all the same (2.14.021).
   await p.evaluate(()=>{ window.__nat.hang = 1; }); await sleep(700);
   const stuck = await p.evaluate(()=> window.__nat.hang === 0);
