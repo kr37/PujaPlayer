@@ -377,6 +377,10 @@ silence, or a track not routed, plays on. [2.6-2.7 · 2.7.012, 2.7.020]
   a start it didn't ask for is paused again, at once or minutes later,
   with no pause hold, and the "play" WebKit sends with that start is
   ignored; a pressed play, on the lock screen or in the app, plays.
+  While that holds, leaving the screen keeps no lock screen ready
+  either (2.14.031: on an iPad another app can take the sound with
+  PujaPlayer still on screen), and the log says "paused from outside
+  PujaPlayer" for such a pause on screen.
   The phone and tablet apps' own players keep the same rule themselves
   since shell 2.14.7: after an interruption they stay paused, whatever
   the system says (the page's rule is left out there, `iosNativeOn`: a

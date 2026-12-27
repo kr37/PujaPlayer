@@ -30,10 +30,10 @@ when it finishes, and brings the rest up to date.
   on kr37's Pixel 6a. Next: release signing, Play's closed test
   (desktop/PLAN-stores.md).
 - **In progress:** the apps become PujaPlayer, `com.pujaplayer.app`:
-  branch `pujaplayer` (from `desktop`), now shell 2.14.7 (after an
+  branch `pujaplayer` (from `desktop`), now shell 2.14.8 (after an
   interruption the apps' players wait for a press of play, as the page
-  since 2.14.030; on the new Pixel and the iPad since 27 Dec, the iPad's
-  untried). Its newest
+  since 2.14.030; 2.14.7 on the new Pixel, 2.14.8 on the iPad, where
+  2.14.7 let a paused track sound again: for kr37 to try). Its newest
   build for computers is 122d (27 Dec, shell 2.14.5), offered to every
   d install; the Surface has taken it (kr37, 27 Dec: "Surface is on
   2.14.030 and 2.14.5"), his Mac app and the Linux box not yet.
@@ -43,7 +43,7 @@ when it finishes, and brings the rest up to date.
   and the Drive sign-in (2.14.016), the mailbox.
   **Left, kr37's:** Google's "View issues" on Branding, a day after
   26 Dec and once `main`'s home page says PujaPlayer.
-- **On `dev`, not yet in `main`:** 2.13.035–2.14.030 (027: the same as `main`'s 2.13.034.1; 028: a waiting Wi-Fi offering's card says Cancel; 029–030: once the phone has paused Playing only a person starts it again, to try on an iPhone with WhatsApp). Tried by kr37, 26–27 Dec:
+- **On `dev`, not yet in `main`:** 2.13.035–2.14.031 (027: the same as `main`'s 2.13.034.1; 028: a waiting Wi-Fi offering's card says Cancel; 029–030: once the phone has paused Playing only a person starts it again, to try on an iPhone with WhatsApp). Tried by kr37, 26–27 Dec:
   the Bell, Stitch, part seconds, speed (Safari), kept places, Free up
   space…, Show its folder [2.14 · 2.14.018 to 2.14.025]. Also an import's review
   knows a track with no recording here and plays both sides (tried by

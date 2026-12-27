@@ -128,5 +128,27 @@ let fails=0; const ok=(c,m)=>{ console.log((c?'ok   ':'FAIL ')+m); if(!c) fails+
   await p.evaluate(()=> window.__ah.play()); await sleep(1000);
   ok(!(await p.evaluate(()=> window.__st())).paused, 'the lock screen\'s play, pressed, plays');
 
+  // 11. On screen (another app beside PujaPlayer on an iPad; 2.14.031, report 2026-12-27-160519-ce01fb): the phone
+  // pauses the track, the log says so, and leaving the screen then sets no pause hold and starts no loop.
+  const vis = h => p.evaluate(h=>{ Object.defineProperty(document,'hidden',{get:()=>h, configurable:true}); Object.defineProperty(document,'visibilityState',{get:()=>h?'hidden':'visible', configurable:true}); document.dispatchEvent(new Event('visibilitychange')); }, h);
+  await vis(false); await sleep(800);
+  ok(!(await p.evaluate(()=> window.__st())).paused, 'back on screen, still playing');
+  n = await logLen();
+  await p.evaluate(()=> window.__phoneTakes('track')); await sleep(600);
+  t = await tail(n);
+  ok((await p.evaluate(()=> window.__st())).paused && /paused from outside PujaPlayer at \d+:\d\d, on screen/.test(t), 'paused by the phone on screen: the log says so (' + t + ')');
+  n = await logLen();
+  await vis(true); await sleep(900);
+  s = await p.evaluate(()=> window.__st()); t = await tail(n);
+  ok(s.paused && !s.pauseHold && !s.ka && !s.hold, 'leaving the screen after that: no pause hold, no loop (' + JSON.stringify({paused: s.paused, hold: s.pauseHold, ka: s.ka, loopHold: s.hold}) + ')');
+  ok(/lock screen not kept ready: the phone took the sound/.test(t) && !/kept ready$|silent loop on/.test(t), 'and the log says so (' + t + ')');
+  // A pause the person makes on screen, then leaving: the lock screen is kept ready as before.
+  await vis(false); await sleep(500);
+  await p.evaluate(()=> window.__ah.play()); await sleep(1200);
+  await p.evaluate(()=> window.__ah.pause()); await sleep(600);
+  await vis(true); await sleep(900);
+  s = await p.evaluate(()=> window.__st());
+  ok(s.paused && s.pauseHold && s.ka, 'a person\'s pause on screen, then leaving: the pause hold and the loop, as before (' + JSON.stringify({paused: s.paused, hold: s.pauseHold, ka: s.ka}) + ')');
+
   console.log(fails? fails+' FAILED':'ALL OK'); await b.close();
 })();

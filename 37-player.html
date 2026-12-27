@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.14.030">
+<meta name="app-version" content="2.14.031">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">PujaPlayer</title>
@@ -52347,7 +52347,12 @@ let phoneTookAt = 0, phoneGaveBackAt = 0, pagePausedAt = 0, phoneRepausedAt = 0;
   };
   audioEl.addEventListener("playing", phoneStarts);
   // (not the apps' own player: its lock screen's pause and play reach the page the same way as the phone's own, iosNativeElement)
-  audioEl.addEventListener("pause", ()=>{ if(!audioEl.ended && Date.now() - pagePausedAt > 250 && !iosNativeOn()) phoneTookAt = Date.now(); });
+  // On screen it is said here (2.14.031): another app beside PujaPlayer on an iPad, a call, a headset. Off screen, "paused by the phone" says it.
+  audioEl.addEventListener("pause", ()=>{
+    if(audioEl.ended || Date.now() - pagePausedAt <= 250 || iosNativeOn()) return;
+    phoneTookAt = Date.now();
+    if(!document.hidden) playLog("paused from outside PujaPlayer at " + fmtTime(audioEl.currentTime || 0) + ", on screen (the device or another app took the sound)", libOfId(currentItemId));
+  });
   audioEl.addEventListener("play", ()=>{
     if(phoneStarts() || mainWantsPlaying) return;
     let what = "?"; try{ what = playerStateNote(); }catch(err){}
@@ -52857,7 +52862,9 @@ function updateLoopHold(){
   }
 }
 document.addEventListener("visibilitychange", ()=>{
-  if(document.hidden && stopsKeepLockScreen() && pausedPartway()) setPauseHold(true);
+  // (not after a pause the phone made while PujaPlayer was on screen: the loop would take the sound back from
+  // whatever has it, and Safari then started the track by itself; 2.14.031, report 2026-12-27-160519-ce01fb)
+  if(document.hidden && stopsKeepLockScreen() && pausedPartway()){ if(phoneTookAt) playLog("lock screen not kept ready: the phone took the sound"); else setPauseHold(true); }
   else if(!document.hidden && pauseHold) setPauseHold(false, "back on screen");
   updateLoopHold();
 });
