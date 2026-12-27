@@ -377,8 +377,12 @@ silence, or a track not routed, plays on. [2.6-2.7 · 2.7.012, 2.7.020]
   a start it didn't ask for is paused again, at once or minutes later,
   with no pause hold, and the "play" WebKit sends with that start is
   ignored; a pressed play, on the lock screen or in the app, plays.
-  Not covered: the iPhone and iPad app's own player (the shell's), and
-  Playing paused by PujaPlayer itself for a silenced engine
+  The phone and tablet apps' own players keep the same rule themselves
+  since shell 2.14.7: after an interruption they stay paused, whatever
+  the system says (the page's rule is left out there, `iosNativeOn`: a
+  press on the lock screen and the phone's own start reach the page the
+  same way). An app with an older shell still plays on by itself. Not
+  covered: Playing paused by PujaPlayer itself for a silenced engine
   (`levelInterruptionPause`, which carries on when the engine runs).
 - **The player plays only when 37 Player asks** (`mainWantsPlaying`):
   iPadOS sometimes starts the player by itself at an unlock. A `play`
