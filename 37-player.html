@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.14.022">
+<meta name="app-version" content="2.14.023">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">PujaPlayer</title>
@@ -1550,6 +1550,8 @@
   .lib-row.selected{ background-color:rgba(217,164,65,0.45); border-left-color:var(--amber); }
   .lib-row.selected.pane-unfocused{ background-color:rgba(217,164,65,0.13); border-left-color:var(--amber); }
   .thumb, .thumb-placeholder{ width:30px; height:30px; border-radius:5px; flex-shrink:0; object-fit:cover; background:var(--bg-panel); }
+  .bell-art{ display:inline-flex; color:var(--amber); }
+  .bell-art.own{ color:var(--folder); }
   .thumb-placeholder{ display:flex; align-items:center; justify-content:center; color:var(--text-faint); font-size:13px; border:1px solid var(--line); }
   .lib-row .lidx{ width:2.2em; flex-shrink:0; text-align:right; color:var(--text-dim); font-size:13px; font-variant-numeric:tabular-nums; }
   .lib-row .ln{ flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
@@ -38221,7 +38223,7 @@ function renderPlayer(){
       else if(it.kind==="stop"){ label = it.name || t("stopFallbackLabel"); dur = (it.id===currentItemId && isStopped) ? "Waiting…" : "Manual"; }
       else { lib = findLibraryTrack(it.refId); label = lib ? lib.name : "(missing audio)"; dur = fmtTime(lib ? lib.duration : 0); album = (lib && lib.album) || ""; showThumb = !!lib; }
       const showPlayIcon = it.id===nextToPlayId;
-      row.innerHTML = `<span class="drag-handle">⠿</span>${showPlayIcon?`<button class="row-play-icon" title="${escapeHtmlText(t('startPlaybackTooltip'))}" aria-label="${escapeHtmlText(t('startPlaybackTooltip'))}">${ICON_ROW_PLAY}</button>`:`<span class="idx">${i+1}</span>`}${isCurrent ? `<span class="playing-cue" title="${escapeHtmlText(t('currentlyPlayingTooltip'))}">${ICON_PLAYING}</span>` : ""}${it.kind==="silence" ? `<span class="item-kind-cue">${ICON_SILENCE}</span>` : it.kind==="stop" ? `<span class="item-kind-cue">${ICON_STOP}</span>` : (showThumb?'<span class="thumb-placeholder">♪</span>':'')}<span class="tn"></span>${showAlbumCol?'<span class="talbum"></span>':''}${lib && (showPlayLoud || Number(lib.volumeDb)) ? '<span class="tloud"></span>' : ''}<span class="tdur">${dur}</span>`;
+      row.innerHTML = `<span class="drag-handle">⠿</span>${showPlayIcon?`<button class="row-play-icon" title="${escapeHtmlText(t('startPlaybackTooltip'))}" aria-label="${escapeHtmlText(t('startPlaybackTooltip'))}">${ICON_ROW_PLAY}</button>`:`<span class="idx">${i+1}</span>`}${isCurrent ? `<span class="playing-cue" title="${escapeHtmlText(t('currentlyPlayingTooltip'))}">${ICON_PLAYING}</span>` : ""}${it.kind==="silence" ? `<span class="item-kind-cue">${ICON_SILENCE}</span>` : it.kind==="stop" ? `<span class="item-kind-cue">${ICON_STOP}</span>` : (showThumb?thumbStandIn(lib):'')}<span class="tn"></span>${showAlbumCol?'<span class="talbum"></span>':''}${lib && (showPlayLoud || Number(lib.volumeDb)) ? '<span class="tloud"></span>' : ''}<span class="tdur">${dur}</span>`;
       row.querySelector(".tn").textContent = label;
       if(lib && row.querySelector(".tloud")) fillPlayLoudCell(row.querySelector(".tloud"), lib, showPlayLoud);
       if(lib) markRowNotHere(row, lib.id, ".tn");
@@ -45815,6 +45817,15 @@ function clearArtworkThumbs(){
 //   picture starts loading a column's height before its row comes into view.
 let artworkThumbObserver = null; // the window's
 const artworkThumbObservers = new WeakMap(); // a scrolling column → its own
+// What stands in for a picture: ♪, or on a bell the bar's bell (2.14.023;
+// kr37, 26 Dec 2026), amber for PujaPlayer's own and blue for the person's
+// (bell: 1). Drawn, never stored: a picture of the track's own takes its
+// place, and a track that stops being a bell is ♪ again.
+function artStandIn(tr, size){
+  if(!tr || !tr.bell) return "♪";
+  return `<span class="bell-art${tr.bell === 1 ? " own" : ""}">${ctxSvg("bell", size)}</span>`;
+}
+function thumbStandIn(tr){ return `<span class="thumb-placeholder">${artStandIn(tr, 19)}</span>`; }
 function fillArtworkThumb(slotEl, libraryId, root){
   const hit = artworkThumbCached(libraryId);
   if(hit !== undefined){ if(hit) putArtworkThumb(slotEl, hit); return; }
@@ -47734,7 +47745,7 @@ async function openEditLibraryTrack(track, ctx){
     <p>${t("editTrackDetailsBody")}</p>
     <div style="display:flex; gap:14px; align-items:flex-start; margin-bottom:6px;">
       <div id="editArtworkPreviewWrap" style="width:72px; height:72px; flex-shrink:0; border-radius:8px; overflow:hidden; background:var(--bg-panel); display:flex; align-items:center; justify-content:center; font-size:24px; color:var(--text-faint);">
-        ${initialArtworkUrl ? `<img id="editArtworkImg" src="${initialArtworkUrl}" style="width:100%; height:100%; object-fit:cover;">` : `<span id="editArtworkPlaceholder">♪</span>`}
+        ${initialArtworkUrl ? `<img id="editArtworkImg" src="${initialArtworkUrl}" style="width:100%; height:100%; object-fit:cover;">` : `<span id="editArtworkPlaceholder">${artStandIn(track, 40)}</span>`}
       </div>
       <div style="display:flex; flex-direction:column; gap:6px;">
         <button class="btn ghost" id="editArtworkPick">${initialArtworkUrl ? t("changeArtworkBtn") : t("addArtworkBtn")}</button>
@@ -47844,7 +47855,7 @@ async function openEditLibraryTrack(track, ctx){
   }
   function refreshArtworkPreview(url){
     const wrap = document.getElementById("editArtworkPreviewWrap");
-    wrap.innerHTML = url ? `<img id="editArtworkImg" src="${url}" style="width:100%; height:100%; object-fit:cover;">` : `<span id="editArtworkPlaceholder">♪</span>`;
+    wrap.innerHTML = url ? `<img id="editArtworkImg" src="${url}" style="width:100%; height:100%; object-fit:cover;">` : `<span id="editArtworkPlaceholder">${artStandIn(track, 40)}</span>`;
     document.getElementById("editArtworkPick").textContent = url ? t("changeArtworkBtn") : t("addArtworkBtn");
     document.getElementById("editArtworkRemove").style.display = url ? "" : "none";
     updateArtworkActionButtons(!!url);
@@ -50824,7 +50835,7 @@ function renderLibraryTracks(){
     if(!t) return;
     if(row.classList.contains("lib-shell")){ row.classList.remove("lib-shell"); row.style.height = ""; view.shells--; }
     const usage = usageCounts.get(t.id) || 0;
-    row.innerHTML = `<span class="lidx">${t.trackNo!=null ? t.trackNo : "–"}</span><span class="thumb-placeholder">♪</span><span class="ln"></span>${showLoud ? '<span class="lloud"></span>' : ''}<span class="lmeta">${fmtTime(t.duration)}<span class="lused"> · used ${usage}×</span></span>${menuBtn}`;
+    row.innerHTML = `<span class="lidx">${t.trackNo!=null ? t.trackNo : "–"}</span>${thumbStandIn(t)}<span class="ln"></span>${showLoud ? '<span class="lloud"></span>' : ''}<span class="lmeta">${fmtTime(t.duration)}<span class="lused"> · used ${usage}×</span></span>${menuBtn}`;
     row.querySelector(".ln").textContent = t.name;
     if(libQuickFilter === "kept" && t.original){
       // Show → Kept originals (1.4.115): the current and original files under the name

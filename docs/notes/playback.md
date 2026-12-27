@@ -225,6 +225,9 @@ whole MP3 frames.
   per task (`albumTracksByKey`). A track's own Volume (✎, `volumeDb`) is
   added on top in either mode, and with evening out off. [2.9 · 2.9.011,
   2.9.012]
+- **A bell without a picture shows the bar's bell** instead of ♪
+  (`artStandIn`): amber for a supplied one, blue for the person's own.
+  Drawn, never stored. [2.14 · 2.14.023]
 - **A bell** (a track marked `bell`, from Edit Playlists' Bell; 2.14.018)
   isn't evened out by itself, which would make it as loud as the chanting
   (`bellLevelDb`): in an album it is plainly the soft part of, that album's
