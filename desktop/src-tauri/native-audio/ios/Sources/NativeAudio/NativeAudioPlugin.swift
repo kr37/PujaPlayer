@@ -37,9 +37,12 @@
 //    ends it), next and previous (keeping playing or paused; previous first
 //    goes back to the start of an item past its first half second), and the
 //    position slider.
-//  - An interruption (a call, an alarm) pauses; when it ends with "should
-//    resume", playing goes on. Headphones pulled out pause. A change of the
-//    sound's route restarts the engine where it was.
+//  - An interruption (a call, an alarm, another app's sound) pauses, and
+//    it stays paused when the interruption ends, "should resume" or not:
+//    only a person starts it again (kr37, 27 Dec 2026; shell 2.14.7, as the
+//    page since 2.14.030: what took the sound can't be known, and a voice
+//    message is often followed by another). Headphones pulled out pause. A
+//    change of the sound's route restarts the engine where it was.
 //  - A player of the page's own (a preview, on Edit Playlists or the
 //    Library) asks this one to let go first (`release`: paused where it
 //    was, the engine stopped, the audio session given up), or iOS took
@@ -688,15 +691,11 @@ class NativeAudioPlugin: Plugin {
         if self.playing { self.pause() }
         self.note("interrupted (a call, an alarm…)")
       } else {
+        // Only a person starts it again (shell 2.14.7): the system's "should resume" is logged, not acted on.
         let opts = (n.userInfo?[AVAudioSessionInterruptionOptionKey] as? UInt).map { AVAudioSession.InterruptionOptions(rawValue: $0) }
-        if self.interruptedPlaying, opts?.contains(.shouldResume) == true {
-          self.note("interruption over: playing on")
-          _ = self.sessionOn()
-          self.resume()
-        } else {
-          self.note("interruption over\(self.interruptedPlaying ? ": stays paused" : "")")
-          if self.has { self.ensureEngine() }
-        }
+        let asked = opts?.contains(.shouldResume) == true
+        self.note("interruption over\(self.interruptedPlaying ? ": stays paused, for a press of play\(asked ? " (the system would have played on)" : "")" : "")")
+        if self.has { self.ensureEngine() }
         self.interruptedPlaying = false
       }
     }

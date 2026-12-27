@@ -23,7 +23,10 @@
 //    through SessionPlayer, the same code as the page's buttons: Play goes
 //    on past a stop, previous first goes back to an item's start, ±10 s.
 //  - Audio focus: a call or another app's sound pauses (ExoPlayer's own
-//    handling); headphones pulled out pause.
+//    handling), and it stays paused when that is over: ExoPlayer would play
+//    on after a short loss, so the player is paused at its start, and only
+//    a person starts it again (kr37, 27 Dec 2026; shell 2.14.7, as the page
+//    since 2.14.030). Headphones pulled out pause.
 //  - Speed (shell 2.14.6; `rate`, and with `play`): 0.25 to 4×, the pitch
 //    kept (ExoPlayer's own, Sonic), for tracks only: a silence and a stop
 //    are played at 1×, so a silence keeps its length.
@@ -543,8 +546,12 @@ object P37 {
         }
       }
       override fun onPlaybackSuppressionReasonChanged(reason: Int) {
-        if (reason == Player.PLAYBACK_SUPPRESSION_REASON_TRANSIENT_AUDIO_FOCUS_LOSS) note("interrupted for a moment (a call, an alarm…)")
-        else if (reason == Player.PLAYBACK_SUPPRESSION_REASON_NONE && exo.playWhenReady && has) note("interruption over: playing on")
+        // A short loss of the sound (a call, an alarm, a voice message): ExoPlayer holds the player and
+        // would play on when it is over. Paused here instead, so only a person starts it again (shell 2.14.7).
+        if (reason == Player.PLAYBACK_SUPPRESSION_REASON_TRANSIENT_AUDIO_FOCUS_LOSS) {
+          if (exo.playWhenReady) { note("interrupted (a call, an alarm, another app's sound…): paused, for a press of play"); exo.playWhenReady = false }
+          else note("interrupted (a call, an alarm, another app's sound…)")
+        }
       }
       override fun onPlayerError(error: PlaybackException) {
         val it = cur ?: return
