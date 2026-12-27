@@ -38,9 +38,8 @@ when it finishes, and brings the rest up to date.
   and the Drive sign-in (2.14.016), the mailbox.
   **Left, kr37's:** Google's "View issues" on Branding, a day after
   26 Dec and once `main`'s home page says PujaPlayer.
-- **For kr37 to try:** speed and kept places (2.14.020); on the iPad, the
-  seekbar after the app has slept (2.14.021), Free up space… and
-  Show its folder, a finished playlist with places kept (2.14.022). The Bell, Stitch and part
+- **For kr37 to try:** speed and kept places (2.14.020); on the iPad,
+  Free up space…, Show its folder, a finished playlist with places kept (2.14.022). The Bell, Stitch and part
   seconds tried, 26 Dec. [2.14 · 2.14.018 to 2.14.021]
 - **On `dev`, not yet in `main`:** 2.13.035–2.14.004: an import's review
   knows a track with no recording here and plays both sides (tried by
@@ -85,6 +84,7 @@ Agreed work. kr37 orders and numbers these.
 
 (Not numbered yet.) **Nearby: an offering given from one device over the same Wi-Fi** (kr37, 24 Dec), in place of the Wi-Fi share, whose two-way library with no cloud copy is not to be built ("OK, option 1 and 2 are out"). Give and Follow as today's offerings, the recordings coming from the giver's device. Steps 1 to 4 are built and released (#84). Left open by step 2: "What it holds…" on its rows, a QR code of the link. [desktop/PLAN-nearby.md, "Step 2, as built"]
 
+(Not numbered yet.) **Assess the changes since the audits of Nov-Dec** (kr37, 26 Dec 2026: another conversation, soon) against NOTES.md's stability questions. Start with question 3: the iPad app's player came after them, and a question to it with no limit stopped the seekbar for good (2.14.021). Its other calls (`iosNativeCmd`) and `desktopInvoke`'s have none still; perhaps a test that finds such waits. [2.14 · 2.14.021]
 (Not numbered yet.) **Free up space, what's left** (kr37, 17 and 26 Dec 2026; Undo's kept files done in 2.14.022): converted tracks' kept originals and audio not in the library on the same page (both are on Library cleanup now); in a folder library, the files already on the waiting list (`FILES_GRACE_MS`). [docs/notes/history-and-undo.md]
 
 
