@@ -44,6 +44,7 @@ function fakeNative(){
     if(cmd === 'p37_native_cmd'){
       const c = args.cmd;
       if(c !== 'state' && c !== 'relayout') N.calls.push({cmd: c, value: args.value});
+      if(c === 'state' && N.hang){ N.hang--; return new Promise(()=>{}); }
       if(c === 'state'){ const s = st(); s.log = N.log.filter(x=> x[0] > (args.value || 0)).map(x=> x[1]); return s; }
       if(c === 'pause') N.playing = false;
       if(c === 'resume'){ N.active = true; N.resume(); }
@@ -199,6 +200,15 @@ const st = p=> p.evaluate(()=> window.__st());
   ok(s.cur === 'T1' && s.paused && Math.abs(s.t - 5) < 1, 'a playlist queued while the player is paused in another stays queued, at its place: ' + s.cur + ' ' + s.t);
   await p.evaluate(()=> window.__personal.toggle()); await sleep(900); n = await nat(p); s = await st(p);
   ok(n.id === 'T1' && n.playing && n.pos > 4.9 && !s.paused && s.t > 5, 'and Play starts it there, the time moving: ' + s.t.toFixed(1));
+
+  // A question left without an answer (iOS put the app to sleep under it): the page follows again all the same (2.14.021).
+  await p.evaluate(()=>{ window.__nat.hang = 1; }); await sleep(700);
+  const stuck = await p.evaluate(()=> window.__nat.hang === 0);
+  await p.evaluate(()=>{ window.__nat.pos = 0; window.__personal.play('U0'); }); await sleep(600);
+  await p.evaluate(()=>{ window.__nat.pos = 8.8; });
+  ok(stuck && await waitFor(p, ()=> window.__st().cur === 'U1', 6000), 'a question left without an answer: the page follows the player on again');
+  await sleep(1300); const said = await p.evaluate(()=> ({time: document.getElementById('timeCur').textContent, log: window.__log().some(l=> /no answer to where it is/.test(l))}));
+  ok(said.time !== '0:00' && said.log, 'the time moves, and the log says so: ' + JSON.stringify(said));
 
   const web = await p.evaluate(()=> ({n: window.__webPlays, ids: window.__webPlayIds || [], ka: window.__st().ka}));
   ok(web.ids.every(id=> id === 'edPreviewAudio'), 'no sound of WebKit\'s own on Playing, only the preview asked for (' + JSON.stringify(web) + ')');
