@@ -194,6 +194,9 @@ const pressImport = async p=>{ const had = await until(()=> p.evaluate(()=> !!do
   const awayCard = await until(()=> text(T4, '#offerCardAway'), 15000, 150);
   ok(/^The device that gives it isn't on this local Wi-Fi with PujaPlayer open just now\.$/.test(awayCard || '') && /This carries on by itself once that device is on the same local Wi-Fi with PujaPlayer open/.test(await modal(T4)), 'with the giver away the card says so, and that it carries on by itself: ' + awayCard);
   ok(/its device isn't there just now/.test(await log(T4)), 'said once in the log');
+  // While it waits, the card's button says Cancel: closing it ends the attempt (2.14.028).
+  const closeSays = P=> P.evaluate(()=> (document.getElementById('offerCardClose') || {}).textContent || '');
+  ok(await closeSays(T4) === 'Cancel', 'while the card waits for the giver, its button says Cancel: ' + await closeSays(T4));
   // The system has refused 37 Player the local network: the card says where to allow it (2.13.034; the iPad app could reach no Mac without it, shell 2.13.2).
   const denied = await text(T4, '#offerCardDenied');
   ok(/^This iPhone or iPad isn't letting PujaPlayer use the local network\. Turn it on in the Settings app: Privacy & Security → Local Network → 37 Player\.$/.test(denied || ''), 'where the system has refused the local network, the card says where to allow it: ' + denied);
@@ -208,6 +211,7 @@ const pressImport = async p=>{ const had = await until(()=> p.evaluate(()=> !!do
   await G.evaluate(()=>{ window.__peerPlaying = false; });
   const cameBy = await until(()=> text(T4, '#offerCardNear'), 20000, 150);
   ok(/^Its recordings come from Hall Mac ·\w{4}, over local Wi-Fi\. Keep both devices on the same Wi-Fi with PujaPlayer open until they have all arrived/.test(cameBy || '') && await T4.evaluate(()=> !!document.querySelector('.modal [data-act="offerUseHere"]') && !!document.querySelector('.modal [data-act="offerFollowBtn"]')), 'once it stops, the card goes on by itself: whose device the recordings come from, Import now, and Follow it (step 3, 2.13.022: nearby3.js): ' + cameBy);
+  ok(await closeSays(T4) === 'Close', 'and Close once the offering is read: ' + await closeSays(T4));
   await T4.screenshot({path: 'shots/nearby2-card.png'});
   await closeModals(T4);
   // A device with no WebRTC (the Linux app's web view; kr37's report 2026-12-25-045242-9bd172): the card says so and what does work, with no Try again (2.13.025).

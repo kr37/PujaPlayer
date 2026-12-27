@@ -39,7 +39,7 @@ when it finishes, and brings the rest up to date.
   and the Drive sign-in (2.14.016), the mailbox.
   **Left, kr37's:** Google's "View issues" on Branding, a day after
   26 Dec and once `main`'s home page says PujaPlayer.
-- **On `dev`, not yet in `main`:** 2.13.035–2.14.026. Tried by kr37, 26–27 Dec:
+- **On `dev`, not yet in `main`:** 2.13.035–2.14.028 (027: the same as `main`'s 2.13.034.1; 028: a waiting Wi-Fi offering's card says Cancel). Tried by kr37, 26–27 Dec:
   the Bell, Stitch, part seconds, speed (Safari), kept places, Free up
   space…, Show its folder [2.14 · 2.14.018 to 2.14.025]. Also an import's review
   knows a track with no recording here and plays both sides (tried by
@@ -47,7 +47,9 @@ when it finishes, and brings the rest up to date.
   PujaPlayer (the site goes out with the first PujaPlayer build); Size
   is 0.85 to 1.3, a new device at 100%.
 - **Released:** #84, 2.13.034, 25 Dec, live on 37player.com with sync.php
-  2.13.016. Earlier ones: docs/history/.
+  2.13.016. On `main` since, 27 Dec: 2.13.034.1 (paused for another app's
+  sound, the silent loop lets go), for kr37 to put on the site. Earlier
+  ones: docs/history/.
 - **Builds** (Releases page): the newest test build is 122d (PujaPlayer,
   shell 2.14.5, from `pujaplayer`); 37player.com's home page offers 120m
   (app 2.13.2, page 2.13.034). `desktop` has shell 2.13.2 and `main` as of
@@ -161,19 +163,6 @@ Agreed work. kr37 orders and numbers these.
 - To try, IKRC's old MacBook: converting while playing. Only if it shows
   "the window didn't respond" is the audit's fix 17 needed.
   [2.5 · 20 Nov, "The audit of every place"]
-- To decide (kr37, 24 Dec): an offering's link can be passed on to
-  anyone ("someone puts the link on Twitter"; good for a teacher's
-  playlist to Centers, "other than that, maybe it's not so terribly good
-  to be widely disseminating"). His idea: "maybe our libraries can have
-  some limits built in - that they track the number of different
-  receivers, and cap them at, say 50, with owner approval needed to
-  increase the cap." A real cap where sync.php or the giver's device
-  hands out the recordings (the droplet, Nearby); on Drive only the
-  page can refuse, the files being readable from Google directly. A
-  receiver is one install. Open: who the owner is (the offering's
-  giver, or kr37 for all of PujaPlayer); the count kept on the droplet,
-  for privacy.html. After Nearby's step 2. [desktop/PLAN-sharing.md;
-  2.13 · 24 Dec, "Nearby: the plan's open questions"]
 - To decide: Roll back's temporary switch, "Show unchanged in grey" or
   "Only what changed". One of them goes (`rbMode`). [2.5 · 14 Nov,
   "History redesign"]

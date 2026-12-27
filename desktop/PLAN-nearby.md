@@ -216,6 +216,11 @@ what was chosen in building it, for kr37 before step 3.
   it says "Looking for the device that gives it…", then "<the device>
   is there. Connecting: this can take up to five minutes, and is quicker
   while that device shows the offering's link", then the usual card.
+  Until the usual card its button says Cancel, not Close (2.14.028):
+  the card waits only while it is open, so closing it ends the attempt
+  and nothing says later that the giver answered (kr37 on the Surface,
+  27 Dec: "should (close) actually say (cancel) because it terminates
+  the attempt?").
 - **How long connecting takes.** A giver looks every 15 seconds while
   the link's dialog is open and for ten minutes after it closes, after
   a device was seen in its room, and after anything was given (kept

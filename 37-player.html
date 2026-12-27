@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.14.027">
+<meta name="app-version" content="2.14.028">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">PujaPlayer</title>
@@ -72828,7 +72828,7 @@ async function offeringOpen(token){
   const link = offeringLinkOf(token);
   openModal(`<h3>${escapeHtmlText(t("offerCardTitle"))}</h3><div id="offerCardBody"><p class="settings-note">${escapeHtmlText(t(nearbyOf(token) ? "nearbyLooking" : "offerCardReading"))}</p></div>
     <p class="settings-note" id="offerCardSaid" style="min-height:1.2em;" aria-live="polite"></p>
-    <div class="modal-actions"><button class="btn ghost" data-close type="button">${escapeHtmlText(t("closeBtn"))}</button></div>`, "wide");
+    <div class="modal-actions"><button class="btn ghost" data-close type="button" id="offerCardClose">${escapeHtmlText(t("closeBtn"))}</button></div>`, "wide");
   // Answered, however it closes: not shown again at a reload, and a tab that passed it here is told.
   modalCloseCallbacks.push(()=>{ if(offeringCardFor === token) offeringCardFor = null; offeringStartForget(token); try{ if(oneWindowRole === "holder") oneWindowSay({kind: "offeringDone", token}); }catch(err){} });
   const body = document.getElementById("offerCardBody");
@@ -72881,8 +72881,14 @@ async function offeringOpen(token){
      app, is put first (peerAllowed), as a press at the panel puts it. */
   const near = !!nearbyOf(token);
   let r, waits = 0, waitTimer = null, waitEnd = null;
+  // While it waits for the giver the card's button says Cancel: closing it
+  // ends the attempt, and nothing says later that the giver answered
+  // (2.14.028; kr37 on the Surface, report 2026-12-27-133900-8841fd: "should
+  // (close) actually say (cancel) because it terminates the attempt?").
+  const closeSays = key=>{ const b = document.getElementById("offerCardClose"); if(b && offeringCardFor === token) b.textContent = t(key); };
   if(near){
     modalCloseCallbacks.push(()=>{ clearTimeout(waitTimer); if(waitEnd) waitEnd(false); });
+    closeSays("cancel");
     await peerAllowed(true);
   }
   for(;;){
@@ -72914,6 +72920,7 @@ async function offeringOpen(token){
     if(!again || offeringCardFor !== token || !document.getElementById("offerCardBody")) return;
   }
   body.innerHTML = "";
+  if(near) closeSays("closeBtn");
   bgLogDevice("an offering's link was read: " + (r.how === "held" ? "Google is holding back downloads from this network" : r.away ? "this is the device that gives it" : r.how) + (r.how === "unreachable" || r.how === "held" ? " (" + r.error + ")" : ""));
   if(r.away){ para(t("nearbyMine")); return; }
   if(r.how !== "ok"){
