@@ -199,39 +199,60 @@ nothing for the stores. kr37 looked in the droplet's access logs on
 ## The shell (for the Code sessions, with the features)
 
 **iOS**
-- **A privacy manifest,** `PrivacyInfo.xcprivacy`: there's none in
-  `gen/apple`, and since 1 May 2024 App Store Connect refuses an app
-  that uses Apple's required-reason APIs without declaring why. Xcode's
-  privacy report on an archive lists what the shell and its plugins use
-  (file timestamps, UserDefaults, disk space and the like).
-- **`ITSAppUsesNonExemptEncryption` false** in Info.plist (HTTPS only),
-  so no upload asks about export compliance.
+- **A privacy manifest,** `PrivacyInfo.xcprivacy`: written, shell 2.14.6
+  (`gen/apple/PrivacyInfo.xcprivacy`, in the Xcode project's resources
+  and project.yml; its top comment says what each line answers). Since
+  1 May 2024 App Store Connect refuses an app that uses Apple's
+  required-reason APIs without declaring why. It names what the app's
+  own code uses: file timestamps (C617.1, 3B52.1), system boot time
+  (35F9.1), disk space (E174.1, 85F4.1), user defaults (CA92.1); and the
+  data of the privacy answers below. Still to do at the first archive:
+  Xcode's privacy report (Organizer), to see whether Tauri's own Swift
+  or a plugin uses a call it doesn't name; and keep its data list the
+  same as the App Privacy answers given in App Store Connect.
+- **`ITSAppUsesNonExemptEncryption`: not set, kr37's to answer** (27 Dec
+  2026). This plan had it as false, "HTTPS only". The purpose is HTTPS
+  only, but the shell doesn't use Apple's own for it: its requests go
+  through rustls and ring, built into the app (Cargo.lock: ureq and
+  reqwest). Apple's page says NO is for an app, "including any
+  third-party libraries it links against", that uses no encryption or
+  only exempt kinds, and App Store Connect's questions treat "standard
+  encryption algorithms instead of, or in addition to" Apple's as their
+  own case (which can ask for a French declaration). Either he answers
+  the questions once at the first upload (and then sets the key to
+  match), or the shell's requests on iOS are moved to Apple's own TLS
+  (native-tls), after which false is plainly right. Not a blocker: an
+  upload without the key only asks.
 - **Archiving and uploading:** ios-run.sh notes Xcode 27's export step
   failing ("Couldn't load -exportOptionsPlist"); Xcode's Organizer
   (Product → Archive, then Distribute) for the first upload. The build
   number rises with each upload.
-- **The icon** at 1024 px, with no transparency.
+- **The icon** at 1024 px, with no transparency: there already
+  (`AppIcon-512@2x.png`, 1024 wide, no alpha; checked 27 Dec).
 - TestFlight isn't needed. A short external test with a few friends
   before the release would be a first read of review; kr37's view of
   TestFlight is above.
 
 **Android**
 - **Release signing:** an upload key, kept in two safe places; Play App
-  Signing; a release .aab (android-run.sh makes debug builds); a
-  `versionCode` that always rises (2.12.2 → 21202, say).
+  Signing; a release .aab (android-run.sh makes debug builds). The
+  `versionCode` already rises by itself: Tauri writes it from the
+  shell's version (2.14.5 → 2014005, `gen/android/app/tauri.properties`).
 - **`.well-known/assetlinks.json`:** add the SHA-256 of Play's
   app-signing certificate (Play Console → App integrity). Play signs
   the app again with its own key, so without it an offering's link won't
   open a copy installed from Play.
 - **The Android TV lines** from Tauri's template (the leanback feature,
-  `LEANBACK_LAUNCHER`) go, unless TV is wanted.
+  `LEANBACK_LAUNCHER`): removed, shell 2.14.6.
 - **Foreground services:** Play Console's App content page asks an app
   aimed at Android 14 or later to declare each kind it uses, with a link
   to a video of a person starting it. Two short recordings:
   `mediaPlayback` (P37Service: playback starting, going on locked) and
   `dataSync` (BusyService: an import or sync going on with the app off
-  screen). Look at BusyService against newer Android's time limits for
-  `dataSync`.
+  screen). BusyService against newer Android's time limit for
+  `dataSync` (6 hours in a day, Android 15 on): its `onTimeout` stops
+  it, so the app isn't ended; work longer than that goes on without the
+  notification, as work begun off screen does.
 
 **For the Wi-Fi share** (desktop/PLAN-wifi-share.md, step 0; kr37,
 23 Dec: in the first store versions, so they needn't wait for an update).

@@ -30,18 +30,16 @@ when it finishes, and brings the rest up to date.
   on kr37's Pixel 6a. Next: release signing, Play's closed test
   (desktop/PLAN-stores.md).
 - **In progress:** the apps become PujaPlayer, `com.pujaplayer.app`:
-  branch `pujaplayer` (from `desktop`). Its first build is 121d (25
-  Dec, on kr37's go), offered to every d install; not yet tried there.
-  122d (shell 2.14.5) started 27 Dec. Being built there (kr37, 27 Dec):
-  speed in the iPhone, iPad and Android apps' own players, and the
-  stores' code-only items; the page's part is `speedPossible`.
+  branch `pujaplayer` (from `desktop`), now shell 2.14.6. Its newest
+  build for computers is 122d (27 Dec, shell 2.14.5), offered to every
+  d install; kr37 hasn't taken one there yet (the Surface above all).
 - **In progress:** the site moves to pujaplayer.com (kr37, 26 Dec;
   platforms.md, "The site's address"). Done: the droplet (both
   names), the page (2.14.005), the apps' links (shell 2.14.3), Google
   and the Drive sign-in (2.14.016), the mailbox.
   **Left, kr37's:** Google's "View issues" on Branding, a day after
   26 Dec and once `main`'s home page says PujaPlayer.
-- **On `dev`, not yet in `main`:** 2.13.035–2.14.025. Tried by kr37, 26–27 Dec:
+- **On `dev`, not yet in `main`:** 2.13.035–2.14.026. Tried by kr37, 26–27 Dec:
   the Bell, Stitch, part seconds, speed (Safari), kept places, Free up
   space…, Show its folder [2.14 · 2.14.018 to 2.14.025]. Also an import's review
   knows a track with no recording here and plays both sides (tried by
@@ -50,8 +48,8 @@ when it finishes, and brings the rest up to date.
   is 0.85 to 1.3, a new device at 100%.
 - **Released:** #84, 2.13.034, 25 Dec, live on 37player.com with sync.php
   2.13.016. Earlier ones: docs/history/.
-- **Builds** (Releases page): the newest test build is 121d (PujaPlayer,
-  shell 2.14.0, from `pujaplayer`); 37player.com's home page offers 120m
+- **Builds** (Releases page): the newest test build is 122d (PujaPlayer,
+  shell 2.14.5, from `pujaplayer`); 37player.com's home page offers 120m
   (app 2.13.2, page 2.13.034). `desktop` has shell 2.13.2 and `main` as of
   shell 2.8.0; the shell's log is docs/history/shell.md there.
 - **Branches not merged:** `wifitest`, `driveshare` (test pages), `chat`
@@ -76,9 +74,9 @@ Agreed work. kr37 orders and numbers these.
   (the phone had taken the sound?). Not found by reading; the net stays.
   [2.9 · 2.9.055; docs/notes/screens.md, "Redraws"]
 
-(Not numbered yet.) **PujaPlayer everywhere** (kr37, 25 Dec; all of it before #1, since the stores fix the app's ID at the first upload). **Done:** the page and Help (2.13.039); the site, manifests, privacy.html and .well-known with both IDs (2.14.000, `dev`); the apps as `com.pujaplayer.app`, shell 2.14.0, on branch `pujaplayer` (docs/notes/desktop-app.md, "PujaPlayer was 37 Player"), tried on a Mac in a home folder of its own; Android builds. **Left, in order:** kr37 takes 121d's update on his Mac app and the Surface (hooks.nsh compiled; never yet run) and installs the .deb on the Linux box; the iPad build (it registers the new App ID in his Apple account); his iPad and Pixel join again, Export/Import for the rest; merge `pujaplayer` into `desktop`; the releases' and downloads' names (desktop-mac.yml, which only kr37 can push). The icon stays (kr37, 26 Dec: nothing in it says 37; its files are pujaplayer.* since 2.14.015, and ic_p37_notify.xml's comment on the apps' branch follows at the merge). **His:** Google's consent screen name; pujaplayer.com (his at Namecheap since 25 Dec; its A record is the droplet's, 26 Dec) becomes the site's address (kr37, 26 Dec: "I'd prefer to phase out 37player.com."), as 37player.com did after player.37dakinis.net (`OLD_HOSTS`, "has moved"): the droplet serves both names, the page's built-in addresses change, the apps take links at both; 37player.com stays registered and answering (shared libraries keep its address). See Right now; support@pujaplayer.com works (26 Dec; desktop/PLAN-stores.md); deploy the site with the first PujaPlayer build (the main site's `/offering` rule becomes puja-player.html in the same visit as its pull). **Open:** whether names on disks and Drives ever change (recommended: no). kr37, 26 Dec: expects to rename `37player-reports` (feedback.php's `FEEDBACK_REPO` at the same moment).
+(Not numbered yet.) **PujaPlayer everywhere** (kr37, 25 Dec; all of it before #1, since the stores fix the app's ID at the first upload). **Done:** the page and Help (2.13.039); the site, manifests, privacy.html and .well-known with both IDs (2.14.000, `dev`); the apps as `com.pujaplayer.app`, shell 2.14.0, on branch `pujaplayer` (docs/notes/desktop-app.md, "PujaPlayer was 37 Player"), tried on a Mac in a home folder of its own; Android builds. **Left, in order:** kr37 takes 122d's update on his Mac app and the Surface (hooks.nsh compiled; never yet run) and installs the .deb on the Linux box; the iPad build (it registers the new App ID in his Apple account); his iPad and Pixel join again, Export/Import for the rest; merge `pujaplayer` into `desktop`; the releases' and downloads' names (desktop-mac.yml, which only kr37 can push). The icon stays (kr37, 26 Dec: nothing in it says 37; its files are pujaplayer.* since 2.14.015, and ic_p37_notify.xml's comment on the apps' branch follows at the merge). **His:** Google's consent screen name; pujaplayer.com (his at Namecheap since 25 Dec; its A record is the droplet's, 26 Dec) becomes the site's address (kr37, 26 Dec: "I'd prefer to phase out 37player.com."), as 37player.com did after player.37dakinis.net (`OLD_HOSTS`, "has moved"): the droplet serves both names, the page's built-in addresses change, the apps take links at both; 37player.com stays registered and answering (shared libraries keep its address). See Right now; support@pujaplayer.com works (26 Dec; desktop/PLAN-stores.md); deploy the site with the first PujaPlayer build (the main site's `/offering` rule becomes puja-player.html in the same visit as its pull). **Open:** whether names on disks and Drives ever change (recommended: no). kr37, 26 Dec: expects to rename `37player-reports` (feedback.php's `FEEDBACK_REPO` at the same moment).
 
-#1. **The App Store and Google Play** (kr37, 22 Dec): the iPhone and iPad app (built from `desktop`, tried on the iPad since 16 Dec: "Playback perfect.") and the Android app, submitted once the features needing shell changes are in. Start now: support@pujaplayer.com (done), the Play account and its 14-day closed test (12+ testers), the App Store record. [desktop/PLAN-stores.md]
+#1. **The App Store and Google Play** (kr37, 22 Dec): the iPhone and iPad app (built from `desktop`, tried on the iPad since 16 Dec: "Playback perfect.") and the Android app, submitted once the features needing shell changes are in. Start now: support@pujaplayer.com (done), the Play account and its 14-day closed test (12+ testers), the App Store record. In the shell since 2.14.6 (27 Dec): speed, the iOS privacy manifest, the TV lines out. kr37's: the export-compliance answer (the shell's HTTPS is rustls, not Apple's), signing, Play's certificate in assetlinks.json. [desktop/PLAN-stores.md]
 
 #9. On Duplicates, try to put together the best package for the user to decide on. If one track has no audio on this device, use a different track's audio, but if somehow the track without audio is the only one with an image, then Take from this copy: Artwork. If another track is the only one with an artist, use that one's artist. And in any event, give some note for any track that doesn't have audio (or maybe we even should have a dialog warning?
 
@@ -104,6 +102,10 @@ Agreed work. kr37 orders and numbers these.
 - To see at Play's closed test (shell 2.14.5; `bmgr` did, 26 Dec): a
   phone-to-phone copy and Google's backup carry a library's records.
   Unbuilt: renaming artwork named .img. [2.14 · 2.14.017]
+- To try (shell 2.14.6, page 2.14.026; on the iPad since 27 Dec, not
+  yet on a Pixel): speed in the apps. All settings, "Playback speed",
+  then Playing's Speed menu: a track at 1.5×, its end going on, a
+  silence its own length, the lock screen's time. [2.14 · 2.14.026]
 - To try (2.14.011), the iPad app at 130%: a dialog in the middle, and
   the text sharp. [2.14 · 2.14.011]
 - To try, the iPad and Android apps (2.13.020–021): a removed library's
@@ -355,8 +357,8 @@ Agreed work. kr37 orders and numbers these.
 - **Droplet shares behind a switch in All settings,** Google Drive the one
   offered. [desktop/PLAN-protections.md, "Later"]
 - **A shared library's storage filling up.** kr37, 30 Oct. [1.x · 30 Oct]
-- **Playing controls:** arrow keys seek, a chooser for the jump's length,
-  playback speed in the iPad app (its own player; needs the shell). [list 11 Nov]
+- **Playing controls:** arrow keys seek, a chooser for the jump's
+  length. [list 11 Nov]
 - **A magnifier on Playing's waveform seekbar.** [list 11 Nov]
 - **Bringing back a replaced recording.** [list 11 Nov]
 - **In-playlist loudness:** set the loudness of any track in a playlist,
