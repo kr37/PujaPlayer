@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.14.020">
+<meta name="app-version" content="2.14.021">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">PujaPlayer</title>
@@ -75743,6 +75743,16 @@ function iosNativeCmd(cmd, value){
     return st;
   }, err=>{ playLog("app's player: " + cmd + " refused (" + ((err && err.message) || err) + ")", libOfId(currentItemId)); throw err; });
 }
+// An answer of the app's player, waited for so long and no longer (2.14.021).
+// A call under way as iOS put the app to sleep can be left without one: the
+// page then waited for it for good and never followed the player again, the
+// time and the seekbar still on Playing while it played on (kr37's iPad,
+// report 2026-12-27-033815-b89ddf). Asked again at the next look.
+const IOS_NATIVE_ANSWER_MS = window.__iosNativeAnswerMs || 3000;
+function iosNativeAnswer(p, what, ms){
+  let timer = null;
+  return Promise.race([p, new Promise((r, j)=>{ timer = setTimeout(()=>{ playLog("app's player: no answer to " + what + "; not waited for any longer", libOfId(currentItemId)); j(new Error("no answer to " + what)); }, ms || IOS_NATIVE_ANSWER_MS); })]).finally(()=> clearTimeout(timer));
+}
 // What the queue depends on: the playlist's entries, each track's recording and level, the slider.
 function iosNativeKey(ctx){
   return ctx.playlist.id + ":" + mainVolume + ":" + levelMode() + ":" + sortedItems(ctx.playlist).map(x=>{
@@ -75780,7 +75790,7 @@ async function iosNativePlayFrom(id, position, playing){
     if(!q) throw new Error("no playlist playing");
     const index = q.items.findIndex(x=> x.id === String(id));
     if(index < 0) throw new Error("not in the playing playlist");
-    await desktopInvoke("p37_native_play", {items: q.items, index, position: position || 0, playing: !!playing});
+    await iosNativeAnswer(desktopInvoke("p37_native_play", {items: q.items, index, position: position || 0, playing: !!playing}), "Play", 3 * IOS_NATIVE_ANSWER_MS);
     iosNative.sentKey = q.key; iosNative.endSeen = false;
     iosNative.state = Object.assign({}, iosNative.state || {}, {has: true, id: String(id), atEnd: false, playing: !!playing, position: position || 0});
   } finally {
@@ -75935,7 +75945,7 @@ async function iosNativeSnapshot(){
   if(iosNative.busy || iosNative.pending) return;
   iosNative.busy = true;
   try{
-    const n = await iosNativeCmd("state", iosNative.logTo).catch(()=> null);
+    const n = await iosNativeAnswer(iosNativeCmd("state", iosNative.logTo), "where it is").catch(()=> null);
     if(!n || iosNative.pending || !document.hidden) return;
     iosNative.state = Object.assign({}, n, {log: []});
     if(!n.has || n.atEnd || !n.id) return;
@@ -75954,7 +75964,7 @@ async function iosNativeSync(){
   iosNative.busy = true;
   try{
     let n;
-    try{ n = await iosNativeCmd("state", iosNative.logTo); }catch(err){ return; }
+    try{ n = await iosNativeAnswer(iosNativeCmd("state", iosNative.logTo), "where it is"); }catch(err){ return; }
     if(!n || iosNative.pending) return; // (a play went out meanwhile)
     iosNative.state = n;
     for(const line of (n.log || [])) playLog("app's player: " + line, libOfId(currentItemId));
@@ -75971,6 +75981,9 @@ async function iosNativeSync(){
       return;
     }
     iosNative.endSeen = false;
+    // Something else queued here and not played yet: the player, paused where it
+    // was, knows nothing of it until Play, and isn't followed back (2.14.021).
+    if(n.id !== String(currentItemId) && !n.playing && st.fresh && !st.playing && st.item === String(currentItemId)) return;
     if(n.id !== String(currentItemId)){ await iosNativeFollow(n); return; }
     if(n.kind === "track") audioEl._p37nativeFrom(n);
     else if(n.kind === "silence"){
@@ -75987,7 +76000,7 @@ async function iosNativeSync(){
     if(ctx && !ctx.orphan && iosNative.sentKey && iosNativeKey(ctx) !== iosNative.sentKey){
       const q = await iosNativeQueueNow();
       if(q){
-        await desktopInvoke("p37_native_update", {items: q.items, index: q.items.findIndex(x=> x.id === String(currentItemId))}).catch(iosNativeSays);
+        await iosNativeAnswer(desktopInvoke("p37_native_update", {items: q.items, index: q.items.findIndex(x=> x.id === String(currentItemId))}), "a changed playlist").catch(iosNativeSays);
         iosNative.sentKey = q.key;
       }
     }

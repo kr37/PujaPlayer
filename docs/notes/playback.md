@@ -388,6 +388,9 @@ silence, or a track not routed, plays on. [2.6-2.7 · 2.7.012, 2.7.020]
   page's clocks for it start only there. Off screen, the 5 s save
   (`snapshotIfProgressing`) asks the player where it is
   (`iosNativeSnapshot`). [2.10 · 2.10.003; shell · "A bare iOS test"]
+- **The page's questions to the app's player have a limit**
+  (`iosNativeAnswer`, 2.14.021): one that iOS's sleep left unanswered kept
+  the page from ever following it again, the time and seekbar still.
 - **Its known cost:** a kind the Mac can't decode runs its time in silence
   from an address, where from memory it would fail. The check of what this
   device can play marks such a kind first.
