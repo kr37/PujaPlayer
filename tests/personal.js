@@ -52,6 +52,13 @@ const tone = (f, d)=>{ const o = path.join(tmp, f + '.mp3'); execFileSync('ffmpe
 
   // Speed, by playlist.
   ok(await p.evaluate(()=>{ const s = document.getElementById('playingSpeed'); return s && s.value === '1' && s.options.length === 9; }), 'Playing\'s toolbar has the Speed menu, at 1×');
+  // Center or Personal is on the toolbar too (2.14.034).
+  const useMenu = v=> p.evaluate(v=>{ const s = document.getElementById('playingUse'); const was = s.options[s.selectedIndex].textContent; if(v){ s.value = v; s.dispatchEvent(new Event('change')); } return was; }, v);
+  ok(await useMenu('center') === 'Personal', 'and the Center or Personal menu, saying Personal'); await sleep(400);
+  ok(!(await p.$('#playingSpeed')) && await useMenu() === 'Center' && await p.evaluate(()=> window.__dbg.getRoot().settings.deviceUse) === 'center', 'Center chosen there: the Speed menu is gone, and the setting says Center');
+  await useMenu('personal'); await sleep(400);
+  ok(!!(await p.$('#playingSpeed')) && await useMenu() === 'Personal', 'Personal chosen there: the Speed menu is back');
+  ok((await p.evaluate(()=> window.__log())).some(l=> /this device is for personal listening, from Playing's toolbar/.test(l)), 'and the log says where it was chosen');
   await p.screenshot({path: 'shots/personal.png'});
   const speed = v=> p.evaluate(v=>{ const s = document.getElementById('playingSpeed'); s.value = v; s.dispatchEvent(new Event('change')); }, v);
   await p.evaluate(()=> window.__personal.play('teaching1')); await until2('teaching1', true);

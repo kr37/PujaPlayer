@@ -168,7 +168,9 @@ A change here can reach these; read the other file's part first.
 
 ### Center or Personal: speed, a place kept, and waiting for a press
 
-One setting on each device, the first in All settings, **Use of this
+One setting on each device, the first in All settings and a menu on
+Playing's toolbar (`playingUseControl`, behind the PIN where there is
+one; kr37, the same day), **Use of this
 device** (`deviceUse`, `personalUse`, `setDeviceUse`; kr37, 27 Dec 2026:
 "a broader distinction, Center vs Personal mode", "one setting for Center
 vs Personal, with Center the default"). **Center**, as every device
@@ -379,7 +381,7 @@ silence, or a track not routed, plays on. [2.6-2.7 · 2.7.012, 2.7.020]
   pause is pressed there.
 - **Once the phone has paused Playing, only a person starts it again,
   on a Personal device** (`personalUse`; a Center's carries on by itself,
-  as every device did to 2.14.028) (2.14.030, 2.14.033; the same report: a track playing as the voice message was
+  as every device did to 2.14.028) (2.14.030, 2.14.033, 2.14.034; the same report: a track playing as the voice message was
   started). The phone paused the track and, within the second, WebKit
   started it again and sent the lock screen's "play", five times in
   seven seconds, cutting the message off each time. A page is told
@@ -390,6 +392,11 @@ silence, or a track not routed, plays on. [2.6-2.7 · 2.7.012, 2.7.020]
   a start it didn't ask for is paused again, at once or minutes later,
   with no pause hold, and the "play" WebKit sends with that start is
   ignored; a pressed play, on the lock screen or in the app, plays.
+  At the phone's pause the page pauses the player as well (2.14.034),
+  which by WebKit's source keeps it from starting the track at the
+  interruption's end at all (it starts only what the interruption
+  itself paused; history, 2.14.034); until a report shows it,
+  that is a reading, and the pausing again stays underneath.
   While that holds, leaving the screen keeps no lock screen ready
   either (2.14.031: on an iPad another app can take the sound with
   PujaPlayer still on screen), and the log says "paused from outside

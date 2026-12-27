@@ -23,7 +23,7 @@ let fails=0; const ok=(c,m)=>{ console.log((c?'ok   ':'FAIL ')+m); if(!c) fails+
 (async()=>{
   const b = await puppeteer.launch({executablePath: process.env.CHROME || '/usr/bin/google-chrome', args:['--no-sandbox','--autoplay-policy=no-user-gesture-required']});
   const p = await b.newPage(); p.on('pageerror', e=>console.log('PAGE ERROR:', e.message));
-  await p.evaluateOnNewDocument(()=>{ window.__ah = {}; const o = navigator.mediaSession.setActionHandler.bind(navigator.mediaSession); navigator.mediaSession.setActionHandler = (k,f)=>{ window.__ah[k]=f; o(k,f); }; });
+  await p.evaluateOnNewDocument(()=>{ window.__np = 0; const np = HTMLMediaElement.prototype.pause; HTMLMediaElement.prototype.pause = function(){ if(this.id === 'audioEl') window.__np++; return np.apply(this, arguments); }; window.__ah = {}; const o = navigator.mediaSession.setActionHandler.bind(navigator.mediaSession); navigator.mediaSession.setActionHandler = (k,f)=>{ window.__ah[k]=f; o(k,f); }; });
   await p.emulate({viewport:{width:1024,height:768,isMobile:true,hasTouch:true,deviceScaleFactor:1}, userAgent:'Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) Mobile'});
   await p.goto('http://localhost:8861/37-player.html',{waitUntil:'networkidle0'}); await sleep(800);
   for(const x of ['^English$','^Skip for now$','^Finish$']){ await clickText(p,'.modal button',x); await sleep(300); }
@@ -82,7 +82,8 @@ let fails=0; const ok=(c,m)=>{ console.log((c?'ok   ':'FAIL ')+m); if(!c) fails+
   // 6. The phone pauses the playing track (over 5 s after its start): no pause hold, the loop goes off.
   await sleep(5200);
   n = await logLen();
-  await p.evaluate(()=> window.__phoneTakes('track')); await sleep(300);
+  await p.evaluate(()=>{ window.__np = 0; }); await p.evaluate(()=> window.__phoneTakes('track')); await sleep(300);
+  ok(await p.evaluate(()=> window.__np) === 1, 'a Center\'s device: the phone\'s pause is left as it is, for the phone to start again (pauses of the player: ' + await p.evaluate(()=> window.__np) + ')');
   // 6·. A Center's device, as every device begins (2.14.033): the phone starting it again plays on, as before 2.14.030.
   ok(await p.evaluate(()=> window.__dbg.getRoot().settings.deviceUse === undefined && window.__st().paused), 'a new device has no use chosen (Center); the track is paused by the phone');
   n = await logLen();
@@ -92,7 +93,8 @@ let fails=0; const ok=(c,m)=>{ console.log((c?'ok   ':'FAIL ')+m); if(!c) fails+
   // Personal chosen: from here the rule of 2.14.030. The phone pauses it again first.
   await p.evaluate(async()=>{ window.__dbg.getRoot().settings.deviceUse = 'personal'; await window.__dbg.saveState(); });
   await sleep(5200);
-  await p.evaluate(()=> window.__phoneTakes('track')); await sleep(300);
+  await p.evaluate(()=>{ window.__np = 0; }); await p.evaluate(()=> window.__phoneTakes('track')); await sleep(300);
+  ok(await p.evaluate(()=> window.__np) === 2 && await p.evaluate(()=> window.__st().paused), 'a Personal device: the page pauses the player too, at once, so that WebKit doesn\'t start it again (2.14.034; pauses of the player: ' + await p.evaluate(()=> window.__np) + ')');
   // 6a. The phone starts it again (2.14.030; report 2026-12-27-091221-44107f: WebKit starts the track again and the
   // lock screen's "play" comes, within the second, while the other app is still using the sound): only a person
   // starts it after the phone has paused it. Paused again, that "play" ignored, and no pause hold comes of that pause.
