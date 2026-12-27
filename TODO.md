@@ -1,4 +1,4 @@
-# 37 Player: to do
+# PujaPlayer: to do
 
 Everything that's open, in one place. A session reads this whole at its
 start, to see whether its task touches something already asked for. kr37
@@ -20,7 +20,7 @@ kr37 types anything here, in any form. The next session files it below and
 says where it went.
 
 
-## Right now (25 Dec 2026)
+## Right now (27 Dec 2026)
 
 Kept current, not added to. A conversation that starts work puts its line
 under "In progress" and pushes it to `dev` at once; it takes the line out
@@ -74,7 +74,7 @@ Agreed work. kr37 orders and numbers these.
   (the phone had taken the sound?). Not found by reading; the net stays.
   [2.9 · 2.9.055; docs/notes/screens.md, "Redraws"]
 
-(Not numbered yet.) **PujaPlayer everywhere** (kr37, 25 Dec; all of it before #1, since the stores fix the app's ID at the first upload). **Done:** the page and Help (2.13.039); the site, manifests, privacy.html and .well-known with both IDs (2.14.000, `dev`); the apps as `com.pujaplayer.app`, shell 2.14.0, on branch `pujaplayer` (docs/notes/desktop-app.md, "PujaPlayer was 37 Player"), tried on a Mac in a home folder of its own; Android builds. **Left, in order:** kr37 takes 122d's update on his Mac app and the Surface (hooks.nsh compiled; never yet run) and installs the .deb on the Linux box; the iPad build (it registers the new App ID in his Apple account); his iPad and Pixel join again, Export/Import for the rest; merge `pujaplayer` into `desktop`; the releases' and downloads' names (desktop-mac.yml, which only kr37 can push). The icon stays (kr37, 26 Dec: nothing in it says 37; its files are pujaplayer.* since 2.14.015, and ic_p37_notify.xml's comment on the apps' branch follows at the merge). **His:** Google's consent screen name; pujaplayer.com (his at Namecheap since 25 Dec; its A record is the droplet's, 26 Dec) becomes the site's address (kr37, 26 Dec: "I'd prefer to phase out 37player.com."), as 37player.com did after player.37dakinis.net (`OLD_HOSTS`, "has moved"): the droplet serves both names, the page's built-in addresses change, the apps take links at both; 37player.com stays registered and answering (shared libraries keep its address). See Right now; support@pujaplayer.com works (26 Dec; desktop/PLAN-stores.md); deploy the site with the first PujaPlayer build (the main site's `/offering` rule becomes puja-player.html in the same visit as its pull). **Open:** whether names on disks and Drives ever change (recommended: no). kr37, 26 Dec: expects to rename `37player-reports` (feedback.php's `FEEDBACK_REPO` at the same moment).
+(Not numbered yet.) **PujaPlayer everywhere** (kr37, 25 Dec; all of it before #1, since the stores fix the app's ID at the first upload). **Done:** the page, Help, the site's files and both sites' .well-known (2.13.039 to 2.14.016); the apps as `com.pujaplayer.app` on branch `pujaplayer` (docs/notes/desktop-app.md, "PujaPlayer was 37 Player"), on kr37's iPad and both Pixels; the repository (kr37/PujaPlayer), puja-player.html and the icon's files; pujaplayer.com as the site's address, the droplet serving both names (platforms.md, "The site's address"); Google's four steps and the Drive sign-in (kr37, 27 Dec: "Google sign in works on iPad."); support@pujaplayer.com. **Left, in order:** kr37 takes 122d's update on his Mac app and the Surface (hooks.nsh compiled; never yet run) and installs the .deb on the Linux box; his iPad and Pixel join their shared libraries again, Export/Import for the rest; merge `pujaplayer` into `desktop`, and `dev` into `main`; the releases' and downloads' names (desktop-mac.yml, which only kr37 can push); deploy the site with the first PujaPlayer build (the main site's `/offering` rule becomes puja-player.html in the same visit as its pull). **His:** Google's "View issues" (Right now); renaming `37player-reports` (feedback.php's `FEEDBACK_REPO` at the same moment; he tells the session first). **Open:** whether names on disks and Drives ever change (recommended: no).
 
 #1. **The App Store and Google Play** (kr37, 22 Dec): the iPhone and iPad app (built from `desktop`, tried on the iPad since 16 Dec: "Playback perfect.") and the Android app, submitted once the features needing shell changes are in. Start now: support@pujaplayer.com (done), the Play account and its 14-day closed test (12+ testers), the App Store record. In the shell since 2.14.6 (27 Dec): speed, the iOS privacy manifest, the TV lines out. kr37's: the export-compliance answer (the shell's HTTPS is rustls, not Apple's), signing, Play's certificate in assetlinks.json. [desktop/PLAN-stores.md]
 
@@ -112,11 +112,11 @@ Agreed work. kr37 orders and numbers these.
   folder shown in Files, and Find a library folder… there.
   [2.13 · 2.13.020, 2.13.021]
 - To try: the Windows and Linux apps, not tried since build 114d (the
-  newest is 121d); an https offering link opening the iPad app.
+  newest is 122d); an https offering link opening the iPad app.
 
 - `.well-known/` is on both sites (checked 22 Dec), so an offering's
   link can open the phone apps. To try (2.12.001):
-  an offering taken in each app; "Open in the 37 Player app", the app
+  an offering taken in each app; "Open in the PujaPlayer app", the app
   closed and open. To delete: "37 Player offering test 2" in Drive.
 - To do: restrict "37 Player Libraries" in Drive (shared by link since
   5 Dec: every library in it is readable), then Finish on the
@@ -153,7 +153,7 @@ Agreed work. kr37 orders and numbers these.
   library's sync log says they weren't downloaded. [2.9 · 2.9.001]
 
 - To try, an iPhone (kp): paused off screen, record a WhatsApp voice
-  message: 37 Player stays quiet. [2.11 · 2.11.036]
+  message: PujaPlayer stays quiet. [2.11 · 2.11.036]
 - To try, an iPhone: after a call with the screen locked, does Playing
   carry on by itself? [2.6-2.7 · 2.7.012]
 - To try, an iPhone: the Home Screen app keeps the choices made in Safari.
@@ -171,7 +171,7 @@ Agreed work. kr37 orders and numbers these.
   hands out the recordings (the droplet, Nearby); on Drive only the
   page can refuse, the files being readable from Google directly. A
   receiver is one install. Open: who the owner is (the offering's
-  giver, or kr37 for all of 37 Player); the count kept on the droplet,
+  giver, or kr37 for all of PujaPlayer); the count kept on the droplet,
   for privacy.html. After Nearby's step 2. [desktop/PLAN-sharing.md;
   2.13 · 24 Dec, "Nearby: the plan's open questions"]
 - To decide: Roll back's temporary switch, "Show unchanged in grey" or
@@ -281,7 +281,7 @@ Agreed work. kr37 orders and numbers these.
   through it. [2.8 · 29 Nov, "Loudness without Web Audio"]
 - Whole files still pass through the page in exports, the Splitter and
   "Check stored files". [2.5 · 2.5.035, "Less of a recording in memory"]
-- Play it now (a file opened with 37 Player): an MP3 may not seek
+- Play it now (a file opened with PujaPlayer): an MP3 may not seek
   correctly. kr37, 20 Nov. [2.5 · 20 Nov, "The silent WebM, settled"]
 - History: a way to jump to a date in a long list; a track moved to
   another artist reads as a renamed artist. [2.5 · 14 Nov, "History redesign"]
@@ -322,7 +322,7 @@ Agreed work. kr37 orders and numbers these.
 - **A big file converted by a computer in the library** (kr37, 11 Dec,
   "Cleanup 9p": "I do like the Bigger option"). When the device that
   imports a big file can't or shouldn't convert it (a phone or tablet; one
-  where converting failed or stopped 37 Player), it goes up to the shared
+  where converting failed or stopped PujaPlayer), it goes up to the shared
   library marked as waiting to be converted, and one computer in the
   library (a desktop app, or a computer's browser within its 1.1 GB)
   claims it and converts it, so only one new version is ever sent. An
@@ -355,7 +355,7 @@ Agreed work. kr37 orders and numbers these.
   on real machines first. [2.5 · 14 Nov; docs/notes/libraries.md]
 - **Help for each screen,** and on-screen guidance for a newcomer (Edit
   Playlists' columns). kr37, 6 Nov. [1.x · 6 Nov; 1.x · "First-time guidance"]
-- **Shared Library Management inside 37 Player** (what `sync.php list` and
+- **Shared Library Management inside PujaPlayer** (what `sync.php list` and
   `cleanup` do). kr37, 7 Nov. [2.0-2.4 · 7 Nov; list 11 Nov]
 - **Droplet shares behind a switch in All settings,** Google Drive the one
   offered. [desktop/PLAN-protections.md, "Later"]
@@ -406,9 +406,9 @@ section above, or deletes it.
   converted on another device, in a shared library); if imported anyway, a
   dialog at the end: imported, now converting them to smaller files to save
   space on this device, so the library isn't put at risk if it runs short;
-  if 37 Player closes meanwhile, just open it again (OK / Cancel; "right
+  if PujaPlayer closes meanwhile, just open it again (OK / Cancel; "right
   then" means as soon as nothing plays). The next start, after a
-  conversion that ended 37 Player, says so and that the file was left as
+  conversion that ended PujaPlayer, says so and that the file was left as
   it is (Library cleanup can try again). On a phone or tablet, after such
   a conversion, the original isn't kept and "Keep the originals?" isn't
   asked. On a computer's browser, one quiet line in the review, without
