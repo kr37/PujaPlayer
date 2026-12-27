@@ -32,8 +32,8 @@ when it finishes, and brings the rest up to date.
 - **In progress:** the apps become PujaPlayer, `com.pujaplayer.app`:
   branch `pujaplayer` (from `desktop`), now shell 2.14.9, on the new
   Pixel and the iPad (the apps' players are told Center or Personal;
-  tried on the Pixel; on the iPad an interruption in each mode, and
-  2.14.8's paused track that sounded again, are kr37's to try). Its newest
+  the iPad with WhatsApp, kr37, 27 Dec: "it respects WhatsApp perfectly
+  in either mode"; the Pixel with a timer, WhatsApp to try). Its newest
   build for computers is 122d (27 Dec, shell 2.14.5), offered to every
   d install; the Surface has taken it (kr37, 27 Dec: "Surface is on
   2.14.030 and 2.14.5") and so has his Mac app (2.14.5 in
@@ -44,7 +44,7 @@ when it finishes, and brings the rest up to date.
   and the Drive sign-in (2.14.016), the mailbox.
   **Left, kr37's:** Google's "View issues" on Branding, a day after
   26 Dec and once `main`'s home page says PujaPlayer.
-- **On `dev`, not yet in `main`:** 2.13.035–2.14.035 (027: the same as `main`'s 2.13.034.1; 028: a waiting Wi-Fi offering's card says Cancel; 029–030: once the phone has paused Playing only a person starts it again, to try on an iPhone with WhatsApp). Tried by kr37, 26–27 Dec:
+- **On `dev`, not yet in `main`:** 2.13.035–2.14.035 (027: the same as `main`'s 2.13.034.1; 028: a waiting Wi-Fi offering's card says Cancel; 029–035: Center or Personal; to try as Personal with WhatsApp: Safari on the iPad, the first press of record, and an iPhone). Tried by kr37, 26–27 Dec:
   the Bell, Stitch, part seconds, speed (Safari), kept places, Free up
   space…, Show its folder [2.14 · 2.14.018 to 2.14.025]. Also an import's review
   knows a track with no recording here and plays both sides (tried by
@@ -111,7 +111,7 @@ Agreed work. kr37 orders and numbers these.
   Unbuilt: renaming artwork named .img. [2.14 · 2.14.017]
 - To try on the iPad (shell 2.14.6, page 2.14.026; there since 27 Dec;
   on the old Pixel kr37, 27 Dec: "Yes, it's great."): speed in the apps.
-  All settings, "Playback speed", then Playing's Speed menu: a track at
+  Personal on Playing's toolbar, then its Speed menu: a track at
   1.5×, its end going on, a silence its own length, the lock screen's
   time. [2.14 · 2.14.026]
 - To try (2.14.011), the iPad app at 130%: a dialog in the middle, and
