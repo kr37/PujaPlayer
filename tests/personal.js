@@ -40,6 +40,14 @@ const tone = (f, d)=>{ const o = path.join(tmp, f + '.mp3'); execFileSync('ffmpe
   ok(await flip('Playback speed') && await flip('Keep my place in each playlist'), 'All settings has both, off, and turns them on'); await sleep(300);
   await p.evaluate(()=> window.__dbg.setMode('playing')); await sleep(300);
 
+  // The seekbar and the time move as it plays, and go on to the next track by themselves (kr37, 26 Dec 2026: they stood still).
+  const bar = ()=> p.evaluate(()=>{ const c = document.getElementById('waveform'), x = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for(let i = 0; i < x.length; i += 4) if(x[i] === 217 && x[i + 1] === 164) n++; return {time: document.getElementById('timeCur').textContent, length: document.getElementById('timeDur').textContent, played: n, n: window.__personal.now()}; });
+  await p.evaluate(()=> window.__personal.play('teaching0')); await until2('teaching0', true); await sleep(2500);
+  const b1 = await bar(); await sleep(2500); const b2 = await bar();
+  ok(b1.time !== '0:00' && b2.time !== b1.time && b2.played > b1.played && b1.played > 0, 'the time and the seekbar move as it plays: ' + JSON.stringify([b1, b2]));
+  await seek(29); await until2('teaching1', true); await sleep(2000);
+  const b3 = await bar(); ok(b3.n.id === 'teaching1' && b3.length === '0:40' && b3.time !== '0:00' && b3.played < b2.played * 2, 'and show the next track when it comes by itself: ' + JSON.stringify(b3));
+
   // Speed, by playlist.
   ok(await p.evaluate(()=>{ const s = document.getElementById('playingSpeed'); return s && s.value === '1' && s.options.length === 9; }), 'Playing\'s toolbar has the Speed menu, at 1×');
   await p.screenshot({path: 'shots/personal.png'});
