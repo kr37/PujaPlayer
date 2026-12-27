@@ -30,10 +30,10 @@ when it finishes, and brings the rest up to date.
   on kr37's Pixel 6a. Next: release signing, Play's closed test
   (desktop/PLAN-stores.md).
 - **In progress:** the apps become PujaPlayer, `com.pujaplayer.app`:
-  branch `pujaplayer` (from `desktop`), now shell 2.14.8 (after an
-  interruption the apps' players wait for a press of play, as the page
-  since 2.14.030; 2.14.7 on the new Pixel, 2.14.8 on the iPad, where
-  2.14.7 let a paused track sound again: for kr37 to try). Its newest
+  branch `pujaplayer` (from `desktop`), now shell 2.14.9, on the new
+  Pixel and the iPad (the apps' players are told Center or Personal;
+  tried on the Pixel; on the iPad an interruption in each mode, and
+  2.14.8's paused track that sounded again, are kr37's to try). Its newest
   build for computers is 122d (27 Dec, shell 2.14.5), offered to every
   d install; the Surface has taken it (kr37, 27 Dec: "Surface is on
   2.14.030 and 2.14.5") and so has his Mac app (2.14.5 in

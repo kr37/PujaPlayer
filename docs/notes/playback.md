@@ -395,10 +395,11 @@ silence, or a track not routed, plays on. [2.6-2.7 · 2.7.012, 2.7.020]
   PujaPlayer still on screen), and the log says "paused from outside
   PujaPlayer" for such a pause on screen.
   The phone and tablet apps' own players keep the same rule themselves
-  since shell 2.14.7: after an interruption they stay paused, whatever
-  the system says (the page's rule is left out there, `iosNativeOn`: a
-  press on the lock screen and the phone's own start reach the page the
-  same way). An app with an older shell still plays on by itself. Not
+  (the page's is left out there, `iosNativeOn`: a press on the lock
+  screen and the phone's own start reach the page the same way), told
+  Center or Personal by the page since shell 2.14.9 (`waits`). Shells
+  2.14.7 and 2.14.8 stay paused whatever the setting; an older one
+  plays on by itself. Not
   covered: Playing paused by PujaPlayer itself for a silenced engine
   (`levelInterruptionPause`, which carries on when the engine runs).
 - **The player plays only when 37 Player asks** (`mainWantsPlaying`):
