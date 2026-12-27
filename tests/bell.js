@@ -89,5 +89,16 @@ const until = async (p, fn, arg, tries = 60)=>{ for(let i = 0; i < tries; i++){ 
   await p.evaluate(()=> document.activeElement && document.activeElement.blur());
   await p.keyboard.down('Control'); await p.keyboard.press('z'); await p.keyboard.up('Control'); await sleep(700);
   ok(!/Bowl$/.test(await items()), 'Undo takes it out of the playlist: ' + await items());
+  // The bell stands in for a picture (2.14.023): the supplied one's, and the person's own in another colour; a picture of its own wins.
+  await p.evaluate(()=> window.__undo.redo()); await sleep(700);
+  await p.evaluate(()=> window.__undo.put('audio', {id: 'pw0', blob: new Blob(['x'], {type: 'audio/mpeg'})})); // (something for Playing to queue)
+  const arts = async ()=>{ await p.evaluate(()=> window.__dbg.setMode('playing')); await sleep(400); await p.evaluate(()=> window.__personal.queueList('pl1')); await until(p, ()=> document.querySelectorAll('#playingTrackList .item-row').length > 4); return p.evaluate(()=>{ return new Promise(r=> setTimeout(()=> r([...document.querySelectorAll('#playingTrackList .item-row')].map(x=>{ const b = x.querySelector('.bell-art'); return x.querySelector('.tn').textContent + ':' + (b ? getComputedStyle(b).color : x.querySelector('.thumb') ? 'picture' : x.querySelector('.thumb-placeholder') ? 'note' : '-'); })), 700)); }); };
+  let a = await arts(); const of = n=> (a.find(x=> x.startsWith(n + ':')) || '').split(':')[1];
+  await p.screenshot({path: 'shots/bell-art.png'});
+  ok(/^rgb/.test(of('Bell')) && /^rgb/.test(of('Bowl')) && of('Bell') !== of('Bowl') && of('Prayer 0') === 'note', 'on Playing, bells show the bell, the person\'s own in another colour: ' + a.join(', '));
+  await p.evaluate(async()=>{ const c = document.createElement('canvas'); c.width = c.height = 40; c.getContext('2d').fillRect(0, 0, 40, 40); const blob = await new Promise(r=> c.toBlob(r)); const t = window.__dbg.getRoot().library.find(t=> t.name === 'Bowl'); await window.__undo.put('artwork', {id: t.id, blob}); t.hasArtwork = true; });
+  await p.evaluate(()=> window.__dbg.setMode('editing')); await sleep(300);
+  a = await arts(); ok(of('Bowl') === 'picture' && /^rgb/.test(of('Bell')), 'a bell with a picture of its own shows that: ' + a.join(', '));
+  await p.evaluate(()=>{ const t = window.__dbg.getRoot().library.find(t=> t.name === 'Bowl'); t.hasArtwork = false; window.__dbg.setMode('editing'); }); await sleep(400);
   console.log(fails ? fails + ' FAILED' : 'ALL OK'); await b.close(); process.exit(fails ? 1 : 0);
 })();
