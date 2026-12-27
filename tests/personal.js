@@ -93,6 +93,32 @@ const tone = (f, d)=>{ const o = path.join(tmp, f + '.mp3'); execFileSync('ffmpe
   await p.reload({waitUntil: 'networkidle0'}); await sleep(1200); n = await now();
   ok(n.id === 'prayers0' && n.at < 1 && n.paused, 'after closing and opening PujaPlayer too: ' + JSON.stringify(n));
   await queue('prayers'); ok((await now()).id === 'prayers0' && (await now()).at < 1, '(and queued by hand, at its start)');
+  // In a silence too (2.14.025).
+  await p.evaluate(()=>{ const r = window.__dbg.getRoot(); r.tree.push({id: 'sit', kind: 'playlist', name: 'sit', order: 2, items: [{id: 'sit0', kind: 'track', refId: 't4', order: 0}, {id: 'sit1', kind: 'silence', seconds: 600, name: 'Meditation', order: 1}, {id: 'sit2', kind: 'track', refId: 't4', order: 2}]}); return window.__dbg.saveState(); });
+  const sil = ()=> p.evaluate(()=>{ const q = s=> (document.getElementById(s) || {}).textContent; return {id: window.__personal.now().id, time: q('timeCur'), on: window.__personal.silence().on, at: window.__personal.silence().at}; });
+  const toastSays = ()=> p.evaluate(()=> (document.querySelector('#toast.show') || {}).textContent || '');
+  await p.evaluate(()=> window.__personal.play('sit1')); await sleep(400);
+  await p.evaluate(()=>{ const c = document.getElementById('waveform'), r = c.getBoundingClientRect(); c.dispatchEvent(new MouseEvent('click', {bubbles: true, clientX: r.left + r.width / 4, clientY: r.top + 5})); });
+  await sleep(400); let q = await sil(); ok(q.on && Math.abs(q.at - 150) < 3, '(a press on the seekbar moves in a silence: ' + JSON.stringify(q) + ')');
+  await p.evaluate(()=> window.__personal.play('prayers0')); await until2('prayers0', true);
+  pl = await p.evaluate(()=> window.__personal.places());
+  ok(k('sit') && k('sit').item === 'sit1' && Math.abs(k('sit').pos - 150) < 3, 'left part-way through a silence, the place is in it: ' + JSON.stringify(k('sit')));
+  await p.evaluate(()=> window.__personal.overlay('sit')); await sleep(400);
+  const ov = await p.evaluate(()=> [(document.querySelector('.plov-list .place-note') || {}).textContent, (document.querySelector('.plov-start') || {}).textContent]);
+  ok(/^Your place: 2:3\d$/.test(ov[0]) && /2:3\d|2:29/.test(ov[1]), 'the row and the start show it: ' + JSON.stringify(ov));
+  await p.evaluate(()=> document.querySelector('.plov-play').click()); await sleep(600); q = await sil();
+  ok(q.id === 'sit1' && q.on && q.at > 147 && q.at < 156, 'and it plays from there: ' + JSON.stringify(q));
+  await pause(); await p.evaluate(()=>{ if(window.__personal.silence().on) window.__personal.toggle(); }); await sleep(300);
+  await queue('prayers'); await queue('sit'); q = await sil();
+  ok(q.id === 'sit1' && !q.on && q.at > 147 && q.at < 158 && /^2:3\d/.test(q.time), 'queued again: at the place in the silence, not running: ' + JSON.stringify(q));
+  ok(/Where you left off: “Meditation”, 2:3\d/.test(await toastSays()), 'and it says so');
+  const was = q.at; await p.evaluate(()=> window.__personal.toggle()); await sleep(1500); q = await sil();
+  ok(q.on && q.at > was + 1 && q.at < was + 3, 'Play goes on from there: ' + JSON.stringify(q));
+  await p.evaluate(()=> window.__personal.toggle()); await sleep(300); await queue('prayers');
+  await p.reload({waitUntil: 'networkidle0'}); await sleep(1200); await queue('sit'); q = await sil();
+  ok(q.id === 'sit1' && !q.on && Math.abs(q.at - was - 1.5) < 2, 'after closing and opening PujaPlayer too: ' + JSON.stringify(q));
+  await p.evaluate(()=> window.__personal.play('sit1')); await sleep(400); q = await sil();
+  ok(q.on && q.at < 2, 'the silence started by itself starts at its beginning: ' + JSON.stringify(q));
   // Not in the iPad app, whose own player has no speed.
   console.log(fails ? fails + ' FAILED' : 'ALL OK'); await b.close(); process.exit(fails ? 1 : 0);
 })();

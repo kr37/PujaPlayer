@@ -602,5 +602,5 @@ window.__nearby.failStreams = (n, after)=>{ window.__nearbyFail = {n, after}; };
 window.__bell = {level: trackLevel, supplied: suppliedBells, select: (ids)=>{ selectedB = new Set(ids); lastActivePane = "B"; renderEditorScreen(); }};
 window.__stitch = {busy: ()=> stitchWorking || stitchQueue.length > 0, converting: ()=> convertRunning};
 window.__personal = {fmt: fmtSilence, fromName: secondsOfSilenceName, itemFrom: itemFromPlaceholder, places: ()=> keptByPlaylist(PLACE_IN_KEY), speeds: ()=> keptByPlaylist(SPEEDS_KEY),
-  now: ()=> ({id: currentItemId, at: audioEl.currentTime, rate: audioEl.playbackRate, paused: audioEl.paused}), queueList: (id)=> queueFirstItemOfPlaylist(findNode(id).node), play: (id)=> playItem(id), toggle: ()=> togglePlay(), overlay: (id)=> openPlaylistOverlay(id)};
+  now: ()=> ({id: currentItemId, at: audioEl.currentTime, rate: audioEl.playbackRate, paused: audioEl.paused}), queueList: (id)=> queueFirstItemOfPlaylist(findNode(id).node), play: (id)=> playItem(id), toggle: ()=> togglePlay(), silence: ()=> ({on: silenceState.active, at: silenceState.elapsedMs / 1000}), overlay: (id)=> openPlaylistOverlay(id)};
 window.__stitchConverter = ()=> ensureConverter();

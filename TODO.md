@@ -38,7 +38,7 @@ when it finishes, and brings the rest up to date.
   and the Drive sign-in (2.14.016), the mailbox.
   **Left, kr37's:** Google's "View issues" on Branding, a day after
   26 Dec and once `main`'s home page says PujaPlayer.
-- **For kr37 to try:** speed and kept places (2.14.020); on the iPad,
+- **For kr37 to try:** kept places (2.14.020), in silences too (2.14.025); on the iPad,
   Free up space…, Show its folder, a finished playlist with places kept (2.14.022). The Bell, Stitch and part
   seconds tried, 26 Dec. [2.14 · 2.14.018 to 2.14.021]
 - **On `dev`, not yet in `main`:** 2.13.035–2.14.004: an import's review

@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.14.024">
+<meta name="app-version" content="2.14.025">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">PujaPlayer</title>
@@ -33997,6 +33997,7 @@ function drawOverlayWave(canvas, item){
   if(!item || item.kind!=="track"){
     ctx.fillStyle = item && item.kind==="silence" ? "#7FA98B" : "#454B5B";
     ctx.fillRect(0, mid-10, w, 20);
+    if(item && item.kind==="silence" && ratio > 0){ ctx.fillStyle = "#D9A441"; ctx.fillRect(Math.max(0, Math.round(ratio*w)-1.5), 0, 3, h); }
     return;
   }
   const lib = findLibraryTrack(item.refId), peaks = lib && lib.peaks;
@@ -34096,7 +34097,7 @@ function renderPlaylistOverlay(){
   const canvas = wrap.querySelector(".plov-wave");
   const trackLen = target && target.kind==="track" ? ((findLibraryTrack(target.refId)||{}).duration || 0) : target && target.kind==="silence" ? (target.seconds||0) : 0;
   const updateTimes = ()=>{
-    startEl.textContent = target && target.kind==="track" ? t("plovStartsAt", {time: fmtTime(overlayPl.startRatio * trackLen)}) : "";
+    startEl.textContent = target && (target.kind==="track" || (target.kind==="silence" && overlayPl.startRatio > 0)) ? t("plovStartsAt", {time: fmtTime(overlayPl.startRatio * trackLen)}) : "";
     durEl.textContent = target && target.kind!=="stop" ? fmtTime(trackLen) : "";
   };
   nameEl.textContent = target ? overlayItemLabel(target) : "";
@@ -34122,7 +34123,7 @@ function renderPlaylistOverlay(){
     hoverEl.style.display = "block";
   });
   canvas.addEventListener("mouseleave", ()=>{ hoverEl.style.display = "none"; });
-  wrap.querySelector(".plov-play").addEventListener("click", ()=>{ if(target) startFromOverlay(target.id, target.kind==="track" ? overlayPl.startRatio : 0); });
+  wrap.querySelector(".plov-play").addEventListener("click", ()=>{ if(target) startFromOverlay(target.id, target.kind!=="stop" ? overlayPl.startRatio : 0); });
   wrap.querySelector(".plov-use").addEventListener("click", overlayQueuePlaylist);
   wrap.querySelector(".plov-close").addEventListener("click", closePlaylistOverlay);
   wrap.addEventListener("mousedown", (e)=>{ if(e.target===wrap) closePlaylistOverlay(); });
@@ -34225,7 +34226,7 @@ async function doOverlayQueue(pl){
   renderRail(); renderPlayer();
 }
 // Switches the session to this item (from startRatio of the way in, for a
-// track) and shows its playlist in the main pane. If its audio turns out to
+// track or a silence) and shows its playlist in the main pane. If its audio turns out to
 // be missing, nothing changes — the overlay stays open over what's playing.
 async function startFromOverlay(itemId, startRatio){
   if(!overlayPl) return;
@@ -34236,7 +34237,7 @@ async function startFromOverlay(itemId, startRatio){
   root.session = root.session || {};
   root.session.viewedPlaylistId = saved.id;
   selectedItemId = null;
-  await playItem(itemId);
+  await playItem(itemId, ctx.item.kind==="silence" ? {at: (startRatio || 0) * ctx.item.seconds} : undefined);
   if(currentItemId !== itemId){
     overlayPl = saved; viewedPlaylistId = prevViewed; root.session.viewedPlaylistId = prevViewed;
     renderRail(); renderPlayer();
@@ -38346,7 +38347,7 @@ function renderPlayer(){
       const canvas = e.target;
       const rect = canvas.getBoundingClientRect();
       const ratio = Math.min(1,Math.max(0,(e.clientX - rect.left)/rect.width));
-      if(silenceState.active){ silenceState.elapsedMs = ratio*silenceState.seconds*1000; updateSilenceUI(); }
+      if(curItem.kind==="silence"){ silenceState.elapsedMs = ratio*silenceState.seconds*1000; silenceState.lastTick = performance.now(); if(iosNativeOn()) iosNativeSilenceSeek(silenceState.elapsedMs/1000); updateSilenceUI(); snapshotPlaybackPosition(); }
       else if(currentItemId && audioEl.duration){ audioEl.currentTime = ratio*playingLength(); }
     });
     const hoverTimeEl = document.getElementById("waveformHoverTime");
@@ -51917,7 +51918,9 @@ async function activateItem(itemId, autoplay, opts){
   placeKeep(); // where the playlist being left had got to
   stopPlayback();
   currentItemId = itemId;
-  if(autoplay) placeStart(ctx);
+  // A silence taken up part-way (opts.at, in seconds: goToPlace) is there from the first moment.
+  const from = item.kind === "silence" && opts && opts.at > 0 ? opts.at : 0;
+  if(autoplay) placeStart(ctx, from);
   retagWhenFreeSoon(); // a track edited while it was in the player (2.9.004)
   // Only clear the highlight if the highlighted track is the one actually
   // starting — auto-advance moving on to the next track in normal sequence
@@ -51937,13 +51940,13 @@ async function activateItem(itemId, autoplay, opts){
   // elsewhere, just because this tab started playing something.
   if(autoplay){
     root.session.currentItemId = itemId;
-    root.session.positionSeconds = 0;
+    root.session.positionSeconds = from;
     saveSessionOnly();
   }
   if(item.kind==="silence"){
-    // Queued (not autoplay), a silence waits at 0:00 like a queued track.
-    silenceState = { active:!!autoplay, seconds:item.seconds, elapsedMs:0, lastTick:performance.now(), raf:null };
-    if(iosNativeOn()) iosNativeItemStarted(itemId, !!autoplay);
+    // Queued (not autoplay), a silence waits at 0:00, or at its place, like a queued track.
+    silenceState = { active:!!autoplay, seconds:item.seconds, elapsedMs:from*1000, lastTick:performance.now(), raf:null };
+    if(iosNativeOn()) iosNativeItemStarted(itemId, !!autoplay, from);
     if(autoplay) tickSilence();
     updateMediaSessionMetadata(); // the lock screen names the silence, queued too (2.7.019: it kept the last track's name)
   } else if(item.kind==="stop"){
@@ -52191,8 +52194,8 @@ function restartSelectionOrCurrent(){
    another item is taken up; let go when the playlist plays to its end or is
    back at its first item's start. Taking the playlist up again (Queue this
    playlist, a double-click on it, Play with nothing queued) goes there, and
-   says so; a row pressed still starts at its beginning. A silence is taken
-   up from its start. */
+   says so; a row pressed still starts at its beginning. A silence keeps
+   its place as a track does (2.14.025; kr37, 27 Dec 2026). */
 const PLACE_IN_KEY = "37player.places"; // {"<library>|<playlist>": {item, pos, at}}
 const PLACE_MIN_S = 5, PLACES_MOST = 300;
 function placesOn(){ return !!(root.settings && root.settings.keepPlaces); }
@@ -52207,14 +52210,14 @@ function placeKeep(itemId, at){
   const ctx = itemId ? findItemContext(itemId) : findPlayingContext();
   if(!ctx || ctx.orphan) return;
   const waiting = sessionAudioWaiting && sessionAudioWaiting.itemId === ctx.item.id;
-  const pos = at != null ? at : ctx.item.kind !== "track" ? 0 : waiting ? sessionAudioWaiting.pos || 0 : audioEl.currentTime || 0;
+  const pos = at != null ? at : ctx.item.kind === "silence" ? (ctx.item.id === currentItemId ? silenceState.elapsedMs / 1000 : 0) : ctx.item.kind !== "track" ? 0 : waiting ? sessionAudioWaiting.pos || 0 : audioEl.currentTime || 0;
   const all = keptByPlaylist(PLACE_IN_KEY), key = playlistKey(ctx.playlist), first = sortedItems(ctx.playlist)[0];
   if(first && first.id === ctx.item.id && pos < PLACE_MIN_S){ if(!all[key]) return; delete all[key]; }
   else { const p = otherIdParts(ctx.item.id); all[key] = {item: p ? p.id : ctx.item.id, pos: Math.round(pos * 10) / 10, at: Date.now()}; }
   placesWrite(all);
 }
-// An item starts: the place is its beginning (the track before it may have ended).
-function placeStart(ctx){ if(placesOn()) placeKeep(ctx.item.id, 0); }
+// An item starts: the place is its beginning, or where a silence is taken up (the track before it may have ended).
+function placeStart(ctx, at){ if(placesOn()) placeKeep(ctx.item.id, at || 0); }
 // The playing playlist has played to its end.
 function placeForget(){
   const ctx = placesOn() ? findPlayingContext() : null; if(!ctx) return;
@@ -52238,20 +52241,30 @@ function playlistFinished(){
 function placeOf(pl){
   const k = placesOn() && pl ? keptByPlaylist(PLACE_IN_KEY)[playlistKey(pl)] : null;
   const item = k && pl.items.find(x=> x.id === otherId(libOfId(pl.id), k.item));
-  return item ? {item, pos: item.kind === "track" ? Math.max(0, Number(k.pos) || 0) : 0} : null;
+  if(!item) return null;
+  const pos = item.kind === "stop" ? 0 : Math.max(0, Number(k.pos) || 0);
+  return {item, pos: item.kind === "silence" ? Math.min(pos, Math.max(0, item.seconds - 1)) : pos}; // (a silence made shorter since)
 }
 function placeRatio(place){
   const tr = place.item.kind === "track" ? findLibraryTrack(place.item.refId) : null;
-  return tr && tr.duration > 0 ? Math.min(0.999, place.pos / tr.duration) : 0;
+  const length = tr ? tr.duration : place.item.kind === "silence" ? place.item.seconds : 0;
+  return length > 0 ? Math.min(0.999, place.pos / length) : 0;
 }
 function placeNote(row, place){
   const n = document.createElement("span"); n.className = "place-note";
-  n.textContent = place.item.kind === "track" ? t("placeNote", {time: fmtTimeLong(place.pos)}) : t("placeNoteHere");
+  n.textContent = place.item.kind !== "stop" ? t("placeNote", {time: fmtTimeLong(place.pos)}) : t("placeNoteHere");
   row.querySelector(".tn").appendChild(n);
 }
 // Queued first, then moved to the place, then played: nothing of its beginning is heard.
 async function goToPlace(place, play){
   const id = place.item.id;
+  if(place.item.kind === "silence"){ // started or queued at its place in one step: the iPad app's player is told once
+    await (play ? playItem : queueItem)(id, {at: place.pos});
+    if(currentItemId !== id) return;
+    placeKeep(id, place.pos);
+    showToast(t("placeToast", {name: overlayItemLabel(place.item), time: fmtTimeLong(place.pos)}));
+    return;
+  }
   await queueItem(id);
   if(currentItemId !== id) return;
   if(place.item.kind === "track"){
@@ -52263,7 +52276,7 @@ async function goToPlace(place, play){
     }
     showToast(t("placeToast", {name: (findLibraryTrack(place.item.refId) || {}).name || "", time: fmtTimeLong(place.pos)}));
   }
-  if(play && currentItemId === id && place.item.kind !== "stop" && audioEl.paused && !silenceState.active) togglePlay();
+  if(play && currentItemId === id && place.item.kind !== "stop" && audioEl.paused) togglePlay();
 }
 /* The player plays only when 37 Player asks (2.7.019; kr37's iPad, reports
    2026-11-26-134436 and -145823, traced by 2.7.018). On iPadOS the main
@@ -76160,11 +76173,11 @@ function iosNativeElement(el){
   };
 }
 // A silence or stop started here (activateItem): the player plays it too, unless the page is following the player to it.
-function iosNativeItemStarted(itemId, autoplay){
+function iosNativeItemStarted(itemId, autoplay, at){
   const st = audioEl._p37native; if(!st) return;
   if(st.adopt === String(itemId)){ st.adopt = null; return; }
   st.item = null;
-  iosNativePlayFrom(itemId, 0, autoplay).catch(iosNativeSays);
+  iosNativePlayFrom(itemId, at || 0, autoplay).catch(iosNativeSays);
 }
 // Play or pause pressed in a silence (togglePlay).
 function iosNativeSilencePressed(){
@@ -76215,7 +76228,7 @@ async function iosNativeSnapshot(){
     root.session = root.session || {};
     root.session.currentItemId = n.id; root.session.positionSeconds = pos;
     saveSessionOnly();
-    placeKeep(n.id, n.kind === "track" ? pos : 0);
+    placeKeep(n.id, n.kind === "stop" ? 0 : pos);
   } finally { iosNative.busy = false; }
 }
 async function iosNativeSync(){

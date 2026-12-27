@@ -178,7 +178,9 @@ Dec 2026: for one person's listening, voice above all). [2.14 · 2.14.020]
   it back to that and not to 1. A silence keeps its length. Not in the iPad
   and iPhone app: its own player (`speedPossible`) has no speed yet.
 - **Places** (`placeKeep`, `placeOf`, `goToPlace`): an item and how far
-  into it, noted with the session's place and as another item is taken up;
+  into it, a silence too (its own clock; it's taken up part-way by
+  `activateItem`'s `at`, one step, so the iPad app's player is told once),
+  noted with the session's place and as another item is taken up;
   let go at the playlist's end, where the first item is queued, not playing
   (`playlistFinished`; kr37, 26 Dec 2026). Queueing or starting the
   playlist goes there and says so in a note at the bottom; a row pressed
