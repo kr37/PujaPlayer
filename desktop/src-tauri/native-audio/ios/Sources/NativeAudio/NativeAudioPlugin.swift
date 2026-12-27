@@ -689,6 +689,11 @@ class NativeAudioPlugin: Plugin {
         self.sessionActive = false
         self.interruptedPlaying = self.playing
         if self.playing { self.pause() }
+        // The node emptied, not only paused (shell 2.14.8): `pause` leaves it be when the system has
+        // already stopped the engine, and it then played on by itself when the engine started again
+        // at the interruption's end, with the player and the page both saying paused (report
+        // 2026-12-27-160240-5cdc9b). A press of play schedules the track again at its place.
+        if let c = self.cur, c.kind == "track" { self.gen += 1; self.node.stop(); self.scheduled = false }
         self.note("interrupted (a call, an alarm…)")
       } else {
         // Only a person starts it again (shell 2.14.7): the system's "should resume" is logged, not acted on.
