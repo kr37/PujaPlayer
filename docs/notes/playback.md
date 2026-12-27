@@ -166,10 +166,22 @@ A change here can reach these; read the other file's part first.
   network error (2), whose buffered sound may still be playing.
   [2.8 · 2.8.016; 2.11 · 2.11.011]
 
-### Speed, and a place kept in each playlist
+### Center or Personal: speed, a place kept, and waiting for a press
 
-Both off until All settings turns them on, on this device only (kr37, 14
-Dec 2026: for one person's listening, voice above all). [2.14 · 2.14.020]
+One setting on each device, the first in All settings, **Use of this
+device** (`deviceUse`, `personalUse`, `setDeviceUse`; kr37, 27 Dec 2026:
+"a broader distinction, Center vs Personal mode", "one setting for Center
+vs Personal, with Center the default"). **Center**, as every device
+begins: no Speed menu, no places kept, and an interruption carries on by
+itself afterwards. **Personal**: the Speed menu, each playlist's place
+kept, and Playing waiting for a press of play once the phone has paused it
+(below, "When the app leaves the screen"). The silent loop is the same in
+both: it is what plays on with the screen off (kr37 considered Personal
+without it: "maybe … too drastic and unnecessary"). A device where speed
+or kept places had been turned on by their own switches (2.14.020 to
+2.14.032: `speedControl`, `keepPlaces`) counts as Personal until someone
+chooses. The apps' own players are told with Play and at a change
+(`waits`, shell 2.14.9, which marks the page). [2.14 · 2.14.020, 2.14.033]
 
 - **Speed** (`playingSpeedControl`, `speedOf`, `applySpeed`): the playing
   playlist's own, 0.5 to 2×, on Playing's player only; the voice keeps its
@@ -365,8 +377,9 @@ silence, or a track not routed, plays on. [2.6-2.7 · 2.7.012, 2.7.020]
   needs the app opened. Temple first is untouched: a dedicated iPad
   isn't recording, and under the hold its lock screen shows play, so no
   pause is pressed there.
-- **Once the phone has paused Playing, only a person starts it again**
-  (2.14.030; the same report: a track playing as the voice message was
+- **Once the phone has paused Playing, only a person starts it again,
+  on a Personal device** (`personalUse`; a Center's carries on by itself,
+  as every device did to 2.14.028) (2.14.030, 2.14.033; the same report: a track playing as the voice message was
   started). The phone paused the track and, within the second, WebKit
   started it again and sent the lock screen's "play", five times in
   seven seconds, cutting the message off each time. A page is told
@@ -483,9 +496,12 @@ one), so a shared library is sent only its own.
   in the car, hands-free: after a call, play is pressed now). Tried the
   same day and dropped: refusing only a start within five seconds
   (2.14.029), which left the teaching playing between two recordings.
-  What it costs a Center's iPad: a pause from outside (Siri woken by
-  mistake, an alarm) holds the puja until someone presses play.
-  [2.6-2.7 · 2.7.012; 2.14 · 2.14.029, 2.14.030]
+  It held for every device for three versions, where it would have
+  cost a Center's iPad a puja held by Siri woken by mistake or an alarm;
+  since 2.14.033 it is the Personal half of Use of this device, and a
+  Center's device carries on as before ("Center: … our playback is the
+  highest priority for the device").
+  [2.6-2.7 · 2.7.012; 2.14 · 2.14.029, 2.14.030, 2.14.033]
 - **Evening out is followed every time** (kr37, 20 Nov 2026): "If
   loudness is on, then we need to play according to loudness, and if it's
   off we don't. Not willy nilly." So a track that wants turning up waits
@@ -560,9 +576,6 @@ one), so a shared library is sent only its own.
   output gain (the test page does it; whether Apple's Safari applies it
   is still to try), WAV and AIFF sample by sample in a copy, AAC by a
   parser. [2.8 · 29 Nov, "Loudness without Web Audio"]
-- **The rest of Personal use** (kr37, 26 Nov 2026): phone interruptions
-  given more weight, as a setting. [2.6-2.7 · 2.7.020] And speed in the
-  iPad app's own player, which needs the shell.
 - **The lock screen's time while paused:** keep the media session on the
   track (`playbackState` "paused", `setPositionState`), if cheap.
   [2.5 · 17 Nov, "iPad lock screen after pausing"]

@@ -1,5 +1,6 @@
 // Personal use (2.14.020): the Speed menu on Playing, and each playlist's
-// place kept, both off until All settings turns them on.
+// place kept, both off until All settings' first row, "Use of this device",
+// is turned from Center to Personal (2.14.033).
 //   node personal.js        (needs only the http server of serve.sh)
 const puppeteer = require('puppeteer-core'); const sleep = ms=>new Promise(r=>setTimeout(r,ms));
 const fs = require('fs'), path = require('path'), os = require('os'), {execFileSync} = require('child_process');
@@ -36,8 +37,9 @@ const tone = (f, d)=>{ const o = path.join(tmp, f + '.mp3'); execFileSync('ffmpe
   ok(!(await p.$('#playingSpeed')), 'and there is no Speed menu');
   // Turned on in All settings.
   await p.evaluate(()=> window.__dbg4.settings()); await sleep(400); await clickText(p, '#settingsNav .settings-nav-item', '^All settings$'); await sleep(400);
-  const flip = name=> p.evaluate(name=>{ const tr = [...document.querySelectorAll('.all-settings tbody tr')].find(r=> r.querySelector('.all-name')?.textContent === name); if(!tr) return false; const c = tr.querySelector('input[type=checkbox]'); if(c.checked) return false; c.click(); return true; }, name);
-  ok(await flip('Playback speed') && await flip('Keep my place in each playlist'), 'All settings has both, off, and turns them on'); await sleep(300);
+  const use = await p.evaluate(()=>{ const rows = [...document.querySelectorAll('.all-settings tbody tr')].filter(r=> r.querySelector('.all-name')); const tr = rows[0], sel = tr.querySelector('select'); const o = {name: tr.querySelector('.all-name').textContent, was: sel ? sel.options[sel.selectedIndex].textContent : null, old: rows.some(r=> /^(Playback speed|Keep my place in each playlist)$/.test(r.querySelector('.all-name').textContent))}; if(sel){ sel.value = [...sel.options].find(x=> x.textContent === 'Personal').value; sel.dispatchEvent(new Event('change')); } return o; });
+  ok(use.name === 'Use of this device' && use.was === 'Center' && !use.old, 'All settings begins with Use of this device, on Center, and the two old switches are gone (' + JSON.stringify(use) + ')'); await sleep(300);
+  ok(await p.evaluate(()=> window.__dbg.getRoot().settings.deviceUse) === 'personal', 'Personal chosen there');
   await p.evaluate(()=> window.__dbg.setMode('playing')); await sleep(300);
 
   // The seekbar and the time move as it plays, and go on to the next track by themselves (kr37, 26 Dec 2026: they stood still).

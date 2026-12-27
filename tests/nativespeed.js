@@ -25,8 +25,8 @@ const waitModal = async (p, re, ms)=>{ for(let i = 0; i < (ms || 15000) / 200; i
 const waitFor = async(p, fn, ms)=>{ for(let t=0; t<ms; t+=100){ if(await p.evaluate(fn).catch(()=>false)) return true; await sleep(100); } return false; };
 
 // The fake app's player, answering p37_native_* as the Swift and Kotlin ones do.
-function fakeNative(speed){
-  window.__p37NativeAudio = true; if(speed) window.__p37NativeSpeed = true;
+function fakeNative(speed, waits){
+  window.__p37NativeAudio = true; if(speed) window.__p37NativeSpeed = true; if(waits) window.__p37NativeWaits = true;
   const N = window.__nat = {calls: [], items: [], index: 0, pos: 0, playing: false, has: false, atEnd: false, active: false, log: [], seq: 0, trackLen: 14, rate: 1};
   const cur = ()=> N.items[N.index];
   const note = s=>{ N.seq++; N.log.push([N.seq, s]); };
@@ -47,7 +47,7 @@ function fakeNative(speed){
   const orig = window.__TAURI_INTERNALS__.invoke;
   const inv = async (cmd, args, opts)=>{
     if(cmd === 'p37_shell_info'){ const r = await orig(cmd, args, opts); r.native_audio = true; return r; }
-    if(cmd === 'p37_native_play'){ N.calls.push({cmd, id: args.items[args.index].id, rate: args.rate, hasRate: 'rate' in args}); N.items = args.items; N.has = true; N.active = true; if(speed && args.rate) N.rate = args.rate; go(args.index, args.position, args.playing); return null; }
+    if(cmd === 'p37_native_play'){ N.calls.push({cmd, id: args.items[args.index].id, rate: args.rate, hasRate: 'rate' in args, waits: args.waits}); N.items = args.items; N.has = true; N.active = true; if(speed && args.rate) N.rate = args.rate; go(args.index, args.position, args.playing); return null; }
     if(cmd === 'p37_native_update'){ N.items = args.items; if(args.index >= 0) N.index = args.index; return null; }
     if(cmd === 'p37_native_cmd'){
       const c = args.cmd;
@@ -69,15 +69,15 @@ function fakeNative(speed){
 const calls = p=> p.evaluate(()=> window.__nat.calls.map(c=> c.cmd === 'p37_native_play' ? 'play ' + c.id + (c.hasRate ? ' at ' + c.rate : '') : c.cmd + (c.value !== undefined && c.cmd !== 'pause' && c.cmd !== 'resume' ? ' ' + c.value : '')));
 const speedMenu = (p, v)=> p.evaluate(v=>{ const s = document.getElementById('playingSpeed'); s.value = v; s.dispatchEvent(new Event('change')); }, v);
 
-async function start(b, speed){
+async function start(b, speed, waits){
   const p = await (await b.createBrowserContext()).newPage();
   p.on('pageerror', e=>{ console.log('PAGE ERROR:', e.message); fails++; }); p.on('dialog', d=> d.accept());
   await p.emulate({viewport: {width: 1024, height: 768, isMobile: true, hasTouch: true, deviceScaleFactor: 1}, userAgent: 'Mozilla/5.0 (iPad; CPU OS 18_0 like Mac OS X) Mobile'});
-  await p.evaluateOnNewDocument((shell, fake, speed)=>{
+  await p.evaluateOnNewDocument((shell, fake, speed, waits)=>{
     window.__noAutoConverter = true; window.__fakeShellNoPlace = true;
     (0, eval)(shell);
-    (0, eval)('(' + fake + ')(' + speed + ')');
-  }, SHELL, fakeNative.toString(), !!speed);
+    (0, eval)('(' + fake + ')(' + speed + ', ' + waits + ')');
+  }, SHELL, fakeNative.toString(), !!speed, !!waits);
   await p.goto(APP, {waitUntil: 'domcontentloaded'});
   await waitModal(p, /Where should your libraries live/);
   await clickText(p, '.modal button', '^Use this place$'); await sleep(1500);
@@ -97,10 +97,10 @@ async function start(b, speed){
   await sleep(800);
   return p;
 }
-// All settings' "Playback speed": 'none' (not there), or turned on or off there.
+// All settings' "Use of this device" (2.14.033; it was "Playback speed"): what it says, and Personal (true) or Center (false) chosen there.
 const setting = async (p, on)=>{
   await p.evaluate(()=> window.__dbg4.settings()); await sleep(400); await clickText(p, '#settingsNav .settings-nav-item', '^All settings$'); await sleep(400);
-  const r = await p.evaluate(on=>{ const tr = [...document.querySelectorAll('.all-settings tbody tr')].find(r=> r.querySelector('.all-name')?.textContent === 'Playback speed'); if(!tr) return 'none'; const c = tr.querySelector('input[type=checkbox]'); if(on !== undefined && c.checked !== on) c.click(); return 'there'; }, on);
+  const r = await p.evaluate(on=>{ const tr = [...document.querySelectorAll('.all-settings tbody tr')].find(r=> r.querySelector('.all-name')?.textContent === 'Use of this device'); if(!tr) return 'none'; const sel = tr.querySelector('select'); const was = sel.options[sel.selectedIndex].textContent; if(on !== undefined){ sel.value = [...sel.options].find(x=> x.textContent === (on ? 'Personal' : 'Center')).value; sel.dispatchEvent(new Event('change')); } return was; }, on);
   await sleep(300); await p.evaluate(()=> window.__dbg.setMode('playing')); await sleep(300);
   return r;
 };
@@ -109,9 +109,8 @@ const setting = async (p, on)=>{
 
   // An app whose player has no speed.
   let p = await start(b, false);
-  ok(await setting(p) === 'none', 'an app whose player has no speed: All settings has no Playback speed');
-  await p.evaluate(async()=>{ window.__dbg.getRoot().settings.speedControl = true; await window.__dbg.saveState(); window.__dbg.render(); }); await sleep(300);
-  ok(!(await p.$('#playingSpeed')), 'and no Speed menu, even with the setting on (from another device\'s backup, say)');
+  ok(await setting(p, true) === 'Center', 'an app whose player has no speed: Use of this device is there, on Center, and Personal is chosen');
+  ok(!(await p.$('#playingSpeed')), 'and no Speed menu, even as a Personal device');
   await p.evaluate(()=> window.__play('a'));
   await waitFor(p, ()=> window.__nat.calls.some(c=> c.cmd === 'p37_native_play'), 8000); await sleep(1200);
   let c = await calls(p);
@@ -120,7 +119,7 @@ const setting = async (p, on)=>{
 
   // An app whose player has one.
   p = await start(b, true);
-  ok(await setting(p) === 'there', 'an app whose player has a speed: All settings has Playback speed');
+  ok(await setting(p) === 'Center', 'an app whose player has a speed: Use of this device, on Center');
   ok(!(await p.$('#playingSpeed')), 'no Speed menu until it is turned on');
   await setting(p, true);
   ok(await p.evaluate(()=>{ const s = document.getElementById('playingSpeed'); return !!s && s.value === '1'; }), 'turned on: the Speed menu, at 1×');
@@ -172,5 +171,21 @@ const setting = async (p, on)=>{
 
   const log = await p.evaluate(()=> window.__log());
   ok(log.some(l=> /speed 1\.5×/.test(l)) && log.some(l=> /app's player: speed 1\.5/.test(l)), 'the playback log has the speed, and the player\'s line');
+  ok(!(await calls(p)).some(x=> /waits/.test(x)), 'a player that doesn\'t say it can wait for a press is never told to');
+  await p.close();
+
+  // A player that can wait for a press after an interruption (shell 2.14.9): told with Play, and at a change of the setting.
+  p = await start(b, true, true);
+  await p.evaluate(()=> window.__play('a'));
+  await waitFor(p, ()=> window.__nat.calls.some(c=> c.cmd === 'p37_native_play'), 8000); await sleep(700);
+  ok(await p.evaluate(()=> window.__nat.calls.find(c=> c.cmd === 'p37_native_play').waits) === false, 'a Center\'s device: Play tells the player not to wait for a press after an interruption');
+  await setting(p, true); await sleep(500);
+  c = await calls(p);
+  ok(c.includes('waits 1'), 'Personal chosen: the player is told to wait, at once: ' + JSON.stringify(c));
+  await p.evaluate(()=> window.__play('b'));
+  await waitFor(p, ()=> window.__nat.calls.filter(c=> c.cmd === 'p37_native_play').length === 2, 8000); await sleep(500);
+  ok(await p.evaluate(()=> window.__nat.calls.filter(c=> c.cmd === 'p37_native_play')[1].waits) === true, 'and the next Play says so too');
+  await setting(p, false); await sleep(500);
+  ok((await calls(p)).includes('waits 0'), 'Center chosen again: told not to wait');
   console.log(fails ? fails + ' FAILED' : 'ALL OK'); await b.close(); process.exit(fails ? 1 : 0);
 })();

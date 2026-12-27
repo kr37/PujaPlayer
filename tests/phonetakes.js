@@ -83,6 +83,16 @@ let fails=0; const ok=(c,m)=>{ console.log((c?'ok   ':'FAIL ')+m); if(!c) fails+
   await sleep(5200);
   n = await logLen();
   await p.evaluate(()=> window.__phoneTakes('track')); await sleep(300);
+  // 6·. A Center's device, as every device begins (2.14.033): the phone starting it again plays on, as before 2.14.030.
+  ok(await p.evaluate(()=> window.__dbg.getRoot().settings.deviceUse === undefined && window.__st().paused), 'a new device has no use chosen (Center); the track is paused by the phone');
+  n = await logLen();
+  await p.evaluate(()=> HTMLMediaElement.prototype.play.call(document.getElementById('audioEl')).catch(()=>{})); await sleep(900);
+  t = await tail(n);
+  ok(!(await p.evaluate(()=> window.__st())).paused && !/started again by the phone/.test(t), 'on a Center\'s device the phone\'s own start plays on (' + t + ')');
+  // Personal chosen: from here the rule of 2.14.030. The phone pauses it again first.
+  await p.evaluate(async()=>{ window.__dbg.getRoot().settings.deviceUse = 'personal'; await window.__dbg.saveState(); });
+  await sleep(5200);
+  await p.evaluate(()=> window.__phoneTakes('track')); await sleep(300);
   // 6a. The phone starts it again (2.14.030; report 2026-12-27-091221-44107f: WebKit starts the track again and the
   // lock screen's "play" comes, within the second, while the other app is still using the sound): only a person
   // starts it after the phone has paused it. Paused again, that "play" ignored, and no pause hold comes of that pause.
