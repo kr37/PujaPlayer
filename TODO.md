@@ -163,9 +163,6 @@ Agreed work. kr37 orders and numbers these.
 - To decide: Roll back's temporary switch, "Show unchanged in grey" or
   "Only what changed". One of them goes (`rbMode`). [2.5 · 14 Nov,
   "History redesign"]
-- To decide: after "Undo it" for a change over 2 hours old, no more asking
-  for that run of undos? Proposed 14 Nov, not confirmed.
-  [2.5 · 14 Nov, "History and Undo, the next piece"]
 - To decide: should details travel alone? Today a change to a track's
   title, artist, album, number or picture is written into its recording,
   a new revision sent whole (129 MB for a title, 9 Dec). Instead each
