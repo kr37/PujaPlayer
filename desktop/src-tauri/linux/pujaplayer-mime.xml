@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- A PujaPlayer backup or Native export (.37p: a zip inside). Installed by
+     the .deb and the .rpm into /usr/share/mime/packages, so file managers
+     know the kind by its name and open it with PujaPlayer, whose .desktop
+     file lists the type (tauri.linux.conf.json). -->
+<mime-info xmlns="http://www.freedesktop.org/standards/shared-mime-info">
+  <mime-type type="application/x-pujaplayer-backup">
+    <comment>PujaPlayer backup</comment>
+    <sub-class-of type="application/zip"/>
+    <glob pattern="*.37p"/>
+  </mime-type>
+</mime-info>

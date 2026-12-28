@@ -119,8 +119,15 @@ fn take_opened_now(app: &tauri::AppHandle, paths: Vec<std::path::PathBuf>) {
 // Files on a command line: everything after the program that is a file
 // (Windows' Open with and Linux's file managers give the path; options,
 // which start with "-", and anything else are passed by).
+// A file may also come as a "file://" address: a Linux file manager gives
+// one where the .desktop file's Exec line asks for addresses ("%U", which
+// Tauri's bundler writes for an app that has links of its own; shell 2.15.0,
+// for a .37p double-clicked). Any other address (a link that opens the app,
+// links.rs) isn't a file and is passed by here.
 fn files_in_args<I: IntoIterator<Item = String>>(args: I) -> Vec<std::path::PathBuf> {
-    args.into_iter().skip(1).filter(|a| !a.starts_with('-')).map(std::path::PathBuf::from).filter(|p| p.is_file()).collect()
+    args.into_iter().skip(1).filter(|a| !a.starts_with('-')).filter_map(|a| {
+        if a.starts_with("file://") { tauri::Url::parse(&a).ok().and_then(|u| u.to_file_path().ok()) } else { Some(std::path::PathBuf::from(a)) }
+    }).filter(|p| p.is_file()).collect()
 }
 
 #[tauri::command]
@@ -654,7 +661,7 @@ pub fn run() {
                 let _ = w.set_focus();
             }
             let cwd = std::path::PathBuf::from(cwd);
-            let args: Vec<String> = args.into_iter().enumerate().map(|(i, a)| if i > 0 && !a.starts_with('-') && std::path::Path::new(&a).is_relative() { cwd.join(&a).to_string_lossy().into_owned() } else { a }).collect();
+            let args: Vec<String> = args.into_iter().enumerate().map(|(i, a)| if i > 0 && !a.starts_with('-') && !a.starts_with("file://") && std::path::Path::new(&a).is_relative() { cwd.join(&a).to_string_lossy().into_owned() } else { a }).collect();
             take_opened_soon(app, move || files_in_args(args));
         }));
     }
@@ -869,6 +876,12 @@ mod tests {
         let got = super::files_in_args(vec![s(&d.join("37 Player")), "--flag".into(), s(&f), s(&d), s(&d.join("gone.mp3"))]);
         assert_eq!(got, vec![f.clone()]);
         assert!(super::files_in_args(vec![s(&f)]).is_empty()); // the first is the program itself
+        // As an address, as a Linux file manager may give it, a space in its
+        // name included; a link that opens the app isn't a file.
+        let b = d.join("My backup.37p"); std::fs::write(&b, b"PK").unwrap();
+        let url = tauri::Url::from_file_path(&b).unwrap().to_string();
+        assert!(url.starts_with("file://") && url.contains("My%20backup.37p"));
+        assert_eq!(super::files_in_args(vec!["app".into(), url, "player37://offering/g.abc".into(), "file://".into()]), vec![b]);
     }
     #[test]
     fn fits_as_it_is() {

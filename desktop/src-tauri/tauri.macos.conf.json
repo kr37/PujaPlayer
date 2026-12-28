@@ -11,6 +11,13 @@
         "name": "Audio",
         "role": "Viewer",
         "rank": "Alternate"
+      },
+      {
+        "ext": ["37p"],
+        "name": "PujaPlayer backup",
+        "role": "Viewer",
+        "rank": "Owner",
+        "exportedType": { "identifier": "com.pujaplayer.backup", "conformsTo": ["public.data"] }
       }
     ]
   }

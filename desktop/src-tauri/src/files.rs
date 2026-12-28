@@ -26,13 +26,29 @@ use tauri::Manager;
 // ---- Paths, checked
 // A path inside a root, from the page's "A/B/c.mp3": each part must be a
 // plain name. Rejected: empty parts, "." and "..", "\" (a second separator
-// on Windows), ":" (drives and Windows' alternate streams), NUL, and
-// anything absolute.
-pub fn safe_rel(rel: &str) -> Result<PathBuf, String> {
+// on Windows), NUL, and anything absolute; on Windows also ":" (drives and
+// alternate streams: `COLON_IN_NAMES`).
+pub fn safe_rel(rel: &str) -> Result<PathBuf, String> { safe_rel_with(rel, COLON_IN_NAMES) }
+
+// ":" in a file's name (shell 2.15.0; report 2026-12-20-064540-f1c667, a
+// folder of a person's own files on a Mac, where Finder shows it as "/").
+// Allowed where the system allows it: everywhere but Windows, where "C:"
+// names a drive and "name:stream" another stream of a file, so there it
+// stays refused, and a name with one can't exist there anyway. On the other
+// systems ":" means nothing in a path: a part with one is still one plain
+// name, and the checks around it (no "..", nothing absolute, no way out
+// through a link) are what they were. The page never writes such a name
+// itself (its `recordingPathPart` and `folder_name` here turn ":" into
+// "-"), so a library's own folder can still be copied to Windows; a ":"
+// only ever comes from a person's own file, used in place, opened or
+// looked through.
+pub const COLON_IN_NAMES: bool = !cfg!(windows);
+
+pub fn safe_rel_with(rel: &str, colon: bool) -> Result<PathBuf, String> {
     if rel.is_empty() { return Ok(PathBuf::new()); }
     let mut out = PathBuf::new();
     for part in rel.split('/') {
-        if part.is_empty() || part == "." || part == ".." || part.contains('\\') || part.contains(':') || part.contains('\0') {
+        if part.is_empty() || part == "." || part == ".." || part.contains('\\') || (!colon && part.contains(':')) || part.contains('\0') {
             return Err(format!("not a path inside the folder: {:?}", rel));
         }
         out.push(part);
@@ -1694,8 +1710,20 @@ mod tests {
     }
     #[test]
     fn paths_must_stay_inside() {
-        for bad in ["..", "a/../../b", "/etc/passwd", "a//b", "./a", "a\\..\\b", "C:/x", "a:stream", "a/\0b"] {
+        for bad in ["..", "a/../../b", "/etc/passwd", "a//b", "./a", "a\\..\\b", "a/\0b", "a:b/../../c", "/a:b", "a:b//c", "a:b\\c"] {
             assert!(safe_rel(bad).is_err(), "{:?} should be refused", bad);
+            assert!(safe_rel_with(bad, true).is_err() && safe_rel_with(bad, false).is_err(), "{:?} should be refused on every system", bad);
+        }
+        // ":" in a name: refused where the system has drives and streams
+        // (Windows), a plain name everywhere else.
+        for colon in ["C:/x", "a:stream", "C:", "a/b:c.mp3", "elegantthemes.com:blog:x.png"] {
+            assert!(safe_rel_with(colon, false).is_err(), "{:?} should be refused on Windows", colon);
+            assert_eq!(safe_rel(colon).is_ok(), !cfg!(windows), "{:?}", colon);
+        }
+        #[cfg(not(windows))]
+        {
+            assert_eq!(safe_rel_with("Talks/2026: Spring/01: Intro.mp3", true).unwrap(), PathBuf::from("Talks").join("2026: Spring").join("01: Intro.mp3"));
+            assert_eq!(safe_rel_with("C:/x", true).unwrap().components().count(), 2, "two plain names, not a drive");
         }
         assert_eq!(safe_rel("Tharpa/Prayers/01 Liberating Prayer.mp3").unwrap(), PathBuf::from("Tharpa").join("Prayers").join("01 Liberating Prayer.mp3"));
         assert_eq!(safe_rel("37 Player's own files/audio/%0041bc.json").unwrap().components().count(), 3);
@@ -1710,6 +1738,28 @@ mod tests {
         assert!(read(&d, "escape/secret.txt", 0, None).is_err());
         assert!(write(&d, "escape/new.txt", b"x").is_err());
         assert!(!outside.join("new.txt").exists());
+    }
+    // A person's own file with ":" in its name (a Mac's Finder shows "/"):
+    // listed, read, copied and opened like any other, and the way out
+    // through a link is as closed for such a name as for any.
+    #[cfg(unix)]
+    #[test]
+    fn a_colon_in_a_name_is_a_plain_name() {
+        let d = tmp("colon"); let outside = tmp("colon-outside");
+        write(&d, "Talks/2026: Spring/01: Intro.mp3", b"sound").unwrap();
+        assert_eq!(list(&d, "Talks/2026: Spring").unwrap().iter().map(|e| e.name.clone()).collect::<Vec<_>>(), vec!["01: Intro.mp3"]);
+        assert_eq!(read(&d, "Talks/2026: Spring/01: Intro.mp3", 0, None).unwrap(), b"sound");
+        assert!(resolve(&d, "Talks/2026: Spring/01: Intro.mp3").unwrap().starts_with(&d));
+        fs::write(outside.join("secret.txt"), b"no").unwrap();
+        std::os::unix::fs::symlink(&outside, d.join("out:side")).unwrap();
+        assert!(resolve(&d, "out:side/secret.txt").is_err());
+        assert!(write(&d, "out:side/new.txt", b"x").is_err());
+        assert!(!outside.join("new.txt").exists());
+        let r = Roots::default();
+        let (id, name) = r.open_file(&d.join("Talks/2026: Spring/01: Intro.mp3")).expect("opened");
+        assert_eq!(name, "01: Intro.mp3");
+        assert!(r.get_read(&id, &name).is_ok());
+        assert!(r.get_read(&id, "other.mp3").is_err());
     }
     #[test]
     fn folders_used_in_place_come_back_from_the_library_s_record() {
