@@ -41,7 +41,19 @@ ffmpeg -loglevel error -y -f lavfi -i "sine=frequency=420:duration=3" -ac 2 -c:a
 ffmpeg -loglevel error -y -f lavfi -i "sine=frequency=430:duration=3" -ac 2 -ar 48000 -c:a mlp -strict -2 conv/more.mlp
 ffmpeg -loglevel error -y -f lavfi -i "sine=frequency=440:duration=3" -ac 2 -ar 48000 -c:a truehd -strict -2 conv/more.thd
 ffmpeg -loglevel error -y -f lavfi -i "sine=frequency=450:duration=3" -ac 2 -c:a aac -f ipod conv/more.m4r
-ffmpeg -loglevel error -y -f lavfi -i "sine=frequency=460:duration=3" -ac 1 -ar 8000 -c:a libgsm conv/more.gsm || echo "this ffmpeg has no GSM encoder: conv/more.gsm is not made, and moreformats.js fails on it here"
+# GSM is written by hand, 150 frames of 20 ms (a buzz): Homebrew's ffmpeg has no
+# GSM encoder, and the frames are plain bits (GSM 06.10, 33 bytes each).
+python3 - conv/more.gsm <<'PY'
+import sys
+def frame(n):
+    bits = "1101"                                     # the mark every frame starts with
+    for v, w in zip((32, 32, 20, 11, 7, 5, 3, 4), (6, 6, 5, 5, 4, 4, 3, 3)): bits += format(v, "0%db" % w)
+    for sub in range(4):                              # lag, gain, grid, loudness, 13 pulses
+        bits += format(40, "07b") + "00" + format(sub % 4, "02b") + format(36 + (n // 25) % 3 * 4, "06b")
+        bits += "".join(format(7 if i % 4 == 0 else 3, "03b") for i in range(13))
+    return int(bits, 2).to_bytes(33, "big")
+open(sys.argv[1], "wb").write(b"".join(frame(n) for n in range(150)))
+PY
 # WebM (Opus) named .mp3, like kr37's festival recording (convask.js)
 ffmpeg -loglevel error -y -f lavfi -i "sine=frequency=460:duration=4" -ac 2 -c:a libopus -b:a 64k -f webm conv/festival.mp3
 # A folder of albums with no playlist files, for "Make a playlist of each folder" (folderpl.js).

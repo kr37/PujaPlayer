@@ -150,8 +150,8 @@ A change here can reach these; read the other file's part first.
   tone) is in git. With the converter there, the default setting converts
   imported WAVs: a test that needs one kept sets `when: 'untouched'`.
   On a Mac with Homebrew's ffmpeg the script uses ffmpeg's own Vorbis
-  encoder, and one file can't be made (GSM: `moreformats` fails there on
-  it); the converter comes from `scripts/get_ffmpeg.sh`'s release, or
+  encoder, and the GSM file is written by hand, bit by bit (no Homebrew
+  ffmpeg encodes it; 28 Dec); the converter comes from `scripts/get_ffmpeg.sh`'s release, or
   from a desk build's `desktop/dist/ffmpeg/`.
   [1.x · 24 Oct, "Full test run"; 2.13.015]
 - **A wait for the network to go quiet doesn't wait on a paused player**
@@ -414,8 +414,8 @@ does off screen has to be tried on the phone, with the playback log.
 | 19 Dec 2026 | 2.11.019 | 257 | 255; busy and twolog fail on the page from before 2.11.015 too (TODO.md); readnames was out of date (fixed) |
 | 20 Dec 2026 | 2.11.036 | 268 (260 and the engine's 8) | 266; share and pldetails were out of date since 2.11.021–022 (fixed), busy as on 19 Dec |
 | 11 Dec 2026 | 2.9.054 | 228 (221 and the engine's 7) | 221; drive and reconcile were the tests' (fixed); brake, leaveunsent, missdel and clocklead fail on 2.9.051 too (TODO.md); bkmanual passes but isn't read |
-| 27 Dec 2026 | 2.14.026 | 304 (296 and the engine's 8) | 296, then 302: the MacBook's lid was closed (below); piecesup and moreformats still fail, on main's 2.13.034 too (TODO.md) |
-| 27 Dec 2026 | 2.14.038 | 304 (296 and the engine's 8) | 297, then 302: five passed run again; piecesup and moreformats fail with the lid open too (TODO.md) |
+| 27 Dec 2026 | 2.14.026 | 304 (296 and the engine's 8) | 296, then 302: the MacBook's lid was closed (below); piecesup and moreformats still fail, on main's 2.13.034 too (the tests' own; mended 28 Dec) |
+| 27 Dec 2026 | 2.14.038 | 304 (296 and the engine's 8) | 297, then 302: five passed run again; piecesup and moreformats fail with the lid open too (mended 28 Dec) |
 
 **Side by side** (27 Dec 2026): that run took 31 minutes on the MacBook, five
 to seven tests at a time from one list. What got in each other's way, each
