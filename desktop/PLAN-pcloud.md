@@ -3,8 +3,9 @@
 A plan, written up on 28 Dec 2026 with kr37's yes. **Building it is
 decided, if step 1 passes** (kr37, 28 Dec, to the conversation that builds
 it: "The plan says building isn't decided. This is my yes, provided its
-step 1 passes."). If fetching a file fails there, pCloud is out. Nothing is
-built yet. On TODO.md since 24 Dec (kr37: "Let's just put pCloud on the
+step 1 passes."). **Step 1 passed on 28 Dec** (its results below): a file
+comes back, whole and in stretches. Nothing of pCloud is built yet: kr37
+is told what was found and what it changes first. On TODO.md since 24 Dec (kr37: "Let's just put pCloud on the
 TODO.md list").
 
 **What it is:** a third place to keep a shared library, beside the droplet
@@ -37,7 +38,8 @@ can't reach pCloud (its network settings refuse the address).
   28 Dec: rclone (`backend/pcloud/pcloud.go`) signs in with OAuth, asks
   `getfilelink` for a link and downloads from it; pCloud's own Swift SDK
   for apps has the same call with the same kind of token. So the shell
-  should manage too. **Not yet tried with our own pCloud app:** step 1.
+  should manage too. **Tried with our own pCloud app on 28 Dec: it does**
+  (step 1's results).
 - docs/DRAFT-pcloud-request.md asks pCloud to allow it from web pages. If
   they ever do, the page's part of this plan serves browsers as well.
 
@@ -76,6 +78,70 @@ from rclone's settings file and never prints it):
 | Do deleted files still count in the space used, and for how long? | Free up space, below |
 | An account in Europe (`eapi.pcloud.com`), if someone has one | Every call has to go to the account's own host |
 
+### Results (28 Dec 2026, kr37's MacBook, his own pCloud, an account in the United States)
+
+**It passes.** A 30 MB file sent, brought back and compared: the same;
+a stretch of it (HTTP 206) the same. All of it with our own pCloud app's
+token, from a program that isn't a web page.
+
+**How it was signed in, which wasn't the plan's way.** pCloud's my_apps
+page wouldn't keep `http://localhost:53682/` as a redirect address: it
+said "Changes saved" each time and the address was gone (kr37, twice), so
+rclone couldn't be used. Instead: pCloud's `authorize` with no redirect
+address shows the code on its own page (its notes say so, and it did); a
+small script, run by kr37 in his own Terminal, asked him for the Client ID
+and secret there, took the code and changed it at `oauth2_token` (a POST,
+the secret in the body). The secret and the token never came into the
+conversation or the repository. The address the app already had,
+`https://test.37player.com/pcloud-test.html`, shows that an https address
+is kept.
+
+**The app at pCloud** (kr37's screenshots of my_apps): access "Specific
+folder only", all permissions; still named "37 Player", publisher and
+website as of 1 Nov. So a token reaches only the app's own folder in that
+person's pCloud. To the token that folder is folder 0, with no name and no
+path; `listfolder` with `path=/` is the same folder.
+
+| Question | Found |
+|---|---|
+| A link on another connection, IPv6, a VPN | Asked over IPv4 and fetched over IPv6, and the other three ways round: all HTTP 206. Both of a link's hosts answer. So a link isn't tied to the address that asked. **A VPN: not tried** |
+| How long a link lasts | `expires` is 6 hours after it was asked for. Fetched again some minutes later: fine. Not tried: near its end |
+| Pieces | They work, `upload_info` too (size, md5, sha1; HTTP 200). 25 MB in four pieces of 8 MB came back the same. **A piece sent a second time is refused** (result 2068, "Error writing to upload."), and so is a write that leaves a gap; the save then holds only what was written in order. So after a lost answer: ask `upload_info` for the size and go on from there, never send the piece again blindly |
+| 1.5 GB in one request | Not tried: pieces work |
+| Two saves of the same version at once | Six times, `renameifexists`: one got the name and the other "<name> (2).json", every time, and each was told which it got |
+| In the list at once | Ten times, saved and then listed on a new connection a quarter of a second later: there every time |
+| The app unlinked | **Not tried yet** (it ends the token; kr37 does it last). A made-up token is answered result 2094 ("Invalid 'access_token' provided."), HTTP 200, on `userinfo`, `listfolder` and `getfilelink` alike; a call an app's token may not make, result 1000 ("Log in required.") |
+| Does the token run out | The answer that brought it has no expiry and no second token (`access_token`, `token_type`, `userid`, `locationid`). Only time shows more; the build treats 2094 and 1000 as "sign in again" whenever they come |
+| Deleted files and the space used | `usedquota` went up by a 30 MB file's size and was back where it was straight after `deletefile`, and still 30 s later: what is deleted doesn't count. `trash_list` and `trash_clear`: result 1000, not for an app's token |
+| An account in Europe | Not tried: nobody has one. The sign-in's answer names the host; `oauth2_token` is asked there |
+
+Also seen: no such file is result 2009, no such folder 2005, both HTTP 200;
+`createfolderifnotexists` says `created` true or false; a name with ":",
+"?" and letters from other scripts is kept as it is; `listtokens`,
+`listshares` and `sharefolder` are refused (1000, 2076), so nothing is
+shared with another account through the app. Sending is as fast as the
+line (1.4 MB/s here, the same as to another service).
+
+**What the results change in this plan** (told to kr37, 28 Dec; the
+sections below say it as it now is):
+
+- Pieces are used for a big recording, 8 MB each as to Drive, and
+  `upload_info` says where to go on.
+- Free up space frees the space at once. Nothing has to be said about
+  pCloud's Trash, which the app can't see or empty.
+- No wait for a list to catch up (Drive's `sharedDriveSettleBase`).
+- A library is a folder inside the app's own folder, in the pCloud of
+  whoever signed in. Nobody chooses where, and the app can't see or touch
+  anything else there. The folder is named by pCloud after the app.
+- The token: kept where Drive's refresh token is, as planned. The
+  conversation's worry (a token that never runs out, travelling with a
+  copied library folder) is small now that it reaches only PujaPlayer's
+  own folder; unlinking the app in pCloud's settings ends it.
+- The sign-in's redirect addresses are https ones (both sites'
+  `token.php`), which pCloud's page keeps. If it ever doesn't: the code
+  shown on pCloud's own page, typed into the app, still needs token.php
+  for the secret.
+
 ## The shape (proposed)
 
 ### Everything through the shell
@@ -99,7 +165,10 @@ asks Google only, and only reads. Three commands:
   refused is asked for once more, then given up.
 - **Put:** from a file in the library's folder or from bytes of the
   page's, always with its length said (pCloud takes no chunked encoding,
-  by rclone's notes), in pieces if step 1 says they work.
+  by rclone's notes). A big recording goes in pieces of 8 MB
+  (`upload_create`, `upload_write`, `upload_save`); after an answer that
+  didn't come, `upload_info` says how much is there, since a piece sent
+  twice is refused (step 1).
 
 Only `api.pcloud.com` and `eapi.pcloud.com` are asked, and only hosts under
 pcloud.com downloaded from. `p37_shell_info` gets a `pcloud` flag, so a page
@@ -122,8 +191,10 @@ pCloud's sign-in goes the way Google's does:
   beside Google's; `op=status` says whether they are there. Both sites'
   `token.php` addresses go into the pCloud app's redirect URIs. kr37 does
   both, and deploys.
-- Afterwards the droplet isn't needed: there's nothing to renew, if step 1
-  agrees. The token is kept where Drive's refresh token is.
+- Afterwards the droplet isn't needed: there's nothing to renew, as far as
+  step 1 could show (the token comes with no expiry). The token is kept
+  where Drive's refresh token is. It reaches only the app's own folder in
+  that pCloud ("Specific folder only").
 
 ### The page: an adapter like `driveFetch`
 
@@ -144,10 +215,12 @@ What Drive has and pCloud hasn't, or does differently:
   same name, so there's no "earliest one counts".
 - **Errors come as HTTP 200 with a `result` number:** 2008 is a full
   account (treated as `driveFull`), 4xxx too many requests, 5xxx pCloud's
-  own trouble: both tried again later.
-- **Free up space:** deleted files go to pCloud's Trash, and rclone's notes
-  say its Trash can't be emptied with an app's sign-in. So it may not free
-  anything at once, and has to say so.
+  own trouble: both tried again later. 2094 and 1000 are "sign in again";
+  2009 and 2005, not there.
+- **Free up space:** what is deleted stops counting at once (step 1). The
+  app can't see or empty pCloud's Trash, and needn't.
+- **Where a library is:** a folder in the app's own folder, by its id. No
+  folder is chosen, and no list has to settle.
 
 ### Not in it
 
