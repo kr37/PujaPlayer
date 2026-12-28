@@ -22,15 +22,19 @@ const clickText = (p, sel, src) => p.evaluate((sel, src)=>{ const re=new RegExp(
 let fails=0; const ok=(c,m)=>{ console.log((c?'ok   ':'FAIL ')+m); if(!c) fails++; };
 (async()=>{
   const b = await puppeteer.launch({executablePath: process.env.CHROME || '/usr/bin/google-chrome', args:['--no-sandbox','--autoplay-policy=no-user-gesture-required']});
-  const p = await b.newPage(); p.on('pageerror', e=>console.log('PAGE ERROR:', e.message));
-  await p.evaluateOnNewDocument(()=>{ window.__np = 0; const np = HTMLMediaElement.prototype.pause; window.__npLoop = 0; HTMLMediaElement.prototype.pause = function(){ if(this.id === 'audioEl') window.__np++; else if(this.loop) window.__npLoop++; return np.apply(this, arguments); }; window.__ah = {}; const o = navigator.mediaSession.setActionHandler.bind(navigator.mediaSession); navigator.mediaSession.setActionHandler = (k,f)=>{ window.__ah[k]=f; o(k,f); }; });
-  await p.emulate({viewport:{width:1024,height:768,isMobile:true,hasTouch:true,deviceScaleFactor:1}, userAgent:'Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) Mobile'});
-  await p.goto('http://localhost:8861/37-player.html',{waitUntil:'networkidle0'}); await sleep(800);
-  for(const x of ['^English$','^Skip for now$','^Finish$']){ await clickText(p,'.modal button',x); await sleep(300); }
-  await p.evaluate(()=> document.querySelector('.modal [data-close]')?.click());
-  await p.evaluate(async()=>{ const r=window.__dbg.getRoot(); const blob = await (await fetch('ten.mp3')).blob(); r.library.push({id:'tk', name:'Ten', duration:600, peaks:Array.from({length:720},(_, i)=>i%5/5)}); await window.__dbg3.put('audio',{id:'tk', blob}); r.tree.push({id:'pl', kind:'playlist', name:'P', items:[{id:'it', kind:'track', refId:'tk', order:0}]}); await window.__dbg.saveState(); });
-  await p.evaluate(()=> window.__play('it')); await sleep(1500);
-  await p.evaluate(()=>{ Object.defineProperty(document,'hidden',{get:()=>true, configurable:true}); Object.defineProperty(document,'visibilityState',{get:()=>'hidden', configurable:true}); document.dispatchEvent(new Event('visibilitychange')); });
+  const open = async(ua)=>{
+    const p = await (await b.createBrowserContext()).newPage(); p.on('pageerror', e=>console.log('PAGE ERROR:', e.message));
+    await p.evaluateOnNewDocument(()=>{ window.__np = 0; const np = HTMLMediaElement.prototype.pause; window.__npLoop = 0; HTMLMediaElement.prototype.pause = function(){ if(this.id === 'audioEl') window.__np++; else if(this.loop) window.__npLoop++; return np.apply(this, arguments); }; window.__ah = {}; const o = navigator.mediaSession.setActionHandler.bind(navigator.mediaSession); navigator.mediaSession.setActionHandler = (k,f)=>{ window.__ah[k]=f; o(k,f); }; });
+    await p.emulate({viewport:{width:1024,height:768,isMobile:true,hasTouch:true,deviceScaleFactor:1}, userAgent: ua});
+    await p.goto('http://localhost:8861/37-player.html',{waitUntil:'networkidle0'}); await sleep(800);
+    for(const x of ['^English$','^Skip for now$','^Finish$']){ await clickText(p,'.modal button',x); await sleep(300); }
+    await p.evaluate(()=> document.querySelector('.modal [data-close]')?.click());
+    await p.evaluate(async()=>{ const r=window.__dbg.getRoot(); const blob = await (await fetch('ten.mp3')).blob(); r.library.push({id:'tk', name:'Ten', duration:600, peaks:Array.from({length:720},(_, i)=>i%5/5)}); await window.__dbg3.put('audio',{id:'tk', blob}); r.tree.push({id:'pl', kind:'playlist', name:'P', items:[{id:'it', kind:'track', refId:'tk', order:0}]}); await window.__dbg.saveState(); });
+    await p.evaluate(()=> window.__play('it')); await sleep(1500);
+    await p.evaluate(()=>{ Object.defineProperty(document,'hidden',{get:()=>true, configurable:true}); Object.defineProperty(document,'visibilityState',{get:()=>'hidden', configurable:true}); document.dispatchEvent(new Event('visibilitychange')); });
+    return p;
+  };
+  const p = await open('Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) Mobile');
   await sleep(500);
   const tail = async(from)=> (await p.evaluate(()=> window.__log())).slice(from).join(' | ');
   const logLen = async()=> (await p.evaluate(()=> window.__log())).length;
@@ -93,11 +97,11 @@ let fails=0; const ok=(c,m)=>{ console.log((c?'ok   ':'FAIL ')+m); if(!c) fails+
   // Personal chosen: from here the rule of 2.14.030. The phone pauses it again first.
   await p.evaluate(async()=>{ window.__dbg.getRoot().settings.deviceUse = 'personal'; await window.__dbg.saveState(); });
   await sleep(5200);
-  // (the phone pauses the loop as well, and then the track: the page must pause both itself, in that same moment)
+  // (the phone pauses the track; the loop, on when Personal was chosen off screen, is off by now: 2.15.002)
+  ok(!(await p.evaluate(()=> window.__st())).ka && !(await p.evaluate(()=> window.__st())).paused, 'Personal, in Safari: a track plays off screen with the loop off');
   const took = await p.evaluate(()=>{ window.__np = 0; window.__phoneTakes('loop'); window.__npLoop = 0; window.__phoneTakes('track'); return new Promise(r=> queueMicrotask(()=> r({np: window.__np, loop: window.__npLoop}))); });
   await sleep(300);
-  ok(await p.evaluate(()=> window.__np) === 2 && await p.evaluate(()=> window.__st().paused), 'a Personal device: the page pauses the player too, at once, so that WebKit doesn\'t start it again (2.14.034; pauses of the player: ' + await p.evaluate(()=> window.__np) + ')');
-  ok(await p.evaluate(()=> window.__npLoop) >= 1, 'and the silent loop, though the phone had paused it already (2.14.035; pauses of the loop by the page: ' + await p.evaluate(()=> window.__npLoop) + ', ' + JSON.stringify(took) + ')');
+  ok(await p.evaluate(()=> window.__np) === 1 && await p.evaluate(()=> window.__st().paused), 'Personal, in Safari: the page adds no pause of its own, which cut into a recording (2.15.002; pauses of the player: ' + await p.evaluate(()=> window.__np) + ')');
   // The loop started by the phone with nobody wanting it: stopped at once, and said.
   const nLoop = await logLen();
   await p.evaluate(()=> HTMLMediaElement.prototype.play.call(window.__loopEl()).catch(()=>{})); await sleep(400);
@@ -168,7 +172,52 @@ let fails=0; const ok=(c,m)=>{ console.log((c?'ok   ':'FAIL ')+m); if(!c) fails+
   await p.evaluate(()=> window.__ah.pause()); await sleep(600);
   await vis(true); await sleep(900);
   s = await p.evaluate(()=> window.__st());
-  ok(s.paused && s.pauseHold && s.ka, 'a person\'s pause on screen, then leaving: the pause hold and the loop, as before (' + JSON.stringify({paused: s.paused, hold: s.pauseHold, ka: s.ka}) + ')');
+  ok(s.paused && !s.pauseHold && !s.ka, 'Personal, in Safari: paused on screen, then leaving: no hold, no loop, so another app can record (2.15.002; ' + JSON.stringify({paused: s.paused, hold: s.pauseHold, ka: s.ka}) + ')');
+  ok(/lock screen not kept ready: paused before leaving/.test(await tail(n)), 'and the log says so');
+  // The same on a Center's device: kept ready as before.
+  const use = u => p.evaluate(async u=>{ window.__dbg.getRoot().settings.deviceUse = u; await window.__dbg.saveState(); }, u);
+  await vis(false); await use('center'); await sleep(300); await vis(true); await sleep(700);
+  s = await p.evaluate(()=> window.__st());
+  ok(s.paused && s.pauseHold && s.ka, 'a Center\'s device, paused on screen, then leaving: the pause hold and the loop, as before (' + JSON.stringify({paused: s.paused, hold: s.pauseHold, ka: s.ka}) + ')');
+  await vis(false); await sleep(300);
+
+  // 12. The loop around each change of track (2.15.002): off through a track, on for its last ten seconds, and off
+  // again a few seconds into the next. On a Center's device it stays on throughout.
+  await use('personal');
+  const at = await p.evaluate(()=>{ const a = document.getElementById('audioEl'); return a.duration; });
+  await p.evaluate(()=>{ const a = document.getElementById('audioEl'); a.currentTime = 0; }); await p.evaluate(()=> window.__ah.play()); await sleep(600);
+  await vis(true); await sleep(900);
+  const len = at;
+  s = await p.evaluate(()=> window.__st());
+  ok(!s.paused && !s.ka, 'off screen, far from the end: playing, the loop off (the recording ' + Math.round(at) + ' s)');
+  await p.evaluate(len=>{ document.getElementById('audioEl').currentTime = len - 8; }, len); await sleep(1200);
+  s = await p.evaluate(()=> window.__st());
+  ok(!s.paused && s.ka, 'in its last ten seconds: the loop on');
+  await p.evaluate(()=>{ document.getElementById('audioEl').currentTime = 1; }); await sleep(900);
+  s = await p.evaluate(()=> window.__st());
+  ok(!s.paused && !s.ka, 'moved back: the loop off again, the track playing on');
+  await use('center'); await sleep(300); await vis(false); await sleep(300); await vis(true); await sleep(900);
+  s = await p.evaluate(()=> window.__st());
+  ok(!s.paused && s.ka, 'a Center\'s device: the loop on the whole time off screen, as before');
+
+  // 12b. A track just begun off screen, and the phone takes the sound within its first five seconds: not started
+  // again on a Personal device in Safari (on Android such a pause is the phone's slip, and is).
+  await use('personal'); await p.evaluate(()=> window.__play('it')); await sleep(1500);
+  n = await logLen();
+  await p.evaluate(()=> window.__phoneTakes('track')); await sleep(900);
+  t = await tail(n);
+  ok((await p.evaluate(()=> window.__st())).paused && !/starting it again/.test(t), 'Personal, in Safari: taken right after a track\'s start, it stays paused (' + t + ')');
+
+  // 13. An Android phone set to Personal: as before 2.15.002, the loop on through a track, and the page's own pause
+  // at the phone's (Chrome on kr37's Pixel records all right so, 27 Dec 2026).
+  const q = await open('Mozilla/5.0 (Linux; Android 15; Pixel 6a) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Mobile Safari/537.36');
+  await q.evaluate(async()=>{ window.__dbg.getRoot().settings.deviceUse = 'personal'; await window.__dbg.saveState(); });
+  await sleep(5200);
+  s = await q.evaluate(()=> window.__st());
+  ok(!s.paused && s.ka, 'Android, Personal: the loop on through a track, off screen');
+  await q.evaluate(()=>{ window.__np = 0; window.__npLoop = 0; window.__phoneTakes('track'); }); await sleep(500);
+  const c = await q.evaluate(()=>({np: window.__np, loop: window.__npLoop, paused: window.__st().paused}));
+  ok(c.paused && c.np === 2 && c.loop >= 1, 'and the page pauses the player and the loop at the phone\'s pause (' + JSON.stringify(c) + ')');
 
   console.log(fails? fails+' FAILED':'ALL OK'); await b.close();
 })();

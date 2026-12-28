@@ -347,7 +347,8 @@ silence, or a track not routed, plays on. [2.6-2.7 · 2.7.012, 2.7.020]
 - **The silent loop:** while the app is off screen and playing, a silent
   10-second recording loops on its own player (`silentKeepAlive`,
   `updateLoopHold`), so the page never stops making sound in the phone's
-  eyes. It also carries silences along.
+  eyes. It also carries silences along. (Not all through a track in
+  Safari on a Personal device: "Another app's sound first", below.)
   - It stays on between items (`playBridge`), through a stop
     (`stopHold`), and for up to 30 minutes after a pause off screen
     (`pauseHold`), so the lock screen's play still works. The setting is
@@ -398,14 +399,9 @@ silence, or a track not routed, plays on. [2.6-2.7 · 2.7.012, 2.7.020]
   a start it didn't ask for is paused again, at once or minutes later,
   with no pause hold, and the "play" WebKit sends with that start is
   ignored; a pressed play, on the lock screen or in the app, plays.
-  At the phone's pause the page pauses the player as well (2.14.034),
-  which keeps WebKit from starting the track at the interruption's end
-  at all: it starts only what the interruption itself paused (shown on
-  kr37's iPad, report 2026-12-27-183502-0fa9c0; the pausing again stays
-  underneath). The silent loop is paused with it (2.14.035): the phone
-  pauses the loop too, and a player the page hasn't paused itself is
-  started again, as the loop was for a moment under the first recording.
-  A new player that sounds off screen must be paused there as well.
+  On Android the page also pauses the player and the loop at the
+  phone's pause (2.14.034, 2.14.035); in Safari it doesn't since
+  2.15.002 (next point).
   While that holds, leaving the screen keeps no lock screen ready
   either (2.14.031: on an iPad another app can take the sound with
   PujaPlayer still on screen), and the log says "paused from outside
@@ -418,6 +414,27 @@ silence, or a track not routed, plays on. [2.6-2.7 · 2.7.012, 2.7.020]
   plays on by itself. Not
   covered: Playing paused by PujaPlayer itself for a silenced engine
   (`levelInterruptionPause`, which carries on when the engine runs).
+- **Another app's sound first** (`otherAppFirst()`: an iPhone or iPad
+  in Safari, set to Personal; 2.15.002). Measured on kr37's iPad with
+  `record-test.html` (28 Dec 2026), pressing record in WhatsApp while a
+  track played: the first press failed every time with the silent loop
+  on (Safari starts the track again within the second), and one time of
+  two with the page's own pause at the iPad's pause; a track alone, the
+  lock screen's title and buttons, the engine and a copy in memory
+  recorded. Four pieces followed each other with the iPad locked, with
+  no loop and with the loop only around each change. So there:
+  - the loop is on only from a track's last 10 s until 5 s into the next
+    (`loopForTrack`), and through silences and stops, where a first press
+    can still fail;
+  - the page adds no pause at the iPad's: Safari starts the track when the
+    recording is over, and `phoneStarts` pauses it then;
+  - a track paused on screen, then left, keeps no lock screen ready (the
+    loop alone spoils the first press too); paused from the lock screen,
+    it does;
+  - a pause in a track's first five seconds isn't "Android's slip"
+    (`mainTrackResumed`), so nothing is started again.
+  A new player that sounds off screen must keep to the same.
+  [2.15 · 2.15.002]
 - **The player plays only when 37 Player asks** (`mainWantsPlaying`):
   iPadOS sometimes starts the player by itself at an unlock. A `play`
   event the page didn't ask for, after a pause it did ask for, is paused

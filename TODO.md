@@ -43,20 +43,12 @@ when it finishes, and brings the rest up to date.
   28 Dec (branch `pujaplayer` merged; it holds nothing more), shell
   2.14.11: on kr37's Mac, Surface, iPad and new Pixel. Not yet on the
   Linux box.
-- **In progress:** Safari on the iPad as Personal, a recording in
-  WhatsApp: the first press still fails on 2.14.039 with only Safari and
-  WhatsApp open (kr37, 28 Dec: "Each had a quick fail and then recorded
-  on the second press"; reports 2026-12-28-214941 and -215137). The log:
-  track and silent loop stopped, nothing started again. With a bare
-  recording in Safari it records on the first press (kr37, 28 Dec), so the
-  cause is the page's; the iPad app is fine. Not the silent loop alone
-  (it never ran at 7:42 AM) nor the engine alone (not running at 2:50 PM).
-  His seven tests on `record-test.html` (28 Dec): the silent loop fails
-  every time (Safari starts the track again within the second), the
-  page's own pause at the iPad's pause (2.14.034) one time of two; the
-  lock screen's title, the engine and a copy in memory are fine. Next,
-  his: H to K there, what could take their place, and whether tracks
-  still follow each other with the screen off without the loop.
+- **To try** (kr37): Safari on the iPad as Personal, a recording in
+  WhatsApp, with 2.15.002: while a track plays, and paused first; and a
+  playlist with a silence, the iPad locked. The causes were the silent
+  loop and the page's own pause, found with `record-test.html` on 28 Dec
+  (docs/notes/playback.md, "Another app's sound first"). Then the test
+  page can go.
 - **The site is at pujaplayer.com** (platforms.md, "The site's
   address"): all done 28 Dec, Google's branding verified as PujaPlayer
   and the `/offering` rule on puja-player.html (kr37) the last of it.

@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.15.001">
+<meta name="app-version" content="2.15.002">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">PujaPlayer</title>
@@ -52968,15 +52968,13 @@ let phoneTookAt = 0, phoneGaveBackAt = 0, pagePausedAt = 0, phoneRepausedAt = 0;
   audioEl.addEventListener("pause", ()=>{
     if(audioEl.ended || Date.now() - pagePausedAt <= 250 || iosNativeOn()) return;
     phoneTookAt = Date.now();
-    // On a Personal device, paused by the page as well, at once (2.14.034): WebKit starts again, at an
-    // interruption's end, only a player that the interruption itself paused, and a pause of the page's own in
-    // between says it is to stay paused. So the track isn't started for a moment under a recording's first second
-    // (report 2026-12-27-174111-aef819: three such starts in the second after the phone's pause, each paused
-    // again, and the first voice message lost). Not through the wrapper: Playing still wants to play, for a person.
-    // The silent loop with it (2.14.035, report 2026-12-27-183502-0fa9c0: the track stayed paused, and the first
-    // recording still failed): the phone pauses the loop too, PujaPlayer then never paused it itself (it only
-    // pauses a loop that plays), so WebKit started it at the interruption's end, until its first tick stopped it.
-    if(personalUse()) try{ pause.call(audioEl); if(silentKeepAliveEl) silentKeepAliveEl.pause(); }catch(err){}
+    // On a Personal device, off an iPhone or iPad, paused by the page as well, at once (2.14.034), and the silent
+    // loop with it (2.14.035), so the browser doesn't start them again at the interruption's end. Not in Safari
+    // (2.15.002, otherAppFirst): there the page's own pause in that moment is what cut into a recording, one time
+    // of two (kr37's iPad, record-test.html, test D, 28 Dec 2026); left alone, Safari starts the track when the
+    // recording is over, and phoneStarts pauses it then. A loop that is on is let go.
+    if(otherAppFirst()){ if(loopHold && silentKeepAliveEl) try{ silentKeepAliveEl.pause(); }catch(err){} }
+    else if(personalUse()) try{ pause.call(audioEl); if(silentKeepAliveEl) silentKeepAliveEl.pause(); }catch(err){}
     // (2.14.032: with what Safari says of its audio session, where it says: "interrupted" is another app or a call,
     // "active" a pause of the browser's own; report 2026-12-27-160519-ce01fb, Safari pausing with nothing else open)
     const ses = navigator.audioSession && navigator.audioSession.state;
@@ -53487,8 +53485,28 @@ function stopSilenceKeepAlive(){
    showing "playing". It ends when the next track plays, at a silence or
    stop, at the end of the playlist, or after 15 s whatever happens. */
 let playBridge = false, playBridgeTimer = null, loopHold = false;
+/* Another app's sound first (2.15.002): Safari on an iPhone or iPad set to
+   Personal. With the loop on through a track, Safari starts the track again
+   within the second when another app takes the sound, and a WhatsApp voice
+   message's first press of record fails every time; without it, it records.
+   And tracks follow each other with the screen locked all the same, with the
+   loop only around each change, or with none (kr37's iPad, 28 Dec 2026,
+   record-test.html, tests E, H, I and J). So there the loop is on from the
+   last LOOP_NEAR_END_S of a track until LOOP_AFTER_START_MS into the next,
+   and through a silence and a stop, which have no other sound. A Center's
+   device, and Android, keep it on the whole time off screen, as since
+   October. */
+const LOOP_NEAR_END_S = 10, LOOP_AFTER_START_MS = 5000;
+let loopTailUntil = 0;
+function otherAppFirst(){ return APPLE_TOUCH && silentLoopUsed() && personalUse(); }
+function loopForTrack(){
+  if(audioEl.paused) return false;
+  if(!otherAppFirst() || Date.now() < loopTailUntil) return true;
+  const len = playingLength();
+  return len > 0 && (len - audioEl.currentTime) / (audioEl.playbackRate || 1) < LOOP_NEAR_END_S;
+}
 function updateLoopHold(){
-  const want = silentLoopUsed() && ((document.hidden && (!audioEl.paused || playBridge || silenceState.active)) || stopHold || pauseHold);
+  const want = silentLoopUsed() && ((document.hidden && (loopForTrack() || playBridge || silenceState.active)) || stopHold || pauseHold);
   if(want && !loopHold){
     loopHold = true;
     const el = silentKeepAlive();
@@ -53503,7 +53521,13 @@ function updateLoopHold(){
 document.addEventListener("visibilitychange", ()=>{
   // (not after a pause the phone made while PujaPlayer was on screen: the loop would take the sound back from
   // whatever has it, and Safari then started the track by itself; 2.14.031, report 2026-12-27-160519-ce01fb)
-  if(document.hidden && stopsKeepLockScreen() && pausedPartway()){ if(phoneTookAt) playLog("lock screen not kept ready: the phone took the sound"); else setPauseHold(true); }
+  // (nor on a Personal device in Safari, paused before leaving: the way to WhatsApp, whose first press of record
+  // the loop spoils; 2.15.002, test K. A pause from the lock screen keeps it ready, below)
+  if(document.hidden && stopsKeepLockScreen() && pausedPartway()){
+    if(phoneTookAt) playLog("lock screen not kept ready: the phone took the sound");
+    else if(otherAppFirst()) playLog("lock screen not kept ready: paused before leaving, so another app can have the sound");
+    else setPauseHold(true);
+  }
   else if(!document.hidden && pauseHold) setPauseHold(false, "back on screen");
   updateLoopHold();
 });
@@ -53522,6 +53546,8 @@ document.addEventListener("visibilitychange", ()=>{
   a.addEventListener("play", ()=>{ if(pauseHold) setPauseHold(false, "playing"); });
 })();
 ["play", "pause"].forEach(ev=> document.getElementById("audioEl").addEventListener(ev, ()=> setTimeout(updateLoopHold, 0)));
+// (the loop's turn near a track's end, and its end a few seconds into the next: only where it isn't on throughout)
+document.getElementById("audioEl").addEventListener("timeupdate", ()=>{ if(document.hidden && otherAppFirst()) updateLoopHold(); });
 function startPlayBridge(why){
   if(!playBridge) playLog("between items (" + why + ")");
   playBridge = true;
@@ -53536,6 +53562,7 @@ function endPlayBridge(why){
   playBridge = false;
   clearTimeout(playBridgeTimer);
   playLog("next item under way (" + why + ")");
+  if(!audioEl.paused) loopTailUntil = Date.now() + LOOP_AFTER_START_MS;
   updateLoopHold();
   updateMediaSessionPlaybackState();
   setTimeout(sayPlaying, 0); // (once the item that ended it has started, or hasn't)
@@ -53725,7 +53752,8 @@ audioEl.addEventListener("pause", ()=>{
   if(mainPauseIntendedAt >= mainLastPlayingAt || Date.now() - phoneRepausedAt < 1000) return; // 37 Player paused it (stop, pause, next track; a start the phone made too soon)
   // Screen-off syncing stays off too until 37 Player is back on screen or
   // plays: its loop would take the sound back from the other app (2.11.036).
-  if(Date.now() - mainTrackStartedAt > 5000 || mainTrackResumed) { playLog("paused by the phone at " + fmtTime(audioEl.currentTime || 0)); sharedAwakeHeld = true; return; }
+  // (Safari on a Personal device: never; another app may be recording just as a track starts, 2.15.002)
+  if(Date.now() - mainTrackStartedAt > 5000 || mainTrackResumed || otherAppFirst()) { playLog("paused by the phone at " + fmtTime(audioEl.currentTime || 0)); sharedAwakeHeld = true; return; }
   mainTrackResumed = true;
   playLog("paused by the phone right after starting; starting it again");
   startPlayBridge("resuming");
@@ -54025,7 +54053,7 @@ const HELP_TOPICS = [
   {
     "id": "phones-and-tablets",
     "title": "Phones and tablets",
-    "bodyHtml": "\u003ch3>iPad and iPhone: start from the Home Screen\u003c/h3>\n\u003cp>Safari on an iPad or iPhone erases a website's data after 7 days without a visit, and the library with it. A PujaPlayer added to the Home Screen keeps its library. It's a separate app with a library of its own, so do this \u003cstrong>before\u003c/strong> importing anything:\u003c/p>\n\u003col>\n\u003cli>In Safari, open PujaPlayer and tap the \u003cstrong>Share\u003c/strong> button (a square with an arrow pointing up), then \u003cstrong>View More\u003c/strong>. If Share isn't showing, tap \u003cstrong>•••\u003c/strong> first.\u003c/li>\n\u003cli>Choose \u003cstrong>Add to Home Screen\u003c/strong>. Leave \u003cstrong>Open as Web App\u003c/strong> turned on: turned off, the icon only opens the website in Safari, with Safari's library and its 7-day limit. Then tap \u003cstrong>Add\u003c/strong>.\u003c/li>\n\u003cli>Open \u003cstrong>PujaPlayer\u003c/strong> from the Home Screen, and set it up there.\u003c/li>\n\u003c/ol>\n\u003cp>Already built a library in Safari? Use 'Import / Export' → Export there, then Import in the Home Screen app.\u003c/p>\n\u003ch3>Android: install it as an app\u003c/h3>\n\u003cp>In Chrome on Android, PujaPlayer offers to install itself when it first opens; otherwise use Chrome's ⋮ menu → \u003cstrong>Add to Home screen\u003c/strong> or \u003cstrong>Install app\u003c/strong>. The installed app and the website share one library, and Chrome keeps an installed app's data safe rather than clearing it when space runs low.\u003c/p>\n\u003ch3>Touch\u003c/h3>\n\u003cp>On a touch screen, 'Edit Playlists' and the 'Library' (in Browse and in Table) work by tapping and holding instead of clicking and dragging.\u003c/p>\n\u003ch3>Selecting\u003c/h3>\n\u003cul>\n\u003cli>\u003cstrong>Tap\u003c/strong> a track to select it. Its ✎ and ✕ show once it's selected.\u003c/li>\n\u003cli>\u003cstrong>Hold, then slide\u003c/strong> up or down to select a run of tracks. Rest your finger near the top or bottom and the list scrolls along.\u003c/li>\n\u003cli>\u003cstrong>Once a selection is under way,\u003c/strong> a tap adds a track or takes it away again. \u003cstrong>Done\u003c/strong> clears it.\u003c/li>\n\u003cli>\u003cstrong>Tap a folder\u003c/strong> to open or close it. Its Print, ✎ and ✕ show on the folder you tapped last.\u003c/li>\n\u003c/ul>\n\u003ch3>Moving\u003c/h3>\n\u003cul>\n\u003cli>\u003cstrong>Tracks:\u003c/strong> select them, then hold a selected track until it lifts (about half a second) and slide it to where it should go. From the right-hand column, this copies tracks into the playlist being edited.\u003c/li>\n\u003cli>\u003cstrong>A whole playlist or album:\u003c/strong> hold its row in the list of playlists or albums on the right until it lifts, then slide it into the playlist being edited: everything in it goes in where you let go. With no playlist open there, letting go makes a new one and asks its name.\u003c/li>\n\u003cli>\u003cstrong>Folders and playlists\u003c/strong> in the first column: hold one until it lifts, then slide it onto a folder to put it inside, or between two rows to move it there. The bar under the list moves it to the very end.\u003c/li>\n\u003cli>Near the top or bottom edge, the column scrolls by itself.\u003c/li>\n\u003c/ul>\n\u003cp>Copy and paste work too, from the bar above each list.\u003c/p>\n\u003ch3>Column widths\u003c/h3>\n\u003cp>On a tablet, drag the thin line between two columns to make a column wider, such as the right-hand one, so long titles can be read. Turning on \u003cstrong>Wrap\u003c/strong> in the bar along the top of 'Playing' (or 'Library' → Table) shows titles in full on every row.\u003c/p>\n\u003cp>On a phone, the screen slides sideways between the columns. Drag the thin line at a column's right-hand edge with a finger to make that column wider or narrower (up to nine tenths of the screen, so its line always shows); the columns to its right just move along. The widths are kept for next time, separately for holding the phone upright and on its side. To put every column back as it started, use \u003cstrong>Reset column widths\u003c/strong> at the bottom of Display settings (◐).\u003c/p>\n\u003ch3>Playing with the screen off\u003c/h3>\n\u003cp>A playlist keeps playing with the screen locked or while you use another app, and moves from track to track by itself. While the screen is off, PujaPlayer also plays a silent sound alongside the track. Without it, Android lets a track that starts with the screen off play for a couple of seconds and then silences it.\u003c/p>\n\u003cp>If playback ever goes quiet while the time keeps moving, open \u003cstrong>Settings → Playback → Playback log\u003c/strong> afterwards. It records when each track started, when the app left and came back to the screen, and whether the phone stopped or paused anything. \u003cstrong>Copy all\u003c/strong> puts the whole log on the clipboard, and \u003cstrong>Share…\u003c/strong> sends it as a text file (on a computer without sharing, \u003cstrong>Save as a file\u003c/strong> saves it): both start with this device's version, browser and storage, so whoever helps you can tell where it came from. That's easier and safer than selecting lines by hand, which can leave an older copy on the clipboard. Or use \u003cstrong>Send feedback…\u003c/strong> in Help to send the log to the author of PujaPlayer with a note of what happened.\u003c/p>\n\u003cp>At a stop, the lock screen keeps showing the stop's name with a ▶. Pressing it, there or on headphones, continues the session without unlocking. The same after pausing with the screen locked: the paused track stays on the lock screen, and ▶ carries on from where it was. For that, PujaPlayer plays silence while it waits: through a stop for as long as it lasts, after a pause for up to 30 minutes. That uses a little battery. To save battery, turn off \u003cstrong>Keep the lock screen ready at stops and pauses\u003c/strong> in Settings → Playback; then carry on from PujaPlayer itself.\u003c/p>"
+    "bodyHtml": "\u003ch3>iPad and iPhone: start from the Home Screen\u003c/h3>\n\u003cp>Safari on an iPad or iPhone erases a website's data after 7 days without a visit, and the library with it. A PujaPlayer added to the Home Screen keeps its library. It's a separate app with a library of its own, so do this \u003cstrong>before\u003c/strong> importing anything:\u003c/p>\n\u003col>\n\u003cli>In Safari, open PujaPlayer and tap the \u003cstrong>Share\u003c/strong> button (a square with an arrow pointing up), then \u003cstrong>View More\u003c/strong>. If Share isn't showing, tap \u003cstrong>•••\u003c/strong> first.\u003c/li>\n\u003cli>Choose \u003cstrong>Add to Home Screen\u003c/strong>. Leave \u003cstrong>Open as Web App\u003c/strong> turned on: turned off, the icon only opens the website in Safari, with Safari's library and its 7-day limit. Then tap \u003cstrong>Add\u003c/strong>.\u003c/li>\n\u003cli>Open \u003cstrong>PujaPlayer\u003c/strong> from the Home Screen, and set it up there.\u003c/li>\n\u003c/ol>\n\u003cp>Already built a library in Safari? Use 'Import / Export' → Export there, then Import in the Home Screen app.\u003c/p>\n\u003ch3>Android: install it as an app\u003c/h3>\n\u003cp>In Chrome on Android, PujaPlayer offers to install itself when it first opens; otherwise use Chrome's ⋮ menu → \u003cstrong>Add to Home screen\u003c/strong> or \u003cstrong>Install app\u003c/strong>. The installed app and the website share one library, and Chrome keeps an installed app's data safe rather than clearing it when space runs low.\u003c/p>\n\u003ch3>Touch\u003c/h3>\n\u003cp>On a touch screen, 'Edit Playlists' and the 'Library' (in Browse and in Table) work by tapping and holding instead of clicking and dragging.\u003c/p>\n\u003ch3>Selecting\u003c/h3>\n\u003cul>\n\u003cli>\u003cstrong>Tap\u003c/strong> a track to select it. Its ✎ and ✕ show once it's selected.\u003c/li>\n\u003cli>\u003cstrong>Hold, then slide\u003c/strong> up or down to select a run of tracks. Rest your finger near the top or bottom and the list scrolls along.\u003c/li>\n\u003cli>\u003cstrong>Once a selection is under way,\u003c/strong> a tap adds a track or takes it away again. \u003cstrong>Done\u003c/strong> clears it.\u003c/li>\n\u003cli>\u003cstrong>Tap a folder\u003c/strong> to open or close it. Its Print, ✎ and ✕ show on the folder you tapped last.\u003c/li>\n\u003c/ul>\n\u003ch3>Moving\u003c/h3>\n\u003cul>\n\u003cli>\u003cstrong>Tracks:\u003c/strong> select them, then hold a selected track until it lifts (about half a second) and slide it to where it should go. From the right-hand column, this copies tracks into the playlist being edited.\u003c/li>\n\u003cli>\u003cstrong>A whole playlist or album:\u003c/strong> hold its row in the list of playlists or albums on the right until it lifts, then slide it into the playlist being edited: everything in it goes in where you let go. With no playlist open there, letting go makes a new one and asks its name.\u003c/li>\n\u003cli>\u003cstrong>Folders and playlists\u003c/strong> in the first column: hold one until it lifts, then slide it onto a folder to put it inside, or between two rows to move it there. The bar under the list moves it to the very end.\u003c/li>\n\u003cli>Near the top or bottom edge, the column scrolls by itself.\u003c/li>\n\u003c/ul>\n\u003cp>Copy and paste work too, from the bar above each list.\u003c/p>\n\u003ch3>Column widths\u003c/h3>\n\u003cp>On a tablet, drag the thin line between two columns to make a column wider, such as the right-hand one, so long titles can be read. Turning on \u003cstrong>Wrap\u003c/strong> in the bar along the top of 'Playing' (or 'Library' → Table) shows titles in full on every row.\u003c/p>\n\u003cp>On a phone, the screen slides sideways between the columns. Drag the thin line at a column's right-hand edge with a finger to make that column wider or narrower (up to nine tenths of the screen, so its line always shows); the columns to its right just move along. The widths are kept for next time, separately for holding the phone upright and on its side. To put every column back as it started, use \u003cstrong>Reset column widths\u003c/strong> at the bottom of Display settings (◐).\u003c/p>\n\u003ch3>Playing with the screen off\u003c/h3>\n\u003cp>A playlist keeps playing with the screen locked or while you use another app, and moves from track to track by itself. While the screen is off, PujaPlayer also plays a silent sound alongside the track. Without it, Android lets a track that starts with the screen off play for a couple of seconds and then silences it.\u003c/p>\n\u003cp>If playback ever goes quiet while the time keeps moving, open \u003cstrong>Settings → Playback → Playback log\u003c/strong> afterwards. It records when each track started, when the app left and came back to the screen, and whether the phone stopped or paused anything. \u003cstrong>Copy all\u003c/strong> puts the whole log on the clipboard, and \u003cstrong>Share…\u003c/strong> sends it as a text file (on a computer without sharing, \u003cstrong>Save as a file\u003c/strong> saves it): both start with this device's version, browser and storage, so whoever helps you can tell where it came from. That's easier and safer than selecting lines by hand, which can leave an older copy on the clipboard. Or use \u003cstrong>Send feedback…\u003c/strong> in Help to send the log to the author of PujaPlayer with a note of what happened.\u003c/p>\n\u003cp>At a stop, the lock screen keeps showing the stop's name with a ▶. Pressing it, there or on headphones, continues the session without unlocking. The same after pausing with the screen locked: the paused track stays on the lock screen, and ▶ carries on from where it was. For that, PujaPlayer plays silence while it waits: through a stop for as long as it lasts, after a pause for up to 30 minutes. That uses a little battery. In Safari on an iPhone or iPad set to \u003cstrong>Personal\u003c/strong>, a track you pause before leaving PujaPlayer isn't kept there, so that another app (a voice message, say) can have the sound at once. To save battery, turn off \u003cstrong>Keep the lock screen ready at stops and pauses\u003c/strong> in Settings → Playback; then carry on from PujaPlayer itself.\u003c/p>"
   },
   {
     "id": "audio-playback-problems",
