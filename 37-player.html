@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.15.003">
+<meta name="app-version" content="2.15.004">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">PujaPlayer</title>
@@ -9290,6 +9290,19 @@ const STRINGS = {
     "allDescDeviceName": "The name other devices see for this one in a shared library. Offered when joining.",
     "allDescServer": "The sync server (sync.php) this device uses unless something names another: offered when joining a shared library, and where devices find each other for an offering given over local Wi-Fi. Empty means pujaplayer.com's. Change it only if you run your own.",
     "allDescUpdate": "Where PujaPlayer checks for a newer version of itself.",
+    "channelLabel": "Version to follow",
+    "channelMain": "Released ({host})",
+    "channelTest": "Test ({host})",
+    "allDescChannel": "Which version this app keeps up with. The test version gets changes first, before they have been tried much: for people helping to test.",
+    "channelBodyTest": "This app will follow the test version: it gets changes as soon as they are made, before they have been tried much, and test builds of the app itself.",
+    "channelBodyMain": "This app will go back to the released version. That one is older than what is open now, and may not know everything the newer one has saved in your libraries.",
+    "channelRestarts": "PujaPlayer restarts to change over. Your libraries and playlists stay as they are.",
+    "channelCloses": "PujaPlayer closes to change over; open it again afterwards. Your libraries and playlists stay as they are.",
+    "channelStops": "This stops: {what}.",
+    "channelBtnRestart": "Change and restart",
+    "channelBtnClose": "Change and close",
+    "channelBusy": "Changing over…",
+    "channelFailed": "PujaPlayer couldn't change over ({error}).",
     "allDescStarter": "Where a new library's first track comes from.",
     "allDescPin": "Asked before Edit Playlists and Library, so nothing changes by accident during a session.",
     "allDescLevel": "Plays tracks at a similar loudness: off, track by track, or album by album.",
@@ -12153,6 +12166,19 @@ const STRINGS = {
     "allDescDeviceName": "El nombre con que los demás dispositivos ven a este en una biblioteca compartida. Se ofrece al unirse.",
     "allDescServer": "El servidor de sincronización (sync.php) que usa este dispositivo salvo que algo indique otro: el que se ofrece al unirse a una biblioteca compartida, y donde los dispositivos se encuentran para una oferta dada por la Wi-Fi local. Vacío significa el de pujaplayer.com. Cámbialo solo si tienes uno propio.",
     "allDescUpdate": "Dónde busca PujaPlayer una versión más nueva.",
+    "channelLabel": "Versión que seguir",
+    "channelMain": "Publicada ({host})",
+    "channelTest": "De prueba ({host})",
+    "allDescChannel": "Qué versión sigue esta aplicación. La versión de prueba recibe los cambios primero, antes de que se hayan probado mucho: para quienes ayudan a probar.",
+    "channelBodyTest": "Esta aplicación seguirá la versión de prueba: recibe los cambios en cuanto se hacen, antes de que se hayan probado mucho, y también las versiones de prueba de la propia aplicación.",
+    "channelBodyMain": "Esta aplicación volverá a la versión publicada. Es más antigua que la que está abierta ahora, y puede que no conozca todo lo que la más nueva ha guardado en tus bibliotecas.",
+    "channelRestarts": "PujaPlayer se reinicia para hacer el cambio. Tus bibliotecas y listas siguen como están.",
+    "channelCloses": "PujaPlayer se cierra para hacer el cambio; ábrelo de nuevo después. Tus bibliotecas y listas siguen como están.",
+    "channelStops": "Esto detiene: {what}.",
+    "channelBtnRestart": "Cambiar y reiniciar",
+    "channelBtnClose": "Cambiar y cerrar",
+    "channelBusy": "Cambiando…",
+    "channelFailed": "PujaPlayer no pudo hacer el cambio ({error}).",
     "allDescStarter": "De dónde viene la primera pista de una biblioteca nueva.",
     "allDescPin": "Se pide antes de Editar listas y Biblioteca, para que nada cambie por accidente durante una sesión.",
     "allDescLevel": "Reproduce las pistas a un volumen parecido: no, pista a pista o álbum a álbum.",
@@ -15016,6 +15042,19 @@ const STRINGS = {
     "allDescDeviceName": "Le nom sous lequel les autres appareils voient celui-ci dans une bibliothèque partagée. Proposé en la rejoignant.",
     "allDescServer": "Le serveur de synchronisation (sync.php) qu'utilise cet appareil sauf indication contraire : proposé pour rejoindre une bibliothèque partagée, et là où les appareils se trouvent pour une offre donnée par le Wi-Fi local. Vide signifie celui de pujaplayer.com. À changer seulement si vous avez le vôtre.",
     "allDescUpdate": "Où PujaPlayer cherche une version plus récente.",
+    "channelLabel": "Version à suivre",
+    "channelMain": "Publiée ({host})",
+    "channelTest": "De test ({host})",
+    "allDescChannel": "La version que suit cette application. La version de test reçoit les changements en premier, avant qu'ils aient été beaucoup essayés : pour les personnes qui aident à tester.",
+    "channelBodyTest": "Cette application suivra la version de test : elle reçoit les changements dès qu'ils sont faits, avant qu'ils aient été beaucoup essayés, ainsi que les versions de test de l'application elle-même.",
+    "channelBodyMain": "Cette application reviendra à la version publiée. Elle est plus ancienne que celle qui est ouverte maintenant, et peut ne pas connaître tout ce que la plus récente a enregistré dans vos bibliothèques.",
+    "channelRestarts": "PujaPlayer redémarre pour faire le changement. Vos bibliothèques et listes restent telles quelles.",
+    "channelCloses": "PujaPlayer se ferme pour faire le changement ; rouvrez-le ensuite. Vos bibliothèques et listes restent telles quelles.",
+    "channelStops": "Cela arrête : {what}.",
+    "channelBtnRestart": "Changer et redémarrer",
+    "channelBtnClose": "Changer et fermer",
+    "channelBusy": "Changement en cours…",
+    "channelFailed": "PujaPlayer n'a pas pu faire le changement ({error}).",
     "allDescStarter": "D'où vient la première piste d'une nouvelle bibliothèque.",
     "allDescPin": "Demandé avant Modifier les playlists et Bibliothèque, pour que rien ne change par accident pendant une session.",
     "allDescLevel": "Lit les pistes à un volume semblable : non, piste par piste ou album par album.",
@@ -17879,6 +17918,19 @@ const STRINGS = {
     "allDescDeviceName": "O nome com que os outros dispositivos veem este numa biblioteca partilhada. Oferecido ao juntar-se.",
     "allDescServer": "O servidor de sincronização (sync.php) que este dispositivo usa, salvo indicação de outro: o oferecido ao juntar-se a uma biblioteca partilhada, e onde os dispositivos se encontram para uma oferta dada pelo Wi-Fi local. Vazio significa o de pujaplayer.com. Mude-o só se tiver o seu.",
     "allDescUpdate": "Onde o PujaPlayer procura uma versão mais nova.",
+    "channelLabel": "Versão a seguir",
+    "channelMain": "Publicada ({host})",
+    "channelTest": "De teste ({host})",
+    "allDescChannel": "Qual versão este aplicativo acompanha. A versão de teste recebe as mudanças primeiro, antes de terem sido muito experimentadas: para quem ajuda a testar.",
+    "channelBodyTest": "Este aplicativo seguirá a versão de teste: recebe as mudanças assim que são feitas, antes de terem sido muito experimentadas, e também as versões de teste do próprio aplicativo.",
+    "channelBodyMain": "Este aplicativo voltará à versão publicada. Ela é mais antiga do que a que está aberta agora, e pode não conhecer tudo o que a mais nova salvou nas suas bibliotecas.",
+    "channelRestarts": "O PujaPlayer reinicia para fazer a troca. Suas bibliotecas e listas continuam como estão.",
+    "channelCloses": "O PujaPlayer fecha para fazer a troca; abra-o de novo depois. Suas bibliotecas e listas continuam como estão.",
+    "channelStops": "Isto interrompe: {what}.",
+    "channelBtnRestart": "Trocar e reiniciar",
+    "channelBtnClose": "Trocar e fechar",
+    "channelBusy": "Trocando…",
+    "channelFailed": "O PujaPlayer não conseguiu fazer a troca ({error}).",
     "allDescStarter": "De onde vem a primeira faixa de uma biblioteca nova.",
     "allDescPin": "Pedido antes de Editar listas e Biblioteca, para que nada mude por engano durante uma sessão.",
     "allDescLevel": "Toca as faixas a um volume parecido: não, faixa a faixa ou álbum a álbum.",
@@ -20742,6 +20794,19 @@ const STRINGS = {
     "allDescDeviceName": "Der Name, unter dem andere Geräte dieses in einer geteilten Bibliothek sehen. Wird beim Beitreten angeboten.",
     "allDescServer": "Der Sync-Server (sync.php), den dieses Gerät verwendet, wenn nichts einen anderen nennt: beim Beitreten angeboten, und der Ort, an dem sich Geräte für ein Angebot über das lokale WLAN finden. Leer bedeutet den von pujaplayer.com. Nur ändern, wenn du einen eigenen betreibst.",
     "allDescUpdate": "Wo PujaPlayer nach einer neueren Version sucht.",
+    "channelLabel": "Version, der die App folgt",
+    "channelMain": "Veröffentlicht ({host})",
+    "channelTest": "Test ({host})",
+    "allDescChannel": "Mit welcher Version diese App Schritt hält. Die Testversion bekommt Änderungen zuerst, bevor sie viel erprobt wurden: für alle, die beim Testen helfen.",
+    "channelBodyTest": "Diese App folgt künftig der Testversion: Sie bekommt Änderungen, sobald sie gemacht sind, bevor sie viel erprobt wurden, und auch Testversionen der App selbst.",
+    "channelBodyMain": "Diese App kehrt zur veröffentlichten Version zurück. Sie ist älter als die jetzt geöffnete und kennt vielleicht nicht alles, was die neuere in Ihren Bibliotheken gespeichert hat.",
+    "channelRestarts": "PujaPlayer startet für den Wechsel neu. Ihre Bibliotheken und Playlists bleiben, wie sie sind.",
+    "channelCloses": "PujaPlayer wird für den Wechsel geschlossen; öffnen Sie es danach wieder. Ihre Bibliotheken und Playlists bleiben, wie sie sind.",
+    "channelStops": "Das beendet: {what}.",
+    "channelBtnRestart": "Wechseln und neu starten",
+    "channelBtnClose": "Wechseln und schließen",
+    "channelBusy": "Wechsel läuft…",
+    "channelFailed": "PujaPlayer konnte nicht wechseln ({error}).",
     "allDescStarter": "Woher der erste Titel einer neuen Bibliothek kommt.",
     "allDescPin": "Wird vor Playlists bearbeiten und Bibliothek abgefragt, damit sich während einer Sitzung nichts versehentlich ändert.",
     "allDescLevel": "Spielt Titel in ähnlicher Lautheit: aus, Titel für Titel oder Album für Album.",
@@ -23605,6 +23670,19 @@ const STRINGS = {
     "allDescDeviceName": "在共享曲库中其他设备看到的这台设备的名称。加入时会预填。",
     "allDescServer": "此设备在未另行指定时使用的同步服务器（sync.php）：加入共享曲库时预填，也是通过本地 Wi-Fi 分享时设备互相找到对方的地方。留空表示 pujaplayer.com 的服务器。只有自己运行服务器时才需更改。",
     "allDescUpdate": "PujaPlayer 检查新版本的地址。",
+    "channelLabel": "跟随的版本",
+    "channelMain": "正式版（{host}）",
+    "channelTest": "测试版（{host}）",
+    "allDescChannel": "此应用跟随哪个版本。测试版最先获得改动，这些改动尚未经过充分试用：适合帮助测试的人。",
+    "channelBodyTest": "此应用将跟随测试版：改动一完成就会收到，尚未经过充分试用，同时也会收到应用本身的测试版本。",
+    "channelBodyMain": "此应用将回到正式版。它比现在打开的版本旧，可能不了解较新版本在您的音乐库中保存的全部内容。",
+    "channelRestarts": "PujaPlayer 会重新启动以完成切换。您的音乐库和播放列表保持不变。",
+    "channelCloses": "PujaPlayer 会关闭以完成切换；之后请重新打开。您的音乐库和播放列表保持不变。",
+    "channelStops": "这会停止：{what}。",
+    "channelBtnRestart": "切换并重启",
+    "channelBtnClose": "切换并关闭",
+    "channelBusy": "正在切换…",
+    "channelFailed": "PujaPlayer 无法切换（{error}）。",
     "allDescStarter": "新曲库第一首曲目的来源。",
     "allDescPin": "进入“编辑播放列表”和“曲库”前需要输入，避免在活动中误改。",
     "allDescLevel": "以相近的响度播放：关闭、按曲目或按专辑。",
@@ -26468,6 +26546,19 @@ const STRINGS = {
     "allDescDeviceName": "Tên mà các thiết bị khác thấy cho thiết bị này trong thư viện chia sẻ. Được điền sẵn khi tham gia.",
     "allDescServer": "Máy chủ đồng bộ (sync.php) mà thiết bị này dùng khi không có gì chỉ định máy chủ khác: được điền sẵn khi tham gia thư viện chia sẻ, và là nơi các thiết bị tìm thấy nhau khi chia sẻ qua Wi-Fi cục bộ. Để trống nghĩa là máy chủ của pujaplayer.com. Chỉ đổi nếu bạn tự chạy máy chủ.",
     "allDescUpdate": "Nơi PujaPlayer kiểm tra phiên bản mới hơn.",
+    "channelLabel": "Phiên bản theo dõi",
+    "channelMain": "Chính thức ({host})",
+    "channelTest": "Thử nghiệm ({host})",
+    "allDescChannel": "Ứng dụng này theo phiên bản nào. Bản thử nghiệm nhận các thay đổi trước, khi chúng chưa được dùng thử nhiều: dành cho người giúp thử nghiệm.",
+    "channelBodyTest": "Ứng dụng này sẽ theo bản thử nghiệm: nhận các thay đổi ngay khi chúng được thực hiện, khi chưa được dùng thử nhiều, và cả các bản thử nghiệm của chính ứng dụng.",
+    "channelBodyMain": "Ứng dụng này sẽ quay về bản chính thức. Bản đó cũ hơn bản đang mở, và có thể không biết hết những gì bản mới hơn đã lưu trong thư viện của bạn.",
+    "channelRestarts": "PujaPlayer sẽ khởi động lại để chuyển đổi. Thư viện và danh sách phát của bạn vẫn giữ nguyên.",
+    "channelCloses": "PujaPlayer sẽ đóng để chuyển đổi; sau đó hãy mở lại. Thư viện và danh sách phát của bạn vẫn giữ nguyên.",
+    "channelStops": "Việc này sẽ dừng: {what}.",
+    "channelBtnRestart": "Chuyển và khởi động lại",
+    "channelBtnClose": "Chuyển và đóng",
+    "channelBusy": "Đang chuyển…",
+    "channelFailed": "PujaPlayer không chuyển được ({error}).",
     "allDescStarter": "Nơi bản nhạc đầu tiên của một thư viện mới được lấy về.",
     "allDescPin": "Được hỏi trước khi vào Sửa danh sách phát và Thư viện, để không có gì bị đổi nhầm trong buổi lễ.",
     "allDescLevel": "Phát các bản nhạc ở độ lớn tương tự: tắt, theo từng bản, hoặc theo từng album.",
@@ -29331,6 +29422,19 @@ const STRINGS = {
     "allDescDeviceName": "Το όνομα με το οποίο βλέπουν αυτή τη συσκευή οι άλλες σε μια κοινόχρηστη βιβλιοθήκη. Προτείνεται κατά τη σύνδεση.",
     "allDescServer": "Ο διακομιστής συγχρονισμού (sync.php) που χρησιμοποιεί αυτή η συσκευή όταν τίποτα δεν ορίζει άλλον: προτείνεται κατά τη σύνδεση, και εκεί βρίσκουν η μία την άλλη οι συσκευές για μια προσφορά μέσω του τοπικού Wi-Fi. Κενό σημαίνει του pujaplayer.com. Αλλάξτε τον μόνο αν έχετε δικό σας.",
     "allDescUpdate": "Πού ελέγχει το PujaPlayer για νεότερη έκδοση.",
+    "channelLabel": "Έκδοση που ακολουθείται",
+    "channelMain": "Δημοσιευμένη ({host})",
+    "channelTest": "Δοκιμαστική ({host})",
+    "allDescChannel": "Ποια έκδοση ακολουθεί αυτή η εφαρμογή. Η δοκιμαστική έκδοση παίρνει τις αλλαγές πρώτη, πριν δοκιμαστούν αρκετά: για όσους βοηθούν στις δοκιμές.",
+    "channelBodyTest": "Αυτή η εφαρμογή θα ακολουθεί τη δοκιμαστική έκδοση: παίρνει τις αλλαγές μόλις γίνουν, πριν δοκιμαστούν αρκετά, καθώς και τις δοκιμαστικές εκδόσεις της ίδιας της εφαρμογής.",
+    "channelBodyMain": "Αυτή η εφαρμογή θα επιστρέψει στη δημοσιευμένη έκδοση. Είναι παλαιότερη από αυτήν που είναι ανοιχτή τώρα και ίσως δεν γνωρίζει όλα όσα έχει αποθηκεύσει η νεότερη στις βιβλιοθήκες σας.",
+    "channelRestarts": "Το PujaPlayer επανεκκινείται για να γίνει η αλλαγή. Οι βιβλιοθήκες και οι λίστες σας μένουν ως έχουν.",
+    "channelCloses": "Το PujaPlayer κλείνει για να γίνει η αλλαγή· ανοίξτε το ξανά μετά. Οι βιβλιοθήκες και οι λίστες σας μένουν ως έχουν.",
+    "channelStops": "Αυτό σταματά: {what}.",
+    "channelBtnRestart": "Αλλαγή και επανεκκίνηση",
+    "channelBtnClose": "Αλλαγή και κλείσιμο",
+    "channelBusy": "Γίνεται η αλλαγή…",
+    "channelFailed": "Το PujaPlayer δεν μπόρεσε να κάνει την αλλαγή ({error}).",
     "allDescStarter": "Από πού έρχεται το πρώτο κομμάτι μιας νέας βιβλιοθήκης.",
     "allDescPin": "Ζητείται πριν από την Επεξεργασία λιστών και τη Βιβλιοθήκη, ώστε τίποτα να μην αλλάξει κατά λάθος σε μια συνεδρία.",
     "allDescLevel": "Παίζει τα κομμάτια σε παρόμοια ένταση: όχι, ανά κομμάτι ή ανά άλμπουμ.",
@@ -32194,6 +32298,19 @@ const STRINGS = {
     "allDescDeviceName": "Il nome con cui gli altri dispositivi vedono questo in una libreria condivisa. Proposto quando ti unisci.",
     "allDescServer": "Il server di sincronizzazione (sync.php) che questo dispositivo usa se nient'altro ne indica un altro: proposto quando ti unisci, e dove i dispositivi si trovano per un'offerta data tramite il Wi-Fi locale. Vuoto significa quello di pujaplayer.com. Cambialo solo se ne gestisci uno tuo.",
     "allDescUpdate": "Dove PujaPlayer cerca una versione più recente.",
+    "channelLabel": "Versione da seguire",
+    "channelMain": "Pubblicata ({host})",
+    "channelTest": "Di prova ({host})",
+    "allDescChannel": "Quale versione segue questa app. La versione di prova riceve le modifiche per prima, prima che siano state provate molto: per chi aiuta a provare.",
+    "channelBodyTest": "Questa app seguirà la versione di prova: riceve le modifiche appena vengono fatte, prima che siano state provate molto, e anche le versioni di prova dell'app stessa.",
+    "channelBodyMain": "Questa app tornerà alla versione pubblicata. È più vecchia di quella aperta ora, e potrebbe non conoscere tutto ciò che la più recente ha salvato nelle tue librerie.",
+    "channelRestarts": "PujaPlayer si riavvia per fare il cambio. Le tue librerie e playlist restano come sono.",
+    "channelCloses": "PujaPlayer si chiude per fare il cambio; riaprilo dopo. Le tue librerie e playlist restano come sono.",
+    "channelStops": "Questo interrompe: {what}.",
+    "channelBtnRestart": "Cambia e riavvia",
+    "channelBtnClose": "Cambia e chiudi",
+    "channelBusy": "Cambio in corso…",
+    "channelFailed": "PujaPlayer non è riuscito a fare il cambio ({error}).",
     "allDescStarter": "Da dove arriva la prima traccia di una nuova libreria.",
     "allDescPin": "Chiesto prima di Modifica playlist e Libreria, così niente cambia per sbaglio durante una sessione.",
     "allDescLevel": "Riproduce le tracce a un volume simile: no, traccia per traccia o album per album.",
@@ -60971,6 +61088,45 @@ document.getElementById("btnUpdate").addEventListener("click", ()=> performAppUp
    once a start, a minute and a half in, when nothing would be stopped
    (closingWouldStop) and no dialog is open; "Not now" until the next start.
    Check for updates (About) looks for one first. Saved before installing. */
+/* All settings' "Version to follow" (2.15.004, shell 2.15.1; kr37,
+   28 Dec 2026: "a switch in All Settings to go back and forth between test
+   (for apps)"). An app was built for one channel and stayed on it: main's
+   pages and app builds ("latest", an m build) or dev's ("test", a d build).
+   A shell that says `channel_switch` keeps the choice itself and reads it
+   at each start (channel.rs), so changing it takes a start:
+   p37_channel_set writes it, fetches that channel's newest page (45 s at
+   most) and starts the app again ("restarts"), or on a phone or tablet
+   ends it for the person to open ("closes"). So the call answers only when
+   nothing changed, and this page's clock on it (CHANNEL_SET_MS) is longer
+   than the shell's. Asked first, with what would be stopped; saved before.
+   Going back to the released version opens an older page over libraries a
+   newer one has used, as installing an m build over a d build always has:
+   the question says so. The row is All settings' only (desktopChannel is
+   what the shell runs now, desktopPageChannel). */
+const desktopChannelSwitch = ()=> desktopPages() && !!desktopShell.channel_switch && typeof desktopPageChannel === "string" && desktopPageChannel !== "";
+function desktopChannel(){ return desktopPageChannel === "test" ? "test" : "latest"; }
+const CHANNEL_SET_MS = 90000;
+async function setDesktopChannel(to){
+  const back = ()=>{ try{ renderSettingsSection(); }catch(err){} }; // (the row shows what is, not what was picked)
+  if((to !== "test" && to !== "latest") || to === desktopChannel() || !desktopChannelSwitch()) return back();
+  const closes = desktopShell.channel_switch === "closes", what = closingWouldStop();
+  const c = await askChoice(t("channelLabel"), `<p>${escapeHtmlText(t(to === "test" ? "channelBodyTest" : "channelBodyMain"))}</p><p>${escapeHtmlText(t(closes ? "channelCloses" : "channelRestarts"))}</p>${what.length ? `<p>${escapeHtmlText(t("channelStops", {what: what.join(", ")}))}</p>` : ""}`,
+    [{label: t(closes ? "channelBtnClose" : "channelBtnRestart"), value: "go", kind: "primary"}, {label: t("cancel"), value: null}]);
+  if(c !== "go") return back();
+  openModal(`<h3>${escapeHtmlText(t("channelLabel"))}</h3><p id="channelChanging">${escapeHtmlText(t("channelBusy"))}</p>`);
+  bgLogDevice("All settings: this app follows " + (to === "test" ? "the test version" : "the released version") + " from now on; it " + (closes ? "closes" : "starts again") + " to change over");
+  try{ await saveState(); }catch(err){}
+  let timer = null;
+  try{
+    await Promise.race([desktopCall("p37_channel_set", {channel: to}), new Promise((yes, no)=>{ timer = setTimeout(()=> no(new Error("no answer from the app in " + Math.round(CHANNEL_SET_MS / 1000) + " s")), CHANNEL_SET_MS); })]);
+    closeOwnModal("#channelChanging"); // (an answer at all: it was that channel already)
+  }catch(err){
+    closeOwnModal("#channelChanging");
+    const msg = err && err.message || String(err);
+    bgLogDevice("the app couldn't change the version it follows: " + msg); alert(t("channelFailed", {error: msg}));
+  }finally{ clearTimeout(timer); }
+  back();
+}
 const desktopShellUpdates = ()=> IN_DESKTOP_APP && !!(desktopShell && desktopShell.updates) && !!(window.__TAURI__ && window.__TAURI__.core);
 let shellUpdateAsked = false;
 async function shellUpdateCheck(){
@@ -62764,6 +62920,8 @@ function allSettingsRows(){
   add({name: t("sharedDeviceLabel"), scope: "device", value: root.settings.sharedLastDevice || "—", desc: t("allDescDeviceName"), link: link("shared")});
   add({name: t("sharedServerLabel"), scope: "device", control: {kind: "text", placeholder: SHARED_DEFAULT_SERVER, get: ()=> String(root.settings.serverUrl || ""), set: setServerUrl}, desc: t("allDescServer")});
   add({name: t("allNameUpdate"), scope: "device", value: updateSetting(), desc: t("allDescUpdate")});
+  // The released version or the test one (2.15.004, shell 2.15.1): the apps only.
+  if(desktopChannelSwitch()) add({name: t("channelLabel"), scope: "device", control: {kind: "choice", options: [["latest", t("channelMain", {host: SITE_HOST})], ["test", t("channelTest", {host: TEST_SITE_HOST})]], get: desktopChannel, set: setDesktopChannel}, desc: t("allDescChannel")});
   add({name: t("allNameStarter"), scope: "device", value: librariesBaseUrl(), desc: t("allDescStarter")});
   // This library
   add({group: "library"});

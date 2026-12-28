@@ -320,10 +320,10 @@ A change here can reach these; read the other file's part first.
   `main` to the release `page-latest`, `dev` to `page-test`. The key pair is
   kr37's (public in `desktop/src-tauri/page-key.pub`, private in the secret
   `TAURI_SIGNING_PRIVATE_KEY`); the same key signs the app's own updates.
-- **A build follows one channel**, fixed when it's built
-  (`P37_PAGE_CHANNEL`): an m build `page-latest`, a d build `page-test`.
-  Each channel's pages are kept apart in the data folder (`pages/latest`,
-  `pages/test`).
+- **A build is made for one channel** (`P37_PAGE_CHANNEL`: m
+  `page-latest`, d `page-test`); All settings' "Version to follow" changes
+  it (`setDesktopChannel`, channel.rs, shell 2.15.1). Each one's pages are
+  kept apart (`pages/latest`, `pages/test`).
 - **Checking:** about every 20 hours (looked at hourly, from a minute after
   the start) and when About's Check for updates asks (`p37_page_check`). The
   shell, not the page, downloads, so a page whose check is broken can
@@ -363,8 +363,7 @@ A change here can reach these; read the other file's part first.
 ### The app updates itself (updates.rs)
 
 - Tauri's updater plugin, its packages signed with the page key. Its
-  channel's `latest.json`: `desktop-latest` for an m build,
-  `desktop-latest-dev` for a d build.
+  channel's `latest.json`: `desktop-latest` (m), `desktop-latest-dev` (d).
 - **When:** the start's list's last job, not before 90 s after the screen
   is drawn (`shellUpdateAtStart`; on a start whose library didn't load, on
   a timer of its own, `shellUpdateLater`), once a start, only when

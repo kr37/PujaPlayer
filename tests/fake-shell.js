@@ -194,7 +194,7 @@
     if(cmd === 'p37_google_signin'){ if(!window.__fakeSignIn) throw new Error('unknown command'); return window.__fakeSignIn(args.url); }
     if(cmd === 'fs_remove' && args.root === 'outbox' && window.__fakeSaveOut){ delete (window.__fakeOutbox || {})[args.path]; return null; }
     switch(cmd){
-      case 'p37_shell_info': return {version: '2.0.000', bridge: 2, show_file: !!window.__fakeShellShowFile, pcloud: !!window.__fakePcloud, links: !!window.__fakeShellLinks, pages: !!window.__fakeShellPages, device: true, updates: !!window.__fakeShellUpdates, zoom: !!window.__fakeShellZoom, zoom_min: window.__fakeShellZoomMin || undefined, disk_free: window.__fakeDiskFree != null, trash: window.__fakeShellTrash !== false, trash_files: window.__fakeShellTrashFiles !== false, files_choose: window.__fakeShellFilesChoose !== false, watch: true, append_range: !window.__fakeNoAppendRange, typed_path: !!window.__fakeShellTypedPath, opened: !!window.__fakeShellOpened, slow_route: !!window.__fakeShellSlowRoute, bytes_http: window.__fakeBytesHttp ? 'http://127.0.0.1:1/f4ke' : null, save_out: !!window.__fakeSaveOut, busy: !!window.__fakeBusy, close_seen: !!window.__fakeShellCloseSeen, silence: !!window.__fakeShellSilence, append_at: !!window.__fakeShellAppendAt, page_progress: !!window.__fakeShellPageProgress, update_progress: !!window.__fakeShellUpdateProgress, system: window.__fakeShellSystem || undefined, mp3_gain: !!window.__fakeShellMp3Gain, files_http: window.__fakeFilesHttp || null, offering: !!window.__fakeShellOffering, spare: window.__fakeShellSpare || undefined};
+      case 'p37_shell_info': return {version: '2.0.000', bridge: 2, show_file: !!window.__fakeShellShowFile, pcloud: !!window.__fakePcloud, channel_switch: window.__fakeShellChannel || undefined, links: !!window.__fakeShellLinks, pages: !!window.__fakeShellPages, device: true, updates: !!window.__fakeShellUpdates, zoom: !!window.__fakeShellZoom, zoom_min: window.__fakeShellZoomMin || undefined, disk_free: window.__fakeDiskFree != null, trash: window.__fakeShellTrash !== false, trash_files: window.__fakeShellTrashFiles !== false, files_choose: window.__fakeShellFilesChoose !== false, watch: true, append_range: !window.__fakeNoAppendRange, typed_path: !!window.__fakeShellTypedPath, opened: !!window.__fakeShellOpened, slow_route: !!window.__fakeShellSlowRoute, bytes_http: window.__fakeBytesHttp ? 'http://127.0.0.1:1/f4ke' : null, save_out: !!window.__fakeSaveOut, busy: !!window.__fakeBusy, close_seen: !!window.__fakeShellCloseSeen, silence: !!window.__fakeShellSilence, append_at: !!window.__fakeShellAppendAt, page_progress: !!window.__fakeShellPageProgress, update_progress: !!window.__fakeShellUpdateProgress, system: window.__fakeShellSystem || undefined, mp3_gain: !!window.__fakeShellMp3Gain, files_http: window.__fakeFilesHttp || null, offering: !!window.__fakeShellOffering, spare: window.__fakeShellSpare || undefined};
       case 'p37_links_take': { if(!window.__fakeShellLinks) throw new Error('unknown command'); const w = linksWaiting; linksWaiting = []; return w; }
       case 'p37_opened_take': { if(!window.__fakeShellOpened) throw new Error('unknown command'); await openedAtStart; const w = openedWaiting; openedWaiting = []; return w; }
       // The Size setting, by the shell (2.4.000): what it was asked for is kept for the test.
@@ -216,7 +216,18 @@
       case 'p37_shell_update_cancel': if(!window.__fakeShellUpdateProgress) throw new Error('unknown command'); window.__fakeUpdateCancel = true; return true;
       case 'p37_device_get': return JSON.parse(localStorage.getItem('__fakeDevice') || '{}');
       case 'p37_device_put': localStorage.setItem('__fakeDevice', JSON.stringify(args.values || {})); return null;
-      case 'p37_page_info': return {running: '', bundled: '', ready: null, reverted: null, channel: 'test', enabled: false};
+      case 'p37_page_info': return {running: '', bundled: '', ready: null, reverted: null, channel: window.__fakeShellChannelNow || 'test', enabled: false};
+      // channel.js: All settings' "Version to follow" (shell 2.15.1). window.__fakeShellChannel = "restarts" or "closes" (what
+      // p37_shell_info says), __fakeShellChannelNow the channel it runs. As the shell does: nothing but the two names, false
+      // for the channel it has already, and otherwise no answer (the app starts again); __fakeChannelFails is its refusal.
+      case 'p37_channel_set': {
+        if(!window.__fakeShellChannel) throw new Error('unknown command');
+        (window.__fakeChannelSets = window.__fakeChannelSets || []).push({channel: args.channel, saved: localStorage.getItem('__fakeDevice') || ''});
+        if(args.channel !== 'test' && args.channel !== 'latest') throw 'no such channel';
+        if(window.__fakeChannelFails) throw window.__fakeChannelFails;
+        if(args.channel === (window.__fakeShellChannelNow || 'test')) return false;
+        return new Promise(()=>{});
+      }
       case 'p37_page_ok': (window.__fakePageOk = window.__fakePageOk || []).push(Date.now()); return null;
       // pageprogress.js: the page's start getting on (shell 2.7.6).
       case 'p37_page_progress': if(!window.__fakeShellPageProgress) throw new Error('unknown command'); (window.__fakeProgress = window.__fakeProgress || []).push(Date.now()); return null;

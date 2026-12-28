@@ -36,7 +36,9 @@ when it finishes, and brings the rest up to date.
   and Surface update themselves. The test site's token.php has pCloud's
   settings and pCloud has the redirect URIs (kr37, 28 Dec); the main
   site's comes with a merge to `main`, which he hasn't said yes to. It works between his Pixel and iPad
-  at real pCloud (28 Dec, 2.15.003). Not tried yet: the Mac, the app
+  at real pCloud (28 Dec, 2.15.003). With it in the next build: All
+  settings' "Version to follow" (2.15.004, shell 2.15.1; open: whether
+  the store versions should have that row). Not tried yet: the Mac, the app
   unlinked (does signing in again give the same folder?), a VPN, Deny on the real page, Windows,
   Linux, the iPad, Android.
   [desktop/PLAN-pcloud.md]

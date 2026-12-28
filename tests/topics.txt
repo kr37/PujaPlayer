@@ -158,6 +158,7 @@ pldetails       screens
 volume          playback
 lazyconv        import-and-files
 shellupd        desktop-app
+channel         desktop-app        chrome          # the stand-in shell (All settings' Version to follow is the apps' only)
 denied          libraries
 stuckpause      playback
 wakeplay        playback
