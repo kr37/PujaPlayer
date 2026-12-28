@@ -30,11 +30,14 @@ when it finishes, and brings the rest up to date.
   on kr37's Pixel 6a. Next: release signing, Play's closed test
   (desktop/PLAN-stores.md).
 - **In progress:** pCloud for shared libraries, in the apps only, with
-  the shell changes that are due (a .37p double-clicked, ":" in file
-  names) in one app build (kr37, 28 Dec). Shell on `desktop` (files.rs,
-  a new pcloud.rs), page on `dev` (`sharedFetch`, what names `gdrive`,
-  token.php); the middle number goes to 2.15. The plan's test comes
-  first. [desktop/PLAN-pcloud.md]
+  the shell changes that were due, in one app build (kr37, 28 Dec). The
+  page has it since 2.15.001 (docs/notes/pcloud.md); shell 2.15.0 is
+  written on `desktop`, not built yet: kr37 says when. Before it works
+  anywhere: token.php with pCloud's two settings on both sites (kr37
+  deploys), and the redirect URIs at pCloud. Not tried yet: from the
+  app at real pCloud (a new test library only), the app unlinked, a
+  VPN, Deny on the real page, Windows, Linux, the iPad, Android.
+  [desktop/PLAN-pcloud.md]
 - **The apps are PujaPlayer** (`com.pujaplayer.app`), in `desktop` since
   28 Dec (branch `pujaplayer` merged; it holds nothing more), shell
   2.14.11: on kr37's Mac, Surface, iPad and new Pixel. Not yet on the

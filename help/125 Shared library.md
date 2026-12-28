@@ -4,7 +4,7 @@ A shared library keeps the same tracks and playlists on several devices: the roo
 
 ### Joining
 
-Start from **Install**'s steps (the button in the top bar, or the welcome's Install), from Settings → **Shared library** (**Join or create a shared library…**), or from Settings → **Library** → **All libraries** → **New library**. All three ask the same two things. First, where the shared library is kept: **I have a join code** (on pujaplayer.com or another server) or **Google Drive**. Then only what that needs. For a join code, that's the code from whoever runs your shared library and a name for this device (for example "Temple iPad"); then choose **Next**. Every step before anything happens says **Next**; the last one, which says how much will travel, says **Do it now**. A new library on a server is made by whoever runs the server, so from PujaPlayer you can only join one there.
+Start from **Install**'s steps (the button in the top bar, or the welcome's Install), from Settings → **Shared library** (**Join or create a shared library…**), or from Settings → **Library** → **All libraries** → **New library**. All three ask the same two things. First, where the shared library is kept: **I have a join code** (on pujaplayer.com or another server), **Google Drive**, or **pCloud** (in the PujaPlayer app only). Then only what that needs. For a join code, that's the code from whoever runs your shared library and a name for this device (for example "Temple iPad"); then choose **Next**. Every step before anything happens says **Next**; the last one, which says how much will travel, says **Do it now**. A new library on a server is made by whoever runs the server, so from PujaPlayer you can only join one there.
 
 To bring only some of the shared library to this device, choose **Only what I choose** at the step after the code. Nothing moves before then: that step says how much would travel either way, with the numbers for this device and the shared library, and you choose there. Partial sync can also be turned on or off later. See 'Partial sync' below.
 
@@ -29,6 +29,17 @@ A shared library can also live in a folder of your Google Drive. Choose **Google
 - **Your Google Drive is already full?** Every Google account comes with 15 GB free, shared by its Gmail, Photos and Drive, so email and photos may leave little room for audio. A new Google account made just for PujaPlayer has its 15 GB to itself: make one, and sign in with it on every device that shares the library. (Google One adds more space to an account, for a monthly fee.)
 - **Changed your mind?** If you make a new library on Google Drive and back out before anything is saved in it, its empty folders go to your Drive's trash.
 
+### On pCloud
+
+In the PujaPlayer app (on a computer, an iPad or iPhone, or Android), a shared library can live in your pCloud instead. A browser can't use pCloud: there, pCloud is in the list but can't be chosen, and says it needs the app. Choose **pCloud** where PujaPlayer asks where the shared library is kept, then **Use pCloud…**. Your web browser opens pCloud's own page: sign in there, and press **Allow**. (On pCloud's page Allow is the grey button and Deny the coloured one.) Back in PujaPlayer, choose one of the PujaPlayer libraries in that pCloud to join, or **Make a new library on pCloud**.
+
+- **Every device that shares it signs in with the same pCloud account,** a Center's account, say.
+- **PujaPlayer sees only its own folder** in that pCloud (pCloud makes it, under Applications), nothing else. Each library is a folder there, named as the library.
+- **Leave what's inside a library's folder alone:** don't move, rename or delete anything in it.
+- **Signing in lasts** until PujaPlayer is removed from the account in pCloud's settings. If that happens, the button at the top says **Sign in to pCloud**, and Settings → Shared library has **Sign in to pCloud again**.
+- **How full it is** and **Free up space…** work as on Google Drive (above). If the pCloud fills up, PujaPlayer says so ("The pCloud of … is full") and tries again by itself.
+- **What a pCloud library can't do.** Someone who hasn't signed in can't read anything in a pCloud, so a playlist can't be given by a link from the pCloud itself (an offering given from this device, over local Wi-Fi, still can), and there's no join code for devices that only receive.
+
 ### Day to day
 
 There's nothing to do. (The less used switches and the server's version are under **More** in Settings → Shared library.) PujaPlayer checks a few seconds after every change, every few minutes while it's open, and whenever it comes back on screen. **Sync now** in Settings does it at once. Settings also shows when this device last checked, and whether it's **up to date**, still **updating** (downloading or sending audio), or **waiting** for files from other devices that haven't sent them yet.
@@ -41,7 +52,7 @@ There's nothing to do. (The less used switches and the server's version are unde
 
 ### History: going back
 
-Every version of the shared library from the last 30 days is kept (on Google Drive, all of them). **History…**, here in Settings → Shared library (or Settings → Undo history), can roll the whole library back to any of them, or bring back one playlist or track as it was. See 'History and Undo'.
+Every version of the shared library from the last 30 days is kept (on Google Drive and pCloud, all of them). **History…**, here in Settings → Shared library (or Settings → Undo history), can roll the whole library back to any of them, or bring back one playlist or track as it was. See 'History and Undo'.
 
 ### If a device loses its library
 

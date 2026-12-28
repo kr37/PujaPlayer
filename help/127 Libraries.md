@@ -31,7 +31,7 @@ The ✓ marks the open library. The **⋯** at the end of each heading has:
 
 - **Make this the active library**, to open that one instead.
 - **Info…**: how many tracks and playlists it has, where it's kept, what it syncs with, its backups, its file types and how much room it takes, without opening it.
-- **Shared on Google Drive…** (or the server's name; **Sharing…** when it isn't shared): how it's shared. For the open library that's Settings → Shared library.
+- **Shared on Google Drive…** (or **Shared on pCloud…**, or the server's name; **Sharing…** when it isn't shared): how it's shared. For the open library that's Settings → Shared library.
 - **Rename…**: a good place for it, with the library's playlists in sight. A library with a PIN asks for it.
 
 A greyed heading says why under it: a drive that isn't connected, or, in a browser tab, a library folder that needs your permission again. Press it to try again. With only one library, 'Playing' looks as it always has, with no headings.

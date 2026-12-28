@@ -43,6 +43,7 @@ A change here can reach these; read the other file's part first.
   closing asks while something is being sent (`closingWouldStop`).
 - **Google Drive** (google-drive.md): sign-in happens in the person's
   browser and comes back to the shell (oauth.rs, `p37_google_signin`).
+- **pCloud** (pcloud.md): every request is the shell's (pcloud.rs).
 - **Backups** (backups.md): a desktop library is ordinary files, so there
   are no backup prompts (`libraryIsFolder`); device.json and each
   library's local.json keep what the webview's storage held.

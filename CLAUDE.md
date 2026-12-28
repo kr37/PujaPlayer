@@ -13,6 +13,7 @@
    | playing, silences and stops, the lock screen, loudness | `playback.md` |
    | shared libraries, merging, sending and receiving, sync.php | `sync.md` |
    | Google Drive, other storage | `google-drive.md` |
+   | pCloud (the apps only) | `pcloud.md` |
    | where a library is kept, folders, Use in place, a full device | `libraries.md` |
    | backups, restore, the first run, sw.js | `backups.md` |
    | import, tags, converting, Library cleanup, the Splitter, export | `import-and-files.md` |

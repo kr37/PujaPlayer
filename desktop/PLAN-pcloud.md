@@ -4,9 +4,13 @@ A plan, written up on 28 Dec 2026 with kr37's yes. **Building it is
 decided, if step 1 passes** (kr37, 28 Dec, to the conversation that builds
 it: "The plan says building isn't decided. This is my yes, provided its
 step 1 passes."). **Step 1 passed on 28 Dec** (its results below): a file
-comes back, whole and in stretches. Nothing of pCloud is built yet: kr37
-was told what was found and what it changes ("That's great news!"), and
-the shell's part was begun. On TODO.md since 24 Dec (kr37: "Let's just put pCloud on the
+comes back, whole and in stretches. kr37 was told what was found and what
+it changes ("That's great news!"). **Built on 28 Dec, steps 2 to 4:** the
+shell's part as shell 2.15.0 on `desktop` (written, not built into an app
+yet), token.php and the page's adapter as page 2.15.001 on `dev`. How it
+works as built is docs/notes/pcloud.md, which is the one to keep true;
+this file stays as the plan and the test's record. Steps 5 and 6 are to
+come. On TODO.md since 24 Dec (kr37: "Let's just put pCloud on the
 TODO.md list").
 
 **What it is:** a third place to keep a shared library, beside the droplet
@@ -157,7 +161,39 @@ sections below say it as it now is):
   implicit grant" is set to Disallow: nothing of ours uses the token flow,
   and it gives a token with no secret asked (kr37 asked, 28 Dec; told so).
 
+**Found later the same day, while designing the adapter** (the same
+test sign-in and folder):
+
+- `listfolder` with `recursive=1`, `nofiles=1` and `filtermeta` gave one
+  level only, so libraries are found by listing each top folder.
+  `filtermeta` trims the top `metadata` too, which keeps `contents`;
+  `timeformat=timestamp` gives numbers.
+- A stretch asked for at or past a file's end is answered 206 with
+  nothing and `Content-Range: bytes N-(N-1)/N`, not 416. The shell makes
+  it 416 for the page.
+- `uploadfile` with `renameifexists=1`, the name taken: "000001.json.gz"
+  becomes "000001.json (2).gz". Without it, the same name keeps its
+  fileid and the content is replaced. This is what saving without a lock
+  stands on.
+- `upload_write` of a piece again, or leaving a gap: result 2068.
+  `upload_info` has `size`. `upload_save` returns one `metadata`;
+  `uploadfile` a list of them, and `fileids`.
+- A name like `000001.c.<base64url>.json` is kept as it is, and names up
+  to 1000 characters; "/" and "." are refused as folder names, 2001;
+  folder names are case-sensitive.
+- `deletefolder` on a folder that isn't empty: 2006. A deleted folder's
+  `listfolder`: 2005. `deletefolderrecursive` is allowed to the app's
+  token; the shell doesn't ask it. A full account: 2008.
+- `userinfo` has `email`, `quota`, `usedquota`.
+
 ## The shape (proposed)
+
+As built, with what changed from the proposal: docs/notes/pcloud.md. In
+short: no marker file (a folder with the four folders is a library);
+versions in folders of a thousand; who saved a version and what it
+changed in the name of a small file beside it; a save uploads with
+`renameifexists`, looks again and gives way to any other version above
+its base; the shell holds the list of what may be asked of pCloud.
 
 ### Everything through the shell
 
@@ -269,11 +305,15 @@ The apps and the browser would differ here on purpose, which NOTES.md's
 The shell's part goes on `desktop` (its log, docs/history/shell.md), the
 page's on `dev`.
 
-1. The test, above. Results written here.
+1. The test, above. Results written here. **Done, 28 Dec.**
 2. `pcloud.rs`, with `cargo test` against a stand-in on 127.0.0.1, as
    offering.rs has. token.php's part, with a stand-in for pCloud.
-3. The page's adapter, on a test library, on the Mac.
-4. The words, Help, privacy.html.
+   **Done, 28 Dec** (shell 2.15.0; `real_pcloud` passes at api.pcloud.com).
+3. The page's adapter, on a test library, on the Mac. **Written and
+   tested against stand-ins, 28 Dec** (tests/pcloud.js, page 2.15.001).
+   On the Mac at real pCloud: waits for the first build and for
+   token.php with pCloud's settings on the test site.
+4. The words, Help, privacy.html. **Done, 28 Dec**, in nine languages.
 5. A d build on the Mac, the Surface, the iPad and the Pixel: join, a
    change each way, two devices saving at once, a recording over 1 GB,
    the connection cut halfway, the app unlinked at pCloud. Then the Linux

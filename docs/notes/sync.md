@@ -39,9 +39,9 @@ A change here can reach these; read the other file's part first.
 - **Google Drive** (google-drive.md): `driveFetch` answers the requests
   sync.php answers, so everything above `sharedFetch` is the same code for
   both, offerings too ("sync.php on the droplet"; an offering's row reads
-  `cfg.partial`). What only Drive does
-  (no lock: a save adds the next number; two saves of one version; an
-  empty list; Free up space) is there.
+  `cfg.partial`). What only Drive does (no lock, two saves of one
+  version, an empty list, Free up space) is there; pCloud's
+  is pcloud.md.
 - **Libraries** (libraries.md): only the open library syncs, with locks and
   keys of its own (`libScoped`); the others are peeked at ("The peek");
   another library's track is not fetched (libraries.md, "Playing's own library");

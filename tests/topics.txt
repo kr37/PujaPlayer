@@ -57,6 +57,7 @@ setup           backups
 share           backups
 choose          sync
 drive           google-drive       quick
+pcloud          pcloud             quick chrome    # not tried in WebKit or Firefox (pCloud is for the apps only)
 offering        google-drive       quick
 follow          google-drive       quick
 keepup          google-drive
