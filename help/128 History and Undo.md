@@ -42,6 +42,8 @@ Choose a version on the left. The versions above it are struck through, under "a
 
 **Green** is what rolling back would bring back, **red** what would be lost, *blue italic* a new name; a tag beside each says "deleted since", "added since", "renamed" or "changed". Grey is unchanged. A space left blank means it isn't there on that side. As you move from version to version, anything that has been listed stays listed while History is open, in grey once both sides agree, so nothing seems to vanish. **Wrap** shows long names in full.
 
+Above the two sides, choose how much of a changed playlist or album to see. **Show unchanged in grey**, the first choice, lists every entry in its order, so each change can be seen in its place. **Only what changed** lists just the changes, with a line saying how many are unchanged: cleaner for tracks, or for a playlist when you only want to know when a track came or went.
+
 You needn't roll back at all: often it's enough to see what changed, then mend a playlist by hand on 'Edit Playlists'.
 
 **Roll back to this** asks first, and says how much audio would move: recordings that come back are downloaded again by each device that holds them; recordings that would be lost leave every device. Then every device that shares the library gets it as it was then, at its next sync.

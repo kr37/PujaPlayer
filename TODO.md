@@ -153,8 +153,6 @@ Agreed work. kr37 orders and numbers these.
 
 - To try, an iPhone (kp): paused off screen, record a WhatsApp voice
   message: PujaPlayer stays quiet. [2.11 · 2.11.036]
-- To try, an iPhone: after a call with the screen locked, does Playing
-  carry on by itself? [2.6-2.7 · 2.7.012]
 - To try, an iPhone: the Home Screen app keeps the choices made in Safari.
   [2.5 · 2.5.051]
 - To try, IKRC's old MacBook: converting while playing. Only if it shows
