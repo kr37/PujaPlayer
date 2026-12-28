@@ -42,7 +42,7 @@ On Android, Install offers to install PujaPlayer as an app (or use Chrome's ⋮ 
 Your library lives in one place, so decide where PujaPlayer will live and stay with it:
 
 - **One browser.** Chrome, Edge, Firefox and Safari each keep their own library. So do two installations of the same browser: on Linux, for example, a Flatpak Chrome and a Chrome installed from a .deb package are two separate browsers.
-- **One address.** The website (pujaplayer.com) and a 37-player.html file opened from your disk are separate libraries, with separate backups.
+- **One address.** The website (pujaplayer.com) and a puja-player.html (or 37-player.html) file opened from your disk are separate libraries, with separate backups.
 
 Settings → **Library** shows where the library you're looking at lives: the folder or browser it's kept in, the shared library it syncs with, and where it's backed up. To move a library somewhere else later, see 'Multiple instances'.
 

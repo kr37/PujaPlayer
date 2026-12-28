@@ -404,9 +404,9 @@ A change here can reach these; read the other file's part first.
   (universal, signed and notarized), windows (an NSIS setup.exe and an .msi,
   not signed), linux (ubuntu-22.04, so WebKitGTK 4.1: a .deb and an .rpm),
   each running `cargo test` first; a failed Linux build doesn't hold up the
-  others. Published as a pre-release `desktop-test-<n>`, titled "37 Player
+  others. Published as a pre-release `desktop-test-<n>`, titled "PujaPlayer
   <page> for computers (build N, app <shell>)", files named by version
-  (`37-Player-<v>-mac.dmg`, `…-windows-setup.exe`, `…-windows.msi`,
+  (`PujaPlayer-<v>-mac.dmg`, `…-windows-setup.exe`, `…-windows.msi`,
   `…-linux-amd64.deb`, `…-linux-x86_64.rpm`), with the update packages and
   their signatures, and the Mac's symbols.
   [2.0-2.4 · 2.2.000, "the middle number is the bridge"; 2.2.017, "Builds 32d and 33m"]
@@ -415,18 +415,18 @@ A change here can reach these; read the other file's part first.
   `desktop-latest` (the home page's; m builds, run by hand with
   the build number) or `desktop-latest-dev` (the test site's; the
   newest d build by itself after each build), and writes `latest.json`,
-  with no Linux entry. The home page links to those fixed addresses and
-  reads the version from GitHub. [2.0-2.4 · 7 Nov, "The desktop app on the home page"]
+  with no Linux entry. The home page and the install guide link there.
+  Each is there as 37-Player-… too, for older pages. [2.0-2.4 · 7 Nov, "The desktop app on the home page"]
 - **Also on `main`:** `notary-status.yml` (Apple's notarizations, run by
-  hand), `tag-versions.yml` (a tag for each page version, `v2.8.011`, so any
-  version's page can be downloaded), `tests-engines.yml` (WebKit and
+  hand), `tag-versions.yml` (a tag for each page version, `v2.8.011`, for
+  downloading any version's page), `tests-engines.yml` (WebKit and
   Firefox runs). [1.x · 6 Nov, "What the numbers mean"]
 - **d and m are one app to the computer:** the same identifier, data folder
   and libraries; installing one replaces the other, and each runs its own
   channel's pages at once. [2.0-2.4 · 7 Nov, "m and d builds"]
 - **Who runs them:** Claude sessions make the builds (`gh api -X POST
   …/actions/workflows/<file>/dispatches`); kr37 runs "Desktop app on the
-  home page" to put an m build on 37player.com.
+  home page" for an m build.
 - **The branch `desktop`** holds the source (`desktop/src-tauri`,
   `desktop/vendor/wry`) and `main` merged in now and then; it was
   `tauri-spike` until 13 Nov 2026. A push there changing anything under

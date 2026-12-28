@@ -52,7 +52,7 @@ const importOne = async (p)=>{
   await clickText(p, '.modal button', '^Install$');
   m = await waitModal(p, /Install PujaPlayer/);
   const dl = await p.evaluate(()=> document.querySelector('.modal a[data-act="download"]')?.href || '');
-  ok(/Get the desktop app/.test(m) && /Download for Windows/.test(m) && /37-Player-windows-setup\.exe$/.test(dl), 'Windows: the desktop app, a direct download (' + dl + ')');
+  ok(/Get the desktop app/.test(m) && /Download for Windows/.test(m) && /PujaPlayer-windows-setup\.exe$/.test(dl), 'Windows: the desktop app, a direct download (' + dl + ')');
   ok(/Windows protected your PC/.test(m) && /Run anyway/.test(m) && /Keep anyway/.test(m) && /black Delete button/.test(m), 'with how to get past the warnings, as Edge shows them');
   ok(await p.evaluate(()=> [...document.querySelectorAll('.modal .heads-up-num')].map(x=> x.innerText.replace(/\s+/g, ' ')).join(',')) === 'Step 1,Step 2', 'steps are labelled "Step 1", "Step 2"…');
   await p.screenshot({path: 'shots/setup-windows.png'});
@@ -111,7 +111,7 @@ const importOne = async (p)=>{
   // Linux has the desktop app too (2.2.042): the .deb, and the .rpm.
   ok(/Done trying it out/.test(m) && /Get the desktop app/.test(m) && /Download \.deb/.test(m) && /Download \.rpm/.test(m) && /Ubuntu 22\.04/.test(m), 'two days later, at the start: the guide, the desktop app on Linux (' + short(m) + ')');
   const hrefs = await p.evaluate(()=> [...document.querySelectorAll('.modal a[data-act="download"]')].map(a=> a.getAttribute('href')));
-  ok(hrefs.length === 2 && /37-Player-linux-amd64\.deb$/.test(hrefs[0]) && /37-Player-linux-x86_64\.rpm$/.test(hrefs[1]), 'its downloads (' + hrefs.join(' ') + ')');
+  ok(hrefs.length === 2 && /PujaPlayer-linux-amd64\.deb$/.test(hrefs[0]) && /PujaPlayer-linux-x86_64\.rpm$/.test(hrefs[1]), 'its downloads (' + hrefs.join(' ') + ')');
   await clickText(p, '.modal a', "^I can't install apps on this computer$"); await sleep(400);
   m = await modal(p);
   ok(/Install PujaPlayer as an app/.test(m) && /Keep the library in a folder/.test(m), 'and Chrome\'s way, if apps can\'t be installed (' + short(m) + ')');
