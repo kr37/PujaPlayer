@@ -43,9 +43,12 @@ when it finishes, and brings the rest up to date.
   WhatsApp: the first press still fails on 2.14.039 with only Safari and
   WhatsApp open (kr37, 28 Dec: "Each had a quick fail and then recorded
   on the second press"; reports 2026-12-28-214941 and -215137). The log:
-  track and silent loop stopped, nothing started again. Next, his: the
-  same with a bare recording in Safari (libraries/starter.mp3). If that
-  fails too it is Safari's, not the page's; the iPad app is fine.
+  track and silent loop stopped, nothing started again. With a bare
+  recording in Safari it records on the first press (kr37, 28 Dec), so the
+  cause is the page's; the iPad app is fine. Not the silent loop alone
+  (it never ran at 7:42 AM) nor the engine alone (not running at 2:50 PM).
+  Next, his: `record-test.html` on the test site, seven tests adding
+  PujaPlayer's parts one at a time.
 - **The site is at pujaplayer.com** (platforms.md, "The site's
   address"): all done 28 Dec, Google's branding verified as PujaPlayer
   and the `/offering` rule on puja-player.html (kr37) the last of it.

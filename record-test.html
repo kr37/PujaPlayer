@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Recording test · PujaPlayer</title>
+<!--
+  What of PujaPlayer's makes the first press of record in WhatsApp fail, in
+  Safari on an iPad? (kr37, 28 Dec 2026; reports 2026-12-28-214941-054fc1 and
+  -215137-2642ff; a bare recording in Safari lets it record.) Each test plays
+  libraries/starter.mp3 with some of what PujaPlayer does beside playing, on a
+  page loaded afresh (?t=…). What happened and his answers stay in this
+  browser (localStorage) until copied; nothing is sent anywhere.
+-->
+<style>
+  :root{ --bg:#181A22; --panel:#20232C; --line:#343947; --text:#EDE9E0; --dim:#9A9689; --amber:#D9A441; }
+  @media (prefers-color-scheme: light){ :root{ --bg:#F6F3EC; --panel:#FFFFFF; --line:#DFD8C3; --text:#2A2620; --dim:#6E6858; --amber:#94591A; } }
+  body{ margin:0; background:var(--bg); color:var(--text); font:17px/1.5 -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main{ max-width:720px; margin:0 auto; padding:20px 16px 48px; }
+  h1{ font-family:Georgia, serif; font-weight:normal; font-size:28px; margin:0 0 6px; }
+  .dim{ color:var(--dim); font-size:15px; }
+  .card{ background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:16px; margin:16px 0; }
+  .row{ display:flex; flex-wrap:wrap; gap:10px; margin:10px 0; }
+  a.b, button{ font:inherit; padding:10px 16px; border-radius:999px; border:1px solid var(--line); background:transparent; color:var(--text); text-decoration:none; cursor:pointer; }
+  a.b.on, button.primary{ background:var(--amber); border-color:var(--amber); color:#1d1a16; font-weight:600; }
+  pre{ white-space:pre-wrap; font-size:13px; line-height:1.4; margin:0; }
+</style>
+</head>
+<body><main>
+<h1>Recording test</h1>
+<p class="dim">Close PujaPlayer's tabs and app first. For each test: press Play, go to WhatsApp, hold to record for about five seconds, come back here, and say how the <b>first</b> press went. Do test A first.</p>
+<div class="row" id="tests"></div>
+<div class="card">
+  <div id="what"></div>
+  <div class="row"><button class="primary" id="play">Play</button><button id="stop">Pause</button></div>
+  <div>The first press of record:</div>
+  <div class="row"><button data-a="RECORDED">It recorded</button><button data-a="FAILED">It failed</button></div>
+  <div class="dim" id="said"></div>
+</div>
+<div class="card">
+  <div class="row"><button id="copy">Copy the results</button><button id="clear">Clear</button></div>
+  <pre id="log"></pre>
+</div>
+<script>
+"use strict";
+const TESTS = {
+  A: ["Everything together", {lock:1, pause:1, loop:1, engine:1, blob:1}],
+  B: ["Only a recording", {}],
+  C: ["With the lock screen's title and buttons", {lock:1}],
+  D: ["With the page's own pause when the iPad pauses it", {pause:1}],
+  E: ["With the silent sound while off screen", {loop:1}],
+  F: ["With the sound engine", {engine:1}],
+  G: ["From a copy held in memory", {blob:1}]
+};
+const KEY = "pp-record-test", $ = id=> document.getElementById(id);
+const asked = new URLSearchParams(location.search).get("t");
+const T = TESTS[asked] ? asked : "A", has = TESTS[T][1];
+let log = []; try{ log = JSON.parse(localStorage.getItem(KEY)) || []; }catch(_){}
+function show(){ $("log").textContent = log.join("\n"); }
+function say(s){
+  log.push(new Date().toLocaleTimeString("en-US") + "  " + T + "  " + s + (document.hidden ? "  (off screen)" : ""));
+  try{ localStorage.setItem(KEY, JSON.stringify(log)); }catch(_){}
+  show();
+}
+for(const k in TESTS){ const a = document.createElement("a"); a.className = "b" + (k === T ? " on" : ""); a.href = "?t=" + k; a.textContent = "Test " + k; $("tests").append(a); }
+$("what").textContent = "Test " + T + ": " + TESTS[T][0] + ".";
+
+const el = new Audio(); el.loop = true; el.preload = "auto";
+let pagePaused = 0, loopEl = null, ctx = null, ready = null;
+const at = ()=> " at " + el.currentTime.toFixed(1) + " s";
+if(has.blob) ready = fetch("libraries/starter.mp3").then(r=> r.blob()).then(b=>{ el.src = URL.createObjectURL(b); }, e=> say("the copy failed: " + e.message));
+else el.src = "libraries/starter.mp3";
+
+if(has.loop){ // as silentKeepAlive makes it: a second of silence, over and over
+  const n = 8000, v = new DataView(new ArrayBuffer(44 + n)), str = (o, t)=>{ for(let i = 0; i < t.length; i++) v.setUint8(o + i, t.charCodeAt(i)); };
+  str(0, "RIFF"); v.setUint32(4, 36 + n, true); str(8, "WAVE"); str(12, "fmt "); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+  v.setUint32(24, 8000, true); v.setUint32(28, 8000, true); v.setUint16(32, 1, true); v.setUint16(34, 8, true); str(36, "data"); v.setUint32(40, n, true);
+  for(let i = 0; i < n; i++) v.setUint8(44 + i, 128);
+  loopEl = new Audio(URL.createObjectURL(new Blob([v.buffer], {type:"audio/wav"}))); loopEl.loop = true;
+  loopEl.addEventListener("playing", ()=> say("silent sound on"));
+  loopEl.addEventListener("pause", ()=> say("silent sound off"));
+}
+el.addEventListener("playing", ()=> say("playing" + at()));
+el.addEventListener("pause", ()=>{
+  const own = Date.now() - pagePaused < 250;
+  say((own ? "paused by the button" : "paused by the iPad") + at());
+  if(!own && has.pause){ el.pause(); if(loopEl) loopEl.pause(); }
+  if(loopEl) setTimeout(()=>{ if(el.paused) loopEl.pause(); }, 0);
+});
+document.addEventListener("visibilitychange", ()=>{
+  say(document.hidden ? "left the screen" : "back on screen");
+  if(!loopEl) return;
+  if(document.hidden && !el.paused) loopEl.play().catch(e=> say("silent sound wouldn't start: " + e.name));
+  else loopEl.pause();
+});
+if(has.lock && "mediaSession" in navigator){
+  const ms = navigator.mediaSession;
+  ms.metadata = new MediaMetadata({title: "Recording test " + T, artist: "PujaPlayer", album: "PujaPlayer"});
+  ms.setActionHandler("play", ()=>{ say("the iPad says: play"); if(!has.pause) el.play(); });
+  ms.setActionHandler("pause", ()=>{ say("the iPad says: pause"); el.pause(); });
+  for(const [a, d] of [["seekbackward", -10], ["seekforward", 10]]) try{ ms.setActionHandler(a, ()=>{ el.currentTime = Math.max(0, el.currentTime + d); }); }catch(_){}
+  el.addEventListener("playing", ()=>{ ms.playbackState = "playing"; });
+  el.addEventListener("pause", ()=>{ ms.playbackState = "paused"; });
+  setInterval(()=>{ if(el.duration > 0) try{ ms.setPositionState({duration: el.duration, playbackRate: 1, position: Math.min(el.duration, el.currentTime)}); }catch(_){} }, 1000);
+}
+$("play").onclick = async ()=>{
+  if(has.engine && !ctx){ ctx = new (window.AudioContext || window.webkitAudioContext)(); ctx.onstatechange = ()=> say("sound engine " + ctx.state); ctx.resume(); }
+  if(loopEl && loopEl.paused){ loopEl.play().then(()=> loopEl.pause(), ()=>{}); }
+  if(has.blob && !el.src) await ready;
+  el.play().catch(e=> say("play refused: " + e.name + (e.name === "NotAllowedError" ? " (press Play again)" : "")));
+};
+$("stop").onclick = ()=>{ pagePaused = Date.now(); el.pause(); };
+document.querySelectorAll("[data-a]").forEach(b=> b.onclick = ()=>{ say("*** first press " + b.dataset.a + " ***"); $("said").textContent = "Noted for test " + T + ". Do it once more, or go to the next test."; });
+$("copy").onclick = async ()=>{
+  const text = "Recording test, " + navigator.userAgent + "\n" + log.join("\n");
+  try{ await navigator.clipboard.writeText(text); $("copy").textContent = "Copied"; }
+  catch(_){ const r = document.createRange(); r.selectNodeContents($("log")); getSelection().removeAllRanges(); getSelection().addRange(r); $("copy").textContent = "Selected: copy it"; }
+  setTimeout(()=>{ $("copy").textContent = "Copy the results"; }, 2500);
+};
+$("clear").onclick = ()=>{ if(confirm("Clear the results?")){ log = []; localStorage.removeItem(KEY); show(); } };
+say("— test " + T + " ready: " + TESTS[T][0] + " —");
+</script>
+</main></body></html>
