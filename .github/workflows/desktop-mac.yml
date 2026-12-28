@@ -12,7 +12,7 @@ on:
   workflow_dispatch:
     inputs:
       channel:
-        description: "Pages the app follows: dev (test.37player.com's) or main (37player.com's)"
+        description: "Pages the app follows: dev (test.pujaplayer.com's) or main (37player.com's)"
         type: choice
         options: [dev, main]
         default: dev
@@ -93,11 +93,11 @@ jobs:
           (cd src-tauri && cargo test)
           upd=""; [ -n "$TAURI_SIGNING_PRIVATE_KEY" ] && upd='{"bundle":{"createUpdaterArtifacts":true}}'
           npx tauri build --target universal-apple-darwin --bundles app,dmg ${upd:+--config "$upd"}
-          cp src-tauri/target/universal-apple-darwin/release/bundle/dmg/*.dmg ../37-Player-mac-test.dmg
+          cp src-tauri/target/universal-apple-darwin/release/bundle/dmg/*.dmg ../PujaPlayer-mac-test.dmg
           # The update package (the .app, signed and notarized, as .tar.gz) and its signature.
           if [ -n "$upd" ]; then
-            cp src-tauri/target/universal-apple-darwin/release/bundle/macos/*.app.tar.gz ../37-Player-mac-test.app.tar.gz
-            cp src-tauri/target/universal-apple-darwin/release/bundle/macos/*.app.tar.gz.sig ../37-Player-mac-test.app.tar.gz.sig
+            cp src-tauri/target/universal-apple-darwin/release/bundle/macos/*.app.tar.gz ../PujaPlayer-mac-test.app.tar.gz
+            cp src-tauri/target/universal-apple-darwin/release/bundle/macos/*.app.tar.gz.sig ../PujaPlayer-mac-test.app.tar.gz.sig
           fi
           if [ -n "$P37_SIGNED" ]; then
             # The .dmg signed and sent to Apple; notarizing it notarizes the
@@ -106,7 +106,7 @@ jobs:
             # then, it's published signed anyway: Apple finishes on its own,
             # and a Mac asks Apple online the first time it opens the app.
             # Refused (Invalid): the build fails, with Apple's reasons.
-            dmg=../37-Player-mac-test.dmg
+            dmg=../PujaPlayer-mac-test.dmg
             codesign --force --sign "$APPLE_SIGNING_IDENTITY" --timestamp "$dmg"
             xcrun notarytool submit "$dmg" --key "$APPLE_API_KEY_PATH" --key-id "$NOTARY_KEY_ID" --issuer "$NOTARY_ISSUER" --wait --timeout 45m --output-format json > notary.json || true
             cat notary.json; echo
@@ -116,20 +116,20 @@ jobs:
               Accepted)
                 xcrun stapler staple "$dmg"
                 spctl -a -t open --context context:primary-signature -v "$dmg"
-                echo notarized > ../37-Player-mac-test-signed.txt;;
+                echo notarized > ../PujaPlayer-mac-test-signed.txt;;
               Invalid|Rejected)
                 [ -n "$sid" ] && xcrun notarytool log "$sid" --key "$APPLE_API_KEY_PATH" --key-id "$NOTARY_KEY_ID" --issuer "$NOTARY_ISSUER"
                 echo "Apple refused the notarization"; exit 1;;
               *)
                 echo "::warning::Apple hadn't finished notarizing ($sid, ${st:-no answer}) after 45 minutes: published signed; the notarization lands on its own"
-                echo signed > ../37-Player-mac-test-signed.txt;;
+                echo signed > ../PujaPlayer-mac-test-signed.txt;;
             esac
           fi
           # The debug symbols, kept apart (the app itself is stripped), so a
           # Mac crash report's addresses can be turned into lines (atos).
-          (cd src-tauri/target && zip -qr ../../../37-Player-mac-test-symbols.zip */release/*.dSYM) || echo "no dSYMs"
+          (cd src-tauri/target && zip -qr ../../../PujaPlayer-mac-test-symbols.zip */release/*.dSYM) || echo "no dSYMs"
       - uses: actions/upload-artifact@v4
-        with: { name: mac, path: "37-Player-mac-test*" }
+        with: { name: mac, path: "PujaPlayer-mac-test*" }
   windows:
     runs-on: windows-latest
     env: { P37_PAGE_CHANNEL: "${{ inputs.channel == 'main' && 'latest' || 'test' }}", P37_PAGE_BRANCH: "${{ inputs.page_branch || (inputs.channel == 'main' && 'main' || 'dev') }}" }
@@ -154,12 +154,12 @@ jobs:
           (cd src-tauri && cargo test)
           upd=""; [ -n "$TAURI_SIGNING_PRIVATE_KEY" ] && upd='{"bundle":{"createUpdaterArtifacts":true}}'
           npx tauri build ${upd:+--config "$upd"}
-          cp src-tauri/target/release/bundle/nsis/*.exe ../37-Player-windows-test-setup.exe
-          cp src-tauri/target/release/bundle/msi/*.msi ../37-Player-windows-test.msi
+          cp src-tauri/target/release/bundle/nsis/*.exe ../PujaPlayer-windows-test-setup.exe
+          cp src-tauri/target/release/bundle/msi/*.msi ../PujaPlayer-windows-test.msi
           # The update package is the installer itself; this is its signature.
-          if [ -n "$upd" ]; then cp src-tauri/target/release/bundle/nsis/*.exe.sig ../37-Player-windows-test-setup.exe.sig; fi
+          if [ -n "$upd" ]; then cp src-tauri/target/release/bundle/nsis/*.exe.sig ../PujaPlayer-windows-test-setup.exe.sig; fi
       - uses: actions/upload-artifact@v4
-        with: { name: windows, path: "37-Player-windows-test*" }
+        with: { name: windows, path: "PujaPlayer-windows-test*" }
   linux:
     # 22.04, the oldest Ubuntu with WebKitGTK 4.1 (Tauri 2's), so the .deb
     # needs no newer libraries than most current Linux computers have.
@@ -187,10 +187,10 @@ jobs:
           # between them most Linux computers (kr37, 13 Nov 2026).
           sudo apt-get install -y -qq rpm > /dev/null
           npx tauri build --bundles deb,rpm
-          cp src-tauri/target/release/bundle/deb/*.deb ../37-Player-linux-test.deb
-          cp src-tauri/target/release/bundle/rpm/*.rpm ../37-Player-linux-test.rpm
+          cp src-tauri/target/release/bundle/deb/*.deb ../PujaPlayer-linux-test.deb
+          cp src-tauri/target/release/bundle/rpm/*.rpm ../PujaPlayer-linux-test.rpm
       - uses: actions/upload-artifact@v4
-        with: { name: linux, path: "37-Player-linux-test*" }
+        with: { name: linux, path: "PujaPlayer-linux-test*" }
   publish:
     needs: [mac, windows, linux]
     # The Mac and Windows builds go out even if the Linux one failed.
@@ -210,26 +210,26 @@ jobs:
           # The app's own (shell's) version too, in the title: the page's
           # number alone hid that 31d was shell 2.2.1 (kr37, 11 Nov 2026).
           sv=$(curl -s "https://raw.githubusercontent.com/${{ github.repository }}/${{ github.sha }}/desktop/src-tauri/tauri.conf.json" | grep -o '"version": *"[^"]*' | head -1 | sed 's/.*"//')
-          mv 37-Player-mac-test.dmg "37-Player-$v-mac.dmg"
-          mv 37-Player-windows-test-setup.exe "37-Player-$v-windows-setup.exe"
-          mv 37-Player-windows-test.msi "37-Player-$v-windows.msi"
+          mv PujaPlayer-mac-test.dmg "PujaPlayer-$v-mac.dmg"
+          mv PujaPlayer-windows-test-setup.exe "PujaPlayer-$v-windows-setup.exe"
+          mv PujaPlayer-windows-test.msi "PujaPlayer-$v-windows.msi"
           syms=""
-          if [ -f 37-Player-mac-test-symbols.zip ]; then mv 37-Player-mac-test-symbols.zip "37-Player-$v-mac-symbols.zip"; syms="37-Player-$v-mac-symbols.zip"; fi
+          if [ -f PujaPlayer-mac-test-symbols.zip ]; then mv PujaPlayer-mac-test-symbols.zip "PujaPlayer-$v-mac-symbols.zip"; syms="PujaPlayer-$v-mac-symbols.zip"; fi
           macnote="Mac: right-click → Open."
-          if [ -f 37-Player-mac-test-signed.txt ]; then
-            if grep -q notarized 37-Player-mac-test-signed.txt; then macnote="Mac: signed and notarized, opens normally."
+          if [ -f PujaPlayer-mac-test-signed.txt ]; then
+            if grep -q notarized PujaPlayer-mac-test-signed.txt; then macnote="Mac: signed and notarized, opens normally."
             else macnote="Mac: signed; Apple was still notarizing it when it was published (it opens normally once Apple has finished)."; fi
-            rm 37-Player-mac-test-signed.txt
+            rm PujaPlayer-mac-test-signed.txt
           fi
           deb=""
-          if [ -f 37-Player-linux-test.deb ]; then mv 37-Player-linux-test.deb "37-Player-$v-linux-amd64.deb"; deb="37-Player-$v-linux-amd64.deb"; fi
-          if [ -f 37-Player-linux-test.rpm ]; then mv 37-Player-linux-test.rpm "37-Player-$v-linux-x86_64.rpm"; deb="$deb 37-Player-$v-linux-x86_64.rpm"; fi
+          if [ -f PujaPlayer-linux-test.deb ]; then mv PujaPlayer-linux-test.deb "PujaPlayer-$v-linux-amd64.deb"; deb="PujaPlayer-$v-linux-amd64.deb"; fi
+          if [ -f PujaPlayer-linux-test.rpm ]; then mv PujaPlayer-linux-test.rpm "PujaPlayer-$v-linux-x86_64.rpm"; deb="$deb PujaPlayer-$v-linux-x86_64.rpm"; fi
           # The shell's update packages and signatures (updates.rs), when made.
           upd=""
           for f in mac-test.app.tar.gz mac-test.app.tar.gz.sig windows-test-setup.exe.sig; do
-            if [ -f "37-Player-$f" ]; then to="37-Player-$v-${f/-test/}"; mv "37-Player-$f" "$to"; upd="$upd $to"; fi
+            if [ -f "PujaPlayer-$f" ]; then to="PujaPlayer-$v-${f/-test/}"; mv "PujaPlayer-$f" "$to"; upd="$upd $to"; fi
           done
-          gh release create "$tag" "37-Player-$v-mac.dmg" "37-Player-$v-windows-setup.exe" "37-Player-$v-windows.msi" $deb $upd $syms \
+          gh release create "$tag" "PujaPlayer-$v-mac.dmg" "PujaPlayer-$v-windows-setup.exe" "PujaPlayer-$v-windows.msi" $deb $upd $syms \
             --repo "${{ github.repository }}" --prerelease --target "${{ github.sha }}" \
-            --title "37 Player $v for computers (build $n, app $sv)" \
-            --notes "The desktop app (Windows not signed yet), from branch ${{ github.ref_name }}; its pages follow ${{ inputs.channel == 'main' && 'main (37player.com)' || 'dev (test.37player.com)' }}. $macnote Windows: SmartScreen → More info → Run anyway. Linux (the .deb, Ubuntu 22.04 or newer and the like): sudo apt install ./37-Player-…-linux-amd64.deb"
+            --title "PujaPlayer $v for computers (build $n, app $sv)" \
+            --notes "The desktop app (Windows not signed yet), from branch ${{ github.ref_name }}; its pages follow ${{ inputs.channel == 'main' && 'main (pujaplayer.com)' || 'dev (test.pujaplayer.com)' }}. $macnote Windows: SmartScreen → More info → Run anyway. Linux (the .deb, Ubuntu 22.04 or newer and the like): sudo apt install ./PujaPlayer-…-linux-amd64.deb"
