@@ -36,7 +36,7 @@ when it finishes, and brings the rest up to date.
   anywhere: token.php with pCloud's two settings on both sites (kr37
   deploys), and the redirect URIs at pCloud. Not tried yet: in the
   app itself at real pCloud (a new test library only; the page was, by
-  a proxy), the app unlinked, a VPN, Deny on the real page, Windows,
+  a proxy), the app unlinked (does signing in again give the same folder?), a VPN, Deny on the real page, Windows,
   Linux, the iPad, Android.
   [desktop/PLAN-pcloud.md]
 - **The apps are PujaPlayer** (`com.pujaplayer.app`), in `desktop` since

@@ -186,6 +186,17 @@ test sign-in and folder):
   token; the shell doesn't ask it. A full account: 2008.
 - `userinfo` has `email`, `quota`, `usedquota`.
 
+**The app's folder keeps its first name** (kr37's screenshots, 28 Dec):
+after the app was renamed PujaPlayer at pCloud, the folder in his account
+is still My pCloud/Applications/37 Player, and a library made after the
+rename went there. Guessed, not tried: an account approving the app for
+the first time gets Applications/PujaPlayer, and the folder can be
+renamed in pCloud's file manager. **To find out in the unlink test:**
+whether signing in again after unlinking gives the same folder back, or
+a new one with the libraries left behind in the old (which
+"Sign in to pCloud again" would then have to say). The redirect URIs
+and "Disallow" are set (his screenshot).
+
 ## The shape (proposed)
 
 As built, with what changed from the proposal: docs/notes/pcloud.md. In
