@@ -101,5 +101,15 @@ async function finishImport(p){
   for(let i = 0; i < 75 && !(await p.$('#mergeGo, #replaceGo')); i++) await sleep(200);
   ok(!!(await p.$('#mergeGo')) && !!(await p.$('#replaceGo')), 'and one the app was started with is offered once the library is open');
   await p.screenshot({path: 'shots/openshell-37p.png'});
+  // The Mac's menu bar, Settings… (shell 2.15.0, "p37-menu-settings"): not
+  // while a dialog is up; else Settings opens, and a second one leaves it open.
+  const settingsOpen = ()=> p.evaluate(()=> !!document.getElementById('settingsPage'));
+  await p.evaluate(()=> window.__fakeEmit('p37-menu-settings')); await sleep(400);
+  ok(!(await settingsOpen()), 'the menu\'s Settings… does nothing while a dialog is up');
+  await p.evaluate(()=> document.querySelectorAll('.modal [data-close]').forEach(x=> x.click())); await sleep(400);
+  await p.evaluate(()=> window.__fakeEmit('p37-menu-settings')); await sleep(600);
+  ok(await settingsOpen(), 'the menu\'s Settings… opens Settings');
+  await p.evaluate(()=> window.__fakeEmit('p37-menu-settings')); await sleep(400);
+  ok(await settingsOpen(), 'and again leaves it open');
   console.log(fails ? fails + ' FAILED' : 'ALL OK'); await b.close();
 })();

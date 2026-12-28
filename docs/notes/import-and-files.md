@@ -923,8 +923,9 @@ happens by itself. [1.x · 1.4.194; 2.0-2.4 · 2.2.010]
 - **Whole files still pass through the page** in exports, the Splitter
   and Damaged files' check, and a browser's converter holds its input
   whole. [2.5 · 2.5.035, "Less of a recording in memory"]
-- **Not yet:** a .37p double-clicked in the desktop app; Stop during an
-  import taking effect inside a file.
+- **Not yet:** Stop during an import taking effect inside a file. (A .37p
+  double-clicked opens the computers' apps from shell 2.15.0:
+  desktop-app.md, "Files opened".)
 - **Held back:** a length (Xing) header in split MP3 parts, for other
   players' seeking (it may shift `mp3PlaybackOffset` by about 12 ms; worth
   it only with a check of what Chrome and Safari do); a smaller,

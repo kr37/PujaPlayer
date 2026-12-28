@@ -96,9 +96,10 @@ A change here can reach these; read the other file's part first.
 - **One instance:** a second launch brings the window forward and hands
   over any files it was given. **The window fits the screen:** 1300×900 at
   most, never bigger than the screen's free area (`fit_window`).
-- **The Mac's menu bar:** 37 Player (About, Hide, Quit, which is the app's
-  own item so it asks the page), Edit (Undo to Select All, acting in the
-  page) and Window. [2.5 · 15 Nov, "For later: the Mac app's menu bar"]
+- **The Mac's menu bar:** PujaPlayer (About, Settings…, Hide, Quit, which
+  is the app's own item so it asks the page), Edit (Undo to Select All,
+  acting in the page) and Window. Settings… from shell 2.15.0
+  (`desktopMenuStart`). [2.5 · 15 Nov; 2.15 · 2.15.000]
 - **Sound starts without a click:** wry's autoplay is on in every engine;
   the page starts its sound engine as it opens. [2.6-2.7 · 2.6.009]
 - **The page's height** comes from `window.innerHeight` (`html.fit-height`,
@@ -116,14 +117,13 @@ A change here can reach these; read the other file's part first.
   since: `pages`, `device`, `updates`, `zoom`, `trash`, `watch`,
   `append_range`, `typed_path`, `opened`, `slow_route`, `close_seen`,
   `silence`, `append_at`, `page_progress`, `update_progress`, `mp3_gain`,
-  `system` (the Mac's version), `files_http` (Linux's server) and
+  `show_file`, `system` (the Mac's version), `files_http` (Linux's server) and
   `bytes_http` (the Android app's server, for file bytes), `save_out`
   (the Android app's Save to… screen), `busy` (the Android app's
   notification while busy), `offering` (it can read offerings: only a
   build that was given the apps' key), `links` (links that open the
-  app), and since 2.13.0 "disk_free" (the shell's command for a
-  library's disk's free and whole size: `libraryDiskFree`, for a shared
-  library's "Bring everything here?", 2.14.008) and `local_network`
+  app), and since 2.13.0 "disk_free" (a library's disk's free and whole
+  size: `libraryDiskFree`, 2.14.008) and `local_network`
   (`p37_local_network`: Android 17's permission and, from shell 2.13.2,
   iPadOS's and iOS's Local Network, which has no call of its own, so the
   app announces a Bonjour service and looks for it: its state or its
@@ -135,8 +135,9 @@ A change here can reach these; read the other file's part first.
   used by the shell, and a page whose shell is too old says to download the
   newer app (`desktopShellOldTitle`).
 - **Every call** goes through `desktopInvoke`, which refuses any change to a
-  folder used in place (`desktopChangedRoots`), or `desktopInvokeMoving`;
-  both pass through `desktopNoteRoute`, which keeps the calls not yet
+  folder used in place (`desktopChangedRoots`), or `desktopInvokeMoving`
+  (the Move's removals, marked `moving`). Shell 2.15.0 refuses the same
+  changes itself. Both pass through `desktopNoteRoute`, which keeps the calls not yet
   answered (`desktopCallsUnderWay`, named when a save runs long) and
   notices Tauri's slower route (below).
 - **Messages from the shell:** `p37-close-requested`, `p37-page-ready`,
@@ -202,8 +203,10 @@ A change here can reach these; read the other file's part first.
   only, this run only, never saved). Only the person adds a root: the
   system's folder dialog, or the default place `Music/37 Player
   Libraries/<name>`. Every path is checked inside its root: no `..`,
-  nothing absolute, no `\`, `:` or NUL, no way out through a link.
-  [1.x · 4 Nov, "Groundwork for bridge 2"; 2.6-2.7 · 2.6.000]
+  nothing absolute, no `\` or NUL, no way out through a link; `:` is
+  refused only on Windows (shell 2.15.0; PujaPlayer writes no such name:
+  `recordingPathPart`).
+  [1.x · 4 Nov, "Groundwork for bridge 2"; 2.6-2.7 · 2.6.000; 2.15 · 2.15.000]
 - **The file commands:** `fs_list`, `fs_stat`, `fs_read` (a range),
   `fs_write` (the bytes as the body, written aside and swapped in; with
   `p37-append` onto `<name>.p37part`, and `p37-at` saying the size it
@@ -212,6 +215,7 @@ A change here can reach these; read the other file's part first.
   libraries: `fs_roots`, `fs_root_default`, `fs_root_choose`,
   `fs_root_choose_library`, `fs_root_forget`, `fs_root_info`,
   `fs_root_rename`, `fs_root_show` (Finder, Explorer, `xdg-open`),
+  `fs_show` (one file chosen there, `showTrackFile`; shell 2.15.0),
   `fs_root_trash`, `fs_root_use_found`, `fs_place`, `fs_place_default`,
   `fs_find_libraries`, `fs_places_restore`, `fs_remove_if_empty`. What each
   is for in a library: libraries.md.
@@ -556,8 +560,10 @@ A change here can reach these; read the other file's part first.
   and the usual extensions, role Viewer, rank Alternate, so it's under Open
   with but never the default by itself) and gets the files as an Apple
   Event, at the start or while running. Windows and Linux register
-  nothing; files given on the command line, or handed over by a second
-  launch, are taken.
+  nothing for audio; files given on the command line, or handed over by a
+  second launch, are taken. A .37p is the computers' apps' own kind of
+  file from shell 2.15.0: double-clicked, it's offered as from Import
+  (`openWithFiles`). [2.15 · 2.15.000]
 - Each file is a read-only root for this run (`open-<n>`); the shell keeps
   them until the page asks (`p37_opened_take`, `desktopOpenedFilesStart`,
   `desktopTakeOpenedFiles`), and they go to the same question as a browser's
@@ -877,10 +883,6 @@ A change here can reach these; read the other file's part first.
 
 ## Agreed, not built
 
-- **The Mac's menu bar** (kr37, 15 Nov 2026, for later): a Settings… item
-  that opens Settings; perhaps Edit's Undo and Redo acting in the window,
-  though he isn't sure (the buttons say what would be undone).
-  [2.5 · 15 Nov, "For later: the Mac app's menu bar"]
 - **The audit's last fixes:** 20 (kr37's iPad test of the silent loop,
   under way on 26 Nov: playback.md); N (playback in the shell), later, and
   only if sound still stops. (17, C, bodies read in bigger pieces, came in
@@ -895,11 +897,6 @@ A change here can reach these; read the other file's part first.
   or later) and drop our change 1; when one also has a sheet for WebKit's
   picker and bodies read in big pieces, `desktop/vendor/wry` and the
   `[patch.crates-io]` entry go.
-- **A .37p double-clicked in the desktop app:** needs an exported type for
-  .37p on the Mac. [2.6-2.7 · 2.6.000]
-- **The in-place limit in the shell itself:** the page refuses to change a
-  folder used in place (`desktopInvoke`), the shell doesn't yet
-  (TODO.md, "Still open?").
 - **Command-line options** (sketched 6 Nov 2026, nothing decided):
   `--bundled-page`, `--list-libraries`, `--library <name>`, or a small window
   with the list. [desktop/PAGE-UPDATES.md, "Command-line options"]

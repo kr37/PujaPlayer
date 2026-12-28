@@ -60,7 +60,7 @@ const closeModals = (p)=> p.evaluate(()=> document.querySelectorAll('.modal [dat
   const p = await (await b.createBrowserContext()).newPage(); await p.setViewport({width: 1300, height: 900});
   p.on('pageerror', e=> console.log('PAGE ERROR:', e.message)); if(process.env.LOGC) p.on('console', m=> console.log('CONSOLE:', m.text().slice(0, 200)));
   const alerts = []; p.on('dialog', async d=>{ alerts.push(d.message()); console.log('ALERT:', d.message()); await d.accept(); });
-  await p.evaluateOnNewDocument((shell)=>{ window.__noAutoConverter = true; (0, eval)(shell); }, SHELL);
+  await p.evaluateOnNewDocument((shell)=>{ window.__noAutoConverter = true; window.__fakeShellShowFile = true; (0, eval)(shell); }, SHELL);
   await p.goto(APP, {waitUntil: 'networkidle0'}); await sleep(700);
   for(const x of ['^English$', '^Start a library on this device$', '^No, just start$', '^Skip for now$', '^Finish$']){ await clickText(p, '.modal button', x); await sleep(300); }
   await closeModals(p);
@@ -90,6 +90,9 @@ const closeModals = (p)=> p.evaluate(()=> document.querySelectorAll('.modal [dat
   ok(st1.refs === 2 && st1.inPlace && !files1.some(f=> /^Music\/37 Player Libraries\/.*\.mp3$/.test(f)), 'the library points at them: no copy in its folder (' + st1.refs + ' references)');
   ok(st1.size === startSize && st1.played === startSize, 'a recording used in place plays from where it is (' + st1.played + ' bytes)');
   ok(st1.own, 'copied into another library, it would be written there as a file of that library\'s own, not pointed at');
+  // Show in Finder / Explorer (2.15.000): a track used in place is shown where it lies, in its own folder.
+  const shownIn = await p.evaluate(async ()=>{ window.__fakeShown = []; for(const tr of window.__dbg.getRoot().library) await window.__rowMenu.showFile(tr.id); const s = window.__fakeShown; window.__fakeShown = []; return s; });
+  ok(shownIn.length === 2 && shownIn.every(x=> x.startsWith(rid + '/')) && shownIn.some(x=> /Heart Jewel\/01 Starter\.mp3$/.test(x)), 'Show in Finder shows a track used in place in the folder it lies in (' + shownIn.join(' | ') + ')');
 
   // An edit stays in the library; the file stays as it was.
   const edit = await p.evaluate(async()=>{
@@ -287,5 +290,37 @@ const closeModals = (p)=> p.evaluate(()=> document.querySelectorAll('.modal [dat
     return out;
   });
   ok(gate.every(x=> x === "refused"), 'writing, renaming, copying into or deleting in a folder used in place is refused before it reaches the shell (' + gate.filter(x=> x !== "refused").join('; ') + ')');
+  // And in the shell itself (shell 2.15.0, files.rs may_change and
+  // may_remove; here the stand-in keeps the same rule): asked directly, past
+  // the page's own gate, it refuses the same changes. A removal passes only
+  // as the Move's (`moving`, which desktopInvokeMoving adds), and never with
+  // what's in a folder.
+  const inShell = await p.evaluate(async ()=>{
+    const direct = window.__TAURI_INTERNALS__.invoke, out = {refused: [], through: [], said: []};
+    const tries = [["fs_remove", {root: "in-x-1", path: "a.mp3"}], ["fs_remove", {root: "in-x-1", path: "d", recursive: true, moving: true}], ["fs_mkdir", {root: "in-x-1", path: "new"}],
+      ["fs_rename", {root: "in-x-1", from: "a.mp3", to: "b.mp3"}], ["fs_rename", {root: "lib-1", from: "a.mp3", toRoot: "in-x-1", to: "b.mp3"}], ["fs_copy", {root: "lib-1", from: "a.mp3", toRoot: "in-x-1", to: "b.mp3"}],
+      ["fs_append_range", {root: "lib-1", from: "a.mp3", start: 0, end: 1, toRoot: "in-x-1", to: "b.mp3"}], ["p37_offering_read", {file: "f", root: "in-x-1", path: "a.mp3"}],
+      ["fs_write", new Uint8Array(1), {headers: {"p37-root": "in-x-1", "p37-path": "a.mp3"}}]];
+    for(const [cmd, a, o] of tries){ try{ await direct(cmd, a, o); out.through.push(cmd); }catch(err){ const m = String((err && err.message) || err); (/used in place/.test(m) ? out.refused : out.said).push(cmd + ": " + m); } }
+    // The Move's own removal gets past the rule (the folder isn't on the list here, so the answer is about that, not the rule).
+    try{ await window.__desk.invokeMoving("fs_remove", {root: "in-x-1", path: "a.mp3"}); out.moving = "went through"; }catch(err){ out.moving = String((err && err.message) || err); }
+    return out;
+  });
+  ok(inShell.refused.length === 9 && !inShell.through.length && !inShell.said.length, 'the shell itself refuses them too, asked directly (' + inShell.through.concat(inShell.said).join('; ') + ')');
+  ok(!/used in place/.test(inShell.moving), 'the Move\'s removal isn\'t stopped by the rule (' + inShell.moving + ')');
+  // Show in Finder / Explorer (2.15.000, the shell's fs_show): in each
+  // track's ⋯ menu where the shell can, and the file shown is the track's
+  // own, in the library's folder or the folder it's used in place from.
+  alerts.length = 0;
+  const shown = await p.evaluate(async ()=>{
+    const lib = window.__dbg.getRoot().library, out = {labels: [], order: ''};
+    for(const tr of lib){ const it = window.__rowMenu.libTrack(tr.id).filter(Boolean); const sf = it.find(x=> x.act === 'showfile'); out.labels.push(sf ? sf.label : '(none)'); out.order = it.map(x=> x === '-' ? '-' : x.act).join(','); await window.__rowMenu.showFile(tr.id); }
+    out.shown = window.__fakeShown || []; out.n = lib.length;
+    return out;
+  });
+  ok(shown.n > 0 && shown.labels.every(l=> /^Show in (Finder|Explorer|the file manager)$/.test(l)) && /,-,showfile,-,delete$/.test(shown.order), 'each track\'s menu has it, in a group of its own before Delete (' + shown.labels[0] + '; ' + shown.order + ')');
+  ok(shown.shown.length === shown.n && shown.shown.every(x=> /^(lib-|in-)[^/]+\/.+\.(mp3|wav|m4a)$/i.test(x)) && !alerts.length, 'and each track\'s own file is shown (' + shown.shown.join(' | ') + ') ' + alerts.join(' / '));
+  const goneSaid = await p.evaluate(async ()=>{ window.__fakeShown = []; await window.__rowMenu.showFile('no-such-track'); return (window.__fakeShown || []).length; });
+  ok(goneSaid === 0 && alerts.some(a=> /isn't on this device/.test(a)), 'a track with no recording here says so (' + alerts.join(' / ') + ')');
   console.log(fails ? fails + ' FAILED' : 'ALL OK'); await b.close();
 })();

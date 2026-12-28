@@ -52,6 +52,16 @@
     while(window.__fakeHang && window.__fakeHang.includes(cmd)) await new Promise(r=> setTimeout(r, 100));
     window.__fakeShellPaths.push(cmd + ' ' + ((args && (args.path || args.from)) || '')); // which file, for tests that count reads of one file
     args = args || {};
+    // A folder used in place isn't changed, whatever the page asks (files.rs,
+    // may_change and may_remove; shell 2.15.0): only the Move's removal of one
+    // file or an empty folder. window.__fakeOldInPlace: a shell from before.
+    if(!window.__fakeOldInPlace){
+      const h = (opts && opts.headers) || {};
+      const changed = cmd === 'fs_write' ? [decodeURIComponent(h['p37-root'] || '')] : cmd === 'fs_mkdir' ? [args.root] : cmd === 'fs_rename' ? [args.root, args.toRoot || args.root]
+        : (cmd === 'fs_copy' || cmd === 'fs_append_range') ? [args.toRoot || args.root] : (cmd === 'p37_offering_read' && args.root != null) ? [args.root]
+        : (cmd === 'fs_remove' && (args.recursive || !args.moving)) ? [args.root] : [];
+      if(changed.some(id=> typeof id === 'string' && id.startsWith('in-'))) throw new Error("PujaPlayer doesn't change a folder used in place");
+    }
     // An opened file's root: that one file read, nothing else (files::Roots::get_read; get doesn't know it).
     if(args.root != null && opened[args.root] != null){
       const only = parts(opened[args.root]).pop(), rel = cmd === 'fs_copy' || cmd === 'fs_append_range' ? args.from : args.path;
@@ -105,7 +115,7 @@
     }
     if(cmd === 'fs_remove' && args.root === 'outbox' && window.__fakeSaveOut){ delete (window.__fakeOutbox || {})[args.path]; return null; }
     switch(cmd){
-      case 'p37_shell_info': return {version: '2.0.000', bridge: 2, links: !!window.__fakeShellLinks, pages: !!window.__fakeShellPages, device: true, updates: !!window.__fakeShellUpdates, zoom: !!window.__fakeShellZoom, zoom_min: window.__fakeShellZoomMin || undefined, disk_free: window.__fakeDiskFree != null, trash: window.__fakeShellTrash !== false, trash_files: window.__fakeShellTrashFiles !== false, files_choose: window.__fakeShellFilesChoose !== false, watch: true, append_range: !window.__fakeNoAppendRange, typed_path: !!window.__fakeShellTypedPath, opened: !!window.__fakeShellOpened, slow_route: !!window.__fakeShellSlowRoute, bytes_http: window.__fakeBytesHttp ? 'http://127.0.0.1:1/f4ke' : null, save_out: !!window.__fakeSaveOut, busy: !!window.__fakeBusy, close_seen: !!window.__fakeShellCloseSeen, silence: !!window.__fakeShellSilence, append_at: !!window.__fakeShellAppendAt, page_progress: !!window.__fakeShellPageProgress, update_progress: !!window.__fakeShellUpdateProgress, system: window.__fakeShellSystem || undefined, mp3_gain: !!window.__fakeShellMp3Gain, files_http: window.__fakeFilesHttp || null, offering: !!window.__fakeShellOffering, spare: window.__fakeShellSpare || undefined};
+      case 'p37_shell_info': return {version: '2.0.000', bridge: 2, show_file: !!window.__fakeShellShowFile, links: !!window.__fakeShellLinks, pages: !!window.__fakeShellPages, device: true, updates: !!window.__fakeShellUpdates, zoom: !!window.__fakeShellZoom, zoom_min: window.__fakeShellZoomMin || undefined, disk_free: window.__fakeDiskFree != null, trash: window.__fakeShellTrash !== false, trash_files: window.__fakeShellTrashFiles !== false, files_choose: window.__fakeShellFilesChoose !== false, watch: true, append_range: !window.__fakeNoAppendRange, typed_path: !!window.__fakeShellTypedPath, opened: !!window.__fakeShellOpened, slow_route: !!window.__fakeShellSlowRoute, bytes_http: window.__fakeBytesHttp ? 'http://127.0.0.1:1/f4ke' : null, save_out: !!window.__fakeSaveOut, busy: !!window.__fakeBusy, close_seen: !!window.__fakeShellCloseSeen, silence: !!window.__fakeShellSilence, append_at: !!window.__fakeShellAppendAt, page_progress: !!window.__fakeShellPageProgress, update_progress: !!window.__fakeShellUpdateProgress, system: window.__fakeShellSystem || undefined, mp3_gain: !!window.__fakeShellMp3Gain, files_http: window.__fakeFilesHttp || null, offering: !!window.__fakeShellOffering, spare: window.__fakeShellSpare || undefined};
       case 'p37_links_take': { if(!window.__fakeShellLinks) throw new Error('unknown command'); const w = linksWaiting; linksWaiting = []; return w; }
       case 'p37_opened_take': { if(!window.__fakeShellOpened) throw new Error('unknown command'); await openedAtStart; const w = openedWaiting; openedWaiting = []; return w; }
       // The Size setting, by the shell (2.4.000): what it was asked for is kept for the test.
@@ -183,6 +193,10 @@
         await copy(tmp, await pathDir(to, true)); await parent.removeEntry('.renaming', {recursive: true});
         r[args.id] = to; await writeRoots(r); return to;
       }
+      // One file shown in Finder or Explorer (files.rs fs_show, shell 2.15.0;
+      // p37_shell_info's show_file when window.__fakeShellShowFile is set):
+      // what was shown is kept in window.__fakeShown.
+      case 'fs_show': { const st = await statOf(args.root, args.path); if(!st) throw new Error("the file isn't there"); if(st.kind === 'directory') throw new Error('not a file'); (window.__fakeShown = window.__fakeShown || []).push(args.root + '/' + args.path); return null; }
       case 'fs_root_show': { const r = await readRoots(); if(!(args.id in r)) throw new Error('no folder called ' + args.id + ' on the list'); if(window.__fakeShellShowFails) throw new Error('no app here can show a folder'); window.__fakeShellShown = r[args.id]; return null; }
       // files.rs places_to_restore: the library's own record names its folders.
       case 'fs_places_restore': {

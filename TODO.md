@@ -211,8 +211,6 @@ Agreed work. kr37 orders and numbers these.
 - **The desktop app's folder look-through reads every picture** under
   64 MB as it goes (`placeFileAt`, for covers): a folder of images is
   slow. One per folder can be a cover. Found 19 Dec (2.11.030).
-- **The shell refuses a file name with ":"** (`safe_rel`), on a Mac too
-  (report 2026-12-20-064540-f1c667). For the desktop work.
 - **opusgain fails in WebKit** (GitHub's engines run, 19 Dec, runs
   50531313836 and 50533246474): the Ogg copy with its header gain raised
   decodes 6.02 dB louder but its player gets "stuck"; the original plays.
@@ -227,7 +225,7 @@ Agreed work. kr37 orders and numbers these.
   twowin and `old.html`, as 2.11.018 did once ("the version announcement
   goes"). [libraries.md, "One window at a time"]
 
-- **A .37p double-clicked opens nothing** (kr37, 18 Dec, Finder: "it didn't have any app associated"): the desktop app should own .37p and offer to import it. [docs/notes/desktop-app.md, "Agreed, not built"]
+- **A .37p opened from Files on the iPad** (the computers' apps open one from shell 2.15.0): after the first store version (kr37, 28 Dec); about a day with the iPad at hand. Not Android. [2.15 · 2.15.000]
 
 
 - **History doesn't show every kind of change** (report
@@ -279,8 +277,9 @@ Agreed work. kr37 orders and numbers these.
   another artist reads as a renamed artist. [2.5 · 14 Nov, "History redesign"]
 - Edit several tracks at once on Edit Playlists (column B). kr37, 20 Nov.
   [2.5 · 20 Nov]
-- More in the rows' ⋯ menus (2.9.064): Show in Finder / Explorer / file
-  manager, Convert, Check for duplicates, "Send this file with feedback".
+- More in the rows' ⋯ menus (2.9.064): Convert, Check for duplicates,
+  "Send this file with feedback"; Show in Finder / Explorer (in a track's
+  menu from 2.15.000) for a folder, an album or a playlist too.
   kr37, 17–20 Nov and 13 Dec. [2.5 · 17 Nov, 18 Nov, 20 Nov; 2.9 · 2.9.064]
 - Very small windows keep play/pause, the track and next. kr37, 6 Nov.
   [1.x · 6 Nov]
@@ -294,8 +293,6 @@ Agreed work. kr37 orders and numbers these.
   alphabetically. [list 11 Nov]
 - Reconsider converting WAV to MP3 by default in a library used in place.
   [2.0-2.4 · 8 Nov, "From the Mac mini"; list 11 Nov]
-- The Mac app's menu bar: a Settings… item. kr37, 15 Nov, for later.
-  [2.5 · 15 Nov; docs/notes/desktop-app.md]
 - wry: issue #1822 was fixed by pull request #1988 (merged into wry's
   `dev` 13 Dec; #1856 closed in its favour), not yet in a release (the
   newest is 0.58.2; a patch release comes next). When it's out: Tauri 2.13
@@ -421,8 +418,6 @@ section above, or deletes it.
 Found in older notes with nothing later that settles them. Not checked on
 a device since. Delete what's done or no longer wanted; the rest moves up.
 
-- The in-place limit ("a folder used in place can't be changed") inside
-  the shell itself, not only in the page. [2.5 · 14 Nov, "History redesign"]
 - A warning on every device when no device has backed up the shared
   library for about 7 days. [1.x · 24 Oct, "Left from 24 Oct 2026"]
 - The Linux app's page process aborting inside GStreamer (the T470,

@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.14.042">
+<meta name="app-version" content="2.15.000">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">PujaPlayer</title>
@@ -5946,7 +5946,10 @@ async function desktopGetBytes(args){
   if(!r || (r.status !== 200 && r.status !== 206)) return window.__TAURI_INTERNALS__.invoke("fs_read", args);
   return r.arrayBuffer();
 }
-function desktopInvokeMoving(cmd, args){ return desktopNoteRoute(cmd, window.__TAURI_INTERNALS__.invoke(cmd, args)); }
+// `moving` (2.15.000): the shell refuses changes to a folder used in place
+// itself from shell 2.15.0, and takes fs_remove there only when told it's the
+// Move's (files.rs, may_remove). An older shell passes the word by.
+function desktopInvokeMoving(cmd, args){ return desktopNoteRoute(cmd, window.__TAURI_INTERNALS__.invoke(cmd, cmd === "fs_remove" ? Object.assign({}, args, {moving: true}) : args)); }
 /* The page on its way out (2.12.022). A reload the page makes (Update now,
    a library switch, the window's restart) or a closing cuts off whatever
    requests are under way, and each one's failure was logged as if something
@@ -9212,6 +9215,9 @@ const STRINGS = {
     "rowMenuTip": "More actions",
     "rowMenuPlDetails": "Name and notes…",
     "rowMenuShowInLib": "Show in Library",
+    "rowMenuShowFinder": "Show in Finder",
+    "rowMenuShowExplorer": "Show in Explorer",
+    "rowMenuShowFiles": "Show in the file manager",
     "ctxSilence": "Silence",
     "ctxStop": "Stop",
     "ctxDuplicates": "Duplicates",
@@ -12034,6 +12040,9 @@ const STRINGS = {
     "rowMenuTip": "Más acciones",
     "rowMenuPlDetails": "Nombre y notas…",
     "rowMenuShowInLib": "Mostrar en la Biblioteca",
+    "rowMenuShowFinder": "Mostrar en el Finder",
+    "rowMenuShowExplorer": "Mostrar en el Explorador",
+    "rowMenuShowFiles": "Mostrar en el gestor de archivos",
     "ctxSilence": "Silencio",
     "ctxStop": "Parada",
     "ctxDuplicates": "Duplicados",
@@ -14856,6 +14865,9 @@ const STRINGS = {
     "rowMenuTip": "Plus d'actions",
     "rowMenuPlDetails": "Nom et notes…",
     "rowMenuShowInLib": "Afficher dans la Bibliothèque",
+    "rowMenuShowFinder": "Afficher dans le Finder",
+    "rowMenuShowExplorer": "Afficher dans l'Explorateur",
+    "rowMenuShowFiles": "Afficher dans le gestionnaire de fichiers",
     "ctxSilence": "Silence",
     "ctxStop": "Arrêt",
     "ctxDuplicates": "Doublons",
@@ -17678,6 +17690,9 @@ const STRINGS = {
     "rowMenuTip": "Mais ações",
     "rowMenuPlDetails": "Nome e notas…",
     "rowMenuShowInLib": "Mostrar na Biblioteca",
+    "rowMenuShowFinder": "Mostrar no Finder",
+    "rowMenuShowExplorer": "Mostrar no Explorador",
+    "rowMenuShowFiles": "Mostrar no gerenciador de arquivos",
     "ctxSilence": "Silêncio",
     "ctxStop": "Paragem",
     "ctxDuplicates": "Duplicados",
@@ -20500,6 +20515,9 @@ const STRINGS = {
     "rowMenuTip": "Weitere Aktionen",
     "rowMenuPlDetails": "Name und Notizen…",
     "rowMenuShowInLib": "In der Bibliothek zeigen",
+    "rowMenuShowFinder": "Im Finder zeigen",
+    "rowMenuShowExplorer": "Im Explorer zeigen",
+    "rowMenuShowFiles": "Im Dateimanager zeigen",
     "ctxSilence": "Stille",
     "ctxStop": "Stopp",
     "ctxDuplicates": "Duplikate",
@@ -23322,6 +23340,9 @@ const STRINGS = {
     "rowMenuTip": "更多操作",
     "rowMenuPlDetails": "名称和备注…",
     "rowMenuShowInLib": "在音乐库中显示",
+    "rowMenuShowFinder": "在访达中显示",
+    "rowMenuShowExplorer": "在资源管理器中显示",
+    "rowMenuShowFiles": "在文件管理器中显示",
     "ctxSilence": "静音",
     "ctxStop": "暂停点",
     "ctxDuplicates": "重复项",
@@ -26144,6 +26165,9 @@ const STRINGS = {
     "rowMenuTip": "Thêm thao tác",
     "rowMenuPlDetails": "Tên và ghi chú…",
     "rowMenuShowInLib": "Hiện trong Thư viện",
+    "rowMenuShowFinder": "Hiện trong Finder",
+    "rowMenuShowExplorer": "Hiện trong Explorer",
+    "rowMenuShowFiles": "Hiện trong trình quản lý tệp",
     "ctxSilence": "Lặng",
     "ctxStop": "Điểm dừng",
     "ctxDuplicates": "Trùng lặp",
@@ -28966,6 +28990,9 @@ const STRINGS = {
     "rowMenuTip": "Περισσότερες ενέργειες",
     "rowMenuPlDetails": "Όνομα και σημειώσεις…",
     "rowMenuShowInLib": "Εμφάνιση στη Βιβλιοθήκη",
+    "rowMenuShowFinder": "Εμφάνιση στο Finder",
+    "rowMenuShowExplorer": "Εμφάνιση στην Εξερεύνηση",
+    "rowMenuShowFiles": "Εμφάνιση στη διαχείριση αρχείων",
     "ctxSilence": "Σιωπή",
     "ctxStop": "Στάση",
     "ctxDuplicates": "Διπλότυπα",
@@ -31788,6 +31815,9 @@ const STRINGS = {
     "rowMenuTip": "Altre azioni",
     "rowMenuPlDetails": "Nome e note…",
     "rowMenuShowInLib": "Mostra nella Libreria",
+    "rowMenuShowFinder": "Mostra nel Finder",
+    "rowMenuShowExplorer": "Mostra in Esplora file",
+    "rowMenuShowFiles": "Mostra nel gestore di file",
     "ctxSilence": "Silenzio",
     "ctxStop": "Stop",
     "ctxDuplicates": "Duplicati",
@@ -37807,6 +37837,7 @@ function edItemMenu(playlistId, itemId){
       openEditItem(g.it.kind==="track" ? {kind:"track", libTrack: findLibraryTrack(g.it.refId)} : {kind: g.it.kind, item: g.it}, {playlistId, itemId});
     }},
     lib ? {act: "library", label: t("rowMenuShowInLib"), run: ()=>{ const g = here(); if(g && findLibraryTrack(g.it.refId)) showTracksInLibrary([g.it.refId], itemId); }} : null,
+    lib ? showFileMenuItem(lib.id) : null,
     "-",
     {act: "remove", label: t("ctxDeleteFromPl"), danger: true, run: ()=>{
       const g = here(); if(!g) return;
@@ -54213,6 +54244,26 @@ function libGroupMenu(field, key){
     }}
   ];
 }
+// Show in Finder / Explorer / the file manager, in a track's ⋯ menu
+// (2.15.000; kr37, 17 Nov and 13 Dec 2026). In the computers' apps whose
+// shell can (fs_show, shell 2.15.0: p37_shell_info's show_file): the
+// track's recording where it lies, in the library's own folder or the
+// folder it's used in place from, is chosen in a window of the system's own.
+// The shell only shows it. A track whose recording isn't a file here says so.
+function desktopCanShowFile(){ try{ return STORAGE_KIND === "desktop" && !!(desktopShell && desktopShell.show_file); }catch(err){ return false; } }
+function showFileLabel(){ const os = deviceOs(); return t(os === "mac" ? "rowMenuShowFinder" : os === "windows" ? "rowMenuShowExplorer" : "rowMenuShowFiles"); }
+async function showTrackFile(id){
+  // Ten seconds for each answer (a drive asleep, a shell that's stuck): then it's said, not waited for.
+  const late = ()=>{ const tr = findLibraryTrack(id); alert(t("playReadStuckBody", {name: tr ? tr.name : "?", s: 10})); };
+  try{
+    const rec = isOtherId(id) ? null : await playReadWithin(libStore.get("audio", id, {whereItLies: true}), 10000);
+    if(rec === PLAY_READ_LATE){ late(); return; }
+    const b = rec && rec.blob, at = b && (isDiskBlob(b) ? {root: b.p37root, path: b.p37path} : b.p37at);
+    if(!at || !at.root || !at.path){ alert(t("collisionNoAudio")); return; }
+    if((await playReadWithin(desktopInvoke("fs_show", {root: at.root, path: at.path}), 10000)) === PLAY_READ_LATE) late();
+  }catch(err){ alert(String((err && err.message) || err)); }
+}
+function showFileMenuItem(id){ return desktopCanShowFile() && id && !isOtherId(id) ? {act: "showfile", label: showFileLabel(), run: ()=>{ showTrackFile(id); }} : null; }
 function libTrackMenu(id){
   const now = findLibraryTrack(id), splitable = !!now && now.duration > SPLIT_MIN_PIECE * 2 && !trackCantPlay(id);
   return [
@@ -54224,6 +54275,8 @@ function libTrackMenu(id){
     }},
     {act: "dup", label: t("duplicate"), run: ()=>{ const tr = findLibraryTrack(id); if(tr) duplicateLibraryTrack(tr); }},
     splitable ? {act: "split", label: t("splitTrackBtn"), run: ()=>{ const tr = findLibraryTrack(id); if(tr) openSplitter(tr); }} : null, // (2.13.029; where Edit details offers it too)
+    "-",
+    showFileMenuItem(id),
     "-",
     {act: "delete", label: t("dlgDelete") + "…", danger: true, run: ()=>{ if(findLibraryTrack(id)) confirmDeleteTracksFromLibrary([id], ()=> deleteLibraryTracks([id])); }}
   ];
@@ -76189,6 +76242,21 @@ function desktopOpenedFilesStart(){
   window.__TAURI__.event.listen("p37-files-opened", ()=> desktopTakeOpenedFiles());
   desktopTakeOpenedFiles(); // any the app was opened with
 }
+// The Mac's menu bar: Settings… (Cmd-comma; shell 2.15.0; kr37, 15 Nov 2026,
+// "for later"). Opens Settings from Playing or Edit alike, past the PIN when
+// there is one (withPin, as the Playing bar's own way in). Nothing while a
+// dialog is up or another whole page covers the window (History, the
+// Splitter, duplicates, a shared library's review); Help gives way, as to
+// the toolbar's button. With Settings already open it does nothing: it never
+// closes it, as a second press of the button would.
+function desktopMenuStart(){
+  if(!(window.__TAURI__ && window.__TAURI__.event)) return;
+  window.__TAURI__.event.listen("p37-menu-settings", ()=>{
+    const back = document.getElementById("modalBackdrop");
+    if(settingsPageOpen() || dupPageOpen() || sharedReviewOpen() || histOpen() || splitPageOpen() || (back && getComputedStyle(back).display !== "none")) return;
+    withPin(()=>{ closeHelpPage(); openSettingsPage(); });
+  });
+}
 async function openWithFiles(files){
   // A backup double-clicked (.37p, claimed by the installed app): restore it.
   const backups = files.filter(f=> /\.37p$/i.test(f.name));
@@ -76296,6 +76364,7 @@ async function desktopShellCheck(){
   if(desktopShell.carried && typeof bgLog === "function") bgLog("the app: " + desktopShell.carried);
   if(desktopShell.watch) desktopWatchPoll();
   if(desktopShell.opened) desktopOpenedFilesStart();
+  desktopMenuStart();
   if(desktopShell.links) desktopLinksStart(); // an offering's link that opened the app (shell 2.12.1)
   if(desktopShell.busy){ desktopBusySaid = ""; desktopSayBusy(); } // a notification left by the page before this one goes, unless something's under way already
   desktopCloseSeen(); // this page answers closes (shell 2.7.1)

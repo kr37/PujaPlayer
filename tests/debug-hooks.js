@@ -125,7 +125,8 @@ window.__hist = {open: openSharedHistory, busy: ()=> !!(histState && histState.r
   keepInView: histKeepInView, index: opts=> histChangeIndex(sharedConfig(), opts), putIndex: idx=> idbPut('state', idx), versionsOf: (idx, kind, id)=> histVersionsOf(idx, kind, id), allNames: (idx, doc)=> histAllNames(idx, doc), changed: (a, b)=> syncChangedIds(a, b), // changes.js, drive.js
   point: async (then, sel)=>{ histState.sel = sel; histState.thenDoc = then; histComputeRows(); renderSharedHistory(); },
   state: ()=> histState};
-window.__desk = {invoke: desktopInvoke};
+window.__desk = {invoke: desktopInvoke, invokeMoving: desktopInvokeMoving};
+window.__rowMenu = {libTrack: libTrackMenu, edItem: edItemMenu, showFile: showTrackFile};
 window.__undo = {undo: doUndo, redo: doRedo, del: deleteLibraryTracks, stacks: ()=> ({undo: undoStack.length, redo: redoStack.length, labels: undoStack.map(undoLabel)}), rebase: undoRebase,
   age: ms=>{ undoStack.forEach(x=>{ x.at -= ms; }); },
   keepFile: (id, kind)=> undoKeepFile(findLibraryTrack(id), kind), put: (store, rec)=> idbPut(store, rec), get: (store, id)=> idbGet(store, id), delRec: (store, id)=> idbDelete(store, id), trash: ()=> undoTrashKeys(),
