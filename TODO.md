@@ -33,7 +33,8 @@ when it finishes, and brings the rest up to date.
   branch `pujaplayer` (from `desktop`), now shell 2.14.9, on the new
   Pixel and the iPad (the apps' players are told Center or Personal;
   the iPad with WhatsApp, kr37, 27 Dec: "it respects WhatsApp perfectly
-  in either mode"; the Pixel with a timer, WhatsApp to try). Its newest
+  in either mode"; the Pixel, WhatsApp in both modes, a puja with the
+  screen off, a shared library both ways, Chrome as Personal: all good). Its newest
   build for computers is 122d (27 Dec, shell 2.14.5), offered to every
   d install; the Surface has taken it (kr37, 27 Dec: "Surface is on
   2.14.030 and 2.14.5") and so has his Mac app (2.14.5 in
