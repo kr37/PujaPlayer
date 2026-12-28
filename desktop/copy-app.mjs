@@ -27,9 +27,19 @@ mkdirSync(join(dist, "libraries"), { recursive: true });
 const pageBranch = process.env.P37_PAGE_BRANCH || "";
 if (pageBranch) {
   for (const [from, to] of [["37-player.html", "index.html"], ["help.json", "help.json"]]) {
-    const r = await fetch(`https://raw.githubusercontent.com/kr37/PujaPlayer/${pageBranch}/${from}`);
-    if (!r.ok) throw new Error(`fetching ${from} from ${pageBranch}: ${r.status}`);
-    writeFileSync(join(dist, to), Buffer.from(await r.arrayBuffer()));
+    // Four tries: GitHub answering 503 once cost build 123m its Linux half (27 Dec 2026).
+    for (let tries = 1; ; tries++) {
+      try {
+        const r = await fetch(`https://raw.githubusercontent.com/kr37/PujaPlayer/${pageBranch}/${from}`);
+        if (!r.ok) throw new Error(`fetching ${from} from ${pageBranch}: ${r.status}`);
+        writeFileSync(join(dist, to), Buffer.from(await r.arrayBuffer()));
+        break;
+      } catch (err) {
+        if (tries === 4) throw err;
+        console.log(`${err.message}; trying again`);
+        await new Promise((done) => setTimeout(done, tries * 5000));
+      }
+    }
   }
   const page = readFileSync(join(dist, "index.html"), "utf8").slice(0, 4000);
   const version = (page.match(/name="app-version" content="([^"]+)"/) || [])[1];
