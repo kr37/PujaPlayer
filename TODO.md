@@ -369,6 +369,8 @@ Agreed work. kr37 orders and numbers these.
   file back to a web page, so the shell would ask. First a test on kr37's
   MacBook, in Claude Code: does it work outside a browser with our own
   pCloud app? Then he decides. [desktop/PLAN-pcloud.md]
+- **The apps first, the browser to try it out:** put aside until the
+  stores approve (kr37, 28 Dec); a skeleton. [desktop/PLAN-two-modes.md]
 - Other storage for shared libraries: Dropbox; iCloud and MEGA put
   aside. [1.x · 20 Oct, "Other storage"; desktop/RESEARCH-icloud-mega.md]
 - A QR join code. [1.x · "Sync"]

@@ -6,8 +6,8 @@ the following days); everything here is what can be got ready meanwhile,
 and what those sessions should fold into their shell work. Earlier talks:
 "Rust for iPads" (13–16 Dec: the iOS shell, the App Store, his legal name
 as seller), Google Play's terms as found on 18 Dec (now here, below), and
-"App store and browser modes" (19 Dec: the browser as a try-it-out mode,
-not written up as a plan yet). How it went is in docs/history/2.12.md,
+"App store and browser modes" (19 Dec: the browser as a try-it-out mode;
+a skeleton, desktop/PLAN-two-modes.md). How it went is in docs/history/2.12.md,
 "The App Store and Google Play: the plan" (22 Dec).
 
 **Since then** (kr37, 25 and 26 Dec) the app is PujaPlayer,
