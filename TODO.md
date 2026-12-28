@@ -35,9 +35,9 @@ when it finishes, and brings the rest up to date.
   build 125d (28 Dec, kr37's yes), on his iPad and new Pixel; the Mac
   and Surface update themselves. The test site's token.php has pCloud's
   settings and pCloud has the redirect URIs (kr37, 28 Dec); the main
-  site's comes with a merge to `main`, which he hasn't said yes to. Not tried yet: in the
-  app itself at real pCloud (a new test library only; the page was, by
-  a proxy), the app unlinked (does signing in again give the same folder?), a VPN, Deny on the real page, Windows,
+  site's comes with a merge to `main`, which he hasn't said yes to. It works between his Pixel and iPad
+  at real pCloud (28 Dec, 2.15.003). Not tried yet: the Mac, the app
+  unlinked (does signing in again give the same folder?), a VPN, Deny on the real page, Windows,
   Linux, the iPad, Android.
   [desktop/PLAN-pcloud.md]
 - **The apps are PujaPlayer** (`com.pujaplayer.app`), in `desktop` since

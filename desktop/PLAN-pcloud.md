@@ -200,8 +200,8 @@ and "Disallow" are set (his screenshot).
 **Approving afresh ends the sign-ins before it** (28 Dec, build 125d on
 kr37's Pixel and iPad): with `force_reapprove=1` in the approval
 request, the iPad's sign-in left the Pixel's token, and the test's,
-answered 2095 "Revoked". token.php no longer asks for it (2.15.003).
-Whether two sign-ins then both last is still to be seen. New sign-ins
+answered 2095 "Revoked". token.php no longer asks for it (2.15.003),
+and two sign-ins then both last (the same evening, both devices' logs). New sign-ins
 since the rename have their folder at Applications/PujaPlayer, the same
 one for both devices.
 
