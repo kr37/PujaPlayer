@@ -5,9 +5,10 @@
 // update found between the page's two calls:
 //
 // - p37_shell_update_check: is there a newer shell on this build's channel?
-//   The channel is the pages' (P37_PAGE_CHANNEL at build time): a "d" build
-//   (test) reads desktop-latest-dev's latest.json, an "m" build (latest)
-//   desktop-latest's. desktop-latest.yml writes that file when a build is put
+//   The channel is the pages' (channel.rs: P37_PAGE_CHANNEL at build time,
+//   or the one chosen in All settings since shell 2.15.1): test reads
+//   desktop-latest-dev's latest.json (the "d" builds), latest
+//   desktop-latest's (the "m" builds). desktop-latest.yml writes that file when a build is put
 //   there. Its signatures are checked with the key that signs the page
 //   updates (page-key.pub), so only builds made by this repo's workflow can
 //   be installed. Only a newer version counts (semver, tauri.conf.json).
@@ -76,7 +77,7 @@ pub async fn p37_shell_update_install() -> Result<(), String> { Err("no updates 
 #[cfg(desktop)]
 #[tauri::command]
 pub async fn p37_shell_update_check(app: tauri::AppHandle) -> Result<Option<ShellUpdate>, String> {
-    let url = tauri::Url::parse(&endpoint(crate::PAGE_CHANNEL)).map_err(|e| e.to_string())?;
+    let url = tauri::Url::parse(&endpoint(crate::channel::current())).map_err(|e| e.to_string())?;
     let updater = app.updater_builder().endpoints(vec![url]).map_err(|e| e.to_string())?.timeout(TOTAL).build().map_err(|e| e.to_string())?;
     let found = updater.check().await.map_err(|e| e.to_string())?;
     let out = found.as_ref().map(|u| ShellUpdate { version: u.version.clone(), current: u.current_version.clone(), notes: u.body.clone() });

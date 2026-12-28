@@ -38,6 +38,7 @@ mod oauth;
 mod links;
 mod offering;
 mod pcloud;
+mod channel;
 mod pages;
 mod updates;
 mod fileserver;
@@ -159,7 +160,7 @@ const BRIDGE: u32 = 2;
 // Never on iOS.
 fn can_update_itself() -> bool { !cfg!(mobile) && (!cfg!(target_os = "linux") || std::env::var_os("APPIMAGE").is_some()) }
 #[derive(serde::Serialize)]
-struct ShellInfo { version: String, bridge: u32, pages: bool, device: bool, updates: bool, zoom: bool, trash: bool, trash_files: bool, files_choose: bool, show_file: bool, watch: bool, append_range: bool, typed_path: bool, opened: bool, slow_route: bool, close_seen: bool, silence: bool, append_at: bool, page_progress: bool, update_progress: bool, mp3_gain: bool, native_audio: bool, system: Option<String>, files_http: Option<String>, bytes_http: Option<String>, save_out: bool, busy: bool, offering: bool, pcloud: bool, links: bool, disk_free: bool, local_network: bool, app_name: &'static str, zoom_min: f64, carried: Option<String>, spare: Option<Vec<spare::Restored>> }
+struct ShellInfo { version: String, bridge: u32, pages: bool, device: bool, updates: bool, zoom: bool, trash: bool, trash_files: bool, files_choose: bool, show_file: bool, watch: bool, append_range: bool, typed_path: bool, opened: bool, slow_route: bool, close_seen: bool, silence: bool, append_at: bool, page_progress: bool, update_progress: bool, mp3_gain: bool, native_audio: bool, system: Option<String>, files_http: Option<String>, bytes_http: Option<String>, save_out: bool, busy: bool, offering: bool, pcloud: bool, channel_switch: &'static str, links: bool, disk_free: bool, local_network: bool, app_name: &'static str, zoom_min: f64, carried: Option<String>, spare: Option<Vec<spare::Restored>> }
 
 // The shell's version is the page's version as of the shell's own last
 // change (tauri.conf.json "version"), like sync.php's.
@@ -215,6 +216,9 @@ fn p37_shell_info(app: tauri::AppHandle) -> ShellInfo {
         offering: offering::key().is_some(),
         // pcloud: a shared library in pCloud, asked, fetched and sent here (pcloud.rs, shell 2.15.0).
         pcloud: true,
+        // channel_switch: main's pages and app updates or the test site's, chosen in All settings (p37_channel_set, channel.rs, shell 2.15.1).
+        // It says how the change ends: the app starts again, or (a phone or tablet) closes for the person to open.
+        channel_switch: if cfg!(mobile) { "closes" } else { "restarts" },
         // links: links that open the app wait for p37_links_take, with "p37-link-opened" when one comes (shell 2.12.1).
         links: true,
         // disk_free: the room left on the drive that holds a library's folder, or the libraries' place (fs_disk_free, shell 2.13.0).
@@ -290,9 +294,8 @@ async fn p37_device_put(device: tauri::State<'_, Arc<device::Device>>, values: s
 // generate`; the private one is in GitHub's secrets); "none" turns them off.
 // Test builds follow dev (page-test), others main (page-latest).
 const PAGE_KEY: &str = include_str!("../page-key.pub");
-// An iOS build takes it as TAURI_P37_PAGE_CHANNEL (shell 2.10.3): Tauri's
-// build inside Xcode passes on only TAURI_… settings (desktop/ios-run.sh).
-const PAGE_CHANNEL: &str = match option_env!("P37_PAGE_CHANNEL") { Some(c) => c, None => match option_env!("TAURI_P37_PAGE_CHANNEL") { Some(c) => c, None => "latest" } };
+// Which channel is channel.rs's to say (shell 2.15.1): the build's own, or
+// the one chosen in All settings.
 
 // p37_page_info, p37_page_ok and p37_page_switch read and check kept pages
 // (megabytes each, and their signatures) or write the pages' state: off the
@@ -314,6 +317,45 @@ async fn p37_page_check(pages: tauri::State<'_, Arc<pages::Pages>>) -> Result<pa
 async fn p37_page_ok(pages: tauri::State<'_, Arc<pages::Pages>>, version: String) -> Result<(), String> {
     let p = pages.inner().clone();
     blocking(move || { if p.running() == version { p.confirm(); } Ok(()) }).await
+}
+
+// All settings' "Pages and app updates from" (shell 2.15.1, channel.rs): the
+// choice is written, the chosen channel's newest page is fetched into its
+// own folder so that the next start opens straight into it (a fetch that
+// fails changes nothing: that start runs what is there and looks again),
+// and the app starts again. On a phone or tablet an app can't start itself
+// again: it ends, and the person opens it. The page saves first, and asks
+// only when nothing would be stopped. `false`: that channel already.
+const CHANNEL_FETCH_S: u64 = 45;
+#[tauri::command]
+async fn p37_channel_set(app: tauri::AppHandle, channel: String) -> Result<bool, String> {
+    let name = channel::known(&channel).ok_or("no such channel")?;
+    if name == channel::current() { return Ok(false); }
+    let identifier = app.config().identifier.clone();
+    let bundled = app.state::<Arc<pages::Pages>>().info_bundled();
+    blocking(move || {
+        let dir = pages::data_dir(&identifier).ok_or("no data folder")?;
+        channel::save(&dir, name)?;
+        if PAGE_KEY.trim() != "none" {
+            let there = pages::Pages::new(dir.join("pages").join(name), &bundled, BRIDGE, pages::Verifier::new(PAGE_KEY), Some(channel::page_source(name)), name).of_another_channel(name != channel::BUILT);
+            // Given CHANNEL_FETCH_S and no longer: a page is taken whole into
+            // memory before any of it is written, so one cut short leaves nothing.
+            let (tx, rx) = std::sync::mpsc::channel();
+            std::thread::spawn(move || { let _ = tx.send(there.check(&pages::http_get)); });
+            match rx.recv_timeout(std::time::Duration::from_secs(CHANNEL_FETCH_S)) {
+                Ok(pages::Check::Error { error }) => eprintln!("PujaPlayer: {name}'s page not fetched before the restart: {error}"),
+                Err(_) => eprintln!("PujaPlayer: {name}'s page not fetched in {CHANNEL_FETCH_S} s: the restart doesn't wait for it"),
+                Ok(_) => {}
+            }
+        }
+        Ok(())
+    }).await?;
+    app.state::<Quitting>().0.store(true, Ordering::SeqCst);
+    if let Some(w) = watch::get() { w.closing(); }
+    #[cfg(desktop)]
+    app.restart();
+    #[cfg(mobile)]
+    std::process::exit(0);
 }
 
 // Update now: the newest page is chosen, and the page reloads into it.
@@ -640,12 +682,16 @@ pub fn run() {
     // channel's newest page at once (kr37, 7 Nov 2026), while the
     // libraries and settings stay shared. (Pages kept by builds before this,
     // straight in pages/, are left alone and not used.)
-    let pages_dir = pages::data_dir(&context.config().identifier).map(|d| d.join("pages").join(PAGE_CHANNEL)).unwrap_or_else(|| std::path::PathBuf::from("pages").join(PAGE_CHANNEL));
+    // Which channel: the build's own, or the one chosen in All settings
+    // (channel.rs, shell 2.15.1), read here once.
+    let data_dir = pages::data_dir(&context.config().identifier);
+    let page_channel = channel::at_start(data_dir.as_deref());
+    let pages_dir = data_dir.as_ref().map(|d| d.join("pages").join(page_channel)).unwrap_or_else(|| std::path::PathBuf::from("pages").join(page_channel));
     let verifier = if PAGE_KEY.trim() == "none" { pages::Verifier::none() } else { pages::Verifier::new(PAGE_KEY) };
-    let page_source = format!("https://github.com/kr37/PujaPlayer/releases/download/page-{PAGE_CHANNEL}");
+    let page_source = channel::page_source(page_channel);
     // iOS too (shell 2.10.3): pages since 2.10.003 have the iOS app's player
     // in them; the app itself updates only through the App Store.
-    let pages = Arc::new(pages::Pages::new(pages_dir, &bundled, BRIDGE, verifier, Some(page_source), PAGE_CHANNEL));
+    let pages = Arc::new(pages::Pages::new(pages_dir, &bundled, BRIDGE, verifier, Some(page_source), page_channel).of_another_channel(page_channel != channel::BUILT));
     let first = pages.choose();
     context.set_assets(Box::new(pages::PageAssets { inner, pages: pages.clone() }));
     // The device's settings, handed to the page before it runs.
@@ -834,7 +880,7 @@ pub fn run() {
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![p37_quit, p37_shell_info, p37_zoom,
-            p37_page_info, p37_page_check, p37_page_ok, p37_page_switch, p37_device_get, p37_device_put, p37_opened_take, links::p37_links_take,
+            p37_page_info, p37_page_check, p37_page_ok, p37_page_switch, p37_channel_set, p37_device_get, p37_device_put, p37_opened_take, links::p37_links_take,
             files::fs_roots, files::fs_root_default, files::fs_root_choose, files::fs_files_choose, files::fs_root_forget,
             files::fs_place, files::fs_place_default, files::fs_root_info, files::fs_root_rename, files::fs_root_show, files::fs_show, files::fs_root_trash, files::fs_trash, files::fs_places_restore, files::fs_remove_if_empty,
             oauth::p37_google_signin, oauth::p37_open_url, files::fs_find_libraries, files::fs_root_choose_library, files::fs_root_use_found,

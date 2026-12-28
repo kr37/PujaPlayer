@@ -194,6 +194,11 @@ pub struct Pages {
     verifier: Verifier,
     base_url: Option<String>,
     channel: String,
+    /// The channel isn't the one this build was made for (channel.rs, shell
+    /// 2.15.1): the bundled page is another channel's, so a kept page needn't
+    /// be newer than it to be used. A d build following main runs main's
+    /// newest page, which is older than the one it came with.
+    other_channel: bool,
     chosen: RwLock<Chosen>,
     state: Mutex<State>,
     /// One check at a time. The daily check (a minute after starting) and
@@ -220,6 +225,7 @@ impl Pages {
             .and_then(|b| serde_json::from_slice(&b).ok()).unwrap_or_default();
         Pages {
             dir, bundled: bundled.to_string(), bridge, verifier, base_url, channel: channel.to_string(),
+            other_channel: false,
             chosen: RwLock::new(Chosen { version: bundled.to_string(), files: HashMap::new() }),
             state: Mutex::new(state),
             checking: Mutex::new(()),
@@ -228,12 +234,22 @@ impl Pages {
         }
     }
 
+    /// For a channel other than the build's own (see `other_channel`).
+    pub fn of_another_channel(mut self, other: bool) -> Pages { self.other_channel = other; self }
+    /// What a kept page has to be newer than to be used at all: the bundled
+    /// page, when it is this channel's.
+    fn floor(&self) -> &str { if self.other_channel { "0.0.000" } else { &self.bundled } }
+    /// What a kept page has to be newer than to be worth changing to: the
+    /// downloaded page in use, or the floor while the bundled one is.
+    fn in_use(&self) -> String { if self.running_is_downloaded() { self.running() } else { self.floor().to_string() } }
+
     pub fn enabled(&self) -> bool { self.verifier.has_key() && self.base_url.is_some() }
     /// The running page's start is getting on (p37_page_progress).
     pub fn note_progress(&self) { self.progress_at.store(now_ms(), AtomicOrdering::SeqCst); }
     pub fn progress_at(&self) -> u64 { self.progress_at.load(AtomicOrdering::SeqCst) }
     /// A downloaded page that hasn't said it started yet.
     pub fn is_unconfirmed(&self, version: &str) -> bool { self.state.lock().unwrap().unconfirmed.contains_key(version) }
+    pub fn info_bundled(&self) -> String { self.bundled.clone() }
     pub fn running(&self) -> String { self.chosen.read().unwrap().version.clone() }
     pub fn running_is_downloaded(&self) -> bool { !self.chosen.read().unwrap().files.is_empty() }
 
@@ -304,7 +320,7 @@ impl Pages {
         let mut pick: Option<(String, HashMap<String, Vec<u8>>)> = None;
         if self.verifier.has_key() {
             for v in self.kept() {
-                if version_cmp(&v, &self.bundled) != Ordering::Greater { break; }
+                if version_cmp(&v, self.floor()) != Ordering::Greater { break; }
                 if bad.contains(&v) { continue; }
                 if unconfirmed.get(&v).copied().unwrap_or(0) >= MAX_UNCONFIRMED { set_aside.push(v); continue; }
                 match self.load_kept(&v) {
@@ -373,8 +389,8 @@ impl Pages {
         let running = self.running();
         let ready = if self.verifier.has_key() {
             let bad = self.bad_now();
-            self.kept().into_iter().find(|v| version_cmp(v, &running) == Ordering::Greater
-                && version_cmp(v, &self.bundled) == Ordering::Greater && self.usable(v, &bad))
+            let in_use = self.in_use();
+            self.kept().into_iter().find(|v| version_cmp(v, &in_use) == Ordering::Greater && self.usable(v, &bad))
         } else { None };
         let mut st = self.state.lock().unwrap();
         let reverted = st.reverted.take();
@@ -414,13 +430,13 @@ impl Pages {
             st.last_check = now();
             self.save(&st);
         }
-        let newest_here = std::iter::once(self.running()).chain(std::iter::once(self.bundled.clone()))
-            .chain(self.kept()).max_by(|a, b| version_cmp(a, b)).unwrap();
+        let in_use = self.in_use();
+        let newest_here = std::iter::once(in_use.clone()).chain(self.kept()).max_by(|a, b| version_cmp(a, b)).unwrap();
         let bad = self.bad_now();
         if version_cmp(&version, &newest_here) != Ordering::Greater || bad.contains(&version) {
             // Already here and waiting: say so.
             let running = self.running();
-            if version_cmp(&newest_here, &running) == Ordering::Greater && self.kept().contains(&newest_here)
+            if version_cmp(&newest_here, &in_use) == Ordering::Greater && self.kept().contains(&newest_here)
                 && self.usable(&newest_here, &bad) {
                 return Check::Ready { version: newest_here };
             }
@@ -671,6 +687,36 @@ mod tests {
         let (k, d) = (keys(), tmpdir("newshell"));
         pages(&d, &k, "1.4.181", 1).check(&Source::new(&k, "1.4.190", None).fetch());
         assert_eq!(pages(&d, &k, "1.4.195", 1).choose(), "1.4.195");
+    }
+
+    // A channel other than the build's own (shell 2.15.1): the bundled page
+    // is the other channel's, and no floor.
+    #[test]
+    fn another_channels_page_is_used_though_older_than_the_bundled_one() {
+        let (k, d) = (keys(), tmpdir("otherchannel"));
+        let other = |bundled: &str| pages(&d, &k, bundled, 1).of_another_channel(true);
+        // A d build (its page 2.15.003) told to follow main, whose newest is 2.14.042.
+        let p = other("2.15.003");
+        assert_eq!(p.choose(), "2.15.003", "nothing of that channel here yet: the bundled page");
+        assert_eq!(p.info().ready, None);
+        assert_eq!(p.check(&Source::new(&k, "2.14.042", None).fetch()), Check::Ready { version: "2.14.042".into() }, "main's page is fetched though it's older");
+        assert_eq!(p.info().ready.as_deref(), Some("2.14.042"), "and waits");
+        assert_eq!(p.check(&Source::new(&k, "2.14.042", None).fetch()), Check::Ready { version: "2.14.042".into() }, "asked again: still waiting, not fetched twice");
+        let p = other("2.15.003");
+        assert_eq!(p.choose(), "2.14.042", "the next start runs it");
+        assert!(p.serve("/index.html").is_some());
+        assert_eq!(p.info().ready, None);
+        assert_eq!(p.check(&Source::new(&k, "2.14.042", None).fetch()), Check::Current { version: "2.14.042".into() });
+        assert_eq!(p.check(&Source::new(&k, "2.14.040", None).fetch()), Check::Current { version: "2.14.042".into() }, "nothing older than the one in use");
+        assert_eq!(p.check(&Source::new(&k, "2.14.043", None).fetch()), Check::Ready { version: "2.14.043".into() }, "main's next page comes as ever");
+        assert_eq!(other("2.15.003").choose(), "2.14.043");
+        // The same folder read as the build's own channel would be: the bundled page wins, as before.
+        assert_eq!(pages(&d, &k, "2.15.003", 1).choose(), "2.15.003");
+        // Unsigned or put aside: no more used than on the build's own channel.
+        let (k2, d2) = (keys(), tmpdir("otherchannel2"));
+        let q = pages(&d2, &k, "2.15.003", 1).of_another_channel(true);
+        assert!(matches!(q.check(&Source::new(&k2, "2.14.042", None).fetch()), Check::Error { .. }), "another key's page isn't kept");
+        assert_eq!(q.choose(), "2.15.003");
     }
 
     #[test]
