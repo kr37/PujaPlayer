@@ -26,6 +26,11 @@ Kept current, not added to. A conversation that starts work puts its line
 under "In progress" and pushes it to `dev` at once; it takes the line out
 when it finishes, and brings the rest up to date.
 
+- **In progress:** one import at a time (report
+  2026-12-11-055454-6676a4; kr37, 28 Dec), on `dev`: Import, drops,
+  Open with and the desktop app's folder and files imports say an import
+  is under way and offer Show it; Copy or Move cleared at every end.
+  Touches the import's looking-through, review and commit.
 - **In progress:** Android (Tauri 2), in `desktop` since shell 2.11.1,
   on kr37's Pixel 6a. Next: release signing, Play's closed test
   (desktop/PLAN-stores.md).
