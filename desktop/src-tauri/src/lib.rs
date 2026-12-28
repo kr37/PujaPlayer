@@ -158,7 +158,7 @@ const BRIDGE: u32 = 2;
 // Never on iOS.
 fn can_update_itself() -> bool { !cfg!(mobile) && (!cfg!(target_os = "linux") || std::env::var_os("APPIMAGE").is_some()) }
 #[derive(serde::Serialize)]
-struct ShellInfo { version: String, bridge: u32, pages: bool, device: bool, updates: bool, zoom: bool, trash: bool, trash_files: bool, files_choose: bool, watch: bool, append_range: bool, typed_path: bool, opened: bool, slow_route: bool, close_seen: bool, silence: bool, append_at: bool, page_progress: bool, update_progress: bool, mp3_gain: bool, native_audio: bool, system: Option<String>, files_http: Option<String>, bytes_http: Option<String>, save_out: bool, busy: bool, offering: bool, links: bool, disk_free: bool, local_network: bool, app_name: &'static str, zoom_min: f64, carried: Option<String>, spare: Option<Vec<spare::Restored>> }
+struct ShellInfo { version: String, bridge: u32, pages: bool, device: bool, updates: bool, zoom: bool, trash: bool, trash_files: bool, files_choose: bool, show_file: bool, watch: bool, append_range: bool, typed_path: bool, opened: bool, slow_route: bool, close_seen: bool, silence: bool, append_at: bool, page_progress: bool, update_progress: bool, mp3_gain: bool, native_audio: bool, system: Option<String>, files_http: Option<String>, bytes_http: Option<String>, save_out: bool, busy: bool, offering: bool, links: bool, disk_free: bool, local_network: bool, app_name: &'static str, zoom_min: f64, carried: Option<String>, spare: Option<Vec<spare::Restored>> }
 
 // The shell's version is the page's version as of the shell's own last
 // change (tauri.conf.json "version"), like sync.php's.
@@ -173,6 +173,8 @@ fn p37_shell_info(app: tauri::AppHandle) -> ShellInfo {
         trash_files: !cfg!(mobile), // (no Trash on a phone or tablet)
         // files_choose: Choose files… in the app's own file dialog, by path (fs_files_choose, shell 2.11.0).
         files_choose: !cfg!(mobile),
+        // show_file: one file shown in Finder, Explorer or the file manager (fs_show, shell 2.15.0).
+        show_file: !cfg!(mobile),
         // watch: p37_watch, the window not answering and the last session's end (watch.rs, shell 2.5.3).
         // Not on iOS: an app there is suspended off screen, not stuck, and isn't quit.
         watch: !cfg!(mobile),
@@ -671,8 +673,14 @@ pub fn run() {
         builder = builder
             .menu(|app| {
                 let quit = MenuItem::with_id(app, "p37-quit", "Quit PujaPlayer", true, Some("CmdOrCtrl+Q"))?;
+                // Settings… (shell 2.15.0; kr37, 15 Nov 2026): where a Mac app
+                // has it, with its usual keys. The page opens its Settings
+                // ("p37-menu-settings"), as its toolbar's button does.
+                let settings = MenuItem::with_id(app, "p37-settings", "Settings…", true, Some("CmdOrCtrl+,"))?;
                 let app_menu = Submenu::with_items(app, renamed::NAME, true, &[
                     &PredefinedMenuItem::about(app, None, None)?,
+                    &PredefinedMenuItem::separator(app)?,
+                    &settings,
                     &PredefinedMenuItem::separator(app)?,
                     &PredefinedMenuItem::hide(app, None)?,
                     &PredefinedMenuItem::hide_others(app, None)?,
@@ -698,6 +706,14 @@ pub fn run() {
             .on_menu_event(|app, event| {
                 if event.id().as_ref() == "p37-quit" {
                     ask_page(app, false);
+                }
+                if event.id().as_ref() == "p37-settings" {
+                    if let Some(w) = app.get_webview_window("main") {
+                        let _ = w.unminimize();
+                        let _ = w.show();
+                        let _ = w.set_focus();
+                        let _ = w.emit("p37-menu-settings", ());
+                    }
                 }
             });
     }
@@ -817,7 +833,7 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![p37_quit, p37_shell_info, p37_zoom,
             p37_page_info, p37_page_check, p37_page_ok, p37_page_switch, p37_device_get, p37_device_put, p37_opened_take, links::p37_links_take,
             files::fs_roots, files::fs_root_default, files::fs_root_choose, files::fs_files_choose, files::fs_root_forget,
-            files::fs_place, files::fs_place_default, files::fs_root_info, files::fs_root_rename, files::fs_root_show, files::fs_root_trash, files::fs_trash, files::fs_places_restore, files::fs_remove_if_empty,
+            files::fs_place, files::fs_place_default, files::fs_root_info, files::fs_root_rename, files::fs_root_show, files::fs_show, files::fs_root_trash, files::fs_trash, files::fs_places_restore, files::fs_remove_if_empty,
             oauth::p37_google_signin, oauth::p37_open_url, files::fs_find_libraries, files::fs_root_choose_library, files::fs_root_use_found,
             files::fs_list, files::fs_stat, files::fs_read, files::fs_write, files::fs_copy, files::fs_append_range, files::fs_rename, files::fs_remove, files::fs_mkdir, files::fs_tidy_leftovers, files::fs_mp3_turnable,
             updates::p37_shell_update_check, updates::p37_shell_update_install, updates::p37_shell_update_cancel, watch::p37_watch, p37_close_seen, p37_page_progress,

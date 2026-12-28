@@ -513,6 +513,67 @@ fn root_show(app: &tauri::AppHandle, id: &str) -> Result<(), String> {
     { r.map(|_| ()).map_err(|e| e.to_string()) }
 }
 
+// ---- One file shown in Finder, Explorer or the file manager, chosen there
+// (shell 2.15.0; kr37, 17 Nov and 13 Dec 2026: Show in Finder / Explorer in
+// a track's ⋯ menu). Any file inside a folder on the list, found and checked
+// as a read is (`get_read`, `resolve`): a library's own recording or one
+// used in place. Only a file that is there, and it is only shown, never
+// opened or run: the Mac's `open -R`, Windows' `explorer /select,`; on Linux
+// the file manager is asked over D-Bus (FileManager1.ShowItems, which
+// Files, Dolphin, Nemo and Thunar answer; three seconds for its answer) and
+// otherwise the folder it's in is opened. Not on a phone or tablet
+// (p37_shell_info's show_file).
+pub fn file_to_show(base: &Path, rel: &str) -> Result<PathBuf, String> {
+    if rel.is_empty() { return Err("not the folder itself".into()); }
+    let p = resolve(base, rel)?;
+    match fs::metadata(&p) {
+        Ok(m) if m.is_file() => Ok(p),
+        Ok(_) => Err("not a file".into()),
+        Err(_) => Err("the file isn't there".into()),
+    }
+}
+#[tauri::command]
+pub async fn fs_show(app: tauri::AppHandle, root: String, path: String) -> Result<(), String> {
+    crate::blocking(move || show_file(&file_to_show(&roots(&app).get_read(&root, &path)?, &path)?)).await
+}
+// The program started isn't waited for by the command; a thread of its own
+// takes its end, so none is left over.
+#[cfg(desktop)]
+fn started(r: std::io::Result<std::process::Child>) -> Result<(), String> {
+    let mut child = r.map_err(|e| e.to_string())?;
+    std::thread::spawn(move || { let _ = child.wait(); });
+    Ok(())
+}
+#[cfg(mobile)]
+fn show_file(_p: &Path) -> Result<(), String> { Err("not on a phone or tablet".into()) }
+#[cfg(target_os = "macos")]
+fn show_file(p: &Path) -> Result<(), String> { started(std::process::Command::new("open").arg("-R").arg(p).spawn()) }
+// Explorer wants the path in quotes straight after the comma; a Windows
+// path can't hold a quote itself.
+#[cfg(windows)]
+fn show_file(p: &Path) -> Result<(), String> {
+    use std::os::windows::process::CommandExt;
+    started(std::process::Command::new("explorer").raw_arg(format!("/select,\"{}\"", p.display())).spawn())
+}
+#[cfg(target_os = "linux")]
+fn show_file(p: &Path) -> Result<(), String> {
+    use std::process::{Command, Stdio};
+    if let Some(item) = show_items_arg(p) {
+        let asked = Command::new("dbus-send").args(["--session", "--print-reply", "--reply-timeout=3000", "--dest=org.freedesktop.FileManager1", "--type=method_call",
+            "/org/freedesktop/FileManager1", "org.freedesktop.FileManager1.ShowItems", &item, "string:"]).stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null()).status();
+        if matches!(asked, Ok(s) if s.success()) { return Ok(()); }
+    }
+    let dir = p.parent().ok_or_else(|| "no folder".to_string())?;
+    started(Command::new("xdg-open").arg(dir).spawn())
+}
+// dbus-send's word for a list of one address. It splits a list at commas,
+// so a comma in a name goes as %2C.
+#[cfg(any(target_os = "linux", test))]
+pub fn show_items_arg(p: &Path) -> Option<String> {
+    let url = tauri::Url::from_file_path(p).ok()?;
+    Some(format!("array:string:{}", url.as_str().replace(',', "%2C")))
+}
+
 // ---- Folders used in place, put back (kr37's wipe test on the HP,
 // 7 Nov 2026): the app's data folder emptied, its list of folders goes, and
 // every track used in place couldn't be read. The library's own record of
@@ -1773,6 +1834,28 @@ mod tests {
     // A person's own file with ":" in its name (a Mac's Finder shows "/"):
     // listed, read, copied and opened like any other, and the way out
     // through a link is as closed for such a name as for any.
+    // Shell 2.15.0, Show in Finder / Explorer: only a file that is there,
+    // inside the folder; and the word given to dbus-send on Linux.
+    #[test]
+    fn only_a_file_inside_is_shown() {
+        let d = tmp("show");
+        write(&d, "music/An album/01, a track.mp3", b"x").unwrap();
+        assert_eq!(file_to_show(&d, "music/An album/01, a track.mp3").unwrap(), d.join("music").join("An album").join("01, a track.mp3"));
+        assert_eq!(file_to_show(&d, "music/An album").unwrap_err(), "not a file");
+        assert_eq!(file_to_show(&d, "").unwrap_err(), "not the folder itself");
+        assert_eq!(file_to_show(&d, "music/none.mp3").unwrap_err(), "the file isn't there");
+        assert!(file_to_show(&d, "../x.mp3").is_err() && file_to_show(&d, "/etc/hosts").is_err());
+        #[cfg(unix)]
+        {
+            let out = tmp("show-out");
+            write(&out, "secret.mp3", b"x").unwrap();
+            std::os::unix::fs::symlink(out.join("secret.mp3"), d.join("link.mp3")).unwrap();
+            assert!(file_to_show(&d, "link.mp3").unwrap_err().contains("outside"), "a link out isn't shown");
+            let arg = show_items_arg(Path::new("/home/me/Music/An album/01, a track.mp3")).unwrap();
+            assert_eq!(arg, "array:string:file:///home/me/Music/An%20album/01%2C%20a%20track.mp3");
+        }
+    }
+
     // Shell 2.15.0: the shell itself refuses to change a folder used in
     // place; only Move's own removal of one file or one empty folder passes.
     #[test]
