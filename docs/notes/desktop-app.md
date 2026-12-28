@@ -379,7 +379,7 @@ A change here can reach these; read the other file's part first.
 
 ### PujaPlayer was 37 Player (renamed.rs, shell 2.14.0)
 
-- On branch `pujaplayer` (build 121d on): 37 Player becomes PujaPlayer
+- In `desktop` since 28 Dec (build 121d on): 37 Player is PujaPlayer
   (`com.pujaplayer.app`). Folders' and files' names, the program's name,
   the `player37:` scheme and the addresses stay.
 - **First start:** `carry_over` copies 37 Player's data folder
