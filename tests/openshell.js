@@ -71,5 +71,35 @@ async function finishImport(p){
   const lib = await p.evaluate(()=> window.__dbg.getRoot().library.map(x=> x.name));
   ok(lib.length === before + 1 && lib.some(n=> /Opened talk/.test(n)), 'and the track is in the library: ' + JSON.stringify(lib.slice(-2)));
   ok(await p.evaluate(()=> !window.__fakeShellPaths.some(x=> /^fs_(write|remove|rename|mkdir) /.test(x) && /Downloads/.test(x))), 'nothing was written where the opened file lies');
+  // A backup double-clicked (.37p; shell 2.15.0 makes the app its owner on
+  // a Mac, Windows and Linux): handed over like any opened file, read where
+  // it lies, and offered as a backup picked in Import / Export is: Merge or
+  // Restore exactly. With the app running, and at a start.
+  const os = require('os'); const dl = fs.mkdtempSync(path.join(os.tmpdir(), 'openshell-'));
+  const cdp = await p.createCDPSession(); await cdp.send('Browser.setDownloadBehavior', {behavior: 'allow', downloadPath: dl, browserContextId: p.browserContext().id}).catch(()=> cdp.send('Page.setDownloadBehavior', {behavior: 'allow', downloadPath: dl}));
+  await p.evaluate(()=> document.querySelectorAll('.modal [data-close]').forEach(x=> x.click())); await sleep(300);
+  p.evaluate(()=>{ window.__share.manualBackup(); });
+  let bk = null; for(let i = 0; i < 100 && !bk; i++){ await clickText(p, '#askButtons button', '^New full backup'); await sleep(200); bk = fs.readdirSync(dl).find(n=> /\.37p$/.test(n)) || null; }
+  ok(/^lib-native-backup-full-.*\.37p$/.test(bk || ''), 'a backup made in the app is a .37p: ' + bk);
+  await sleep(500);
+  await putFile(p, 'Users/Me/Downloads/' + bk, fs.readFileSync(path.join(dl, bk)).toString('base64'));
+  await p.evaluate(async()=>{ const t = window.__dbg.getRoot().library.find(x=> /Opened talk/.test(x.name)); t.name = 'Renamed since the backup'; await window.__dbg.saveState(); });
+  await p.evaluate(()=> document.querySelectorAll('.modal [data-close]').forEach(x=> x.click())); await sleep(300);
+  const readsBefore = await p.evaluate(()=> window.__fakeShellPaths.length);
+  await p.evaluate((n)=> window.__fakeOpen('Users/Me/Downloads/' + n), bk);
+  for(let i = 0; i < 50 && !(await p.$('#mergeGo, #replaceGo')); i++) await sleep(200);
+  m = await modalText(p);
+  ok(!!(await p.$('#mergeGo')) && !!(await p.$('#replaceGo')), 'a .37p opened while the app runs is offered: Merge or Restore exactly (' + m.replace(/\n+/g, ' | ').slice(0, 90) + ')');
+  ok(await p.evaluate((n)=> (window.__bglog ? window.__bglog() : []).some(l=> l.includes('opened with PujaPlayer: ' + n)), bk), 'and the background log names it');
+  ok(await p.evaluate((from)=> !window.__fakeShellPaths.slice(from).some(x=> /^fs_(write|remove|rename|mkdir) /.test(x) && /Downloads/.test(x)), readsBefore), 'nothing is written where the backup lies');
+  await p.evaluate(()=> document.getElementById('mergeGo').click()); await sleep(800);
+  await clickText(p, '.modal button', '^Keep this library'); await sleep(2500);
+  await p.evaluate(()=> document.querySelectorAll('.modal [data-close]').forEach(x=> x.click()));
+  ok(await p.evaluate(()=> window.__dbg.getRoot().library.some(x=> x.name === 'Renamed since the backup')), 'Merge goes through as from Import / Export (this library\'s name kept)');
+  await p.evaluate((n)=>{ localStorage.setItem('__fakeOpenAtStart', JSON.stringify(['Users/Me/Downloads/' + n])); }, bk);
+  await p.reload({waitUntil: 'networkidle0'});
+  for(let i = 0; i < 75 && !(await p.$('#mergeGo, #replaceGo')); i++) await sleep(200);
+  ok(!!(await p.$('#mergeGo')) && !!(await p.$('#replaceGo')), 'and one the app was started with is offered once the library is open');
+  await p.screenshot({path: 'shots/openshell-37p.png'});
   console.log(fails ? fails + ' FAILED' : 'ALL OK'); await b.close();
 })();
