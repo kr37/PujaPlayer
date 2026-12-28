@@ -240,8 +240,12 @@ A change here can reach these; read the other file's part first.
 - **A version chosen while this device has unsynced steps:** no button,
   and a line saying to undo them or sync first.
 - **A receive-only device** can look and not roll back.
-- **Temporary:** "Show unchanged in grey" / "Only what changed" (`rbMode`),
-  for kr37 to choose between (TODO.md, "For kr37").
+- **"Show unchanged in grey" / "Only what changed"** (`rbMode`; grey to
+  start with): both stay (kr37, 28 Dec 2026). Grey is needed for
+  playlists, to see a change in its place; changes only is cleaner for
+  tracks, and for a playlist when one is sure of the order and only
+  looking for when a track came or went. Built 14 Nov as a temporary
+  switch for him to choose between.
 
 ### Bring back tracks or playlists
 
@@ -424,8 +428,6 @@ A change here can reach these; read the other file's part first.
 
 ## Agreed, not built
 
-- **Roll back's temporary switch:** "Show unchanged in grey" or "Only what
-  changed"; one goes once kr37 has chosen (`rbMode`). TODO.md, "For kr37".
 - **History: a way to jump to a date** in a long list (Dropbox's users
   complain of it); **a track moved to another artist** reads as a renamed
   artist holding one track. [2.5 · 14 Nov, "History redesign"]
