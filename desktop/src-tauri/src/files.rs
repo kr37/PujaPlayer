@@ -382,6 +382,28 @@ pub fn mkdir(root: &Path, rel: &str) -> Result<(), String> {
     resolve(root, rel).map(|_| ())
 }
 
+// ---- A folder used in place can't be changed (shell 2.15.0). Such a folder
+// is the person's own, with whatever else they keep in it; 37 Player plays
+// from it and writes nothing there. The page has refused it since 14 Nov 2026
+// (kr37: "a limit at the lowest level", its desktopInvoke); here the shell
+// refuses it too, whatever the page asks (kr37, 28 Dec 2026). A folder used
+// in place is a root whose name starts "in-" (the page's addPlaceFolder, and
+// places_to_restore here); a library's own never does. Every command that
+// writes, makes a folder, renames, or copies into a root asks `may_change`
+// of each root it would change; reading is free.
+// The one exception is Move into the library, which the person asks for: it
+// takes each original away once its copy is in the library. That is fs_trash
+// and fs_remove_if_empty, which only work in such a folder and have their own
+// checks, and fs_remove where there's no Trash, which there must say it's the
+// Move (`moving`) and can't take a folder with anything in it (`may_remove`).
+pub fn in_place(root: &str) -> bool { root.starts_with("in-") }
+pub fn may_change(root: &str) -> Result<(), String> {
+    if in_place(root) { Err("PujaPlayer doesn't change a folder used in place".into()) } else { Ok(()) }
+}
+pub fn may_remove(root: &str, recursive: bool, moving: bool) -> Result<(), String> {
+    if in_place(root) && (recursive || !moving) { may_change(root) } else { Ok(()) }
+}
+
 // ---- Commands
 fn roots(app: &tauri::AppHandle) -> tauri::State<'_, Roots> { app.state::<Roots>() }
 // Android's second copy of a library's records (spare.rs), told of every
@@ -1221,6 +1243,7 @@ pub async fn fs_write(app: tauri::AppHandle, request: tauri::ipc::Request<'_>) -
 // A piece of a file from the page: fs_write's, and on Android the file
 // server's (fileserver.rs, PUT), the same roots and checks.
 pub fn write_piece(app: &tauri::AppHandle, root: &str, path: &str, bytes: &[u8], adding: bool, at: Option<u64>) -> Result<(), String> {
+    may_change(root)?;
     let r = roots(app).get(root)?;
     if adding { append_at(&r, path, bytes, at) } else { write(&r, path, bytes) }?;
     spare(app).sync(root, &r, path);
@@ -1231,7 +1254,9 @@ pub fn write_piece(app: &tauri::AppHandle, root: &str, path: &str, bytes: &[u8],
 pub async fn fs_copy(app: tauri::AppHandle, root: String, from: String, to_root: Option<String>, to: String, replace: Option<bool>) -> Result<(), String> {
     crate::blocking(move || {
         let r = roots(&app);
-        let (to_id, to_base) = (to_root.as_deref().unwrap_or(&root), r.get(to_root.as_deref().unwrap_or(&root))?);
+        let to_id = to_root.as_deref().unwrap_or(&root);
+        may_change(to_id)?; // where the bytes land; what's copied is only read
+        let to_base = r.get(to_id)?;
         copy(&r.get_read(&root, &from)?, &from, &to_base, &to, replace.unwrap_or(false))?;
         spare(&app).sync(to_id, &to_base, &to);
         Ok(())
@@ -1243,7 +1268,9 @@ pub async fn fs_copy(app: tauri::AppHandle, root: String, from: String, to_root:
 pub async fn fs_append_range(app: tauri::AppHandle, root: String, from: String, start: u64, end: u64, to_root: Option<String>, to: String, at: Option<u64>) -> Result<(), String> {
     crate::blocking(move || {
         let r = roots(&app);
-        let to_base = r.get(to_root.as_deref().unwrap_or(&root))?;
+        let to_id = to_root.as_deref().unwrap_or(&root);
+        may_change(to_id)?;
+        let to_base = r.get(to_id)?;
         if !to.is_empty() { size_is(&resolve(&to_base, &to)?, at)?; }
         append_range(&r.get_read(&root, &from)?, &from, start, end, &to_base, &to)
     }).await
@@ -1266,7 +1293,10 @@ pub async fn fs_tidy_leftovers(app: tauri::AppHandle, root: String) -> Result<Ti
 pub async fn fs_rename(app: tauri::AppHandle, root: String, from: String, to_root: Option<String>, to: String, replace: Option<bool>) -> Result<(), String> {
     crate::blocking(move || {
         let r = roots(&app);
-        let (from_base, to_id) = (r.get(&root)?, to_root.as_deref().unwrap_or(&root));
+        let to_id = to_root.as_deref().unwrap_or(&root);
+        may_change(&root)?; // a rename takes the file from where it was
+        may_change(to_id)?;
+        let from_base = r.get(&root)?;
         let to_base = r.get(to_id)?;
         rename(&from_base, &from, &to_base, &to, replace.unwrap_or(false))?;
         spare(&app).sync(&root, &from_base, &from);
@@ -1276,8 +1306,9 @@ pub async fn fs_rename(app: tauri::AppHandle, root: String, from: String, to_roo
 }
 
 #[tauri::command]
-pub async fn fs_remove(app: tauri::AppHandle, root: String, path: String, recursive: Option<bool>) -> Result<bool, String> {
+pub async fn fs_remove(app: tauri::AppHandle, root: String, path: String, recursive: Option<bool>, moving: Option<bool>) -> Result<bool, String> {
     crate::blocking(move || {
+        may_remove(&root, recursive.unwrap_or(false), moving.unwrap_or(false))?;
         let base = roots(&app).get(&root)?;
         let gone = remove(&base, &path, recursive.unwrap_or(false))?;
         spare(&app).sync(&root, &base, &path);
@@ -1287,7 +1318,7 @@ pub async fn fs_remove(app: tauri::AppHandle, root: String, path: String, recurs
 
 #[tauri::command]
 pub async fn fs_mkdir(app: tauri::AppHandle, root: String, path: String) -> Result<(), String> {
-    crate::blocking(move || mkdir(&roots(&app).get(&root)?, &path)).await
+    crate::blocking(move || { may_change(&root)?; mkdir(&roots(&app).get(&root)?, &path) }).await
 }
 
 pub fn percent_decode(s: &str) -> String {
@@ -1742,6 +1773,25 @@ mod tests {
     // A person's own file with ":" in its name (a Mac's Finder shows "/"):
     // listed, read, copied and opened like any other, and the way out
     // through a link is as closed for such a name as for any.
+    // Shell 2.15.0: the shell itself refuses to change a folder used in
+    // place; only Move's own removal of one file or one empty folder passes.
+    #[test]
+    fn a_folder_used_in_place_isn_t_changed() {
+        for id in ["in-abc-1", "in-", "in-lib-x"] {
+            assert!(in_place(id));
+            assert!(may_change(id).unwrap_err().contains("used in place"));
+            assert!(may_remove(id, false, false).is_err(), "a removal that isn't Move's");
+            assert!(may_remove(id, true, true).is_err(), "never a folder with what's in it");
+            assert!(may_remove(id, true, false).is_err());
+            assert!(may_remove(id, false, true).is_ok(), "Move's: one file, or an empty folder");
+        }
+        for id in ["lib-abc", "place", "outbox", "lib-in-1", "open-1", ""] {
+            assert!(!in_place(id));
+            assert!(may_change(id).is_ok());
+            assert!(may_remove(id, true, false).is_ok() && may_remove(id, false, false).is_ok());
+        }
+    }
+
     #[cfg(unix)]
     #[test]
     fn a_colon_in_a_name_is_a_plain_name() {

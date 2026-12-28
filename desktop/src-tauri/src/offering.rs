@@ -154,6 +154,7 @@ pub async fn p37_offering_read(app: tauri::AppHandle, file: String, details: Opt
         let ask = Ask { file: &file, details: details.unwrap_or(false), start, end };
         match (root, path) {
             (Some(root), Some(path)) => {
+                crate::files::may_change(&root)?;
                 let base = app.state::<crate::files::Roots>().get(&root)?;
                 read(GOOGLE, key, &ask, Some((&base, &path, at)))
             }
