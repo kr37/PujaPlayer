@@ -1,4 +1,4 @@
-# 37 Player: for AI agents
+# PujaPlayer: for AI agents
 
 ## Read first
 
