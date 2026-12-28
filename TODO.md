@@ -31,11 +31,11 @@ when it finishes, and brings the rest up to date.
   (desktop/PLAN-stores.md).
 - **In progress:** the apps become PujaPlayer, `com.pujaplayer.app`:
   branch `pujaplayer` (from `desktop`), now shell 2.14.11, on the
-  iPad (the new Pixel has 2.14.9 until it's at the Mac) (the apps' players are told Center or Personal;
+  iPad and the new Pixel (the apps' players are told Center or Personal;
   the iPad with WhatsApp, kr37, 27 Dec: "it respects WhatsApp perfectly
   in either mode"; the Pixel, WhatsApp in both modes, a puja with the
   screen off, a shared library both ways, Chrome as Personal: all good). Its newest
-  build for computers is 122d (27 Dec, shell 2.14.5), offered to every
+  build following dev is 122d (27 Dec, shell 2.14.5), offered to every
   d install; the Surface has taken it (kr37, 27 Dec: "Surface is on
   2.14.030 and 2.14.5") and so has his Mac app (2.14.5 in
   /Applications since that morning), the Linux box not yet.
@@ -43,23 +43,21 @@ when it finishes, and brings the rest up to date.
   platforms.md, "The site's address"). Done: the droplet (both
   names), the page (2.14.005), the apps' links (shell 2.14.3), Google
   and the Drive sign-in (2.14.016), the mailbox.
-  **Left, kr37's:** Google's "View issues" on Branding, a day after
-  26 Dec and once `main`'s home page says PujaPlayer.
-- **On `dev`, not yet in `main`:** 2.13.035–2.14.039 (027: the same as `main`'s 2.13.034.1; 028: a waiting Wi-Fi offering's card says Cancel; 029–035: Center or Personal; to try as Personal with WhatsApp: Safari on the iPad, the first press of record, and an iPhone). Tried by kr37, 26–27 Dec:
-  the Bell, Stitch, part seconds, speed (Safari), kept places, Free up
-  space…, Show its folder [2.14 · 2.14.018 to 2.14.025]. Also an import's review
-  knows a track with no recording here and plays both sides (tried by
-  kr37, 25 Dec); the page, Help, site, manifests and .well-known say
-  PujaPlayer (the site goes out with the first PujaPlayer build); Size
-  is 0.85 to 1.3, a new device at 100%.
-- **Released:** #84, 2.13.034, 25 Dec, live on 37player.com with sync.php
-  2.13.016. On `main` since, 27 Dec: 2.13.034.1 (paused for another app's
-  sound, the silent loop lets go), for kr37 to put on the site. Earlier
-  ones: docs/history/.
-- **Builds** (Releases page): the newest test build is 122d (PujaPlayer,
-  shell 2.14.5, from `pujaplayer`); 37player.com's home page offers 120m
-  (app 2.13.2, page 2.13.034). `desktop` has shell 2.13.2 and `main` as of
-  shell 2.8.0; the shell's log is docs/history/shell.md there.
+  **Left, kr37's:** Google's "View issues" on Branding (`main`'s home
+  page says PujaPlayer since 27 Dec).
+- **Released:** #92, 2.14.039, 27 Dec, live on pujaplayer.com that night
+  (kr37's `update`) and published to the installed computer apps. All of
+  2.13.035 on, docs/history/2.13.md and 2.14.md. Before it: #84, 2.13.034.
+  **Still to try:** as Personal with WhatsApp, Safari on the iPad (the
+  first press of record since 2.14.035) and an iPhone; 2.14.037 and 038's
+  playing on a phone or iPad.
+- **Builds** (Releases page): the newest is 123m, the first PujaPlayer
+  that follows `main` (page 2.14.039, shell 2.14.11, from `pujaplayer`),
+  for kr37 to try on his Mac, the Surface and the Linux box. Then, on his
+  word, "Desktop app on the home page" with 123m: until then the public
+  home page offers 120m (still called 37 Player, app 2.13.2; every app
+  installed from there is offered 123m from that moment). The test site
+  offers 122d. The shell's log is docs/history/shell.md on `pujaplayer`.
 - **Branches not merged:** `wifitest`, `driveshare` (test pages), `chat`
   and `ffmpeg-nosimd` (old); nothing waits on them. Tag `ios-archive`
   keeps the old `ios` step by step.
@@ -82,7 +80,7 @@ Agreed work. kr37 orders and numbers these.
   (the phone had taken the sound?). Not found by reading; the net stays.
   [2.9 · 2.9.055; docs/notes/screens.md, "Redraws"]
 
-(Not numbered yet.) **PujaPlayer everywhere** (kr37, 25 Dec; all of it before #1, since the stores fix the app's ID at the first upload). **Done:** the page, Help, the site's files and both sites' .well-known (2.13.039 to 2.14.016); the apps as `com.pujaplayer.app` on branch `pujaplayer` (docs/notes/desktop-app.md, "PujaPlayer was 37 Player"), on kr37's iPad and both Pixels; the repository (kr37/PujaPlayer), puja-player.html, the icon's files and the downloads' names (2.14.039); pujaplayer.com as the site's address, the droplet serving both names (platforms.md, "The site's address"); Google's four steps and the Drive sign-in (kr37, 27 Dec: "Google sign in works on iPad."); support@pujaplayer.com. **Left, in order:** kr37 installs the .deb on the Linux box (his Mac app and the Surface have 122d, 27 Dec, so hooks.nsh has run); his iPad and Pixel join their shared libraries again, Export/Import for the rest; merge `pujaplayer` into `desktop`, and `dev` into `main`; deploy the site with the first PujaPlayer build (the main site's `/offering` rule becomes puja-player.html in the same visit as its pull). **His:** Google's "View issues" (Right now); renaming `37player-reports` (feedback.php's `FEEDBACK_REPO` at the same moment; he tells the session first). **Open:** whether names on disks and Drives ever change (recommended: no).
+(Not numbered yet.) **PujaPlayer everywhere** (kr37, 25 Dec; all of it before #1, since the stores fix the app's ID at the first upload). **Done:** the page, Help, the site's files and both sites' .well-known (2.13.039 to 2.14.016); the apps as `com.pujaplayer.app` on branch `pujaplayer` (docs/notes/desktop-app.md, "PujaPlayer was 37 Player"), on kr37's iPad and both Pixels; the repository (kr37/PujaPlayer), puja-player.html, the icon's files and the downloads' names (2.14.039); pujaplayer.com as the site's address, the droplet serving both names (platforms.md, "The site's address"); Google's four steps and the Drive sign-in (kr37, 27 Dec: "Google sign in works on iPad."); support@pujaplayer.com. **Left, in order:** kr37 tries 123m on the Mac, the Surface and the Linux box, then it goes on the home page (Right now); his iPad and Pixel join their shared libraries again, Export/Import for the rest; merge `pujaplayer` into `desktop`; the main site's `/offering` rule becomes puja-player.html (not urgent: the old name works). **His:** Google's "View issues" (Right now); renaming `37player-reports` (feedback.php's `FEEDBACK_REPO` at the same moment; he tells the session first). **Open:** whether names on disks and Drives ever change (recommended: no).
 
 #1. **The App Store and Google Play** (kr37, 22 Dec): the iPhone and iPad app (built from `desktop`, tried on the iPad since 16 Dec: "Playback perfect.") and the Android app, submitted once the features needing shell changes are in. Start now: support@pujaplayer.com (done), the Play account and its 14-day closed test (12+ testers), the App Store record. In the shell since 2.14.6 (27 Dec): speed, the iOS privacy manifest, the TV lines out. kr37's: the export-compliance answer (the shell's HTTPS is rustls, not Apple's), signing, Play's certificate in assetlinks.json. [desktop/PLAN-stores.md]
 
