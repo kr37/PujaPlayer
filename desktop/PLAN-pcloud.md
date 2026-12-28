@@ -311,8 +311,11 @@ page's on `dev`.
    **Done, 28 Dec** (shell 2.15.0; `real_pcloud` passes at api.pcloud.com).
 3. The page's adapter, on a test library, on the Mac. **Written and
    tested against stand-ins, 28 Dec** (tests/pcloud.js, page 2.15.001).
-   On the Mac at real pCloud: waits for the first build and for
-   token.php with pCloud's settings on the test site.
+   The same day the page was tried at real pCloud through a proxy
+   standing where the shell's requests go (one new trial library,
+   removed again): all passed (docs/history/2.15.md, 2.15.001). In the
+   Mac app itself: waits for the first build and for token.php with
+   pCloud's settings on the test site.
 4. The words, Help, privacy.html. **Done, 28 Dec**, in nine languages.
 5. A d build on the Mac, the Surface, the iPad and the Pixel: join, a
    change each way, two devices saving at once, a recording over 1 GB,

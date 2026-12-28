@@ -34,9 +34,10 @@ when it finishes, and brings the rest up to date.
   page has it since 2.15.001 (docs/notes/pcloud.md); shell 2.15.0 is
   written on `desktop`, not built yet: kr37 says when. Before it works
   anywhere: token.php with pCloud's two settings on both sites (kr37
-  deploys), and the redirect URIs at pCloud. Not tried yet: from the
-  app at real pCloud (a new test library only), the app unlinked, a
-  VPN, Deny on the real page, Windows, Linux, the iPad, Android.
+  deploys), and the redirect URIs at pCloud. Not tried yet: in the
+  app itself at real pCloud (a new test library only; the page was, by
+  a proxy), the app unlinked, a VPN, Deny on the real page, Windows,
+  Linux, the iPad, Android.
   [desktop/PLAN-pcloud.md]
 - **The apps are PujaPlayer** (`com.pujaplayer.app`), in `desktop` since
   28 Dec (branch `pujaplayer` merged; it holds nothing more), shell
