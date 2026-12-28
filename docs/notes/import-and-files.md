@@ -219,25 +219,28 @@ A change here can reach these; read the other file's part first.
   the bar brings the dialog back. Stop ends it with nothing imported.
   [2.0-2.4 · 2.2.037]
 - **Before it, in the desktop app, the folder is listed** through the
-  shell (`placeLookThrough`, `placeListFiles`; Import → Choose a folder…
-  and Look for new files), which on a very large folder or a slow drive
-  takes a while: its dialog names the folder (the path wrapping), counts
-  the folders looked through and the files found as it goes (there's no
-  total until it's done), and has Stop; clicked away it goes on in the
-  status bar, and a click there brings it back. Stop ends it at once,
-  whatever the disk is doing, with nothing imported and the folder
-  forgotten; the walk itself ends at its next step. At its end only its
-  own dialog is closed, and what follows waits for one opened meanwhile
-  (kr37, 19 Dec 2026: "Could we have a status bar for Import's analyzing
-  stage? … I thought it gave up when I clicked away"). Its end is always
-  said: nothing to import is a dialog of the app's (`placeSayNothing`: the
-  folder, the folders looked through, what couldn't be read), a folder
-  that can't be listed at all says why; a cover or playlist that can't be
-  read is left out and counted, not the end of the look (2.11.030). A
-  browser has the folder's list from its own chooser at once. Covers and
-  playlists are read as they're met (`placeFileAt`: every picture under
-  64 MB), so a folder of pictures is slow to look through (TODO.md).
-  [2.11 · 2.11.029, 2.11.030]
+  shell (`placeLookThrough`, `placeListFiles`; Choose a folder… and Look
+  for new files): its dialog names the folder and counts folders and files
+  as it goes; Stop ends it at once, nothing imported and the folder
+  forgotten; clicked away, it goes on in the status bar. What follows
+  waits for a dialog opened meanwhile (kr37, 19 Dec 2026). Its end is
+  always said (`placeSayNothing`; a cover or playlist that can't be read
+  is counted, not the end). Covers and playlists are read as they're met
+  (`placeFileAt`: every picture under 64 MB), so a folder of pictures is
+  slow (TODO.md). [2.11 · 2.11.029, 2.11.030]
+- **One import at a time** (2.14.042; report 2026-12-11-055454-6676a4,
+  kr37, 28 Dec 2026): from the desktop app's chooser, or the files taken
+  in a browser, until they're brought in, stopped or cancelled
+  (`importOn`, by stage). Import (before any picker), a drop or paste on
+  the Library, Open with's Import and Look for new files ask
+  `importRefuses` first: "An import is under way", its stage (a
+  "preliminary look-through", kr37's word, so it's clear more comes), the
+  status bar's words, and **Show it**. Two at once had shared the
+  looking-through's dialog (one's end closed the other's), the videos to
+  offer and Copy or Move (`pendingPlaceImport`), which `importEnd` clears
+  (a Cancel or Stop had left it set). A stage that ended without saying
+  so (`importAlive`) is cleared at the next try, and logged. Drops onto a
+  playlist aren't held. [2.14 · 2.14.042]
 - **The 10-minute revert waits for it** (report 2026-12-10-204037: 18
   long teachings took about ten minutes to look through): no return to
   Playing while a folder is looked through, a full 10 minutes for the

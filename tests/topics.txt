@@ -151,6 +151,8 @@ leaving         testing
 id3read         import-and-files   quick
 savefast        libraries
 analyzebar      import-and-files
+oneimport       import-and-files
+oneimportdesk   import-and-files
 pldetails       screens
 volume          playback
 lazyconv        import-and-files

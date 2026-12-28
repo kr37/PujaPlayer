@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.14.041">
+<meta name="app-version" content="2.14.042">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">PujaPlayer</title>
@@ -5106,6 +5106,7 @@ async function placeLookThrough(rootId, topName, label, onlyAudio){
   document.getElementById("placeLookingStop").addEventListener("click", stop);
   rememberOperationDialog();
   say();
+  if(importOn) importAt("listing", {key}); // a preliminary look-through (showImportBusy)
   folderImportLooking++; // the 10-minute return to Playing waits (resetEditInactivityTimer)
   const t0 = performance.now();
   let files = null, other = false, failed = null;
@@ -5187,8 +5188,17 @@ async function askPlaceMode(info){
 }
 // Import → A folder, in the desktop app.
 async function desktopImportFolder(){
+  if(importRefuses()) return;
+  const importId = importAt("choosing");
   placeChoosing = true;
-  try{ return await desktopImportFolderSteps(); } finally { placeChoosing = false; }
+  try{ return await desktopImportFolderSteps(); }
+  finally { placeChoosing = false; desktopImportEndIfNotHanded(importId); }
+}
+// The desktop app's chooser, its question and its folder listing are part of
+// the import; if they end without handing over to the looking-through
+// (cancelled, stopped, nothing new), so does the import.
+function desktopImportEndIfNotHanded(importId){
+  if(importOn && importOn.id === importId && (importOn.stage === "choosing" || importOn.stage === "listing")) importEnd(importId);
 }
 async function desktopImportFolderSteps(){
   const rid = "in-" + LIBRARY_ID + "-" + uid().slice(0, 8);
@@ -5210,7 +5220,7 @@ async function desktopImportFolderSteps(){
   }
   // Already used in place here: look for what's new in it.
   const known = (await placeFolders()).find(f=> !f.files && norm(f.label) === norm(info.path));
-  if(known && known.root in roots){ try{ await desktopInvoke("fs_root_forget", {id: rid}); }catch(err){} return placeLookForNew(known.root); }
+  if(known && known.root in roots){ try{ await desktopInvoke("fs_root_forget", {id: rid}); }catch(err){} return placeLookForNew(known.root, true); }
   // The iOS app may read a folder from the Files app only while it runs: its recordings are copied in.
   const mode = window.__p37NativeAudio ? "copy" : await askPlaceMode(info);
   if(!mode){ try{ await desktopInvoke("fs_root_forget", {id: rid}); }catch(err){} desktopRootsCache = null; return; }
@@ -5225,7 +5235,7 @@ async function desktopImportFolderSteps(){
     await placeSayNothing(info.path, files.p37looked); return;
   }
   pendingPlaceImport = {root: rid, label: info.path, mode};
-  await bulkImportFolder(files);
+  await bulkImportFolder(files, true);
 }
 // Import → Choose files…, in a desktop app that can (`desktopCanChooseFiles`,
 // shell 2.11.0; kr37, 18 Dec 2026: "I've had in mind that we also ought to
@@ -5242,8 +5252,11 @@ async function desktopImportFolderSteps(){
 // contents (kr37: "dropping files is always just copy in").
 function desktopCanChooseFiles(){ return STORAGE_KIND === "desktop" && !!(desktopShell && desktopShell.files_choose); }
 async function desktopImportFiles(){
+  if(importRefuses()) return;
+  const importId = importAt("choosing");
   placeChoosing = true;
-  try{ return await desktopImportFilesSteps(); } finally { placeChoosing = false; }
+  try{ return await desktopImportFilesSteps(); }
+  finally { placeChoosing = false; desktopImportEndIfNotHanded(importId); }
 }
 async function desktopImportFilesSteps(){
   const rid = "in-" + LIBRARY_ID + "-" + uid().slice(0, 8);
@@ -5276,7 +5289,7 @@ async function desktopImportFilesSteps(){
   const mode = await askPlaceMode({path: got.path, files: files.filter(f=> !isVideoFile(f)).length});
   if(!mode){ await forget(); return; }
   pendingPlaceImport = {root: rid, label: got.path, mode, files: true};
-  await bulkImportFolder(files);
+  await bulkImportFolder(files, true);
 }
 // After an import of a folder used in place (finished, stopped or failed).
 async function finishPlaceImport(){
@@ -5675,7 +5688,15 @@ async function offerRemoveEmptiedFolders(rootId, paths, label){
 }
 // Look for new files: recordings in the folder the library doesn't have yet
 // (and how many it has that aren't there any more).
-async function placeLookForNew(rootId){
+async function placeLookForNew(rootId, held){
+  if(held) return placeLookForNewSteps(rootId);
+  if(importRefuses()) return;
+  const importId = importAt("choosing");
+  placeChoosing = true; // (as the chooser's imports: tidyPlaces and the fetch question wait)
+  try{ return await placeLookForNewSteps(rootId); }
+  finally { placeChoosing = false; desktopImportEndIfNotHanded(importId); }
+}
+async function placeLookForNewSteps(rootId){
   const f = (await placeFolders()).find(x=> x.root === rootId);
   if(!f) return;
   let info = null; try{ info = await desktopInvoke("fs_root_info", {id: rootId}); }catch(err){}
@@ -5691,7 +5712,7 @@ async function placeLookForNew(rootId){
   if(!fresh.some(x=> isImportableAudioFile(x))){ alert(t("placeNothingNew", {path: f.label}) + (gone ? " " + t("placeGone", {n: gone}) : "")); return; }
   if(gone) alert(t("placeGone", {n: gone}));
   pendingPlaceImport = {root: rootId, label: f.label, mode: "place", adding: true};
-  await bulkImportFolder(fresh);
+  await bulkImportFolder(fresh, true);
 }
 // Folders no recording points into any more (all deleted, or an import
 // given up) are forgotten, here and on the shell's list.
@@ -8561,6 +8582,14 @@ const STRINGS = {
     "operationStopping": "Stopping…",
     "dialogWaitingNote": "{what}: waiting until the open dialog is closed",
     "importReviewWaiting": "{what}: waiting for you",
+    "importBusyTitle": "An import is under way",
+    "importBusyChoosing": "It's getting ready: choosing what to import.",
+    "importBusyListing": "A preliminary look-through: listing the folder's files. Checking them comes next, then your review of what to import.",
+    "importBusyLooking": "A preliminary look-through: checking the files against the library. Your review of what to import comes next.",
+    "importBusyReview": "It's waiting for your review of what to import.",
+    "importBusyBringing": "Bringing in what you chose.",
+    "importBusyNext": "When it's done, you can start the next one.",
+    "importBusyShowBtn": "Show it",
     "importStoppingAfterFile": "Stopping once this file is done…",
     "importStoppedTitle": "Import stopped",
     "importStoppedAfter": "Stopped after {done} of {total} files.",
@@ -11376,6 +11405,14 @@ const STRINGS = {
     "operationStopping": "Deteniendo…",
     "dialogWaitingNote": "{what}: esperando a que se cierre el diálogo abierto",
     "importReviewWaiting": "{what}: te está esperando",
+    "importBusyTitle": "Hay una importación en curso",
+    "importBusyChoosing": "Se está preparando: eligiendo qué importar.",
+    "importBusyListing": "Un repaso preliminar: se listan los archivos de la carpeta. Después se comprueban y luego revisas qué importar.",
+    "importBusyLooking": "Un repaso preliminar: se comparan los archivos con la biblioteca. Después revisas qué importar.",
+    "importBusyReview": "Está esperando a que revises qué importar.",
+    "importBusyBringing": "Se está trayendo lo que elegiste.",
+    "importBusyNext": "Cuando termine, podrás empezar la siguiente.",
+    "importBusyShowBtn": "Mostrarla",
     "importStoppingAfterFile": "Se detendrá al terminar este archivo…",
     "importStoppedTitle": "Importación detenida",
     "importStoppedAfter": "Detenida tras {done} de {total} archivos.",
@@ -14190,6 +14227,14 @@ const STRINGS = {
     "operationStopping": "Arrêt…",
     "dialogWaitingNote": "{what} : en attente de la fermeture de la fenêtre ouverte",
     "importReviewWaiting": "{what} : vous attend",
+    "importBusyTitle": "Une importation est en cours",
+    "importBusyChoosing": "Elle se prépare : choix de ce qu'il faut importer.",
+    "importBusyListing": "Un passage préliminaire : la liste des fichiers du dossier. Ensuite leur vérification, puis votre examen de ce qu'il faut importer.",
+    "importBusyLooking": "Un passage préliminaire : les fichiers sont comparés à la bibliothèque. Ensuite, votre examen de ce qu'il faut importer.",
+    "importBusyReview": "Elle attend votre examen de ce qu'il faut importer.",
+    "importBusyBringing": "Ce que vous avez choisi est en cours d'ajout.",
+    "importBusyNext": "Une fois terminée, vous pourrez lancer la suivante.",
+    "importBusyShowBtn": "L'afficher",
     "importStoppingAfterFile": "Arrêt dès que ce fichier est terminé…",
     "importStoppedTitle": "Importation arrêtée",
     "importStoppedAfter": "Arrêtée après {done} fichiers sur {total}.",
@@ -17004,6 +17049,14 @@ const STRINGS = {
     "operationStopping": "Parando…",
     "dialogWaitingNote": "{what}: à espera que a janela aberta seja fechada",
     "importReviewWaiting": "{what}: à sua espera",
+    "importBusyTitle": "Há uma importação em curso",
+    "importBusyChoosing": "A preparar-se: a escolher o que importar.",
+    "importBusyListing": "Uma verificação preliminar: a listar os ficheiros da pasta. Depois são verificados e, a seguir, revê o que importar.",
+    "importBusyLooking": "Uma verificação preliminar: a comparar os ficheiros com a biblioteca. A seguir, revê o que importar.",
+    "importBusyReview": "Está à espera de que reveja o que importar.",
+    "importBusyBringing": "A trazer o que escolheu.",
+    "importBusyNext": "Quando terminar, pode começar a seguinte.",
+    "importBusyShowBtn": "Mostrar",
     "importStoppingAfterFile": "Vai parar quando este arquivo terminar…",
     "importStoppedTitle": "Importação parada",
     "importStoppedAfter": "Parada após {done} de {total} arquivos.",
@@ -19818,6 +19871,14 @@ const STRINGS = {
     "operationStopping": "Wird angehalten…",
     "dialogWaitingNote": "{what}: wartet, bis das offene Fenster geschlossen ist",
     "importReviewWaiting": "{what}: wartet auf Sie",
+    "importBusyTitle": "Ein Import läuft gerade",
+    "importBusyChoosing": "Er wird vorbereitet: Auswahl, was importiert wird.",
+    "importBusyListing": "Eine vorläufige Durchsicht: Die Dateien des Ordners werden aufgelistet. Danach werden sie geprüft, dann sehen Sie durch, was importiert wird.",
+    "importBusyLooking": "Eine vorläufige Durchsicht: Die Dateien werden mit der Bibliothek verglichen. Danach sehen Sie durch, was importiert wird.",
+    "importBusyReview": "Er wartet darauf, dass Sie durchsehen, was importiert wird.",
+    "importBusyBringing": "Ihre Auswahl wird übernommen.",
+    "importBusyNext": "Wenn er fertig ist, können Sie den nächsten starten.",
+    "importBusyShowBtn": "Anzeigen",
     "importStoppingAfterFile": "Hält an, sobald diese Datei fertig ist…",
     "importStoppedTitle": "Import angehalten",
     "importStoppedAfter": "Angehalten nach {done} von {total} Dateien.",
@@ -22632,6 +22693,14 @@ const STRINGS = {
     "operationStopping": "正在停止…",
     "dialogWaitingNote": "{what}：等待当前打开的对话框关闭",
     "importReviewWaiting": "{what}：等你处理",
+    "importBusyTitle": "有一项导入正在进行",
+    "importBusyChoosing": "正在准备：选择要导入的内容。",
+    "importBusyListing": "初步查看：正在列出文件夹中的文件。接下来检查这些文件，然后由您查看要导入的内容。",
+    "importBusyLooking": "初步查看：正在将文件与音乐库比对。接下来由您查看要导入的内容。",
+    "importBusyReview": "正在等您查看要导入的内容。",
+    "importBusyBringing": "正在导入您选择的内容。",
+    "importBusyNext": "完成后，您可以开始下一项。",
+    "importBusyShowBtn": "显示",
     "importStoppingAfterFile": "这个文件完成后停止…",
     "importStoppedTitle": "导入已停止",
     "importStoppedAfter": "在 {total} 个文件中的第 {done} 个后停止。",
@@ -25446,6 +25515,14 @@ const STRINGS = {
     "operationStopping": "Đang dừng…",
     "dialogWaitingNote": "{what}: đang chờ đóng hộp thoại đang mở",
     "importReviewWaiting": "{what}: đang chờ bạn",
+    "importBusyTitle": "Đang có một lần nhập",
+    "importBusyChoosing": "Đang chuẩn bị: chọn những gì sẽ nhập.",
+    "importBusyListing": "Xem qua sơ bộ: đang liệt kê các tệp trong thư mục. Tiếp theo là kiểm tra chúng, rồi bạn xem lại những gì sẽ nhập.",
+    "importBusyLooking": "Xem qua sơ bộ: đang so sánh các tệp với thư viện. Tiếp theo bạn xem lại những gì sẽ nhập.",
+    "importBusyReview": "Đang chờ bạn xem lại những gì sẽ nhập.",
+    "importBusyBringing": "Đang đưa vào những gì bạn đã chọn.",
+    "importBusyNext": "Khi xong, bạn có thể bắt đầu lần tiếp theo.",
+    "importBusyShowBtn": "Hiện ra",
     "importStoppingAfterFile": "Sẽ dừng khi xong tệp này…",
     "importStoppedTitle": "Đã dừng nhập",
     "importStoppedAfter": "Đã dừng sau {done} trên {total} tệp.",
@@ -28260,6 +28337,14 @@ const STRINGS = {
     "operationStopping": "Διακοπή…",
     "dialogWaitingNote": "{what}: αναμονή να κλείσει το ανοιχτό παράθυρο",
     "importReviewWaiting": "{what}: σας περιμένει",
+    "importBusyTitle": "Μια εισαγωγή βρίσκεται σε εξέλιξη",
+    "importBusyChoosing": "Προετοιμάζεται: επιλογή του τι θα εισαχθεί.",
+    "importBusyListing": "Προκαταρκτικός έλεγχος: γίνεται λίστα των αρχείων του φακέλου. Ακολουθεί ο έλεγχός τους και μετά ο δικός σας έλεγχος του τι θα εισαχθεί.",
+    "importBusyLooking": "Προκαταρκτικός έλεγχος: τα αρχεία συγκρίνονται με τη βιβλιοθήκη. Ακολουθεί ο δικός σας έλεγχος του τι θα εισαχθεί.",
+    "importBusyReview": "Περιμένει τον δικό σας έλεγχο του τι θα εισαχθεί.",
+    "importBusyBringing": "Εισάγεται ό,τι επιλέξατε.",
+    "importBusyNext": "Όταν τελειώσει, μπορείτε να ξεκινήσετε την επόμενη.",
+    "importBusyShowBtn": "Εμφάνιση",
     "importStoppingAfterFile": "Θα σταματήσει μόλις τελειώσει αυτό το αρχείο…",
     "importStoppedTitle": "Η εισαγωγή σταμάτησε",
     "importStoppedAfter": "Σταμάτησε μετά από {done} από {total} αρχεία.",
@@ -31074,6 +31159,14 @@ const STRINGS = {
     "operationStopping": "Interruzione…",
     "dialogWaitingNote": "{what}: in attesa che si chiuda la finestra aperta",
     "importReviewWaiting": "{what}: ti aspetta",
+    "importBusyTitle": "È in corso un'importazione",
+    "importBusyChoosing": "Si sta preparando: scelta di cosa importare.",
+    "importBusyListing": "Un esame preliminare: si elencano i file della cartella. Poi vengono controllati, e quindi verifichi cosa importare.",
+    "importBusyLooking": "Un esame preliminare: i file vengono confrontati con la libreria. Poi verifichi cosa importare.",
+    "importBusyReview": "Aspetta che tu verifichi cosa importare.",
+    "importBusyBringing": "Si sta aggiungendo ciò che hai scelto.",
+    "importBusyNext": "Al termine potrai avviare la prossima.",
+    "importBusyShowBtn": "Mostrala",
     "importStoppingAfterFile": "Si ferma appena finito questo file…",
     "importStoppedTitle": "Importazione interrotta",
     "importStoppedAfter": "Interrotta dopo {done} file su {total}.",
@@ -40616,6 +40709,13 @@ function markOperationStopping(key){ const op = activeOps.get(key); if(op){ op.s
 // several jobs it was always the newest one's, whichever line was clicked).
 // A job with no dialog of its own does nothing; a click between the lines
 // takes the newest, as before.
+function reopenOperationDialogFor(key){
+  const d = (activeOps.get(key) || {}).dialog;
+  if(!d || backdrop.classList.contains("show")) return;
+  modalBody.className = d.className;
+  modalBody.replaceChildren(...d.nodes);
+  backdrop.classList.add("show");
+}
 function reopenOperationDialog(e){
   const part = e && e.target && e.target.closest ? e.target.closest(".op-part") : null;
   let d = null;
@@ -44350,25 +44450,104 @@ function itemFromPlaceholder(ph, order){
 }
 let folderImportVideos = [];
 let importingLooseFiles = false;
-async function bulkImportFolder(fileList){
+/* ---- One import at a time (2.14.042; report 2026-12-11-055454-6676a4,
+   kr37, 28 Dec 2026) ----
+   Two imports at once shared what an import keeps outside its own
+   functions: the looking-through's dialog (one's end closed the other's,
+   and its review took that one's place), the videos to offer afterwards,
+   and in the desktop app Copy, Move or Use in place (pendingPlaceImport:
+   the first to finish carried out the other's choice). So one import is
+   under way at a time, from the desktop app's chooser (or the files being
+   taken in a browser) to the end of bringing them in, a Stop or a Cancel.
+   Every way in asks importRefuses() first, before any picker opens, and
+   gets "An import is under way", where it has reached, and Show it.
+   Each stage says how to tell it is still going (importAlive), so an
+   import that ended without saying so (its review replaced by another
+   dialog, say) never keeps Import refused: the next try clears it and
+   goes on, and the log says so. */
+let importOn = null; // {id, stage, key, since, waiting}: the import under way
+const IMPORT_PREPARING_MS = 15000; // "preparing" with no dialog open: the few awaits before the looking-through
+function importAt(stage, more){
+  if(!importOn) importOn = {id: uid(), since: Date.now()};
+  Object.assign(importOn, {stage, key: null, waiting: false, at: Date.now()}, more || {});
+  return importOn.id;
+}
+// Ends it (only the one with that id, so a late callback can't end a newer
+// one). Whatever it left behind goes with it: a Cancel or a Stop left Copy
+// or Move set until the next import, and tidyPlaces waited for it.
+function importEnd(id){
+  if(!importOn || (id && importOn.id !== id)) return;
+  importOn = null;
+  pendingPlaceImport = null; // (a finished one's is cleared by finishPlaceImport first)
+  folderImportVideos = [];
+}
+function importAlive(){
+  const o = importOn;
+  if(!o) return false;
+  switch(o.stage){
+    case "choosing": case "listing": return !!placeChoosing || activeOps.has(o.key); // the desktop app's chooser, its question, its folder listed
+    case "preparing": return backdrop.classList.contains("show") || Date.now() - o.at < IMPORT_PREPARING_MS;
+    case "looking": return activeOps.has(o.key);
+    case "review": return !!o.waiting || !!importReviewAside || !!modalBody.querySelector("#folderImportGo");
+    case "bringing": return true; // commitFolderImport always ends it (finally)
+  }
+  return false;
+}
+function importBusy(){
+  if(!importOn) return false;
+  if(importAlive()) return true;
+  bgLog("import: the one under way (" + importOn.stage + ") had ended without saying so; cleared");
+  importEnd(importOn.id);
+  return false;
+}
+// True (and says so) when another import is under way.
+function importRefuses(){
+  if(!importBusy()) return false;
+  showImportBusy();
+  return true;
+}
+async function showImportBusy(){
+  const o = importOn;
+  bgLog("import: not started, one is under way (" + o.stage + ")");
+  const lead = {choosing: "importBusyChoosing", preparing: "importBusyChoosing", listing: "importBusyListing", looking: "importBusyLooking", review: "importBusyReview", bringing: "importBusyBringing"}[o.stage] || "importBusyChoosing";
+  const op = o.key != null ? activeOps.get(o.key) : null; // its own words, as the status bar has them ("Checking what to import: 12 of 29…")
+  const canShow = o.stage === "review" ? !!importReviewAside : !!(op && op.dialog);
+  const c = await askChoice(t("importBusyTitle"), `<p>${escapeHtmlText(t(lead))}</p>${op && op.text ? `<p class="settings-note">${escapeHtmlText(op.text)}</p>` : ""}<p>${escapeHtmlText(t("importBusyNext"))}</p>`,
+    (canShow ? [{label: t("importBusyShowBtn"), value: "show", kind: "primary"}] : []).concat([{label: t("ok"), value: null, kind: canShow ? "ghost" : "primary"}]));
+  if(c !== "show" || !importOn || importOn.id !== o.id) return;
+  if(importOn.stage === "review") bringBackImportReview();
+  else reopenOperationDialogFor(importOn.key);
+}
+async function bulkImportFolder(fileList, held){
   if(readOnlyRefuses()) return;
+  if(!held && importRefuses()){ playAfterImport = false; return; } // (held: the desktop app's import, under way since its chooser)
+  const id = importAt("preparing");
+  let handed = false;
+  try{
+    handed = await bulkImportFolderSteps(fileList);
+  } finally {
+    if(!handed) importEnd(id); // nothing to look through: a restore, no audio, the heads-up declined
+  }
+}
+async function bulkImportFolderSteps(fileList){
   const allFiles = Array.from(fileList);
   // A 37 Player backup folder (or unzipped native archive) chosen here is
   // restored as such, not imported as loose audio.
-  if(allFiles.some(f=> f.name==="meta.json")) return restoreFromFileList(allFiles);
-  if(!(await headsUpBeforeImport())) return;
+  if(allFiles.some(f=> f.name==="meta.json")){ await restoreFromFileList(allFiles); return false; }
+  if(!(await headsUpBeforeImport())) return false;
   const audioFiles = allFiles.filter(f=> isImportableAudioFile(f));
   const m3u8Files = allFiles.filter(f=> /\.m3u8?$/i.test(f.name));
   folderImportVideos = allFiles.filter(f=> !isImportableAudioFile(f) && isVideoFile(f)); // offered when the import is done
   // Files chosen or dropped one by one, rather than a folder: the dialogs say "files".
   importingLooseFiles = !allFiles.some(f=> (f.webkitRelativePath || "").includes("/"));
   if(!audioFiles.length && !m3u8Files.length && !allFiles.some(f=> /\.xspf$/i.test(f.name))){
-    if(folderImportVideos.length){ const v = folderImportVideos; folderImportVideos = []; offerVideoAudio(v, null); return; }
-    alert(t("alertNoAudioFound")); return;
+    if(folderImportVideos.length){ const v = folderImportVideos; folderImportVideos = []; offerVideoAudio(v, null); return false; }
+    alert(t("alertNoAudioFound")); return false;
   }
   const coverFiles = allFiles.filter(f=> /\.(jpe?g|png)$/i.test(f.name)); // named covers first, else a folder's only picture (see folderCoverMap)
   const xmlFiles = allFiles.filter(f=> /\.(xml|xspf)$/i.test(f.name) && !isMacJunkPath(f.webkitRelativePath || f.name));
   analyzeFolderImport(audioFiles, m3u8Files, coverFiles, xmlFiles); // the review that follows is the place to decide
+  return true; // (it is under way: analyzeFolderImport has taken it over)
 }
 /* ---- Finding a playlist's tracks by the end of their path ----
    Playlists from other players, and the library file Music.app and iTunes
@@ -44660,10 +44839,12 @@ async function analyzeFolderImport(audioFiles, m3u8Files, imageFiles, xmlFiles){
   document.getElementById("analyzingFolderStop").addEventListener("click", analyzeStop);
   rememberOperationDialog();
   setActiveOperationProgress(t("analyzingBar", {done: 0, total: audioFiles.length}), analyzeStop, analyzeKey);
+  const importId = importAt("looking", {key: analyzeKey}); // (one import at a time: importRefuses)
   folderImportLooking++; // the 10-minute return to Playing waits (resetEditInactivityTimer)
   try{
     return await analyzeFolderImportSteps();
   } finally {
+    if(importOn && importOn.id === importId && importOn.stage === "looking") importEnd(importId); // stopped, or it failed; a review takes it over
     folderImportLooking--;
     resetEditInactivityTimer(); // a full 10 minutes from here
     clearActiveOperation(analyzeKey);
@@ -44983,7 +45164,9 @@ async function reviewLibrarySource(id){
   return {why: t("collisionNoAudio")};
 }
 async function showFolderImportReview(analysis){
+  const importId = importAt("review", {waiting: true});
   await myModalTurn(t("folderImportReviewTitle"), "#analyzingFolderFile");
+  if(importOn && importOn.id === importId) importOn.waiting = false;
   const {audioPlan, playlistPlans} = analysis;
   const folderPlans = analysis.folderPlans || [];
   const newAudioCount = audioPlan.filter(p=>p.action==="import").length;
@@ -45077,6 +45260,10 @@ async function showFolderImportReview(analysis){
       <button class="btn primary" id="folderImportGo">${t("folderImportProceedBtn")}</button>
     </div>
   `, "xwide review-import");
+  // Cancel, Escape or a click outside: the import ends there. Import (below)
+  // goes on to commitFolderImport instead. (Kept with the review if it's put aside.)
+  let importGoing = false;
+  modalCloseCallbacks.push(()=>{ if(!importGoing) importEnd(importId); });
 
   const strip = document.getElementById("reviewArtStrip");
   if(strip) artShown.forEach(a=>{
@@ -45284,6 +45471,7 @@ async function showFolderImportReview(analysis){
   }
 
   document.getElementById("folderImportGo").addEventListener("click", ()=>{
+    importGoing = true;
     closeModal();
     commitFolderImport(analysis);
   });
@@ -45354,6 +45542,7 @@ function errText(err){
 // saying what happened. An uncaught error (a save hitting a full store) once
 // left the dialog up on the file it had reached, looking stuck forever.
 async function commitFolderImport(analysis){
+  const importId = importAt("bringing", {key: analysis}); // (the progress line's key is the analysis)
   try{
     await commitFolderImportSteps(analysis);
     if(pendingPlaceImport) await finishPlaceImport(); // a folder used in place: kept, or copied or moved in now
@@ -45365,6 +45554,8 @@ async function commitFolderImport(analysis){
     showWhenFree(t(isQuotaError(err) ? "importOutOfSpaceTitle" : "folderImportDoneTitle"), ()=> openModal(`<h3>${escapeHtmlText(t(isQuotaError(err) ? "importOutOfSpaceTitle" : "folderImportDoneTitle"))}</h3>
       <p>${escapeHtmlText(isQuotaError(err) ? t("importOutOfSpaceShort") : t("importFailedUnexpected", {msg: String((err && (err.message || err.name)) || err)}))}</p>
       <div class="modal-actions"><button class="btn primary" data-close>${t("ok")}</button></div>`, "wide"), "#bulkImportStatus");
+  } finally {
+    importEnd(importId);
   }
 }
 async function commitFolderImportSteps(analysis){
@@ -57817,6 +58008,7 @@ function pickAudioFilesForImport(){
   lib.addEventListener("drop", (e)=>{
     if(!isOsFileDrag(e)) return;
     e.preventDefault(); lib.classList.remove("file-drop-hover");
+    if(importRefuses()) return; // not taken (bulkImportFolder would ask too, after reading a dropped folder)
     takeDrop(e.dataTransfer).then(all=>{
       const files = all.filter(f=> isImportableAudioFile(f) || /\.(m3u8?|xspf|jpe?g|png)$/i.test(f.name));
       bgLog("import: " + all.length + " dropped on the Library, " + files.length + " of them usable");
@@ -57864,6 +58056,7 @@ document.addEventListener("paste", (e)=>{
 // asks which, then works out native vs. portable by itself either way.
 async function openImportChoice(){
   if(readOnlyRefuses()) return;
+  if(importRefuses()) return; // before any picker opens: nothing is chosen in vain
   const choice = await askChoice(t("tooltipImport"), `<p>${t("importChooseBody")}</p>`, [
     {label: t("importChooseZipBtn"), value:"zip", kind:"primary"},
     {label: t("importChooseFolderBtn"), value:"folder"},
@@ -60778,6 +60971,7 @@ document.getElementById("importFile").addEventListener("change", async (e)=>{
         Object.defineProperty(f, "webkitRelativePath", {value: rootName + "/" + x.name});
         return f;
       });
+      if(importRefuses()) return; // (Import asked already; a backup's restore can bring a portable zip here too)
       analyzeFolderImport(files.filter(f=> isImportableAudioName(f.name)), files.filter(f=> /\.m3u8?$/i.test(f.name)), files.filter(f=> isFolderCoverName(f.name)), files.filter(f=> /\.(xspf|xml)$/i.test(f.name)));
       return;
     }

@@ -26,11 +26,6 @@ Kept current, not added to. A conversation that starts work puts its line
 under "In progress" and pushes it to `dev` at once; it takes the line out
 when it finishes, and brings the rest up to date.
 
-- **In progress:** one import at a time (report
-  2026-12-11-055454-6676a4; kr37, 28 Dec), on `dev`: Import, drops,
-  Open with and the desktop app's folder and files imports say an import
-  is under way and offer Show it; Copy or Move cleared at every end.
-  Touches the import's looking-through, review and commit.
 - **In progress:** Android (Tauri 2), in `desktop` since shell 2.11.1,
   on kr37's Pixel 6a. Next: release signing, Play's closed test
   (desktop/PLAN-stores.md).
@@ -148,9 +143,9 @@ Agreed work. kr37 orders and numbers these.
   browser convert up to 4 hours by itself, on the strength of kr37's newer
   iPad (report 2026-12-11-193853-433c16). [import-and-files.md, "Long
   recordings"; 2.9 · 2.9.050]
-- To look at (report 2026-12-11-055454): two big imports at once froze the
-  app; the first review's same-name list never filled in, and OK and
-  Cancel were out of reach. Not looked into yet.
+- To try (2.14.042): Import while another import is under way (looking
+  through, at its review, being brought in) says so, and Show it brings
+  it back. [2.14 · 2.14.042]
 
 - Copy to another library into the Drive library again: it
   says how many were given their audio or artwork from here, and the Drive

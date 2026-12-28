@@ -133,6 +133,8 @@ window.__undo = {undo: doUndo, redo: doRedo, del: deleteLibraryTracks, stacks: (
 window.__split = performTrackSplit; window.__queueSplit = queueTrackSplit; window.__audioUrl = getAudioUrl; window.__retag = rewriteFileTagsIfPossible;
 window.__share.missingNote = ()=> sharedMissingNote({waiting: false, from: "Laptop"});
 window.openImportExportForTest = openImportExportDialog;
+// One import at a time (oneimport.js, 2.14.042): the one under way, and what the desktop app's import leaves set.
+window.__imp = {on: ()=> importOn && {stage: importOn.stage, id: importOn.id}, busy: ()=> importBusy(), place: ()=> pendingPlaceImport, setPlace: (v)=>{ pendingPlaceImport = v; }, videos: ()=> folderImportVideos.length, setVideos: (n)=>{ folderImportVideos = Array.from({length: n}, (_, i)=> new File([new Uint8Array(4)], "v" + i + ".mp4")); }};
 window.__choose = {open: openSharedChoose, markAllSeen: sharedMarkAllSeen, cfg: ()=> sharedConfig()};
 window.__drive = {fetch: (params, init)=> driveFetch(sharedConfig(), params, init || {}), doc: ()=> sharedDocFromLibrary(), forget: ()=> driveFolders.clear()};
 // the move to pujaplayer.com (moved.js)
