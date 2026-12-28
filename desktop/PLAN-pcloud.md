@@ -1,9 +1,11 @@
 # pCloud for shared libraries, in the apps
 
-A plan, written up on 28 Dec 2026 with kr37's yes. **Nothing is built, and
-building it isn't decided:** step 1 is a test, and what it says decides the
-rest. On TODO.md since 24 Dec (kr37: "Let's just put pCloud on the TODO.md
-list").
+A plan, written up on 28 Dec 2026 with kr37's yes. **Building it is
+decided, if step 1 passes** (kr37, 28 Dec, to the conversation that builds
+it: "The plan says building isn't decided. This is my yes, provided its
+step 1 passes."). If fetching a file fails there, pCloud is out. Nothing is
+built yet. On TODO.md since 24 Dec (kr37: "Let's just put pCloud on the
+TODO.md list").
 
 **What it is:** a third place to keep a shared library, beside the droplet
 and Google Drive: a folder in someone's own pCloud. A library like any
@@ -197,24 +199,28 @@ the page's side too, since `desktopInvoke` has no limit of its own), 4 (no
 clock of its own: what failed waits for the next round), 6
 (transfers off the shell's main thread), 8 (one way for all of it).
 
-## For kr37 to decide, after step 1
+## Decided (kr37, 28 Dec 2026)
 
-1. **In the first store versions, or later?** The Mac and Windows apps
-   update themselves; a phone's app waits for a review each time, so
-   adding it later costs one more round. Google's 14-day closed test
-   needn't wait for it: later builds go to the same track. Either way, ask
-   what other shell changes are due before the build (his rule, 27 Dec).
-   On TODO.md on 28 Dec: a .37p double-clicked opening the app; file names
-   with ":" refused on a Mac; the limit on a folder used in place, in the
-   shell itself; the newer wry, once it's released.
-2. **What a browser shows:** pCloud in the list, saying it needs the app
-   (proposed: people learn it exists, and why they can't pick it), or
-   nothing.
-3. **Is it worth it?** On 6 Nov he thought it "not worth much"; since then
-   there is an app for every platform. Does he still mean to move his own
-   library there?
-4. **The name** people see on pCloud's approval page: the app was approved
-   on 1 Nov, before the change to PujaPlayer.
+His answers to what this plan asked, given with the yes:
+
+1. **In the first store versions,** "if it's solid by then". It goes out
+   in one new app build with the other shell changes that are due: a .37p
+   double-clicked opening the app (Mac, Windows, Linux), file names with
+   ":" allowed where the system allows them. The newer wry stays out
+   until a release has the fix our patch is for. What else needs the
+   shell is asked of him once, in one list, the in-place limit in the
+   shell itself among it.
+2. **In a browser, pCloud is shown in the list,** saying it needs the app.
+3. **Google Drive stays the one offered first.**
+4. **The name on pCloud's approval page:** he is to be reminded to look
+   at it (the app was approved on 1 Nov, before the change to PujaPlayer).
+
+And how it's built: only a new test library, never his real ones (so
+step 6 isn't part of this work); an app with an older shell says "Update
+the app to use pCloud" and otherwise works as before; the droplet is his
+(token.php and its pCloud settings: exact steps for him); he is asked
+after the test, before the first build with all of this in it, and before
+anything goes to `main`.
 
 ## Read on 28 Dec 2026
 

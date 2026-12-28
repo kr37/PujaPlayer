@@ -29,6 +29,12 @@ when it finishes, and brings the rest up to date.
 - **In progress:** Android (Tauri 2), in `desktop` since shell 2.11.1,
   on kr37's Pixel 6a. Next: release signing, Play's closed test
   (desktop/PLAN-stores.md).
+- **In progress:** pCloud for shared libraries, in the apps only, with
+  the shell changes that are due (a .37p double-clicked, ":" in file
+  names) in one app build (kr37, 28 Dec). Shell on `desktop` (files.rs,
+  a new pcloud.rs), page on `dev` (`sharedFetch`, what names `gdrive`,
+  token.php); the middle number goes to 2.15. The plan's test comes
+  first. [desktop/PLAN-pcloud.md]
 - **The apps are PujaPlayer** (`com.pujaplayer.app`), in `desktop` since
   28 Dec (branch `pujaplayer` merged; it holds nothing more), shell
   2.14.11: on kr37's Mac, Surface, iPad and new Pixel. Not yet on the
@@ -356,11 +362,6 @@ Agreed work. kr37 orders and numbers these.
   (Merge brings both). kr37, 18 Dec. [2.11.007]
 - Rename a library's "37 Player's own files" folder (kr37: perhaps
   "Database"). [2.11.006]
-- **pCloud for shared libraries, in the apps only** (kr37, 24 Dec: "Let's
-  just put pCloud on the TODO.md list"; planned 28 Dec). pCloud gives no
-  file back to a web page, so the shell would ask. First a test on kr37's
-  MacBook, in Claude Code: does it work outside a browser with our own
-  pCloud app? Then he decides. [desktop/PLAN-pcloud.md]
 - **The apps first, the browser to try it out:** put aside until the
   stores approve (kr37, 28 Dec); a skeleton. [desktop/PLAN-two-modes.md]
 - Other storage for shared libraries: Dropbox; iCloud and MEGA put
