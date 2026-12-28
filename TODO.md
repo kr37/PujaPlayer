@@ -126,12 +126,15 @@ Agreed work. kr37 orders and numbers these.
   27 Dec). To decide: whether to say when recordings stop coming.
   [2.11 · 2.11.037–2.11.044]
 
-- To try (2.9.078–2.10.004, build 105d): Check library's box (run two,
-  only they get a date); in a shared library, a stick used in place, then
-  out at a start: asked once to fetch; Copy to another library from a
-  Drive library with tracks still coming: asked first; Move from a folder
-  with copies of the library's tracks and a file of yours: the review says
-  what goes, the summary what went and what stayed. [2.9 · 2.9.078; 2.10]
+- To try: in a shared library, a stick used in place, then out at a
+  start: asked once to fetch its tracks; Not now isn't asked again.
+  [2.9 · 2.9.080]
+- To try: Copy to another library from a Drive library with tracks still
+  coming: asked first (a Stop, take them out, or leave out those
+  playlists). [2.9 · 2.9.081]
+- To try: Move from a folder with copies of the library's tracks and a
+  file of yours: the review says what goes, the summary what went and
+  what stayed. With 2.14.042 too. [2.10 · 2.10.000, 2.10.004]
 
 - To try (2.9.060): nothing should look different. In a shared library, a
   track deleted on one device is no longer kept by another just because
