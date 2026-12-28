@@ -750,8 +750,9 @@ of them touches a 37 Player library.
   mp3gain.js and opusgain.js. Whether Apple's Safari applies an Opus
   file's header gain is kr37's to try. [2.8 · 29 Nov, "Opus on the test
   page"; playback.md]
-- `record-test.html` (site's root): what of PujaPlayer's makes WhatsApp's
-  first press of record fail in Safari on an iPad (28 Dec 2026).
+- `record-test.html`, taken away once it had answered (in git at
+  1486e37): what of PujaPlayer's makes WhatsApp's first press of record
+  fail in Safari on an iPad (28 Dec 2026).
 - `pcloud-test.html`: pCloud's API from a page (3 Nov 2026), before pCloud
   was put aside. [1.x · 1 Nov, "pCloud"]
 - `decode-test.html` (at the site's root): one recording's length three

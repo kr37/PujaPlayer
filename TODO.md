@@ -44,12 +44,9 @@ when it finishes, and brings the rest up to date.
   28 Dec (branch `pujaplayer` merged; it holds nothing more), shell
   2.14.11: on kr37's Mac, Surface, iPad and new Pixel. Not yet on the
   Linux box.
-- **To try** (kr37): Safari on the iPad as Personal, a recording in
-  WhatsApp, with 2.15.002: while a track plays, and paused first; and a
-  playlist with a silence, the iPad locked. The causes were the silent
-  loop and the page's own pause, found with `record-test.html` on 28 Dec
-  (docs/notes/playback.md, "Another app's sound first"). Then the test
-  page can go.
+- To try (2.15.002), Safari on the iPad as Personal: a playlist with a
+  silence, the iPad locked, and a track paused first, then a recording in
+  WhatsApp. A recording while a track plays works (kr37, 28 Dec).
 - **The site is at pujaplayer.com** (platforms.md, "The site's
   address"): all done 28 Dec, Google's branding verified as PujaPlayer
   and the `/offering` rule on puja-player.html (kr37) the last of it.

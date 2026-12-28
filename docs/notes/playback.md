@@ -433,7 +433,8 @@ silence, or a track not routed, plays on. [2.6-2.7 · 2.7.012, 2.7.020]
     it does;
   - a pause in a track's first five seconds isn't "Android's slip"
     (`mainTrackResumed`), so nothing is started again.
-  A new player that sounds off screen must keep to the same.
+  A new player that sounds off screen must keep to the same. Seen on his
+  iPad the same day: the first press recorded, twice of two.
   [2.15 · 2.15.002]
 - **The player plays only when 37 Player asks** (`mainWantsPlaying`):
   iPadOS sometimes starts the player by itself at an unlock. A `play`
