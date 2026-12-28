@@ -693,7 +693,7 @@ locks, backups and files in the background log.
 - **feedback.php:** mails only `FEEDBACK_TO` (kr37), through the droplet's
   own Postfix, subject "37-Player: <first line>", logs attached, a reply
   address only as Reply-To; keeps a copy in `DATA_DIR/feedback/<when>-<id>/`;
-  and files it in the private repository `kr37/37player-reports` as
+  and files it in the private repository `kr37/PujaPlayer-reports` as
   `reports/<when>-<id>/` when `DATA_DIR/feedback-github-token` exists.
   Same origin only, plus the desktop app's own origins (`tauri://localhost`,
   `https://tauri.localhost`). Limits: 3 MB a message, 1 MB a log, 8 logs;
@@ -719,7 +719,7 @@ locks, backups and files in the background log.
 
 ### Reading feedback reports
 
-- Each report is `reports/<date-time-id>/` in `kr37/37player-reports`:
+- Each report is `reports/<date-time-id>/` in `kr37/PujaPlayer-reports`:
   `message.md`, this device's logs, and the other devices' logs chosen.
   `INDEX.md` there lists every report with what came of it, and names the
   newest one a session has read.

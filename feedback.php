@@ -12,7 +12,7 @@
  *   - is kept in DATA_DIR/feedback/<when>-<id>/ (message.txt and the logs),
  *     so nothing is lost if mail fails;
  *   - is filed, if a GitHub token is set up, in a private repository
- *     (FEEDBACK_REPO, kr37/37player-reports) as reports/<when>-<id>/, where
+ *     (FEEDBACK_REPO, kr37/PujaPlayer-reports) as reports/<when>-<id>/, where
  *     a Claude session can read it.
  *
  *   GET  ?op=status   {"available": true}
@@ -35,7 +35,7 @@
  * Settings, in sync-config.php beside sync.php (optional):
  *   define('FEEDBACK_TO', 'rinzin@kr37.net');
  *   define('FEEDBACK_FROM', 'feedback@37player.com');   // default: feedback@ this site
- *   define('FEEDBACK_REPO', 'kr37/37player-reports');
+ *   define('FEEDBACK_REPO', 'kr37/PujaPlayer-reports');
  * The GitHub token (fine-grained, only that repository, Contents: read and
  * write) goes in a file of its own, never in git: DATA_DIR/feedback-github-token,
  * owned by the web server's user, mode 0600. No file, no filing.
@@ -48,7 +48,7 @@ header('X-Content-Type-Options: nosniff');
 if (is_file(__DIR__ . '/sync-config.php')) require_once __DIR__ . '/sync-config.php';
 if (!defined('DATA_DIR')) define('DATA_DIR', getenv('SYNC37_DATA_DIR') ?: '/var/lib/37player');
 if (!defined('FEEDBACK_TO')) define('FEEDBACK_TO', getenv('P37_FEEDBACK_TO') ?: 'rinzin@kr37.net');
-if (!defined('FEEDBACK_REPO')) define('FEEDBACK_REPO', 'kr37/37player-reports');
+if (!defined('FEEDBACK_REPO')) define('FEEDBACK_REPO', 'kr37/PujaPlayer-reports');
 const MAX_BODY = 3 * 1024 * 1024, MAX_LOG = 1024 * 1024, MAX_LOGS = 8, PER_HOUR = 6, PER_DAY = 20;
 
 function out($code, $v) { http_response_code($code); header('Content-Type: application/json'); echo json_encode($v, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE); exit; }
@@ -168,7 +168,10 @@ if ($token !== '') {
             'content' => json_encode(['message' => "Feedback $id: " . mb_substr($first, 0, 60), 'content' => base64_encode($content)]),
         ]]);
         $r = @file_get_contents('https://api.github.com/repos/' . FEEDBACK_REPO . '/contents/reports/' . rawurlencode($id) . '/' . rawurlencode($name), false, $ctx);
-        $status = isset($http_response_header[0]) && preg_match('/\s(\d{3})\s/', $http_response_header[0], $m) ? intval($m[1]) : 0;
+        // The last answer counts: a renamed repository answers 307 first, and
+        // PHP then sends the file on to the new name (2.14.040).
+        $lines = array_values(preg_grep('/^HTTP\/\S+\s\d{3}/', function_exists('http_get_last_response_headers') ? (http_get_last_response_headers() ?? []) : ($http_response_header ?? [])));
+        $status = $lines ? intval(preg_split('/\s+/', end($lines))[1]) : 0;
         if ($r === false || $status < 200 || $status >= 300) { $filed = false; @file_put_contents("$dir/NOT-FILED", "GitHub answered $status for $name\n", FILE_APPEND); }
     }
 }

@@ -79,7 +79,7 @@
 ## Feedback reports
 
 People's Send feedback reports land in the private repository
-`kr37/37player-reports`, and `INDEX.md` there lists every report and names
+`kr37/PujaPlayer-reports`, and `INDEX.md` there lists every report and names
 the newest one a session has read.
 
 - **At the start of every conversation**, before the task: add that
