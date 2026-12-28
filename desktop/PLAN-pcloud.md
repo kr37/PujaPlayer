@@ -102,6 +102,15 @@ website as of 1 Nov. So a token reaches only the app's own folder in that
 person's pCloud. To the token that folder is folder 0, with no name and no
 path; `listfolder` with `path=/` is the same folder.
 
+**pCloud's approval page** (kr37's screenshot, 28 Dec): "Connect 37 Player
+to your account", the app's icon, "This app is published by:" and the
+publisher's name as given on my_apps, and "Specific app folder - A
+dedicated folder named after your app is created within the Apps folder of
+a user's pCloud." So the libraries lie in `Apps/<the app's name>`, and the
+name and publisher there are what every person sees: to be PujaPlayer
+before anyone else signs in. Of its two buttons, Deny is the coloured one
+and Allow the grey one: Help has to say which to press.
+
 | Question | Found |
 |---|---|
 | A link on another connection, IPv6, a VPN | Asked over IPv4 and fetched over IPv6, and the other three ways round: all HTTP 206. Both of a link's hosts answer. So a link isn't tied to the address that asked. **A VPN: not tried** |
