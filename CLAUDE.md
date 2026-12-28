@@ -2,7 +2,7 @@
 
 ## Read first
 
-1. `NOTES.md`, whole: what 37 Player is, how it's built, and kr37's standing
+1. `NOTES.md`, whole: what PujaPlayer is, how it's built, and kr37's standing
    decisions.
 2. `TODO.md`, whole: everything open. See whether your task touches
    something already asked for or planned.
