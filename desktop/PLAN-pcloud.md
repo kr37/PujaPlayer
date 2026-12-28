@@ -5,7 +5,8 @@ decided, if step 1 passes** (kr37, 28 Dec, to the conversation that builds
 it: "The plan says building isn't decided. This is my yes, provided its
 step 1 passes."). **Step 1 passed on 28 Dec** (its results below): a file
 comes back, whole and in stretches. Nothing of pCloud is built yet: kr37
-is told what was found and what it changes first. On TODO.md since 24 Dec (kr37: "Let's just put pCloud on the
+was told what was found and what it changes ("That's great news!"), and
+the shell's part was begun. On TODO.md since 24 Dec (kr37: "Let's just put pCloud on the
 TODO.md list").
 
 **What it is:** a third place to keep a shared library, beside the droplet
@@ -85,9 +86,10 @@ a stretch of it (HTTP 206) the same. All of it with our own pCloud app's
 token, from a program that isn't a web page.
 
 **How it was signed in, which wasn't the plan's way.** pCloud's my_apps
-page wouldn't keep `http://localhost:53682/` as a redirect address: it
-said "Changes saved" each time and the address was gone (kr37, twice), so
-rclone couldn't be used. Instead: pCloud's `authorize` with no redirect
+page seemed not to keep `http://localhost:53682/` as a redirect address:
+it said "Changes saved" each time and the address was gone (kr37, twice),
+so rclone wasn't used. (It had kept it: the page shows what it had when it
+was opened, until it's opened afresh. Seen an hour later.) Instead: pCloud's `authorize` with no redirect
 address shows the code on its own page (its notes say so, and it did); a
 small script, run by kr37 in his own Terminal, asked him for the Client ID
 and secret there, took the code and changed it at `oauth2_token` (a POST,
@@ -107,8 +109,9 @@ to your account", the app's icon, "This app is published by:" and the
 publisher's name as given on my_apps, and "Specific app folder - A
 dedicated folder named after your app is created within the Apps folder of
 a user's pCloud." So the libraries lie in `Apps/<the app's name>`, and the
-name and publisher there are what every person sees: to be PujaPlayer
-before anyone else signs in. Of its two buttons, Deny is the coloured one
+name and publisher there are what every person sees. **Renamed by kr37
+the same day:** PujaPlayer, publisher kr37, website pujaplayer.com. The
+token went on working and folder 0 was the same folder, its files in it. Of its two buttons, Deny is the coloured one
 and Allow the grey one: Help has to say which to press.
 
 | Question | Found |
@@ -146,10 +149,13 @@ sections below say it as it now is):
   conversation's worry (a token that never runs out, travelling with a
   copied library folder) is small now that it reaches only PujaPlayer's
   own folder; unlinking the app in pCloud's settings ends it.
-- The sign-in's redirect addresses are https ones (both sites'
-  `token.php`), which pCloud's page keeps. If it ever doesn't: the code
-  shown on pCloud's own page, typed into the app, still needs token.php
-  for the secret.
+- The sign-in's redirect addresses are exactly
+  `https://pujaplayer.com/token.php` and
+  `https://test.pujaplayer.com/token.php`, the same addresses Google comes
+  back to, so token.php tells the two apart by its own `state`. The two
+  from before (rclone's, and pcloud-test.html's) come out, and "Allow
+  implicit grant" is set to Disallow: nothing of ours uses the token flow,
+  and it gives a token with no secret asked (kr37 asked, 28 Dec; told so).
 
 ## The shape (proposed)
 
