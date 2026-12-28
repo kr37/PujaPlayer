@@ -51,8 +51,12 @@ when it finishes, and brings the rest up to date.
   recording in Safari it records on the first press (kr37, 28 Dec), so the
   cause is the page's; the iPad app is fine. Not the silent loop alone
   (it never ran at 7:42 AM) nor the engine alone (not running at 2:50 PM).
-  Next, his: `record-test.html` on the test site, seven tests adding
-  PujaPlayer's parts one at a time.
+  His seven tests on `record-test.html` (28 Dec): the silent loop fails
+  every time (Safari starts the track again within the second), the
+  page's own pause at the iPad's pause (2.14.034) one time of two; the
+  lock screen's title, the engine and a copy in memory are fine. Next,
+  his: H to K there, what could take their place, and whether tracks
+  still follow each other with the screen off without the loop.
 - **The site is at pujaplayer.com** (platforms.md, "The site's
   address"): all done 28 Dec, Google's branding verified as PujaPlayer
   and the `/offering` rule on puja-player.html (kr37) the last of it.
