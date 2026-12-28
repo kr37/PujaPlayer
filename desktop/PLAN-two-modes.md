@@ -14,7 +14,9 @@ it, and don't bring its questions to him before then.
   [desktop/PLAN-stores.md, "The home page"]
 - **It began on 19 Dec** ("App store and browser modes"): two modes.
   Installed "cares very well for your library"; a browser is more a
-  temporary mode, without the many dialogs about protecting it.
+  temporary mode, without the many dialogs about protecting it. The same
+  day, on one window at a time: "I'd really prefer everyone be using an app
+  with a stable DB instead of browser windows" (NOTES.md).
 
 ## Why it can wait
 
@@ -45,10 +47,18 @@ Claude's lists of 19 Dec, for him to go through. None of it agreed.
 **To settle:**
 - each kind of device when its own app is out, not all at once
 - how a library already in a browser moves to the app
-- devices that can't have the app
+- devices that can't have the app: a browser does from Safari 13.1, the
+  iPhone and iPad app from iOS 15, the Mac app from macOS 10.15.4
 - backup folders people already use
+
+**On TODO.md, and perhaps not needed then** (look before building either
+meanwhile):
+- Use in place in Chrome and Edge (agreed 14 Nov, not built)
+- the first run's "Keeping it safe" step, its choices renamed (26 Nov)
 
 ## When it's taken up
 
 After the approvals. With it: the home page, the Install guide and Help
-(desktop/PLAN-stores.md, "The website and Help" and "After approval").
+(desktop/PLAN-stores.md, "The website and Help" and "After approval"), and
+NOTES.md's standing decision "Ask nothing until it matters", if the
+questions at a first import go.

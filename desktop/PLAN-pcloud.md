@@ -14,6 +14,11 @@ the website or put on the Home Screen either. **kr37 is fine with that**
 them, the apps become the main way of using PujaPlayer, and a browser no
 place for a lasting library (desktop/PLAN-stores.md, "The home page").
 
+**What it's for:** people who already have pCloud, kr37 and friends of his
+among them. And kr37's own library: NOTES.md has him meaning to move it to
+pCloud (1 Nov), so that the droplet holds only Centers'. Google Drive stays
+the place offered first (TODO.md, "Droplet shares behind a switch").
+
 **Best built in Claude Code on kr37's MacBook,** with the iPad and the
 Pixel attached (28 Dec): it needs builds put on both, and a cloud session
 can't reach pCloud (its network settings refuse the address).
@@ -162,8 +167,17 @@ What Drive has and pCloud hasn't, or does differently:
 - Help 125 and 135, the home page, and privacy.html (what goes where), in
   the same commit as the page. All new words in nine languages.
 - The stores' privacy answers (desktop/PLAN-stores.md) looked at again.
+- NOTES.md, where it says what keeps a shared library and that individuals
+  use their own Google Drive.
+
+The apps and the browser would differ here on purpose, which NOTES.md's
+"The apps keep step with the page" otherwise rules out: kr37's word of
+28 Dec, above, is the exception.
 
 ## Steps
+
+The shell's part goes on `desktop` (its log, docs/history/shell.md), the
+page's on `dev`.
 
 1. The test, above. Results written here.
 2. `pcloud.rs`, with `cargo test` against a stand-in on 127.0.0.1, as
@@ -172,12 +186,15 @@ What Drive has and pCloud hasn't, or does differently:
 4. The words, Help, privacy.html.
 5. A d build on the Mac, the Surface, the iPad and the Pixel: join, a
    change each way, two devices saving at once, a recording over 1 GB,
-   the connection cut halfway, the app unlinked at pCloud.
+   the connection cut halfway, the app unlinked at pCloud. Then the Linux
+   app, which has to be installed again by hand.
 6. A real library, by copying one to pCloud and leaving the old one where
    it is until the new one has been used for a while.
 
 **The stability questions** (NOTES.md) it touches: 1 (transfers wait while
-something plays, as now), 3 (a new crossing: every call has an end), 6
+something plays, as now), 3 (a new crossing: every call has an end, on
+the page's side too, since `desktopInvoke` has no limit of its own), 4 (no
+clock of its own: what failed waits for the next round), 6
 (transfers off the shell's main thread), 8 (one way for all of it).
 
 ## For kr37 to decide, after step 1
@@ -187,11 +204,15 @@ something plays, as now), 3 (a new crossing: every call has an end), 6
    adding it later costs one more round. Google's 14-day closed test
    needn't wait for it: later builds go to the same track. Either way, ask
    what other shell changes are due before the build (his rule, 27 Dec).
+   On TODO.md on 28 Dec: a .37p double-clicked opening the app; file names
+   with ":" refused on a Mac; the limit on a folder used in place, in the
+   shell itself; the newer wry, once it's released.
 2. **What a browser shows:** pCloud in the list, saying it needs the app
    (proposed: people learn it exists, and why they can't pick it), or
    nothing.
 3. **Is it worth it?** On 6 Nov he thought it "not worth much"; since then
-   there is an app for every platform.
+   there is an app for every platform. Does he still mean to move his own
+   library there?
 4. **The name** people see on pCloud's approval page: the app was approved
    on 1 Nov, before the change to PujaPlayer.
 
