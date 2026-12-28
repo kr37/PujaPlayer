@@ -30,8 +30,8 @@ when it finishes, and brings the rest up to date.
   on kr37's Pixel 6a. Next: release signing, Play's closed test
   (desktop/PLAN-stores.md).
 - **In progress:** the apps become PujaPlayer, `com.pujaplayer.app`:
-  branch `pujaplayer` (from `desktop`), now shell 2.14.9, on the new
-  Pixel and the iPad (the apps' players are told Center or Personal;
+  branch `pujaplayer` (from `desktop`), now shell 2.14.11, on the
+  iPad (the new Pixel has 2.14.9 until it's at the Mac) (the apps' players are told Center or Personal;
   the iPad with WhatsApp, kr37, 27 Dec: "it respects WhatsApp perfectly
   in either mode"; the Pixel, WhatsApp in both modes, a puja with the
   screen off, a shared library both ways, Chrome as Personal: all good). Its newest
