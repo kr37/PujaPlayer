@@ -131,12 +131,12 @@ delplaying      playback
 deltidy         history-and-undo
 switchsend      sync
 swfallback      backups            quick
-pagename        backups
+pagename        backups            chrome        # Chrome is told pujaplayer.com is this computer (--host-resolver-rules); another engine would ask the real site
 startnote       screens
 p37             backups            quick
 restore         backups
 copylib         libraries
-bell            playback           quick
+bell            playback           quick nofirefox  # Playwright's file chooser in Firefox: a file chosen arrives as nothing chosen (as importlog)
 personal        playback
 stitch          import-and-files
 playloud        playback           quick

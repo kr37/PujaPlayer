@@ -334,10 +334,11 @@ does off screen has to be tried on the phone, with the playback log.
   and Edge offer (`showDirectoryPicker`); printopts, whose PDFs come from
   Chrome's own printing; webkitbig, which measures memory with Chrome's
   DevTools; rowmenu, whose mouse hover comes from a Blink setting;
-  playablehere, which needs a kind the browser can't play (AIFF in Chrome).
+  playablehere, which needs a kind the browser can't play (AIFF in Chrome);
+  pagename, which has Chrome take pujaplayer.com for this computer.
   In Firefox, the desktop-app topic too: the apps run in WebKit or
   Chromium, never Firefox (run-engines.sh); and, marked `nofirefox`,
-  importlog, pickerhold, missreplace and bkcheck: Playwright's file chooser
+  importlog, pickerhold, missreplace, bkcheck and bell: Playwright's file chooser
   there hands over a file the page takes as nothing chosen, while real
   Firefox imports fine (kr37, 18 Dec 2026). In WebKit, marked
   `nowebkit`, meet: two pages of Playwright's WebKit never connect to
@@ -386,6 +387,14 @@ does off screen has to be tried on the phone, with the playback log.
     WebKit); by chance on both (dropoffer, mp3turnshell, startwaits);
     the adapter's gaps (meet, tablepath). Repaired that day (#83); left:
     silenceshell and drive, above.
+  - **The whole run of 27 Dec 2026** (2.14.038, run 52193896436): 445
+    passed, eight failures in seven tests, none by a fault in the page:
+    silenceshell and drive, above; conv in WebKit, by chance (its Check
+    again unfinished after 60 s; it passed each time right after, on main
+    too); pagename (both) and bell in Firefox, which can't run there
+    (marked since); tablewrap and wrapalbum in WebKit, their numbers from
+    before 100% became the start and before Playing's toolbar grew
+    (repaired).
   - **The whole run in batches** (19 Dec 2026, run 50436202640): 34
     minutes in all, each job 17–34 minutes. WebKit 225 passed, 10 skipped,
     12 not; Firefox 205 passed, 34 skipped, 9 not. starter and wrapalbum
@@ -406,6 +415,16 @@ does off screen has to be tried on the phone, with the playback log.
 | 20 Dec 2026 | 2.11.036 | 268 (260 and the engine's 8) | 266; share and pldetails were out of date since 2.11.021–022 (fixed), busy as on 19 Dec |
 | 11 Dec 2026 | 2.9.054 | 228 (221 and the engine's 7) | 221; drive and reconcile were the tests' (fixed); brake, leaveunsent, missdel and clocklead fail on 2.9.051 too (TODO.md); bkmanual passes but isn't read |
 | 27 Dec 2026 | 2.14.026 | 304 (296 and the engine's 8) | 296, then 302: the MacBook's lid was closed (below); piecesup and moreformats still fail, on main's 2.13.034 too (TODO.md) |
+| 27 Dec 2026 | 2.14.038 | 304 (296 and the engine's 8) | 297, then 302: five passed run again; piecesup and moreformats fail with the lid open too (TODO.md) |
+
+**Side by side** (27 Dec 2026): that run took 31 minutes on the MacBook, five
+to seven tests at a time from one list. What got in each other's way, each
+passing alone: copylib, copymissing, edtree, playloud, splreplay and starter
+put a starter track in www/libraries, which every new library then takes
+(stitch counted it); nearby counts the rooms in syncdata, others' too; e2e,
+follow and savefast go by the clock. The tests on port 8871 (fake-google.js)
+went one after another; starter, feedback and pagename, which change what is
+served, went last.
 
 A full run took 15 minutes in October; it takes over three hours now (200
 minutes on 27 Dec, part of that the Mac's sleeping).

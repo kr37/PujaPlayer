@@ -12,7 +12,9 @@ let fails = 0; const ok=(c,m)=>{ console.log((c?'ok   ':'FAIL ')+m); if(!c) fail
 const clickText = (p, sel, src) => p.evaluate((sel, src)=>{ const re=new RegExp(src); const el=[...document.querySelectorAll(sel)].find(e=>e.offsetParent!==null && re.test(e.textContent.trim())); if(el){ el.click(); return true; } return false; }, sel, src);
 (async()=>{
   const b = await puppeteer.launch({executablePath: process.env.CHROME || '/usr/bin/google-chrome', args:['--no-sandbox']});
-  const p = await b.newPage(); await p.setViewport({width:420, height:900});
+  // (Tall enough that the list never scrolls: a scroll bar that takes room, as
+  // WebKit's on GitHub does, narrowed the row by 15 px, 27 Dec 2026.)
+  const p = await b.newPage(); await p.setViewport({width:420, height:1000});
   p.on('pageerror', e=>console.log('PAGE ERROR:', e.message));
   await p.goto('http://localhost:8861/37-player.html', {waitUntil:'networkidle0'}); await sleep(800);
   for(const x of ['^English$','^Start a library on this device$','^No, just start$','^Skip for now$','^Finish$']){ await clickText(p,'.modal button',x); await sleep(300); }

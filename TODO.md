@@ -191,9 +191,9 @@ Agreed work. kr37 orders and numbers these.
   no shell version (`setupEnvironment` names only the phone and tablet
   apps). kr37 sent one titled "version?" to learn his Mac app's, report
   2026-12-27-160032-e9eec3. Found 27 Dec.
-- piecesup and moreformats failed in the full run of 27 Dec, and on
-  main's page too: run them with the Mac's lid open (testing.md, "Full
-  runs"). [2.14 · 2.14.026]
+- piecesup and moreformats fail in the full runs of 27 Dec, the Mac's lid
+  open too, and on main's 2.13.034 (testing.md, "Full runs"): the count of
+  what's left read too seldom; the GSM file. [2.14 · 2.14.026]
 - **Still 37-player.html** in the repository and in a backup folder
   (platforms.md, "The site's address"). Not asked.
 - **A recording deleted in Finder or Files isn't noticed** (found by
