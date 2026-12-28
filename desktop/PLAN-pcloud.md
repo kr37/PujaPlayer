@@ -9,7 +9,10 @@ list").
 and Google Drive: a folder in someone's own pCloud. A library like any
 other, with one limit: **only the apps can use it** (Mac, Windows, Linux,
 iPhone, iPad, Android), never a browser, and so not a copy installed from
-the website or put on the Home Screen either.
+the website or put on the Home Screen either. **kr37 is fine with that**
+(28 Dec: "pCloud is functionality for apps."): once the stores approve
+them, the apps become the main way of using PujaPlayer, and a browser no
+place for a lasting library (desktop/PLAN-stores.md, "The home page").
 
 **Best built in Claude Code on kr37's MacBook,** with the iPad and the
 Pixel attached (28 Dec): it needs builds put on both, and a cloud session
