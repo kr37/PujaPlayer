@@ -2,9 +2,10 @@
 <html>
 <head>
     <meta charset="UTF-8">
-    <title>37 Player - About</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>PujaPlayer - About</title>
 
-    <link rel="shortcut icon" href="homepage/37player.ico" />
+    <link rel="shortcut icon" href="homepage/pujaplayer.ico" />
 
     <style>
         #bodyDiv    { 
@@ -53,6 +54,7 @@
         .popup-content img {
           display: block;
           max-width: 100%;
+          max-height: calc(90vh - 20px);
           height: auto;
         }
 
@@ -88,6 +90,16 @@
         #getIt li { padding: 0; }
         #getIt ul { margin: 0;  }
         #getIt a  { font-family: sans-serif; }
+        /* A phone: the name first, then the box, not squeezed beside it. */
+        @media (max-width: 600px) {
+            #bodyDiv { overflow-wrap: anywhere; display: flex; flex-direction: column; }
+            #movedNote { order: -2; }
+            h1       { order: -1; margin-bottom: 0; }
+            #getIt   { float: none; max-width: none; margin: 1em 0; }
+            #getIt p { margin-bottom: .6em; }
+            #whatItIs { margin-top: 0 !important; }
+            ul       { padding-left: 1.4em; }
+        }
 
 
     </style>
@@ -96,30 +108,44 @@
 
 <body>
     <div id="bodyDiv">
+        <!-- At one of the site's former addresses (37player.com until
+             2.14.005): say where it is now. Not a redirect: a browser that
+             has a library keeps it at the address it was made at, and the
+             player there (the links below) shows the way across. -->
+        <p id="movedNote" style="display:none; border:1px solid #c9a; background:#fff6e8; color:#222; padding:.6em .9em; max-width:40em;"></p>
+        <script>
+            (function(){
+                var to = {"37player.com": "pujaplayer.com", "test.37player.com": "test.pujaplayer.com", "player.37dakinis.net": "pujaplayer.com", "playertest.37dakinis.net": "test.pujaplayer.com"}[location.hostname];
+                if(!to) return;
+                var p = document.getElementById("movedNote");
+                p.innerHTML = 'PujaPlayer has a new address: <b><a href="https://' + to + '/">' + to + '</a></b>. If you have used it in this browser, your library is still at this old address: open it from the links below, and it shows the way across.';
+                p.style.display = "";
+            })();
+        </script>
         <div id="getIt" >
             <!-- Try it out / Install (2.2.023): the app's own guide works out
                  the best way for this device (the desktop app on a Mac or
                  Windows computer, Chrome or Edge elsewhere, the Home Screen
                  on an iPad or iPhone). -->
-            <p><b><a href="37-player.html#try">Try it out</a></b><br>Opens 37 Player in this browser, with nothing to set up.</p>
-            <p><b><a href="37-player.html#setup">Install</a></b><br>37 Player looks at this device and shows the best way to keep a library on it.</p>
-            <p style="font-size: smaller;">Or download the desktop app directly: <a href="https://github.com/kr37/37player/releases/download/desktop-latest/37-Player-mac.dmg">Mac</a>, <a href="https://github.com/kr37/37player/releases/download/desktop-latest/37-Player-windows-setup.exe">Windows</a> (or the <a href="https://github.com/kr37/37player/releases/download/desktop-latest/37-Player-windows.msi">.msi</a>, for installing on many computers), Linux (<a href="https://github.com/kr37/37player/releases/download/desktop-latest/37-Player-linux-amd64.deb">.deb</a> for Ubuntu, Debian, Mint and the like; <a href="https://github.com/kr37/37player/releases/download/desktop-latest/37-Player-linux-x86_64.rpm">.rpm</a> for Fedora and openSUSE).</p>
+            <p><b><a href="puja-player.html#try">Try it out</a></b><br>Opens PujaPlayer in this browser, with nothing to set up.</p>
+            <p><b><a href="puja-player.html#setup">Install</a></b><br>PujaPlayer looks at this device and shows the best way to keep a library on it.</p>
+            <p style="font-size: smaller;">Or download the app directly: <a href="https://github.com/kr37/PujaPlayer/releases/download/desktop-latest/PujaPlayer-mac.dmg">Mac</a>, <a href="https://github.com/kr37/PujaPlayer/releases/download/desktop-latest/PujaPlayer-windows-setup.exe">Windows</a> (or the <a href="https://github.com/kr37/PujaPlayer/releases/download/desktop-latest/PujaPlayer-windows.msi">.msi</a>, for installing on many computers), Linux (<a href="https://github.com/kr37/PujaPlayer/releases/download/desktop-latest/PujaPlayer-linux-amd64.deb">.deb</a> for Ubuntu, Debian, Mint and the like; <a href="https://github.com/kr37/PujaPlayer/releases/download/desktop-latest/PujaPlayer-linux-x86_64.rpm">.rpm</a> for Fedora and openSUSE).</p>
         </div>
-        <h1><img src="homepage/37player.png" style="height: 1em; vertical-align: -.2em;"> 37 Player</h1>
+        <h1><img src="homepage/pujaplayer.png" style="height: 1em; vertical-align: -.2em;"> PujaPlayer</h1>
 
-        <h2 style="margin-top: 4em;">What it is</h2>
-        <p>37 Player is a multi-platform music player and playlist creator/organizer. It was created based on years of using iTunes/Music.app in Buddhist centers - understanding that much of what iTunes does is very good, but some things can be improved for our usage.</p>
-        <img src="homepage/Screenshot_Playing_Seekbar.png" style="border: 1px solid gray;">
+        <h2 id="whatItIs" style="margin-top: 4em;">What it is</h2>
+        <p>PujaPlayer (called 37 Player until December 2026) is a multi-platform music player and playlist creator/organizer. It was created based on years of using iTunes/Music.app in Buddhist centers - understanding that much of what iTunes does is very good, but some things can be improved for our usage.</p>
+        <img src="homepage/Screenshot_Playing_Seekbar.png" alt="A playlist playing, with the waveform of its track" style="filter: drop-shadow(0 2px 6px rgba(0,0,0,.35));">
 
         <h2>What's better?</h2>
         <ul>
             <li><b>Waveform seekbar</b> &mdash; the waveform on the 'Playing' screen shows the shape of the verses and silences in the track, so you can click straight to the right spot when you need to.</li>
-            <li><b>Side-by-side playlist editing</b><a href="#imgPlaylistEditing" class="viewPic">View</a> &mdash; the 'Edit Playlists' screen's two-pane layout makes it easy to build a playlist while browsing your library right alongside it.</li>
-            <li><b>Safety</b> - On the main 'Playing' screen, nothing can be edited or deleted accidentally. You can set a pin to prevent access to the edit screens, if you wish. There is also a secret backdoor pin in case you forget yours.</li>
+            <li><b>Side-by-side playlist editing</b> <a href="#imgPlaylistEditing" class="viewPic">View</a> &mdash; the 'Edit Playlists' screen's two-pane layout makes it easy to build a playlist while browsing your library right alongside it.</li>
+            <li><b>Safety</b> - On the main 'Playing' screen, nothing can be edited or deleted accidentally. You can set a pin to prevent access to the edit screens, if you wish.</li>
             <li><b>Stop</b> <a href="#imgPlayingStop" class="viewPic">View</a> &mdash; put a Stop wherever you need one in a playlist and give it a name, like "Stop for meditation." Playback pauses there and waits for a click to continue &mdash; no more prayers starting up while someone's teaching.</li>
-            <li><b>Split track</b> &mdash; no need for Audacity. On the 'Library' tab, play a track to the point you want, click Split track, and edit the details for each half before saving them as two separate tracks.</li>
+            <li><b>Split track</b> <a href="#imgSplitter" class="viewPic">View</a> &mdash; no need for Audacity. Choose Split track&hellip; in a track's &#8943; menu and see the whole recording, with a close-up below it. Mark as many cuts as you like, to a hundredth of a second, or mark them while it plays and each goes to the quietest moment nearby. Every piece gets its own name and details, and the original stays in your library.</li>
             <li><b>Export</b> &mdash; Export your library and playlists in a convenient, standard format for use with other players.</li>
-            <li><b>Other stuff</b> - many things have been tweak for center use.</li>
+            <li><b>Other stuff</b> - many things have been tweaked for center use.</li>
         </ul>
 
 
@@ -132,7 +158,7 @@
             <!-- Close button inside the box -->
             <a href="#" class="close-btn">&times;</a>
             <!-- The popped-out image -->
-            <img src="homepage/Screenshot_EditPlaylists.png" alt="Popped out preview">
+            <img src="homepage/Screenshot_EditPlaylists.png" alt="Edit Playlists: a playlist on the left, the library to choose from on the right">
           </div>
         </div>
 
@@ -146,7 +172,21 @@
             <!-- Close button inside the box -->
             <a href="#" class="close-btn">&times;</a>
             <!-- The popped-out image -->
-            <img src="homepage/Screenshot_Playing_Stop.png" alt="Popped out preview">
+            <img src="homepage/Screenshot_Playing_Stop.png" alt="Playing, halted at a stop named Stop for dedication, with a Continue playing button">
+          </div>
+        </div>
+
+
+        <!-- 2. The Popup Overlay (Hidden by default) -->
+        <div id="imgSplitter" class="popup-overlay">
+          <!-- A link pointing to '#' wraps the background so clicking outside the image closes it -->
+          <a href="#" class="close-overlay-bg"></a>
+          
+          <div class="popup-content">
+            <!-- Close button inside the box -->
+            <a href="#" class="close-btn">&times;</a>
+            <!-- The popped-out image -->
+            <img src="homepage/Screenshot_Splitter.png" alt="The splitter: a recording marked into seven pieces, each with its own name">
           </div>
         </div>
 
@@ -154,9 +194,9 @@
 
         <h2>Hardware requirements</h2>
 
-        <p>Theoretically, any device with a modern-ish browser can run 37 Player. Some older browsers may have limits on how much data is stored in the browser (so, how big your library can be).</p>
+        <p>Theoretically, any device with a modern-ish browser can run PujaPlayer. Some older browsers may have limits on how much data is stored in the browser (so, how big your library can be).</p>
         
-        <p>For iPads, running on iOS prior to 17 will limit the size of your library to under 1GB. Any decent-size library will need a more recent device. As well, in more recent iOS devices, we get <i>a share</i> of the storage, so 64GB of storage is safer than 32GB. These should work:</p>
+        <p>On iPads, iOS before 17 limits the size of your library to under 1GB. Any decent-size library will need a more recent device. As well, in more recent iOS devices, we get <i>a share</i> of the storage, so 64GB of storage is safer than 32GB. These should work:</p>
         <ul>
             <li><b>iPad</b> - 6th generation and later</li>
             <li><b>iPad Air</b> - 3rd generation and later</li>
@@ -164,31 +204,29 @@
             <li><b>iPad Pro</b> - all models from the 11-inch (1st generation) and 12.9-inch (2nd generation)</li>
         </ul>
        
-        <h2>How to get it</h2>
-        <p><b>If you can run this in Chrome or Edge, you'll get the very best functionality</b> as far as keeping your library automatically backed up and easily restored.</p>
+        <h2>How to get it <span id="desktopVersion" style="font-weight:normal; font-size:medium;"></span></h2>
+        <p>PujaPlayer is an app for Mac, Windows and Linux. <b>Android, iPhone and iPad versions are coming soon.</b></p>
         <ul>
-            <li style="font-size:large;"><b>Run from here: <a href="37-player.html">37-player.html</a></b> (recommended)</li>
-            <li>Or download <a href="37-player.html" download="37-player.html">37-player.html</a> and run from your machine.</a> (more complete functionality coming soon)</li>
+            <li><b>Mac:</b> <a href="https://github.com/kr37/PujaPlayer/releases/download/desktop-latest/PujaPlayer-mac.dmg">PujaPlayer-mac.dmg</a>, for macOS 10.15.4 Catalina or newer. On an older Mac, use PujaPlayer in Safari instead (Safari 13.1 or newer).</li>
+            <li><b>Windows:</b> <a href="https://github.com/kr37/PujaPlayer/releases/download/desktop-latest/PujaPlayer-windows-setup.exe">PujaPlayer-windows-setup.exe</a> (or the <a href="https://github.com/kr37/PujaPlayer/releases/download/desktop-latest/PujaPlayer-windows.msi">.msi</a>, for installing on many computers)</li>
+            <li><b>Linux:</b> <a href="https://github.com/kr37/PujaPlayer/releases/download/desktop-latest/PujaPlayer-linux-amd64.deb">PujaPlayer-linux-amd64.deb</a> for Ubuntu 22.04, Debian 12 or newer and the systems built on them (Mint, Pop!_OS, elementary, Zorin, KDE neon); <a href="https://github.com/kr37/PujaPlayer/releases/download/desktop-latest/PujaPlayer-linux-x86_64.rpm">PujaPlayer-linux-x86_64.rpm</a> for Fedora and openSUSE. Open the file to install it, or in a terminal: <code>sudo apt install ./PujaPlayer-linux-amd64.deb</code> (<code>sudo dnf install ./PujaPlayer-linux-x86_64.rpm</code>). The app's pages keep themselves up to date; for a newer app itself, download it again now and then.</li>
         </ul>
-        <p>If you download and run locally, then choose one spot and leave it there. If you move the .html file, then it loses its library, and you'll need to re-import.</p>
+        <p style="font-size:small;"><b>The first time, on a Mac:</b> drag PujaPlayer into Applications and open it. The app is signed and checked by Apple, so macOS only asks whether to open an app from the internet (<b>Open</b>).</p>
+        <p style="font-size:small;"><b>The first time, on Windows:</b> the app isn't signed there yet, so Windows asks more. In Edge's downloads, choose &hellip; and <b>Keep</b>, then the &#9662; beside <b>Delete</b> and <b>Keep anyway</b>. When it opens, choose <b>More info</b> and <b>Run anyway</b>.</p>
 
-        <h2>The desktop app <span id="desktopVersion" style="font-weight:normal; font-size:medium;"></span></h2>
-        <p>37 Player as an app on a Mac, a Windows computer or Linux. Each library is an ordinary folder on your computer, which no cleaning program can erase; recordings can stay where they already are (<b>Use in place</b>), and big recordings play straight from the disk.</p>
-        <ul>
-            <li><b>Mac:</b> <a href="https://github.com/kr37/37player/releases/download/desktop-latest/37-Player-mac.dmg">37-Player-mac.dmg</a>, for macOS 10.15.4 Catalina or newer. On an older Mac, use 37 Player in Safari instead (Safari 13.1 or newer).</li>
-            <li><b>Windows:</b> <a href="https://github.com/kr37/37player/releases/download/desktop-latest/37-Player-windows-setup.exe">37-Player-windows-setup.exe</a> (or the <a href="https://github.com/kr37/37player/releases/download/desktop-latest/37-Player-windows.msi">.msi</a>, for installing on many computers)</li>
-            <li><b>Linux:</b> <a href="https://github.com/kr37/37player/releases/download/desktop-latest/37-Player-linux-amd64.deb">37-Player-linux-amd64.deb</a> for Ubuntu 22.04, Debian 12 or newer and the systems built on them (Mint, Pop!_OS, elementary, Zorin, KDE neon); <a href="https://github.com/kr37/37player/releases/download/desktop-latest/37-Player-linux-x86_64.rpm">37-Player-linux-x86_64.rpm</a> for Fedora and openSUSE. Open the file to install it, or in a terminal: <code>sudo apt install ./37-Player-linux-amd64.deb</code> (<code>sudo dnf install ./37-Player-linux-x86_64.rpm</code>). The app's pages keep themselves up to date; for a newer app itself, download it again now and then.</li>
-        </ul>
-        <p style="font-size:small;">On a Mac: drag 37 Player into Applications and open it; the app is signed and checked by Apple, so the first time macOS only asks whether to open an app from the internet (<b>Open</b>). Windows' isn't signed yet. On Windows: in Edge's downloads, … → <b>Keep</b>, then ▾ beside <b>Delete</b> → <b>Keep anyway</b>; when it opens, <b>More info</b> → <b>Run anyway</b>.</p>
+        <h3>In a browser</h3>
+        <p>PujaPlayer also runs in a browser, with nothing to install: <b><a href="puja-player.html">open it here</a></b>. Until their apps are ready, this is the way to use it on an Android device, iPhone or iPad. Your library is then kept in that browser, on that device.</p>
+        <p style="font-size:small;">On a computer, the browser version works best in Edge or Chrome, which can back up your library to a folder automatically. You can also <a href="puja-player.html" download="puja-player.html">download puja-player.html</a> and open it from your own disk. Keep it in one place: if you move or rename the file, it loses its library, and you'll need to import it again.</p>
         <script>
-            // test.37player.com offers the build whose pages follow dev
-            // (desktop-latest-dev); 37player.com the one following main.
+            // test.pujaplayer.com (and its former address, test.37player.com) offers
+            // the build whose pages follow dev (desktop-latest-dev);
+            // pujaplayer.com the one following main.
             const desktopRelease = /^test\./.test(location.hostname) ? "desktop-latest-dev" : "desktop-latest";
             document.querySelectorAll('a[href*="/releases/download/desktop-latest/"]').forEach(a=>{ a.href = a.href.replace("/desktop-latest/", "/" + desktopRelease + "/"); });
             // The version on offer, from GitHub (the downloads above always point to it).
-            fetch("https://api.github.com/repos/kr37/37player/releases/tags/" + desktopRelease).then(r=> r.ok ? r.json() : null).then(j=>{
-                const v = j && /37 Player ([0-9.]+)/.exec(j.name || "");
-                if(v) document.getElementById("desktopVersion").textContent = "(version " + v[1] + (desktopRelease === "desktop-latest-dev" ? ", following test.37player.com" : "") + ")";
+            fetch("https://api.github.com/repos/kr37/PujaPlayer/releases/tags/" + desktopRelease).then(r=> r.ok ? r.json() : null).then(j=>{
+                const v = j && /(?:37 Player|PujaPlayer) ([0-9.]+)/.exec(j.name || "");
+                if(v) document.getElementById("desktopVersion").textContent = "(version " + v[1] + (desktopRelease === "desktop-latest-dev" ? ", following test.pujaplayer.com" : "") + ")";
             }).catch(()=>{});
         </script>
 

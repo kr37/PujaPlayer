@@ -77,6 +77,7 @@ tablepath       screens
 tablewrap       screens
 folderpl        import-and-files   quick
 samename        import-and-files
+reviewlisten    import-and-files,playback
 dropfolder      import-and-files   quick
 plmiss          import-and-files
 stopimport      import-and-files
@@ -121,6 +122,7 @@ dbl             sync
 hist            history-and-undo
 rollback        history-and-undo
 undohist        history-and-undo
+room            history-and-undo libraries
 undofiles       history-and-undo
 changes         history-and-undo
 bringback       history-and-undo
@@ -129,9 +131,14 @@ delplaying      playback
 deltidy         history-and-undo
 switchsend      sync
 swfallback      backups            quick
+pagename        backups            chrome        # Chrome is told pujaplayer.com is this computer (--host-resolver-rules); another engine would ask the real site
+startnote       screens
 p37             backups            quick
 restore         backups
 copylib         libraries
+bell            playback           quick nofirefox  # Playwright's file chooser in Firefox: a file chosen arrives as nothing chosen (as importlog)
+personal        playback
+stitch          import-and-files
 playloud        playback           quick
 levelwatch      playback
 hookin          playback
@@ -258,6 +265,8 @@ phonetab        screens
 mainmenu        screens            quick
 rowmenu         screens            chrome        # a mouse's hover from Blink's settings flag
 cleanrow        import-and-files
+orphanrow       import-and-files
+diskfree        sync
 tabletouch      screens            chrome        # touch gestures
 fmtpage         screens
 chksteps        import-and-files
@@ -277,8 +286,11 @@ dlgfast         screens
 emptyplay       screens
 fullowned       libraries
 libtrash        libraries
+lostfolder      libraries
+newphone        libraries
 artshrink       import-and-files
 iosnative       playback
+nativespeed     playback
 placeconv       libraries
 notes           testing            apart
 mp3gain         playback           apart

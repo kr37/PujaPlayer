@@ -57,8 +57,56 @@ A change here can reach these; read the other file's part first.
 - **Testing** (testing.md): the engines workflow runs the tests in WebKit
   and Firefox, and where the engines really differ; an iPad, an old Mac and
   the Linux app are tried by hand.
+- **Sharing and Drive** (sync.md, google-drive.md): the site's address is
+  in the default server, every link, and Google's settings (below, "The
+  site's address").
 
 ## How it works now
+
+### The site's address
+
+- **pujaplayer.com** (test.pujaplayer.com) since 2.14.005 (kr37, 26 Dec
+  2026: "I'd prefer to phase out 37player.com."). It was 37player.com
+  from 1.4.010, and player.37dakinis.net before. The droplet serves the
+  same files under every name (`SITE_HOST`, `OLD_HOSTS`).
+- **A browser keeps a library for each address,** so an old address never
+  redirects by itself. There, a browser that has nothing is sent on to the
+  new address before anything is read (`neverUsedHere`, `movedUrl`); one
+  that has a library stays, with **PujaPlayer has moved** in the top bar
+  (`updateMovedIndicator`, `openMovedDialog`): a shared library is joined
+  again at the new address, one kept in a folder is opened there with
+  Find a library folder… (`movedFolder`), any other is exported and
+  imported, or restored from its backup folder. Nothing opens by itself.
+  The home page at an old address says where the site is now and doesn't
+  redirect, for the same reason (index.html).
+- **Saved addresses follow** (`newAddressFor`, `moveOldAddresses`): a
+  joined library's sync.php, the server address, the update check. The
+  server is the same one, so a device on an older page and one on a newer
+  meet as before, and "no server named" in a link or a token means the
+  site's under any of its names (`isDefaultServer`).
+- **The page's name there is puja-player.html** since 2.14.014 (kr37, 26
+  Dec 2026: "For those who don't know puja, at least they can see the
+  word player"; it was pujaplayer.html from 2.14.007, on the test site
+  only, and a saved address with that name follows). It is a link to 37-player.html, in
+  the repository, so a site that pulls has both; 37-player.html stays the
+  file's name here (the workflows, the tests and every older install,
+  bookmark and update check ask for it) and stays served. One address has
+  one library whichever name opened it. Each name has a service worker and
+  an install of its own (sw.js's state is per page; manifest.php with
+  `app=puja-player.html` gives the manifest under that name, so the site
+  needs PHP for it). The page seldom names itself: `PAGE_HERE` for an
+  offering's link (puja-player.html at the site, 37-player.html anywhere
+  else), `SITE_PAGE` in the update address and in `movedUrl`,
+  `newAddressFor` for a saved one. The copy in a backup folder is still
+  37-player.html (`writeAppCopyIfNeeded`).
+- **Not Drive's sign-in:** Google knows each token.php by its address
+  (google-drive.md, "Which token.php").
+- **The apps** have no address of their own (their libraries aren't the
+  site's), so nothing moves there; they take links at the old names and,
+  from shell 2.14.3, the new.
+- **37player.com stays registered and served** for as long as a browser
+  may hold a library there: whoever held a lapsed name could serve a page
+  to it.
 
 ### The ways to run it
 
@@ -339,6 +387,47 @@ Safari on a Mac, iPads and iPhones, the Mac app; WebKitGTK too.
   Android has them too: kr37's Pixel 6a (Chrome 158) kept a library in a
   folder in Music, and on 4 Dec 2026 its start's folder check never
   answered (TODO.md, "The Pixel's libraries out of reach").
+- **Android's copy to a new phone brings a library's recordings and
+  pictures only** (kr37's new Pixel 6a, Android 17, 26 Dec 2026): the old
+  phone's `Android/media/com.player37.app` came across with every `.mp3`,
+  `.m4a` and `.jpg` in its folders and no other file, so with no marker,
+  records or playlists. Such a folder isn't a library (libraries.md,
+  "Found again"); a whole one goes across as a .37p, by joining its shared
+  library again, or as its folder copied by a computer. [2.14 · 2.14.010]
+- **So the Android app keeps a second copy of each library's records**
+  in its own data folder, which Android does carry, phone to phone and in
+  Google's backup (shell 2.14.5, `spare.rs` on the apps' branch; kr37, 26
+  Dec 2026: "Records in both is great. Keeping the present functionality,
+  plus the hidden record."). The folder stays the library, whole as on
+  every system; the copy holds every .json, .m3u8 and .txt outside
+  `music/`, less the waveforms and the library record's spare, which are
+  made again and are most of the size (a library of 2,057 tracks: about
+  3 MB without them, 25 MB with; Google's backup takes 25 MB for a whole
+  app). The shell makes the copy's entry match after each change it makes
+  in a library's folder and goes through each library once at a start.
+  It is read only at the first start on a phone it wasn't made on (a
+  mark in the app's no_backup folder, which never travels, tells): there
+  the shell puts the records into each listed library's folder that has
+  no marker, before the page asks about it, making the folder if Android
+  hasn't brought it; the page logs it and says so once
+  (`showBroughtBackNote`, p37_shell_info's `spare`). On the phone the copy
+  was made on nothing is put back: a folder deleted by hand is asked
+  about, never made again. The manifest names what travels (the list of
+  folders, device.json, the copy), so the web view's storage stays behind
+  and is filled as after a wipe. Not needed on iOS, whose libraries are
+  in the app's Documents, which Apple copies whole. Android's own backup
+  and restore, run at a desk into the phone's local test store (`bmgr`,
+  26 Dec 2026), took exactly those files, 38 KB of the app's 30 MB, and
+  the library came back; the copy between two phones and Google's own
+  store wait for Play's test, since Android carries data only for an app
+  it installs itself.
+  [2.14 · 2.14.017]
+- **Artwork is named by its type, or by its first bytes** when it says
+  none (`artworkExtFor`, 2.14.017): .jpg, .png, .gif, .webp, and `.img`
+  only when neither tells. Artwork received from a shared library says
+  none and was all named `.img`, which Android's copy doesn't take for a
+  picture (192 of 199 on kr37's old Pixel). Files already named `.img`
+  keep the name until written again. [2.14 · 2.14.017]
 - **Copy a file input's files before clearing its value:** Chromium 141
   empties the input's FileList in place when its value is cleared
   (`Array.from()` first).
@@ -422,7 +511,10 @@ the engine's.
 - **A drag with nothing in it** (`dataTransfer`) is offered to no one, so
   every drag carries at least a name. [2.6-2.7 · 2.7.033]
 - **A CSS transform blurs,** so Size is the webview's zoom in the app.
-  [screens.md]
+  [screens.md] On an iPad or iPhone the web view's zoom (`pageZoom`)
+  put fixed layers (every dialog) off centre, down and to the right, so
+  the iPad app sizes the page itself (`shellZoomOffCentre`).
+  [2.14 · 2.14.011]
 - **No WebRTC** (`RTCPeerConnection` isn't there: kr37's T470 on
   Debian, 25 Dec 2026, report 2026-12-25-045242-9bd172). WebKitGTK
   needs it compiled in and then switched on (`enable-webrtc`), and
@@ -452,7 +544,8 @@ pair and its speeds, in desktop/PLAN-wifi-share.md's table).
   a minute for the answer and then carries on (2.13.013). The Mac app is
   asked nothing. Refused, there or on an iPad or iPhone, an offering's
   card and its giver's dialog say where to allow it (`peerDeniedSaid`,
-  2.13.034).
+  2.13.034), naming the app as the system lists it (`appOwnName`: the
+  shell's `app_name`, 37 Player in shells to 2.13.2).
 - **The iPad and iPhone app needs iPadOS's Local Network permission
   for names, and has to ask for it itself** (shell 2.13.2). A web
   view's traffic needs none (Apple's TN3179), which is why the iPad app

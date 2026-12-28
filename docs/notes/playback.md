@@ -17,13 +17,14 @@ A change here can reach these; read the other file's part first.
 - **The notice board** (screens.md, "Redraws"): whatever waits for
   playing to stop is called by it, and this file's code is what tells it.
   "Playing" has one meaning there (2.9.055; kr37, 12 Dec 2026): any of
-  the four players (Playing's, Library's, Edit Playlists', the
+  the players (Playing's, Library's, Edit Playlists', an import review's, the
   Splitter's: `playingHere`), a silence, the wait between two items off
   screen (`playBridge`; with these, `playingAnywhere`), and the 2 s
   after (`playingLately`). Other windows counted until 2.11.018 (one
   window at a time). `sayPlaying` must be called wherever that
   changes: each player's events (`playerSaysPlaying`), a silence
-  starting, pausing and ending, the bridge. A change it isn't told of is
+  starting, pausing and ending (by the iOS app's player too,
+  `iosNativeSync`, 2.14.008), the bridge. A change it isn't told of is
   found by the board's net (a 4 s clock while playing also looked until
   2.11.018), and logged ("the notice board wasn't told: playing …").
   "still playing" has its minute only while Playing's player plays. A track pressed while its audio is still in
@@ -72,9 +73,8 @@ A change here can reach these; read the other file's part first.
   `isOtherId`), found in that library's read-only copy by the same
   lookups (`findItemContext`, `findLibraryTrack`); nothing else here
   changes for it. Its track with no recording on this device is never
-  fetched: come to by a track's end, Next or Previous it's passed by
-  (`passByNotHere`, `activateItem`'s `opts.passBy`); pressed itself, a
-  dialog says where it is. Reached from the rail's library headers
+  fetched: the playlist waits at it (below); pressed, a dialog says where
+  it is. Reached from the rail's library headers
   (2.11.021; screens.md). [2.11 · 2.11.020; libraries.md]
 - **A track's length, not only the player's** (2.13.002): Playing's
   progress and times, a press on its waveform, its hover time, ±10 s, a
@@ -102,6 +102,13 @@ A change here can reach these; read the other file's part first.
   still on its way gets its 10 s to arrive and 10 s more for the reads.
   Only Playing's player: the previews are as they were (kr37, 9 Dec 2026).
   [2.9 · 2.9.023]
+- **No track is ever passed by** (`waitAtItem`, 2.14.037; kr37, 27 Dec
+  2026: "waiting and stopping is the correct behavior. Never messing with
+  the order of prayers in a spiritual practice"). Come to by the end of
+  the item before (`activateItem`'s `opts.ended`), one that can't be
+  played now, whatever the reason, becomes the one queued, a dialog says
+  why, and Play tries it again, never the one before. Only a person's Next
+  or press of another track goes past it.
 - **A track still on its way, pressed** (`queueComing`, 2.8.019): a press
   to play it, ⏭ to it or the end of the track before means "this one is
   done": what plays stops, it becomes the one queued at 0:00 (or where a
@@ -159,13 +166,59 @@ A change here can reach these; read the other file's part first.
   its own way. The log line gives the stored file's and the copy's sizes:
   why that first read was bad isn't known yet.
   A player whose source fails (code 3, won't decode; 4, can't be used) is
-  paused by the page itself (`stopWhenUnplayable`, all four players):
+  paused by the page itself (`stopWhenUnplayable`, every player):
   WebKit and Firefox, as the standard says, leave it "not paused" with its
   error, and Play then showed ⏸ and the lock screen said playing. Not a
   network error (2), whose buffered sound may still be playing.
   [2.8 · 2.8.016; 2.11 · 2.11.011]
 
+### Center or Personal: speed, a place kept, and waiting for a press
+
+One setting on each device, the first in All settings and a menu on
+Playing's toolbar (`playingUseControl`, behind the PIN where there is
+one; kr37, the same day), **Use of this
+device** (`deviceUse`, `personalUse`, `setDeviceUse`; kr37, 27 Dec 2026:
+"a broader distinction, Center vs Personal mode", "one setting for Center
+vs Personal, with Center the default"). **Center**, as every device
+begins: no Speed menu, no places kept, and an interruption carries on by
+itself afterwards. **Personal**: the Speed menu, each playlist's place
+kept, and Playing waiting for a press of play once the phone has paused it
+(below, "When the app leaves the screen"). The silent loop is the same in
+both: it is what plays on with the screen off (kr37 considered Personal
+without it: "maybe … too drastic and unnecessary"). A device where speed
+or kept places had been turned on by their own switches (2.14.020 to
+2.14.032: `speedControl`, `keepPlaces`) counts as Personal until someone
+chooses. The apps' own players are told with Play and at a change
+(`waits`, shell 2.14.9, which marks the page). [2.14 · 2.14.020, 2.14.033]
+
+- **Speed** (`playingSpeedControl`, `speedOf`, `applySpeed`): the playing
+  playlist's own, 0.5 to 2×, on Playing's player only; the voice keeps its
+  pitch. `defaultPlaybackRate` holds it, since loading a track goes back to
+  that; whatever sets `playbackRate` (`holdClockForSound`, 0 and back) puts
+  it back to that and not to 1. A silence keeps its length. In the iPhone,
+  iPad and Android apps the speed is their own player's (2.14.026, shell
+  2.14.6, which marks the page: `speedPossible`); an older app shows no
+  control. The stand-in passes `playbackRate` on: with Play, at once when
+  the playing track's changes, and again from `iosNativeSync` if the
+  player says another speed than the playlist's (`iosNativeSpeed`). The
+  list of speeds is the page's; the players take any from 0.25 to 4×.
+- **Places** (`placeKeep`, `placeOf`, `goToPlace`): an item and how far
+  into it, a silence too (its own clock; it's taken up part-way by
+  `activateItem`'s `at`, one step, so the iPad app's player is told once),
+  noted with the session's place and as another item is taken up;
+  let go at the playlist's end, where the first item is queued, not playing
+  (`playlistFinished`; kr37, 26 Dec 2026). Queueing or starting the
+  playlist goes there and says so in a note at the bottom; a row pressed
+  starts at its beginning. A new way for a playlist to end, or to be taken
+  up, must call these.
+
 ### Silences and stops
+
+A silence's length may be part of a second, to a hundredth (2.14.019):
+`fmtSilence` writes it, `silenceNameFor` names it, and an import reads it
+back from that name (`secondsOfSilenceName`), since the exported file is
+whole MP3 frames.
+
 
 - They live only inside playlists, each one independent, never shared.
   Portable exports write them as `STOP - name.wav` / `SILENCE - name.wav`.
@@ -199,6 +252,19 @@ A change here can reach these; read the other file's part first.
   per task (`albumTracksByKey`). A track's own Volume (✎, `volumeDb`) is
   added on top in either mode, and with evening out off. [2.9 · 2.9.011,
   2.9.012]
+- **A bell without a picture shows the bar's bell** instead of ♪
+  (`artStandIn`): amber for a supplied one, blue for the person's own.
+  Drawn, never stored. [2.14 · 2.14.023]
+- **A bell** (a track marked `bell`, from Edit Playlists' Bell; 2.14.018)
+  isn't evened out by itself, which would make it as loud as the chanting
+  (`bellLevelDb`): in an album it is plainly the soft part of, that album's
+  gain; anywhere else it plays at `BELL_PLAYS_LUFS`, −41.4, where kr37's
+  bell came out in its own album. The same By album and By track. A bell
+  never counts in its album's loudness. Its own Volume goes on top, set in
+  the Bell dialog or in ✎, for every place it's used (kr37, 26 Dec). The
+  page carries kr37's bell at its end (bells/embed_bells.py); a page older
+  than 2.14.018 on another device of a shared library doesn't know the mark
+  and turns a bell up.
 - **No limit at the peak** (`trackLevel`, `over`): evening out and a
   track's own boost go past the peak if that's what it takes; the details
   say how far, and loud moments clip.
@@ -318,15 +384,45 @@ silence, or a track not routed, plays on. [2.6-2.7 · 2.7.012, 2.7.020]
   the same way. Then the lock screen may let 37 Player go, and play
   needs the app opened. Temple first is untouched: a dedicated iPad
   isn't recording, and under the hold its lock screen shows play, so no
-  pause is pressed there. **Not changed, kr37's to decide:** a track
-  playing as the other app starts is paused by the phone and started
-  again by WebKit within the second (the same report), which
-  `mainWantsPlaying` lets through as the system resuming.
+  pause is pressed there.
+- **Once the phone has paused Playing, only a person starts it again,
+  on a Personal device** (`personalUse`; a Center's carries on by itself,
+  as every device did to 2.14.028) (2.14.030, 2.14.033 to 2.14.035; the same report: a track playing as the voice message was
+  started). The phone paused the track and, within the second, WebKit
+  started it again and sent the lock screen's "play", five times in
+  seven seconds, cutting the message off each time. A page is told
+  "paused" and later started again, never which app took the sound or
+  whether it has finished. So after a pause PujaPlayer didn't make
+  (`phoneTookAt`: a "pause" with none of the page's own just before
+  it; the page often pauses and plays again in one breath),
+  a start it didn't ask for is paused again, at once or minutes later,
+  with no pause hold, and the "play" WebKit sends with that start is
+  ignored; a pressed play, on the lock screen or in the app, plays.
+  At the phone's pause the page pauses the player as well (2.14.034),
+  which keeps WebKit from starting the track at the interruption's end
+  at all: it starts only what the interruption itself paused (shown on
+  kr37's iPad, report 2026-12-27-183502-0fa9c0; the pausing again stays
+  underneath). The silent loop is paused with it (2.14.035): the phone
+  pauses the loop too, and a player the page hasn't paused itself is
+  started again, as the loop was for a moment under the first recording.
+  A new player that sounds off screen must be paused there as well.
+  While that holds, leaving the screen keeps no lock screen ready
+  either (2.14.031: on an iPad another app can take the sound with
+  PujaPlayer still on screen), and the log says "paused from outside
+  PujaPlayer" for such a pause on screen.
+  The phone and tablet apps' own players keep the same rule themselves
+  (the page's is left out there, `iosNativeOn`: a press on the lock
+  screen and the phone's own start reach the page the same way), told
+  Center or Personal by the page since shell 2.14.9 (`waits`). Shells
+  2.14.7 and 2.14.8 stay paused whatever the setting; an older one
+  plays on by itself. Not
+  covered: Playing paused by PujaPlayer itself for a silenced engine
+  (`levelInterruptionPause`, which carries on when the engine runs).
 - **The player plays only when 37 Player asks** (`mainWantsPlaying`):
   iPadOS sometimes starts the player by itself at an unlock. A `play`
   event the page didn't ask for, after a pause it did ask for, is paused
-  again at once and logged. A start after a pause the page didn't make (a
-  call, headphones) is the system resuming, and is left alone.
+  again at once and logged. So is a start after a pause the page didn't
+  make (a call, another app; the point above; left alone until 2.14.030).
   [2.6-2.7 · 2.7.019]
 - **A phone that pauses a track within 5 s of its start,** off screen and
   with no press, gets it restarted once. Later pauses are respected.
@@ -364,6 +460,28 @@ silence, or a track not routed, plays on. [2.6-2.7 · 2.7.012, 2.7.020]
   page's clocks for it start only there. Off screen, the 5 s save
   (`snapshotIfProgressing`) asks the player where it is
   (`iosNativeSnapshot`). [2.10 · 2.10.003; shell · "A bare iOS test"]
+- **The app's player has a list of files, made by the page**
+  (`iosNativeQueueNow`, `iosNativeTell`): a track with no recording here
+  goes without one, and the player waits at it, as at one that won't open
+  (its `held`, shell 2.14.10; passed by before). The page then does what a
+  browser does (`iosNativeHeld`): fetched first and started within 10 s
+  of the player's coming to it, or said why not. On the iPhone and iPad
+  off screen the page is asleep: the player waits until someone's back.
+  The files' places are whole paths, so one moved is told too: a track's
+  file after an edit (`renameRecordings`' `moved`), and the whole list
+  when a page starts while the player plays on, since the start renames a
+  renamed library's folder (2.14.038).
+  The page keeps the list
+  until its key (`iosNativeKey`) changes, so whatever changes which file
+  a track plays must be in the key. A recording arriving from the shared
+  library keeps its revision, and is counted there (`audioStoredHere`,
+  2.14.036); before, a playlist started while it downloaded skipped those
+  tracks for good. Told on screen within half a second, off screen at the
+  5 s save on Android; on the iPhone and iPad the page is asleep off
+  screen, so there what arrives counts once the app is back in front.
+- **The page's questions to the app's player have a limit**
+  (`iosNativeAnswer`, 2.14.021): one that iOS's sleep left unanswered kept
+  the page from ever following it again, the time and seekbar still.
 - **Its known cost:** a kind the Mac can't decode runs its time in silence
   from an address, where from memory it would fail. The check of what this
   device can play marks such a kind first.
@@ -402,9 +520,24 @@ one), so a shared library is sent only its own.
   engine reads "interrupted" whenever a page is hidden and nothing sounds
   through it, so a locked iPad in a silence could have paused a puja.
   [2.6-2.7 · 2.7.020]
-- **An interruption carries on by itself afterwards** (kr37, 23 Nov
-  2026): his case is his phone in the car, hands-free. It can't cut into
-  a call: the system holds the sound for all of it. [2.6-2.7 · 2.7.012]
+- **After the phone has paused Playing, only a person starts it again**
+  (kr37, 27 Dec 2026): "Devices that receive interruptions like this are
+  personal devices, not devices that are used for pujas in centers. If
+  there is an interruption, we don't need to restart", then "It's
+  seeming to me that we just can't know what's going on and so it's
+  difficult to make the right decision. When recording on Whatsapp, it's
+  common to make back-to-back recordings within a few seconds", and to
+  never restarting by itself: "Yes, let's do that." It replaces "an
+  interruption carries on by itself afterwards" (kr37, 23 Nov, his phone
+  in the car, hands-free: after a call, play is pressed now). Tried the
+  same day and dropped: refusing only a start within five seconds
+  (2.14.029), which left the teaching playing between two recordings.
+  It held for every device for three versions, where it would have
+  cost a Center's iPad a puja held by Siri woken by mistake or an alarm;
+  since 2.14.033 it is the Personal half of Use of this device, and a
+  Center's device carries on as before ("Center: … our playback is the
+  highest priority for the device").
+  [2.6-2.7 · 2.7.012; 2.14 · 2.14.029, 2.14.030, 2.14.033]
 - **Evening out is followed every time** (kr37, 20 Nov 2026): "If
   loudness is on, then we need to play according to loudness, and if it's
   off we don't. Not willy nilly." So a track that wants turning up waits
@@ -479,9 +612,6 @@ one), so a shared library is sent only its own.
   output gain (the test page does it; whether Apple's Safari applies it
   is still to try), WAV and AIFF sample by sample in a copy, AAC by a
   parser. [2.8 · 29 Nov, "Loudness without Web Audio"]
-- **Personal use mode** (kr37, 26 Nov 2026): a fairly hidden setting for
-  what individuals want and a temple never does: phone interruptions
-  given more weight, playback speed. [2.6-2.7 · 2.7.020]
 - **The lock screen's time while paused:** keep the media session on the
   track (`playbackState` "paused", `setPositionState`), if cheap.
   [2.5 · 17 Nov, "iPad lock screen after pausing"]
@@ -501,6 +631,7 @@ Run the ones for what you changed (tests/README.md).
 - The screen off and the lock screen, run as an iPad: ph, stoplock,
   bridge3, lockguard (the guard, the tap, ±10 s, a silence paused off
   screen), awk2, pausesync, phonetakes (the phone taking the sound). Computers: noloop, wakeplay.
+- Speed and places: personal. Bells: bell.
 - Loudness: playloud, hookin (the hold, hooking in, the engine at start),
   levelwatch, soundinterrupt, mp3turnup, mp3turnshell, mp3gain and
   opusgain (the test page, against ffmpeg), clocklead.

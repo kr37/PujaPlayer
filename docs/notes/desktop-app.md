@@ -75,10 +75,10 @@ A change here can reach these; read the other file's part first.
 - **Engines:** the Mac's own WebKit (WKWebView; a universal build, Intel
   and Apple silicon); Windows' WebView2 (Chromium); on Linux WebKitGTK 4.1,
   x86_64 only.
-- **The identifier is `com.player37.app`** (2.0 on, d and m builds alike).
-  It names the app's data folder (`roots.json`, `device.json`, `pages/`,
-  `running.json`) and the webview's storage. The 1.4 test builds were
-  `com.player37.spike`; folders by that name are leftovers.
+- **The identifier is `com.player37.app`** (2.0 on, d and m builds alike;
+  `com.pujaplayer.app` from shell 2.14.0, below). It names the app's data
+  folder (`roots.json`, `device.json`, `pages/`, `running.json`) and the
+  webview's storage.
   [1.x · 6 Nov, "What the numbers mean"; 2.0-2.4 · 13 Nov, "The branch `desktop`"]
 - **The page's address:** `tauri://localhost` on the Mac and Linux;
   `tauri.localhost` on Windows (tauri.conf.json has `useHttpsScheme`).
@@ -121,9 +121,9 @@ A change here can reach these; read the other file's part first.
   (the Android app's Save to… screen), `busy` (the Android app's
   notification while busy), `offering` (it can read offerings: only a
   build that was given the apps' key), `links` (links that open the
-  app), and for the Wi-Fi share (2.13.0) "disk_free" (the shell's command for a
-  library's disk's free and whole size; the page asks it nothing since
-  2.13.034, when the panel that showed it went) and `local_network`
+  app), and since 2.13.0 "disk_free" (the shell's command for a
+  library's disk's free and whole size: `libraryDiskFree`, for a shared
+  library's "Bring everything here?", 2.14.008) and `local_network`
   (`p37_local_network`: Android 17's permission and, from shell 2.13.2,
   iPadOS's and iOS's Local Network, which has no call of its own, so the
   app announces a Bonjour service and looks for it: its state or its
@@ -263,11 +263,10 @@ A change here can reach these; read the other file's part first.
   backed out of doesn't count as made. [2.11.005]
 - **Busy off screen, on Android** (2.11.006, the `android` branch's shell):
   hidden, a page is frozen by the web view a minute after the app leaves
-  the screen, so an import waited while kr37 looked at folders in the
-  Files app. Where the shell says `busy`, `desktopSayBusy` tells it what
+  the screen. Where the shell says `busy`, `desktopSayBusy` tells it what
   the operation bar says (at most every 2 s, `BUSY_SAY_MS`), or that
   nothing is under way, by `p37_busy`. While busy, the app shows a quiet
-  notification ("37 Player · Imported 3 of 40…", which opens the app) and
+  notification (which opens the app) and
   keeps the page shown to its web view when it leaves the screen, so it
   isn't frozen; when the work ends off screen, the page is hidden again.
   [2.11.006] Android won't start the notification for an app already off
@@ -378,6 +377,25 @@ A change here can reach these; read the other file's part first.
   Its pages still update; the Install guide says to download the app again
   now and then. [2.0-2.4 · 2.3.000, "The Linux app on the home page"; shell · 2.7.12]
 
+### PujaPlayer was 37 Player (renamed.rs, shell 2.14.0)
+
+- On branch `pujaplayer` (build 121d on): 37 Player becomes PujaPlayer
+  (`com.pujaplayer.app`). Folders' and files' names, the program's name,
+  the `player37:` scheme and the addresses stay.
+- **First start:** `carry_over` copies 37 Player's data folder
+  (`roots.json`, `pages/`, `device.json`; never `running.json`), once
+  (`carried.json`); the page fills the rest as after a wiped webview.
+  `p37_shell_info` says `carried` (logged) and `app_name` (`appOwnName`).
+- **A Mac:** an update leaves the file "37 Player.app", which renames
+  itself and starts again (`mac_bundle_name`). A 37 Player left in
+  Applications: asked once whether it may go to the Trash
+  (`offer_old_app_trash`), since two apps would write the same libraries.
+- **Windows:** the installer runs 37 Player's uninstaller
+  (windows/hooks.nsh); the .msi keeps its upgrade code. **Linux:** the
+  packages replace `37-player`. **iPad, Android:** a new app; the old
+  one's libraries are out of its reach.
+- New folder name suggested (shell 2.14.1). [shell.md, "Shell 2.14.0"; 2.14 · 2.14.000]
+
 ### Builds, channels and releases
 
 - **`desktop-mac.yml`** (on `desktop`): a push to `desktop` makes a **d**
@@ -386,29 +404,29 @@ A change here can reach these; read the other file's part first.
   (universal, signed and notarized), windows (an NSIS setup.exe and an .msi,
   not signed), linux (ubuntu-22.04, so WebKitGTK 4.1: a .deb and an .rpm),
   each running `cargo test` first; a failed Linux build doesn't hold up the
-  others. Published as a pre-release `desktop-test-<n>`, titled "37 Player
+  others. Published as a pre-release `desktop-test-<n>`, titled "PujaPlayer
   <page> for computers (build N, app <shell>)", files named by version
-  (`37-Player-<v>-mac.dmg`, `…-windows-setup.exe`, `…-windows.msi`,
+  (`PujaPlayer-<v>-mac.dmg`, `…-windows-setup.exe`, `…-windows.msi`,
   `…-linux-amd64.deb`, `…-linux-x86_64.rpm`), with the update packages and
   their signatures, and the Mac's symbols.
   [2.0-2.4 · 2.2.000, "the middle number is the bridge"; 2.2.017, "Builds 32d and 33m"]
 - **`desktop-latest.yml`** (on `main`, since GitHub runs `workflow_run`
   from the default branch): copies a build's installers to fixed names on
-  `desktop-latest` (37player.com's home page; m builds, run by hand with
-  the build number) or `desktop-latest-dev` (test.37player.com's; the
+  `desktop-latest` (the home page's; m builds, run by hand with
+  the build number) or `desktop-latest-dev` (the test site's; the
   newest d build by itself after each build), and writes `latest.json`,
-  with no Linux entry. The home page links to those fixed addresses and
-  reads the version from GitHub. [2.0-2.4 · 7 Nov, "The desktop app on the home page"]
+  with no Linux entry. The home page and the install guide link there.
+  Each is there as 37-Player-… too, for older pages. [2.0-2.4 · 7 Nov, "The desktop app on the home page"]
 - **Also on `main`:** `notary-status.yml` (Apple's notarizations, run by
-  hand), `tag-versions.yml` (a tag for each page version, `v2.8.011`, so any
-  version's page can be downloaded), `tests-engines.yml` (WebKit and
+  hand), `tag-versions.yml` (a tag for each page version, `v2.8.011`, for
+  downloading any version's page), `tests-engines.yml` (WebKit and
   Firefox runs). [1.x · 6 Nov, "What the numbers mean"]
 - **d and m are one app to the computer:** the same identifier, data folder
   and libraries; installing one replaces the other, and each runs its own
   channel's pages at once. [2.0-2.4 · 7 Nov, "m and d builds"]
 - **Who runs them:** Claude sessions make the builds (`gh api -X POST
   …/actions/workflows/<file>/dispatches`); kr37 runs "Desktop app on the
-  home page" to put an m build on 37player.com.
+  home page" for an m build.
 - **The branch `desktop`** holds the source (`desktop/src-tauri`,
   `desktop/vendor/wry`) and `main` merged in now and then; it was
   `tauri-spike` until 13 Nov 2026. A push there changing anything under
@@ -547,18 +565,18 @@ A change here can reach these; read the other file's part first.
 
 ### Other things the shell does
 
-- **Size** is the webview's zoom (`p37_zoom`, between 1 and 2;
-  `desktopShellZooms`), so everything grows together and stays sharp.
-  [2.0-2.4 · 2.4.000] Not on Android, whose web view can't zoom (wry's
-  zoom there does nothing): the page sizes itself, as in a browser; a
-  shell saying `save_out` (only Android's) is never taken as zooming
-  (`desktopShellZoomsReally`), as shells to 2.11.1 said `zoom` there too.
-  [2.11.008]
+- **Size** is the webview's zoom (`p37_zoom`, `desktopShellZooms`), so
+  all grows together and stays sharp: 1 to 2 in shells to 2.14.1, below
+  which the page shrinks itself (`desktopShellZoomMin`, the shell's
+  `zoom_min`). [2.0-2.4 · 2.4.000; 2.14.003] The page sizes itself on
+  Android (wry's zoom does nothing; `save_out`: no zoom,
+  `desktopShellZoomsReally`, 2.11.008) and on an iPad or iPhone, where
+  dialogs went off centre (`shellZoomOffCentre`, 2.14.011).
 - **Offerings are read by the shell** (offering.rs, shell 2.12.0;
   google-drive.md, "Taking one"): Google refuses the site's key from the
   apps' page, so `p37_offering_read` asks Google's Drive API for one file
-  shared by link, with a key of the apps' own: its contents (a stretch
-  of them, `start` to `end`), or only whether it's there (`details`).
+  shared by link, with a key of the apps' own: its contents (`start` to
+  `end`), or only whether it's there (`details`).
   Small answers go back to the page (base64, at most 8 MB); given a root,
   a path and `at`, the bytes are appended to that file in the library's
   folder instead, only if the file is `at` bytes long (files.rs's own
@@ -567,8 +585,7 @@ A change here can reach these; read the other file's part first.
   whole size; a 403 that is an HTML page is Google's "automated queries"
   refusal (`held`). Any other failure comes back with Google's words,
   the key and the file's ID taken out of them; nothing of either is
-  logged. On the blocking pool, with time limits of its own (30 s to
-  connect and to be answered, 60 s for any one read, 30 minutes in all).
+  logged. On the blocking pool, with time limits of its own.
   **The key** (kr37 made it, 20 Dec 2026: the Drive API only, no
   application restriction, since a key can be limited to one kind of app
   and there are five) is never in the page or the repository: it's
@@ -577,8 +594,8 @@ A change here can reach these; read the other file's part first.
   for the desk builds), or `TAURI_P37_DRIVE_KEY`, which the two run
   scripts set from it because Xcode's build passes on only `TAURI_…`
   variables. A build without it says `offering: false`, and the page
-  says it can't take there. It is in every installer, as any app's key
-  is: what protects it is what it's limited to.
+  says it can't take there. It is in every installer: what protects it
+  is what it's limited to, and it isn't tied to the app's ID.
 - **Links that open the app** (links.rs, shell 2.12.1; google-drive.md,
   "A link opens the app"): the app's own scheme `player37` on every
   system, and on iOS and Android an offering's https link on 37player.com
@@ -590,15 +607,16 @@ A change here can reach these; read the other file's part first.
   verified for the https hosts). The plugin gathers what each system
   hands over (an Apple Event on the Mac and iOS; the command line on
   Windows and Linux, passed to the running app by the single-instance
-  plugin's `deep-link` feature; an intent on Android, whose activity is single-task). The
+  plugin's `deep-link` feature; an intent on Android). The
   shell only keeps the text: links of its own scheme or the site's, at
   most 20, the same one twice within 3 s kept once, until the page asks
   (`p37_links_take`), with "p37-link-opened" and the window brought
   forward when one comes while it runs. Nothing is fetched and no link is
   logged. A Linux build that wasn't installed from the .deb or .rpm has no
   registered scheme. The site's side is `.well-known/` in the repository
-  (GOOGLE-DRIVE-SETUP.md, section 6); Android's file lists the signing
-  key's fingerprint, today the desk builds' debug key.
+  (GOOGLE-DRIVE-SETUP.md, section 6), which lists both apps' IDs, old
+  and new; Android's has the signing key's fingerprint, today the desk
+  builds' debug key.
 - **Google sign-in** in the person's browser, back to a one-time address on
   127.0.0.1 (oauth.rs); `p37_open_url` opens an https address there.
   [1.x · 1.4.200; google-drive.md]
@@ -607,8 +625,8 @@ A change here can reach these; read the other file's part first.
   none (the phone and tablet apps), its folder shown in the file manager
   (`canShowLibraryFolders`; libraries.md). [2.5 · 2.5.032; 2.13 · 2.13.021]
 - **About names the channel** (`p37_page_info`'s channel, `desktopPageChannel`):
-  a d build links to test.37player.com and says it's a test build
-  (`aboutTestBuild`), and, like test.37player.com, shows the version in
+  a d build links to test.pujaplayer.com and says it's a test build
+  (`aboutTestBuild`), and, like the test site, shows the version in
   the top bar (`onTestChannel`). [2.5 · 2.5.049; 2.9 · 2.9.071]
 - **The Mac's version** (`system`, from the kernel), so the page tries
   again what this device can play after a macOS update (`playableHereKey`).
@@ -627,32 +645,24 @@ A change here can reach these; read the other file's part first.
   printing), on every system. A shell before 2.9.0 refuses and the page
   says to update; before macOS 11 nothing can print the window (wry needs
   `printOperationWithPrintInfo`), and the page says so first. wry sets the
-  panel's margins to 0, so the sheet's own `@page` margin is what keeps it
-  off the paper's edge; on kr37's MacBook the margins came out right, and
-  "Page 1 of 3" too. [2.9 · 2.9.000; report 2026-12-05-172317-aa5b39]
+  panel's margins to 0, so the sheet's own `@page` margin keeps it off the
+  paper's edge. [2.9 · 2.9.000; report 2026-12-05-172317-aa5b39]
   The page sets its title to the playlist's while printing (2.9.025; kept
   until the person is back on the page, 2.9.026, `printWhenBack`), for a
-  PDF's name. The Mac's print panel takes the page's title (its Save as
-  PDF shows it as the PDF's name and Title), but WebKit hands the print
+  PDF's name. The Mac's print panel takes the page's title, but WebKit hands the print
   request over ahead of a title just changed, so print() waits
   `PRINT_TITLE_SETTLE_MS` (300 ms) first (2.9.027). On a Mac, WebKit
-  prints the sheet larger than it's laid out, more so at a larger Size
-  (the window's zoom, `p37_zoom`); measured on kr37's Mac with
-  `tests/mac/printpdf.swift` (9 Dec 2026): 1.071 at 100% up to 1.147 at
-  145%. The print view is zoomed by 1 over 1.08 + 0.192 × (zoom − 1)
-  (`printWindowZoom`, `printPageZoom`), so the sheet prints at the sizes
-  the dialog's Fit measured (2.9.028; 2.9.027's guess, 1.25 over the zoom,
-  made it 25% larger). The playback log says the zoom used at each print.
+  prints the sheet larger than it's laid out, more so at a larger Size;
+  the print view is zoomed to undo it (`printWindowZoom`,
+  `printPageZoom`; measured with `tests/mac/printpdf.swift`, 2.9.028),
+  and the playback log says the zoom used.
   The paper is the panel's, whatever the sheet asks for.
 - **The page's `alert()`** (shell 2.9.1): the dialog plugin, loaded for
   the shell's own dialogs, replaces the window's `alert` and `confirm` with
   `plugin:dialog|message`; the capability allows that (`dialog:allow-message`,
-  not open or save). From shell 1.4.175 to 2.9.0 it didn't, so every
-  `alert()` did nothing in the app, the log saying "Command
-  plugin:dialog|message not allowed by ACL" (Import → A folder choosing a
-  library's folder seemed to do nothing). Its `confirm()` returns a
-  Promise: the page doesn't use `confirm()` (screens.md). Older shells
-  keep the silent alerts until updated.
+  not open or save). From shell 1.4.175 to 2.9.0 it didn't, and every
+  `alert()` did nothing in the app. Its `confirm()` returns a
+  Promise: the page doesn't use `confirm()` (screens.md).
   [shell · 2.9.1; 2.9 · 2.9.001; report 2026-12-06-042753-82e043]
 - **Dragging a track out** of the Windows app to Explorer
   (`addTrackDragOut`) carries its p37lib address; the shell answers it
@@ -696,8 +706,7 @@ A change here can reach these; read the other file's part first.
   paths follow the app's folder after a reinstall (`rehome`), shown in the
   Files app as On My iPad › 37 Player; Show opens a library's folder there
   (shell 2.10.4; kr37 kept it, 17 Dec 2026: "Respect and trust the user and
-  give them what's theirs"). Uninstalling the app deletes them (they're
-  the app's own folder, not a folder of On My iPad's own); a README at the
+  give them what's theirs"). Uninstalling the app deletes them; a README at the
   top (shell 2.10.5) and each library's (`FOLDER_README`, 2.10.006) say so,
   with Export for a copy, and nothing about backups. No reminders to
   export (kr37, 17 Dec 2026; backups.md). Its own player plays Playing's playlist
@@ -721,21 +730,18 @@ A change here can reach these; read the other file's part first.
   bytes go by the shell's file server (`bytes_http`; page 2.11.004). The
   web view can't zoom (wry's `zoom` does nothing there), so the page does
   Size (`zoom` false, shell 2.11.2; `desktopShellZoomsReally`). Libraries
-  live in the app's folder in Android › media, "37 Player Libraries"
+  live in the app's folder in Android › media
   (`android_home`), seen in the Files app; Show opens it there, one level
-  above a library (Files itself first, not another file manager).
+  above a library.
   Uninstalling deletes them unless "Keep app data" is ticked
-  (`hasFragileUserData`; kr37 tried it: the library, Playing and its place
-  were back after a reinstall). Import → A folder uses Android's folder
+  (`hasFragileUserData`; kr37 tried it). Import → A folder uses Android's folder
   picker, asks once for access to files, and copies in. Export and every
   other file the page makes go through Android's Save to… screen
   (`save_out`: an outbox in the app's cache; page 2.11.005). Off screen
-  and not playing, Android freezes the whole app about 70 s after it
-  leaves; while the operation bar shows work, a quiet notification keeps
-  it going (`busy`, `BusyService`; Busy off screen, above), which Android
-  lets start only while 37 Player is on screen or just leaving. The page
+  and not playing, Android freezes the app; a quiet notification keeps
+  it going while there's work (Busy off screen, above). The page
   has words of its own for a phone (`T_DEVICE`; screens.md, Translations).
-  37 Player's own icons (adaptive, with a monochrome layer, and the
+  Its own icons (adaptive, with a monochrome layer, and the
   notification's). How it came about and what was tried: [shell · "The
   android branch" (three entries), Shell 2.11.1, 2.11.2]; built and put on
   a phone by desktop/android-run.sh.
@@ -759,10 +765,11 @@ A change here can reach these; read the other file's part first.
   notarized app keeps running after the membership lapses, and renewing is
   needed only to sign a new shell, which page updates make rare.
   [1.x · 4 Nov, "Apple"]
-- **One identifier, one address, chosen once** (6 Nov 2026):
-  `com.player37.app`, set before friends' tests and never changed; changing
-  either leaves the webview's storage behind, as renaming the IndexedDB
-  would. [1.x · 6 Nov, "What the numbers mean"]
+- **One identifier, one address, chosen once** (6 Nov 2026), and the
+  identifier changed once, with the name, before the stores fix it at a
+  first upload (kr37, 25 Dec 2026: "I'm inclined toward
+  com.pujaplayer.app. Could we make the switch relatively painless across
+  all our instances?"). The address stays. [1.x · 6 Nov, "What the numbers mean"]
 - **Pages from GitHub, test builds following `dev`, Update now offered**
   (kr37, 6 Nov 2026, his answers in desktop/PAGE-UPDATES.md). GitHub builds
   a new app only when the shell changes. The page the app shipped with is
@@ -939,4 +946,4 @@ Run the ones for what you changed (tests/README.md).
   `com.player37.app`) should reload the window and log it; the wipe test
   (the webview's storage, then the data folder too).
 
-<!-- names not in the page: GOOGLE_DRIVE_APPS_KEY, TAURI_P37_DRIVE_KEY, OpenPanelAnswer, WriteTimes, beginSheetModalForWindow, runModal, useHttpsScheme, fit_window, run_on_main_thread, body_bytes, SERVE_PIECE, mime_for_file, strip_type_suffix, TAURI_SIGNING_PRIVATE_KEY, P37_PAGE_CHANNEL, START_QUIET_MS, START_TOTAL_MS, watch_page, StartClock, P37_PAGE_BRANCH, can_update_itself, page_branch, workflow_run, APPLE_CERTIFICATE, on_web_content_process_terminate, ProcessFailed, windows_page_watch, linux_page_watch, p37_open_url, minimumSystemVersion, piece_of, android_home, hasFragileUserData, BusyService, bytes_http, save_out -->
+<!-- names not in the page: carry_over, mac_bundle_name, offer_old_app_trash, app_name, GOOGLE_DRIVE_APPS_KEY, TAURI_P37_DRIVE_KEY, OpenPanelAnswer, WriteTimes, beginSheetModalForWindow, runModal, useHttpsScheme, fit_window, run_on_main_thread, body_bytes, SERVE_PIECE, mime_for_file, strip_type_suffix, TAURI_SIGNING_PRIVATE_KEY, P37_PAGE_CHANNEL, START_QUIET_MS, START_TOTAL_MS, watch_page, StartClock, P37_PAGE_BRANCH, can_update_itself, page_branch, workflow_run, APPLE_CERTIFICATE, on_web_content_process_terminate, ProcessFailed, windows_page_watch, linux_page_watch, p37_open_url, minimumSystemVersion, piece_of, android_home, hasFragileUserData, BusyService, bytes_http, save_out -->

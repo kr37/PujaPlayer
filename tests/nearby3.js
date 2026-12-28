@@ -57,7 +57,7 @@ const cardActs = p=> p.evaluate(()=> [...document.querySelectorAll('#offerCardBo
 const lineOf = (p, act)=> p.evaluate((act)=>{ const b = document.querySelector('#offerCardBody [data-act="' + act + '"]'); return b ? b.nextElementSibling.textContent : ''; }, act);
 const cardReady = p=> until(()=> p.evaluate(()=> !!document.querySelector('#offerCardBody [data-act="offerFollowBtn"]')), 40000, 150);
 const giverBack = async G=>{ await G.evaluate(()=> window.__nearby2.start()); await until(()=> G.evaluate(()=>{ const p = window.__nearby2.place(); return p && p.in; }), 15000, 200); await G.evaluate(()=> window.__nearby3.brisk()); };
-const AWAY = / ·\w{4} isn't on this local Wi-Fi with 37 Player open just now\. This carries on by itself once that device is on the same local Wi-Fi with 37 Player open\./;
+const AWAY = / ·\w{4} isn't on this local Wi-Fi with PujaPlayer open just now\. This carries on by itself once that device is on the same local Wi-Fi with PujaPlayer open\./;
 (async()=>{
   const b = await puppeteer.launch({executablePath: process.env.CHROME || '/usr/bin/google-chrome', args:['--no-sandbox']});
   const G = await device(b, 'G'), F = await device(b, 'F');
@@ -88,7 +88,7 @@ const AWAY = / ·\w{4} isn't on this local Wi-Fi with 37 Player open just now\. 
   await openLink(F, TOKEN);
   ok(await cardReady(F), 'a follower-to-be opens the link: the card of an offering given from a device has "Follow it" now (' + await cardActs(F) + ')');
   const fl = await lineOf(F, 'offerFollowBtn');
-  ok(/^It becomes a library of its own on this device, “Evening”, beside the ones here/.test(fl) && /not changed here\. Each new edition comes from Hall Mac ·\w{4} when the two devices are next on the same local Wi-Fi with 37 Player open\.$/.test(fl), 'its line says when each edition comes, and from whose device: ' + fl.slice(-140));
+  ok(/^It becomes a library of its own on this device, “Evening”, beside the ones here/.test(fl) && /not changed here\. Each new edition comes from Hall Mac ·\w{4} when the two devices are next on the same local Wi-Fi with PujaPlayer open\.$/.test(fl), 'its line says when each edition comes, and from whose device: ' + fl.slice(-140));
   await F.screenshot({path: 'shots/nearby3-card.png'});
   const mainF = await F.evaluate(()=> window.__lib.id());
   await reloading(F, ()=> F.evaluate(()=> document.querySelector('#offerCardBody [data-act="offerFollowBtn"]').click()));
@@ -104,8 +104,8 @@ const AWAY = / ·\w{4} isn't on this local Wi-Fi with 37 Player open just now\. 
   // ---- Settings → The offering
   await settingsOffering(F);
   let looked = await text(F, '#followLooked'), share = await text(F, '#followShareLine');
-  ok(looked && looked.startsWith('A new edition comes when this device and ' + DEV + ' are on the same local Wi-Fi with 37 Player open. It is looked for when this library is opened, when 37 Player comes back to the front, and now and then.') && !/every 6 hours/.test(looked), 'Settings → The offering says how one given from a device keeps up: ' + (looked || '').slice(0, 120) + '…');
-  ok(share === 'This link gives the offering to anyone on the same local Wi-Fi as ' + DEV + ', while 37 Player is open there:' && await text(F, '#followCopy') && await text(F, '#followCopyMsg') === null && await text(F, '#followLink') === link, 'whose local Wi-Fi the link serves, with Copy link and without "Link with instructions" (the giver\'s own words)');
+  ok(looked && looked.startsWith('A new edition comes when this device and ' + DEV + ' are on the same local Wi-Fi with PujaPlayer open. It is looked for when this library is opened, when PujaPlayer comes back to the front, and now and then.') && !/every 6 hours/.test(looked), 'Settings → The offering says how one given from a device keeps up: ' + (looked || '').slice(0, 120) + '…');
+  ok(share === 'This link gives the offering to anyone on the same local Wi-Fi as ' + DEV + ', while PujaPlayer is open there:' && await text(F, '#followCopy') && await text(F, '#followCopyMsg') === null && await text(F, '#followLink') === link, 'whose local Wi-Fi the link serves, with Copy link and without "Link with instructions" (the giver\'s own words)');
   await F.screenshot({path: 'shots/nearby3-settings.png'});
 
   // ---- The giver away: a look names the device it waits for
@@ -125,10 +125,10 @@ const AWAY = / ·\w{4} isn't on this local Wi-Fi with 37 Player open just now\. 
   ok(f.lookProblem.tries === 2 && Math.abs(due - 480000) < 5000 && count(await log(F), /the device that gives it isn't to be had just now/) === 1, 'still away at the next look: 8 minutes on then, and the log said it once');
 
   // ---- The two may have met again (back in front, back on line)
-  await F.evaluate(()=> window.__nearby3.met('37 Player is back in front'));
+  await F.evaluate(()=> window.__nearby3.met('PujaPlayer is back in front'));
   await until(async ()=> ((await info(F)).lookProblem || {}).tries === 3, 15000, 200);
   f = await info(F);
-  ok(f.lookProblem.tries === 3 && /37 Player is back in front, so this library's is looked for again/.test(await log(F)), 'back in front with the last look having found the device away: it looks again by itself, a moment on');
+  ok(f.lookProblem.tries === 3 && /PujaPlayer is back in front, so this library's is looked for again/.test(await log(F)), 'back in front with the last look having found the device away: it looks again by itself, a moment on');
   await F.evaluate(()=> window.__nearby3.met('this device is back on line')); await sleep(5000);
   f = await info(F);
   ok(f.lookProblem.tries === 3 && count(await log(F), /so this library's is looked for again/) === 1 && await F.evaluate(()=> window.__nearby3.metEvery()) === 300000, 'and not again within five minutes, however often it comes back');
@@ -140,7 +140,7 @@ const AWAY = / ·\w{4} isn't on this local Wi-Fi with 37 Player open just now\. 
   await until(async ()=> ((await G.evaluate(()=> window.__nearby2.give())).list[0] || {}).edition === 2, 15000, 200);
   await closeModals(G); await G.evaluate(()=> window.__nearby3.brisk());
   ok((await G.evaluate(()=> window.__nearby2.give())).list[0].edition === 2, 'the giver, back in its room, adds the second recording and publishes edition 2');
-  await F.evaluate(()=>{ window.__nearby3.metForget(); window.__nearby3.met('37 Player is back in front'); });
+  await F.evaluate(()=>{ window.__nearby3.metForget(); window.__nearby3.met('PujaPlayer is back in front'); });
   await until(async ()=> ((await info(F)) || {}).edition === 2, 60000, 250);
   f = await info(F);
   ok(f.edition === 2 && !f.lookProblem, 'the follower, back in front: edition 2 is taken by itself, and nothing says it waits any more');

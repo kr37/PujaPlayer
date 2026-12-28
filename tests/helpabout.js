@@ -40,5 +40,26 @@ const clickText = (p, sel, src) => p.evaluate((sel, src)=>{ const re=new RegExp(
     await p.evaluate(()=> document.querySelector('#mainMenu .mm-item[data-act="about"]').click()); await sleep(600);
     ok(await p.evaluate(()=> !!document.querySelector('#helpPage #helpAboutBody') && !document.querySelector('#settingsPage')), 'the ☰ menu\'s About opens Help\'s About, not Settings');
   } else ok(false, 'the ☰ menu opens');
+  // Help's "Set up locally" (2.14.039): a new copy is puja-player.html; a
+  // folder that has a 37-player.html keeps that name (its library goes by the
+  // file's path). The browser's private folder stands in for the one chosen.
+  const setUp = async (had)=>{
+    await p.evaluate(async (had)=>{
+      const top = await navigator.storage.getDirectory();
+      window.__setUpDir = await top.getDirectoryHandle('setup-' + had, {create: true});
+      if(had) await window.__setUpDir.getFileHandle('37-player.html', {create: true});
+      window.showDirectoryPicker = async ()=> window.__setUpDir;
+    }, had);
+    await clickText(p, '#helpTopicsList .playlist-row', 'Runs in a browser'); await sleep(300);
+    await p.evaluate(()=> document.getElementById('setupLocallyBtn').click());
+    for(let i=0; i<50 && !(await p.evaluate(()=> /Your local copy is ready/.test(document.querySelector('.modal')?.innerText || ''))); i++) await sleep(200);
+    const got = await p.evaluate(async ()=>{ const names = []; for await (const [n, h] of window.__setUpDir) if(h.kind === 'file') names.push(n + (((await h.getFile()).size > 1e6) ? '' : ' (empty)')); return {names: names.sort().join(', '), said: document.querySelector('.modal')?.innerText || ''}; });
+    await clickText(p, '.modal button', '^OK$'); await sleep(300);
+    return got;
+  };
+  let local = await setUp(false);
+  ok(local.names === 'puja-player.html' && /open puja-player\.html/.test(local.said), 'Set up locally writes puja-player.html, and says so (' + local.names + ')');
+  local = await setUp(true);
+  ok(local.names === '37-player.html' && /open 37-player\.html/.test(local.said), 'and keeps 37-player.html where one is (' + local.names + ')');
   console.log(fails ? fails + ' FAILED' : 'ALL OK'); await b.close();
 })();

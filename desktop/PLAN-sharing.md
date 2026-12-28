@@ -623,7 +623,6 @@ desktop/PLAN-nearby.md.
 
 ## Open
 
-- Many takers at once (a retreat's set going to many Centers).
 - **Google's hold on the key's downloads** (step 1, "What trying it
   showed"): how much brings it on and how long it lasts isn't known.
   What could answer it: fewer and slower reads (one file for a track's
@@ -638,12 +637,49 @@ desktop/PLAN-nearby.md.
   came only after the second and third. Left as it is, to see in real
   use; the case that stays likely is a Center's several devices each
   taking the same offering.
+  **A gentler way of fetching, liked and not built** (kr37, 27 Dec: "I do
+  like the possible fix for Google. Could you write it up for me
+  clearly?"; written up for him in a document of his own). What the page
+  does today: files one after another with no pause, a recording and its
+  artwork as two requests, the waveforms six at a time at the import;
+  at a refusal the pass stops, three more requests ask why (for the
+  log), and housekeeping starts the next pass five minutes later, for
+  as long as it lasts. Proposed: a short pause between files; after a
+  refusal a wait that doubles (5 minutes to an hour or two), one request
+  a try and the asking-why once per hold; fewer requests a track (the
+  artwork and waveform not fetched apart where they can ride with the
+  recording or wait). And for a Center's several devices, the way that
+  exists: one takes it from Drive and gives it on over local Wi-Fi.
+  Google's thresholds aren't known, so it would be measured, not assumed.
+- **Many takers at once** is a trial, not something to build: nothing
+  limits it (kr37, 27 Dec).
 - The shell's reading and the link opening the app, on the iPad and on
   Windows: not tried.
-- **The word "offering"** (22 Dec). kr37 asked for the word from the
+- **A cap on receivers: put aside** (kr37, 27 Dec: "Drive is the real
+  risk for mass copyright infringement. Let's forget about this. I
+  might bring it up in the future", and of how: "I don't have ideas for
+  controlling, other than routing through the droplet"). What was said
+  on 24 Dec: an offering's link can be passed on to anyone ("someone
+  puts the link on Twitter"; good for a teacher's playlist to Centers,
+  "other than that, maybe it's not so terribly good to be widely
+  disseminating"), and his idea then: "maybe our libraries can have
+  some limits built in - that they track the number of different
+  receivers, and cap them at, say 50, with owner approval needed to
+  increase the cap." Where a cap would be real: sync.php for the
+  droplet's offerings and the giver's page for local Wi-Fi's, each
+  handing out the recordings itself. On Drive only the taker's page
+  could refuse, the files being readable from Google directly with the
+  link, so no cap there holds unless the recordings went through the
+  droplet. A receiver would be one install. Never decided: who the
+  owner is (the giver, or kr37 for all of PujaPlayer), and the count
+  kept on the droplet, which privacy.html would have to say.
+  [2.13 · 24 Dec, "Nearby: the plan's open questions"]
+- **The word "offering": it stays** (kr37, 27 Dec: "Let's just leave the
+  word as offering"). On 22 Dec he had asked for the word from the
   Seven-Limb Prayer as Kadampa's own books translate it, then: "Let's not
   change it now. Make note of what you found. I still may have us change
-  the word entirely even in English." Found in Modern Buddhism (Tharpa's
+  the word entirely even in English." What was found, kept for the
+  other languages' words: in Modern Buddhism (Tharpa's
   free editions), the prayer's second line or the list of the seven limbs:
   German **Gabe(n)** ("Und bringe Gaben dar, sowohl vorhandene wie
   vorgestellte", Band 3, the German PDF on emodernbuddhism.com); Spanish

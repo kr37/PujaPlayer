@@ -19,12 +19,18 @@ as of October 2026.
 
 ## 2. The consent screen (Google Auth Platform)
 
-1. **Branding:** app name **37 Player**, a support email, and under
-   *App domain* the home page `https://37player.com/`. Add
-   `37player.com` as an authorized domain. A privacy policy link is asked
+1. **Branding:** app name **PujaPlayer** (it was set up as 37 Player;
+   the name is changed here), a support email, and under
+   *App domain* the home page `https://pujaplayer.com/`. Add
+   `pujaplayer.com` as an authorized domain, and keep `37player.com`
+   (the site's address until 2.14.005, still served). A privacy policy link is asked
    for when publishing; a short page on the site saying that 37 Player
    keeps libraries in the person's own Drive and nothing on the server is
-   enough.
+   enough. Google shows the name and logo on its sign-in screen only once
+   it has verified them, which needs the home page's domain proved in
+   Search Console (a TXT record; done for pujaplayer.com on 26 Dec), then
+   "View issues" on this page a day later. Until then it shows the site's
+   address, and sign-in works all the same.
 2. **Audience:** *External*.
 3. **Data access:** add the scope
    `https://www.googleapis.com/auth/drive.file` ("See, edit, create, and
@@ -39,12 +45,16 @@ as of October 2026.
 **Clients → Create client**, type **Web application**, name **37 Player**:
 
 - **Authorized redirect URIs:**
-  - `https://37player.com/token.php`
-  - `https://test.37player.com/token.php` 
+  - `https://pujaplayer.com/token.php`
+  - `https://test.pujaplayer.com/token.php`
+  - `https://37player.com/token.php` and
+    `https://test.37player.com/token.php`: the site's former names, where
+    browsers with a library still sign in, and apps on a page before
+    2.14.016
 
   Exactly these, with no `?` or anything after them.
 - *Authorized JavaScript origins* aren't needed (sign-in is a redirect, not
-  a popup), but adding `https://37player.com` does no harm.
+  a popup), but adding `https://pujaplayer.com` does no harm.
 
 Create it, and copy the **Client ID** and **Client secret**.
 
@@ -61,11 +71,12 @@ sudo nano /etc/37player/google-config.php
 <?php
 define('GOOGLE_CLIENT_ID', '1234567890-abc...apps.googleusercontent.com');
 define('GOOGLE_CLIENT_SECRET', 'GOCSPX-...');
-define('ALLOWED_ORIGINS', ['https://37player.com', 'https://test.37player.com',
+define('ALLOWED_ORIGINS', ['https://pujaplayer.com', 'https://test.pujaplayer.com',
     // the old addresses, while devices are still moving from them:
+    'https://37player.com', 'https://test.37player.com',
     'https://player.37dakinis.net', 'https://playertest.37dakinis.net']);
 // Only if token.php can't work out its own address (behind a proxy, say):
-// define('TOKEN_URL', 'https://37player.com/token.php');
+// define('TOKEN_URL', 'https://pujaplayer.com/token.php');
 ```
 
 ```
@@ -78,7 +89,7 @@ sudo chmod 640 /etc/37player/google-config.php
 
 ## 5. Check it
 
-- <https://37player.com/token.php?op=status> should say
+- <https://pujaplayer.com/token.php?op=status> should say
   `{"configured":true}`.
 - In 37 Player: Settings → Shared library → **Use Google Drive…** → sign in
   → **Make a new library on Google Drive**. A folder "37 Player – <name>"
@@ -124,7 +135,8 @@ with nobody signed in. That takes two things beside the sign-in above:
 - **An API key** in the same Google Cloud project (APIs & Services →
   Credentials → Create credentials → API key), restricted to the **Google
   Drive API** and, under Website restrictions, to the sites that serve
-  37 Player (`https://37player.com/*`, `https://test.37player.com/*`). It
+  PujaPlayer (`https://pujaplayer.com/*`, `https://test.pujaplayer.com/*`,
+  and the former `https://37player.com/*`, `https://test.37player.com/*`). It
   is in the page (`OFFERING_KEY`) and is public by design: it can only
   read files already shared "Anyone with the link". Google refuses it from
   the desktop and phone apps' page, so the apps read with a second key of
@@ -137,7 +149,7 @@ with nobody signed in. That takes two things beside the sign-in above:
 
   ```
   RewriteEngine On
-  RewriteRule ^/offering$ /37-player.html [PT,L]
+  RewriteRule ^/offering$ /puja-player.html [PT,L]
   ```
 
   (In an `.htaccess` beside the page instead: `RewriteRule ^offering$
@@ -149,8 +161,9 @@ with nobody signed in. That takes two things beside the sign-in above:
   link** (2.12.001): `.well-known/apple-app-site-association` (iPhone and
   iPad) and `.well-known/assetlinks.json` (Android), in this repository's
   `.well-known/` folder, to be served at
-  `https://37player.com/.well-known/…` and
-  `https://test.37player.com/.well-known/…`, over https with no
+  `https://pujaplayer.com/.well-known/…` and
+  `https://test.pujaplayer.com/.well-known/…` (and at the former
+  37player.com names, for apps up to shell 2.14.2), over https with no
   redirect. Apple's file has no extension and must come as
   `application/json`: the folder's `.htaccess` says so where overrides
   are on; otherwise, in the site's `<VirtualHost>`:
@@ -161,7 +174,7 @@ with nobody signed in. That takes two things beside the sign-in above:
   </Location>
   ```
 
-  To check: `curl -sI https://37player.com/.well-known/apple-app-site-association`
+  To check: `curl -sI https://pujaplayer.com/.well-known/apple-app-site-association`
   answers 200 with `Content-Type: application/json`, and the same for
   `assetlinks.json`. Apple's devices read its file through Apple's own
   servers, which keep a copy for a day or so; an app looks when it is
@@ -170,9 +183,11 @@ with nobody signed in. That takes two things beside the sign-in above:
   Android app: today only the debug key of the Mac the test builds are
   made on (android-run.sh); a release key's fingerprint is added beside
   it when there is one, and Google Play's, from its console. Apple's
-  names the app by team and identifier (`XFJ6VH3N2M.com.player37.app`).
+  names the app by team and identifier (`XFJ6VH3N2M.com.pujaplayer.app`,
+  and `XFJ6VH3N2M.com.player37.app` while a 37 Player app is still
+  installed anywhere; assetlinks.json has both packages likewise).
   Without these files nothing breaks: the link opens the website, whose
-  card offers "Open in the 37 Player app".
+  card offers "Open in the PujaPlayer app".
 
 ## 7. Several people's own accounts: tried, doesn't work
 

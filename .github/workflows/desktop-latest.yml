@@ -1,17 +1,17 @@
 name: Desktop app on the home page
 # Puts one build's installers on a release under names that never change,
 # which the home page links to: an "m" build (its pages follow main) on
-# "desktop-latest", for 37player.com; a "d" build (dev's pages) on
-# "desktop-latest-dev", for test.37player.com:
-#   https://github.com/kr37/37player/releases/download/desktop-latest/37-Player-mac.dmg
-#   …/37-Player-windows-setup.exe and …/37-Player-windows.msi
+# "desktop-latest", for pujaplayer.com; a "d" build (dev's pages) on
+# "desktop-latest-dev", for test.pujaplayer.com:
+#   https://github.com/kr37/PujaPlayer/releases/download/desktop-latest/PujaPlayer-mac.dmg
+#   …/PujaPlayer-windows-setup.exe and …/PujaPlayer-windows.msi
 # kr37 chooses which build goes there (Actions → this workflow → Run
 # workflow, with the build, "28m" say; empty means the newest m build), so a
 # build reaches a home page only once he's happy with it. (Builds up to 27
 # have no letter: they follow dev's pages.)
 # A "d" build goes to desktop-latest-dev by itself as soon as it's built
-# (kr37, 11 Nov 2026: test.37player.com was still offering a build four
-# days old); 37player.com's stays his choice. That needs this file on the
+# (kr37, 11 Nov 2026: test.pujaplayer.com was still offering a build four
+# days old); pujaplayer.com's stays his choice. That needs this file on the
 # default branch (main): GitHub only runs workflow_run from there. The build
 # workflow has had two names, so both are listed.
 on:
@@ -45,28 +45,28 @@ jobs:
             # waited longer (on Apple's notarizing) can be published after a
             # newer one (13 Nov 2026).
             from=$(gh api "repos/$REPO/releases?per_page=50" --jq '[.[] | select(.tag_name | test("^desktop-test-[0-9]+d$"))] | sort_by(.tag_name | ltrimstr("desktop-test-") | rtrimstr("d") | tonumber) | last | .tag_name')
-            if gh api "repos/$REPO/releases/tags/desktop-latest-dev" --jq .body 2>/dev/null | grep -q "from $from;"; then echo "$from is already on test.37player.com's home page"; exit 0; fi
+            if gh api "repos/$REPO/releases/tags/desktop-latest-dev" --jq .body 2>/dev/null | grep -q "from $from;"; then echo "$from is already on test.pujaplayer.com's home page"; exit 0; fi
           elif [ -n "$N" ]; then from="desktop-test-$N"
           else from=$(gh api "repos/$REPO/releases?per_page=50" --jq '[.[] | select(.tag_name | test("^desktop-test-[0-9]+m$"))] | sort_by(.tag_name | ltrimstr("desktop-test-") | rtrimstr("m") | tonumber) | last | .tag_name'); fi
           [ -n "$from" ] && [ "$from" != "null" ] || { echo "No such build"; exit 1; }
-          case "$from" in *m) dest=desktop-latest; site=37player.com;; *) dest=desktop-latest-dev; site=test.37player.com;; esac
+          case "$from" in *m) dest=desktop-latest; site=pujaplayer.com;; *) dest=desktop-latest-dev; site=test.pujaplayer.com;; esac
           title=$(gh api "repos/$REPO/releases/tags/$from" --jq .name)
-          v=$(echo "$title" | grep -o '37 Player [0-9.]*' | sed 's/37 Player //')
+          v=$(echo "$title" | grep -oE '(37 Player|PujaPlayer) [0-9.]+' | head -1 | sed 's/.* //') # (37 Player in builds to 122d)
           echo "From $from: $title"
           mkdir d && cd d
           gh release download "$from" --repo "$REPO" -p '*.dmg' -p '*.exe' -p '*.msi'
-          mv ./*.dmg 37-Player-mac.dmg; mv ./*.exe 37-Player-windows-setup.exe; mv ./*.msi 37-Player-windows.msi
-          notes="37 Player $v for computers (from $from; on $site's home page). The Mac app is signed and notarized by Apple (builds since 39d). Windows' isn't signed yet: SmartScreen → More info → Run anyway."
-          files="37-Player-mac.dmg 37-Player-windows-setup.exe 37-Player-windows.msi"
+          mv ./*.dmg PujaPlayer-mac.dmg; mv ./*.exe PujaPlayer-windows-setup.exe; mv ./*.msi PujaPlayer-windows.msi
+          notes="PujaPlayer $v for computers (from $from; on $site's home page). The Mac app is signed and notarized by Apple (builds since 39d). Windows' isn't signed yet: SmartScreen → More info → Run anyway."
+          files="PujaPlayer-mac.dmg PujaPlayer-windows-setup.exe PujaPlayer-windows.msi"
           # The Linux .deb, in builds since 12 Nov 2026 (38d), when there is one.
           if gh release download "$from" --repo "$REPO" -p '*.deb' 2>/dev/null && ls ./*.deb > /dev/null 2>&1; then
-            mv ./*.deb 37-Player-linux-amd64.deb; files="$files 37-Player-linux-amd64.deb"
-            notes="$notes On Linux (Ubuntu 22.04 or newer and the like): sudo apt install ./37-Player-linux-amd64.deb"
+            mv ./*.deb PujaPlayer-linux-amd64.deb; files="$files PujaPlayer-linux-amd64.deb"
+            notes="$notes On Linux (Ubuntu 22.04 or newer and the like): sudo apt install ./PujaPlayer-linux-amd64.deb"
           fi
           # And the .rpm (Fedora, openSUSE), in builds since 13 Nov 2026.
           if gh release download "$from" --repo "$REPO" -p '*.rpm' 2>/dev/null && ls ./*.rpm > /dev/null 2>&1; then
-            mv ./*.rpm 37-Player-linux-x86_64.rpm; files="$files 37-Player-linux-x86_64.rpm"
-            notes="$notes On Fedora or openSUSE: sudo dnf install ./37-Player-linux-x86_64.rpm"
+            mv ./*.rpm PujaPlayer-linux-x86_64.rpm; files="$files PujaPlayer-linux-x86_64.rpm"
+            notes="$notes On Fedora or openSUSE: sudo dnf install ./PujaPlayer-linux-x86_64.rpm"
           fi
           # The shell's update packages, and latest.json, which the app reads
           # to update itself (updates.rs, shell 2.2.3 on; 13 Nov 2026). Its
@@ -76,23 +76,29 @@ jobs:
           base="https://github.com/$REPO/releases/download/$dest"
           plat='{}'
           if ls ./*.app.tar.gz > /dev/null 2>&1 && ls ./*.app.tar.gz.sig > /dev/null 2>&1; then
-            mv ./*.app.tar.gz.sig 37-Player-mac.app.tar.gz.sig; mv ./*.app.tar.gz 37-Player-mac.app.tar.gz
-            files="$files 37-Player-mac.app.tar.gz 37-Player-mac.app.tar.gz.sig"
-            plat=$(jq --arg s "$(cat 37-Player-mac.app.tar.gz.sig)" --arg u "$base/37-Player-mac.app.tar.gz" '. + {"darwin-aarch64": {signature: $s, url: $u}, "darwin-x86_64": {signature: $s, url: $u}}' <<< "$plat")
+            mv ./*.app.tar.gz.sig PujaPlayer-mac.app.tar.gz.sig; mv ./*.app.tar.gz PujaPlayer-mac.app.tar.gz
+            files="$files PujaPlayer-mac.app.tar.gz PujaPlayer-mac.app.tar.gz.sig"
+            plat=$(jq --arg s "$(cat PujaPlayer-mac.app.tar.gz.sig)" --arg u "$base/PujaPlayer-mac.app.tar.gz" '. + {"darwin-aarch64": {signature: $s, url: $u}, "darwin-x86_64": {signature: $s, url: $u}}' <<< "$plat")
           fi
           if ls ./*windows-setup.exe.sig > /dev/null 2>&1; then
-            mv ./*windows-setup.exe.sig 37-Player-windows-setup.exe.sig
-            files="$files 37-Player-windows-setup.exe.sig"
-            plat=$(jq --arg s "$(cat 37-Player-windows-setup.exe.sig)" --arg u "$base/37-Player-windows-setup.exe" '. + {"windows-x86_64": {signature: $s, url: $u}}' <<< "$plat")
+            mv ./*windows-setup.exe.sig PujaPlayer-windows-setup.exe.sig
+            files="$files PujaPlayer-windows-setup.exe.sig"
+            plat=$(jq --arg s "$(cat PujaPlayer-windows-setup.exe.sig)" --arg u "$base/PujaPlayer-windows-setup.exe" '. + {"windows-x86_64": {signature: $s, url: $u}}' <<< "$plat")
           fi
           if [ -n "$sv" ] && [ "$plat" != "{}" ]; then
-            jq -n --arg v "$sv" --arg n "37 Player's app $sv (from $from)" --arg d "$(date -u +%Y-%m-%dT%H:%M:%SZ)" --argjson p "$plat" '{version: $v, notes: $n, pub_date: $d, platforms: $p}' > latest.json
+            jq -n --arg v "$sv" --arg n "PujaPlayer's app $sv (from $from)" --arg d "$(date -u +%Y-%m-%dT%H:%M:%SZ)" --argjson p "$plat" '{version: $v, notes: $n, pub_date: $d, platforms: $p}' > latest.json
             files="$files latest.json"
             echo "latest.json:"; cat latest.json | head -c 600; echo
           fi
+          # The same installers under their names until 27 Dec 2026 too
+          # (37-Player-…): a page or a home page from before still links to
+          # them, and would go on getting the last build put out as 37 Player.
+          for f in PujaPlayer-*.dmg PujaPlayer-*-setup.exe PujaPlayer-*.msi PujaPlayer-*.deb PujaPlayer-*.rpm; do
+            if [ -f "$f" ]; then cp "$f" "37-Player-${f#PujaPlayer-}"; files="$files 37-Player-${f#PujaPlayer-}"; fi
+          done
           if gh release view "$dest" --repo "$REPO" > /dev/null 2>&1; then
             gh release upload "$dest" $files --repo "$REPO" --clobber
-            gh release edit "$dest" --repo "$REPO" --title "37 Player $v for computers" --notes "$notes"
+            gh release edit "$dest" --repo "$REPO" --title "PujaPlayer $v for computers" --notes "$notes"
           else
-            gh release create "$dest" $files --repo "$REPO" --prerelease --title "37 Player $v for computers" --notes "$notes"
+            gh release create "$dest" $files --repo "$REPO" --prerelease --title "PujaPlayer $v for computers" --notes "$notes"
           fi

@@ -201,11 +201,11 @@ it (below). [2.11 · 2.11.020]
   `sharedTrackComing`, `sharedEnsureAudio`, `sharedEnsureAudioWithin`,
   `sharedEnsureArtwork`, `sharedTrackMissing`, `sharedNewerComing` and
   `sharedFetchTracksNow` answer nothing for another library's ID. Its
-  track with no recording here is passed by when come to by a track's
-  end, Next or Previous (`passByNotHere`; the log says so); pressed
-  itself, nothing changes and a dialog names its library
-  (`showAudioMissing`, `otherLibNotHereBody`). One that can't be played
-  stops the playlist there, with no Convert or Library cleanup offered.
+  track with no recording here is waited at when come to by a track's
+  end, never passed by (`waitAtItem`, 2.14.037; playback.md); pressed, or
+  come to by Next or Previous, nothing changes and a dialog names its
+  library (`showAudioMissing`). One that can't be played is waited at
+  too, with no Convert or Library cleanup offered.
 - **Few library records:** the active one, the one playing, the one
   looked at (the rail's open header, `railOpenLib`: screens.md, "Several
   libraries on the rail"; an offering taken opens the active one's,
@@ -447,7 +447,7 @@ Chrome and Edge folder libraries, the desktop app's, and OPFS in tests.
   may ask after a restart. The check has a time limit (`FOLDER_CHECK_MS`,
   5 s, before the start's 8 s watch): no answer → **Try again**, Find the
   folder…, Open another library; an answer while asked closes the question
-  (kr37's Pixel, 4 Dec 2026, where it never answered). [2.8 · 2.8.033]
+  (kr37's Pixel, 4 Dec 2026). [2.8 · 2.8.033]
 - **Backups:** a folder library is its own safe copy. The top button reads
   **In a folder** (its tooltip: back it up with the computer, or export a
   .37p; clicking still offers a manual backup).
@@ -457,8 +457,8 @@ Chrome and Edge folder libraries, the desktop app's, and OPFS in tests.
 - **Every library is a folder** (1.4.193, 1.4.196; `libraryInDesktopFolder`,
   `desktopLibraryDir`: root `lib-<id>`), in the libraries' place, asked at
   the first start: **Where should your libraries live?** with
-  `Music/37 Player Libraries` suggested (**Use this place** / **Choose
-  another place…**). [1.x · 1.4.193, 1.4.195]
+  `Music/PujaPlayer Libraries` suggested ("37 Player Libraries" to shell
+  2.14.0, and still where only that is there). [1.x · 1.4.193, 1.4.195]
 - **A library's folder follows its name:** at a start, before the library
   opens, the shell renames its folder (`fs_root_rename`; " (2)" when the
   name is taken). Not while it's open: Windows won't rename a folder whose
@@ -471,15 +471,18 @@ Chrome and Edge folder libraries, the desktop app's, and OPFS in tests.
   Elsewhere: Settings → Libraries → **Find a library folder…**
   (`fs_root_choose_library`; in the phone and tablet apps, which have no
   folder chooser, the place's library folders that are off the list, by
-  name: `desktopFindInPlace`, 2.13.021). A folder without a marker (a
-  backup from before 2.0) isn't a library.
+  name: `desktopFindInPlace`, 2.13.021; with none there it says where it
+  looked). A folder without a marker (a backup from before 2.0; Android's
+  copy to a new phone, platforms.md) isn't a library.
 - **Copies of one library** in the place (2.2.041): of folders with the
   same ID the shell takes one that can be saved in, then the newest
   (`best_copy`), and the page asks **Copies of “…”**, with each folder's
   date and a read-only mark (`askWhichLibraryCopy`). [2.0-2.4 · 2.2.041]
 - **A folder that can't be found** (a drive unplugged, a folder moved) is
   asked about before the library opens (`ensureDesktopFolder`), never
-  made again empty. [1.x · 1.4.195]
+  made again empty. The only library's question offers **Start a new
+  library** (`startNewLibraryInstead`, 2.14.010); the lost one stays
+  listed. [1.x · 1.4.195]
 - **The webview's storage wiped** (the wipe test, 2.0.004): a library's
   own small values in localStorage are kept in its folder too, as
   `37 Player's own files/local.json` (`libraryMirrorKeys`), and put back as
@@ -488,7 +491,7 @@ Chrome and Edge folder libraries, the desktop app's, and OPFS in tests.
   opens. [2.0-2.4 · 2.0.004]
 - **Big files are read where they lie** (1.4.194): a file over
   `DISK_BLOB_MIN` (32 MB) is a `DiskBlob`, read from the shell in pieces
-  only when read, and played from its address. It is deliberately not a
+  only when read, and played from its address. Deliberately not a
   Blob (its `toString` throws, so a missed place fails loudly); where a
   real one is needed, `realBlob()` reads it 8 MB at a time.
   [1.x · 1.4.194; 2.0-2.4 · 2.2.010]
@@ -498,16 +501,15 @@ Chrome and Edge folder libraries, the desktop app's, and OPFS in tests.
   so a piece that comes twice is noticed), checked for the whole size, and
   renamed onto the file. New details written into a big MP3 or M4A are
   joined from stretches of the old file on disk (`fs_append_range`).
-  [2.6-2.7 · 2.7.008; 2.5 · 2.5.035, "New details are written into a
-  recording on the disk"]
+  [2.6-2.7 · 2.7.008; 2.5 · 2.5.035]
 - **A save refused** (`isDeniedError`: a read-only folder, access denied)
-  says 37 Player isn't allowed to save in the library's folder, names it
+  says 37 Player may not save in the library's folder, names it
   (`libraryFolderShown`) and suggests permission or another copy
-  (`notSavingDeniedBody`); it doesn't blame a full device.
+  (`notSavingDeniedBody`), not a full device.
   [2.0-2.4 · 2.2.041]
 - **No backup prompts:** `libraryIsFolder` is true for every desktop
-  library. Settings → Library shows the folder (with Show), how many
-  recordings are in it and how many used in place, and "None needed from
+  library. Settings → Library shows the folder (with Show), its count of
+  recordings and of those used in place, and "None needed from
   37 Player" under Backups. [2.0-2.4 · 2.0.002]
 
 ### Use in place, Copy and Move (the desktop app)
@@ -711,14 +713,15 @@ one with a PIN is asked for it first (`askOtherLibraryPin`, 2.11.022).
   the only copy of this library". The shell's `fs_root_trash` moves only a
   library's own folder holding its marker. Nothing is ever deleted
   outright. [2.5 · 2.5.032]
-- **Where the app can't use the Trash** (the iPad and Android apps;
+- **Where the app can't use the Trash** (the iPad and Android apps:
+  `trash_files: false`, though they say `trash`;
   `canShowLibraryFolders`; kr37, 24 Dec 2026): Remove from list… says so,
-  with what to do in Files and **Show its folder** under that line
-  (`fs_root_show`; the question stays open). 37 Player deletes nothing.
+  with **Show its folder** under it (`fs_root_show`; the question stays
+  open).
   [2.13 · 2.13.021]
 - **A removed library's folder isn't made again:** `desktopLibraryDir`
   never makes a folder for a library that's off the list and isn't this
-  window's. [2.5 · 2.5.032, "Removing no longer makes an empty folder"]
+  window's. [2.5 · 2.5.032]
 
 ### A full device
 
@@ -744,6 +747,7 @@ one with a PIN is asked for it first (`askOtherLibraryPin`, 2.11.022).
   is skipped, and three in a row stop the round (2.7.024).
   [1.x · 1.4.060; 2.6-2.7 · 2.7.024]
 
+
 ### Storage that comes back empty
 
 - **An empty library with signs of earlier use is "not loaded"**
@@ -766,20 +770,20 @@ one with a PIN is asked for it first (`askOtherLibraryPin`, 2.11.022).
   clear, `idbClearAll`); a start that finds it and no library record opens
   the library empty and says so (`interruptedReplace`). A new library's
   name record is written the moment it's made (`createLibrary`).
-  [1.x · 1.4.060, "Only storage that's really empty"]
+  [1.x · 1.4.060]
 - **Storage that doesn't answer** for 8 seconds: "This device's storage
   isn't responding", naming the library, with Try again and, when there
   is one, Open another library (`chooseOtherLibrary`, `openLibraryInstead`,
-  which makes it the list's "last", so closing the app doesn't come back
-  to the stuck one). [2.8 · 2.8.033]
+  which makes it the list's "last", so a new start doesn't open the
+  stuck one). [2.8 · 2.8.033]
 
 ### Messages
 
 - **"Your library is ordinary files (this is good!)"** (`maybeFilesNotice`,
-  2.2.022): once per library, after a save, a library kept as files that
-  has tracks and isn't in a shared library is told where it is and that
-  37 Player makes no second copy: include the folder in the computer's
-  backup, or join a shared library. [2.0-2.4 · 2.2.022]
+  2.2.022): once per library, a folder chosen in a browser that has
+  tracks and isn't shared is told where it is and that there's no second
+  copy. Not in the apps (`filesNoticeWanted`; kr37, 25 Dec 2026:
+  "installed apps don't need to show the dialog"). [2.14 · 2.14.002]
 - **Library cleanup's "Audio not in the library"** says the files are
   "stored with this library" (2.6.010), not "in this browser".
 
@@ -827,7 +831,7 @@ one with a PIN is asked for it first (`askOtherLibraryPin`, 2.11.022).
   by anything that knows the old one. [as-of, "Opening a library folder
   that's already there"; TODO.md, "For kr37"]
 - **The desktop app: the place is the person's choice,**
-  `Music/37 Player Libraries` suggested (kr37, 5 Nov 2026).
+  a folder in Music suggested (kr37, 5 Nov 2026).
   [1.x · 1.4.195]
 - **No move from the webview's storage** (kr37, 6 Nov 2026): built in
   1.4.195, dropped in 1.4.196, since only kr37 had used the 1.4 desktop

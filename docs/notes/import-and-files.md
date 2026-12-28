@@ -201,7 +201,15 @@ A change here can reach these; read the other file's part first.
   track here but different has its tags read and its length taken from
   its header (`getDurationViaAudioElement`), so the review shows what it
   would become; a very different length (over twice, or under half)
-  marks it as another track, imported without asking. **Nothing is
+  marks it as another track, imported without asking. A track of that
+  name whose recording isn't on this device is said so, and one of the
+  file's album (`sameAlbumName`; none is no match) and of its size, or
+  its length within 2 s or 1% (`aboutSameLength`), is taken first and
+  starts at Replace, one file to a track; the rest start at a separate
+  track (kr37, 25 Dec 2026: "Dedication is often 1 verse or 2 verses,
+  and could very often be similar length"). Replaced by a file of exactly its size, it keeps
+  its details and its version mark (`fillTrackAudio`), so a shared
+  library neither sends nor fetches it. [2.13 · 2.13.035] **Nothing is
   decoded before the review:** the waveform and loudness of a file that
   comes in are made after Import (report 2026-12-10-231334: a folder of
   long teachings, all named like tracks a library listed, took 20-30
@@ -244,6 +252,10 @@ A change here can reach these; read the other file's part first.
   between files. A full device ends the import at once (`isQuotaError`),
   and the import always ends by closing its dialog and saying what
   happened. [1.x · 1.4.035]
+  Beside a same-named file both recordings can be played
+  (`reviewListenCell`): one player (`reviewAudio`), not evened out,
+  Playing's left alone; it pauses when the review is put aside, and
+  reads a refused recording again, twice at most. [2.13 · 2.13.036–039]
 - **Dialogs nobody asked for just then** (the summary, conversion
   failures, unplayable files) wait until no dialog is open
   (`showWhenFree`, `myModalTurn`), and work finishing closes only its own
@@ -644,9 +656,10 @@ Settings → Library cleanup, in order:
   in" kept up to date), so the rest stays where it was and nothing is
   checked again (kr37, 16 Dec 2026: "It's disconcerting to have them all
   disappear and have to get reoriented"). Tracks that can't be played does
-  the same since 2.12.028 (drawn again only when its last one goes); Audio
-  not in the library is still drawn again after an Add or a Delete.
-  [2.5 · 2.5.053; 2.9 · 2.9.073; 2.12 · 2.12.028]
+  the same since 2.12.028 (drawn again only when its last one goes), and
+  Audio not in the library since 2.14.008 for a Delete (`renderOrphanList`:
+  the next file not yet shown takes the last place); an Add draws it again.
+  [2.5 · 2.5.053; 2.9 · 2.9.073; 2.12 · 2.12.028; 2.14 · 2.14.008]
 - **Damaged files** (above). **Duplicates** (`findDuplicateGroups`,
   `openDuplicatesPage`; also on the Library page): two tracks of one album
   with different track numbers are never one group; the copy suggested
@@ -721,6 +734,15 @@ the track playable here).
   waveform comes from the detailed one (`peaksFromFine`) or the original's
   (`slicePeaks`); its `fileTags` is empty, so the library's details are the
   ones. [1.x · 1.4.079, 1.4.086, 1.4.127]
+
+### Stitch
+
+Selected items one after another (`stitchSelection`; a stop refuses), one
+new track (`stitchTracks`): MP3s of one rate by their frames, copied, with
+a Xing header (`stitchMp3`); else the converter; else a WAV. A silence is
+that much silence. The parts keep their levels beside each other
+(`stitchLevels`: only turned down); the artwork is the first track's that
+has any. One save, so one Undo. [2.14 · 2.14.019]
 
 ### Export
 
@@ -895,11 +917,6 @@ happens by itself. [1.x · 1.4.194; 2.0-2.4 · 2.2.010]
 - **Deleting a track stops the work on it** (its upload, its conversion,
   its waveform; kr37, 17 Nov 2026): between pieces, check the track still
   exists at the same revision. [2.5 · 17 Nov, "From kr37's tests"]
-- **Stitch,** the opposite of the Splitter (kr37, 17 Nov 2026): on Edit
-  Playlists, several consecutive items become one track, offered in place
-  of them; a silence becomes that much silence. Open: stops in the
-  selection, and the new track's details (probably the first track's).
-  [2.5 · 17 Nov, "Stitch"]
 - **Whole files still pass through the page** in exports, the Splitter
   and Damaged files' check, and a browser's converter holds its input
   whole. [2.5 · 2.5.035, "Less of a recording in memory"]
@@ -934,7 +951,7 @@ converted: a test that needs one kept sets `when: 'untouched'`.
 - Check library: chksteps, checkwave, chkart, nativerate, sizecheck,
   chkincomplete (a track read again that still lacks a detail goes on its
   own line, not among the fixed), lengths (the tenth step).
-- The Splitter: split, splitter, splreplay, mp3crc (needs `lame`).
+- Stitch: stitch. The Splitter: split, splitter, splreplay, mp3crc (needs `lame`).
 - Export: exportfile, silencemp3; big files: diskblob, bigfile.
 - names (no top-level name declared twice: 2.5.037's `sameBytes` once
   replaced the tag writers' own).

@@ -78,6 +78,7 @@ window.__editStop = (it)=> openEditStopItem(it);
 window.__aw = ()=> !!sharedAwake;
 // The phone taking the sound (2.11.036): its own pause of a player, not one
 // 37 Player made (through the prototype, past the page's wrapper).
+window.__loopEl = ()=> silentKeepAliveEl;
 window.__phoneTakes = (which)=>{ const el = which === 'loop' ? silentKeepAliveEl : which === 'awake' ? (sharedAwake && sharedAwake.el) : audioEl; if(el) HTMLMediaElement.prototype.pause.call(el); return !!el; };
 // WebKit setting its media session "playing" as the silent loop really starts (2.11.013).
 window.__loopReallyStarts = ()=>{ navigator.mediaSession.playbackState = 'playing'; silentKeepAliveEl.dispatchEvent(new Event('playing')); return navigator.mediaSession.playbackState; };
@@ -134,9 +135,14 @@ window.__share.missingNote = ()=> sharedMissingNote({waiting: false, from: "Lapt
 window.openImportExportForTest = openImportExportDialog;
 window.__choose = {open: openSharedChoose, markAllSeen: sharedMarkAllSeen, cfg: ()=> sharedConfig()};
 window.__drive = {fetch: (params, init)=> driveFetch(sharedConfig(), params, init || {}), doc: ()=> sharedDocFromLibrary(), forget: ()=> driveFolders.clear()};
-// the move to 37player.com (moved.js)
-window.__moved = {to: ()=> MOVED_TO, newAddress: newAddressFor, open: openMovedDialog,
-  setShared: (cfg)=>{ root.settings.sharedLibrary = cfg; }};
+// the move to pujaplayer.com (moved.js)
+window.__moved = {to: ()=> MOVED_TO, newAddress: newAddressFor, open: openMovedDialog, isDefault: isDefaultServer, settings: moveOldAddresses,
+  setShared: (cfg)=>{ root.settings.sharedLibrary = cfg; },
+  setFolder: (name)=>{ const reg = readLibraryList(), e = reg.list.find(l=> l.id === LIBRARY_ID); if(name) e.folder = name; else delete e.folder; writeLibraryList(reg); }};
+// the page's name (pagename.js)
+window.__pageName = {here: PAGE_HERE, carryOn: ()=> setupAddress("#try"), update: DEFAULT_UPDATE_URL};
+// the room on the library's disk (diskfree.js)
+window.__diskFree = {get: libraryDiskFree, html: partialOffHtml, root: ()=> desktopRootOf(LIBRARY_ID)};
 // what WebKit stores as bytes of its own (webkitkeep.js)
 window.__wkKeep = {engine: ()=> WEBKIT_ENGINE};
 // A read WebKit refuses for its size alone (bigread.js; 2.13.005).
@@ -181,6 +187,9 @@ Object.assign(window.__pieces, {m4a: (b)=> analyzeM4aInPieces(b), whole: (b)=> a
   sameWay: async (b)=>{ const C = window.OfflineAudioContext; const buf = await new C(1, 1, 44100).decodeAudioData(await b.arrayBuffer()); const an = makePieceAnalyzer(buf.sampleRate, Math.min(2, buf.numberOfChannels)); const ch = [buf.getChannelData(0)]; if(buf.numberOfChannels > 1) ch.push(buf.getChannelData(1)); await an.push(ch); return an.finish(); }});
 window.__pieces.more = (b, k)=> analyzeInPieces(b, k);
 window.__idbDel = (store, id)=> idbDelete(store, id);
+// A recording arriving from the shared library: stored without a new revision (sharedFetchFile).
+window.__arrive = async (id, blob)=>{ syncWritingFiles = true; try{ await idbPut("audio", {id, blob}); } finally { syncWritingFiles = false; } };
+window.__stubComing = (coming, within)=>{ const was = window.__stubWas || (window.__stubWas = [sharedTrackComing, sharedEnsureAudioWithin]); [sharedTrackComing, sharedEnsureAudioWithin] = coming ? [coming, within] : was; }; // (a track on its way, without a shared library)
 window.__idbPut = (store, rec)=> idbPut(store, rec); window.__idbGet = (store, key)=> idbGet(store, key); // chkart.js
 window.__pieces.conv = (b)=> analyzeWithConverter(b); window.__pieces.getConverter = ()=> downloadConverter();
 // copying between libraries (copylib.js)
@@ -240,7 +249,13 @@ window.__ad = {pending: ()=> afterDialogPending, idle: ()=> afterDialogIdle(), b
   edit: (id)=> openEditLibraryTrack(findLibraryTrack(id)), bulk: (ids)=> openBulkEditLibraryTracks(ids), run: (k, f, fn)=> afterDialog(k, f, fn), undo: ()=> doUndo(),
   art: (id)=> artworkUrlCache[id], copyPic: (blob)=>{ copiedArtworkBlob = blob; }};
 // Removing a library can move its folder to the Trash (2.5.032; libtrash.js).
-window.__trash = {fp: (r)=> libraryFingerprint(r), facts: (id)=> libraryTrashFacts(id), shell: ()=> desktopShell, noTrash: ()=>{ desktopShell = Object.assign({}, desktopShell, {trash: false}); }, roots: ()=> desktopRoots(true)};
+window.__trash = {fp: (r)=> libraryFingerprint(r), facts: (id)=> libraryTrashFacts(id), shell: ()=> desktopShell, noTrash: ()=>{ desktopShell = Object.assign({}, desktopShell, {trash: true, trash_files: false}); } /* as the iPad and Android shells say it */, roots: ()=> desktopRoots(true)};
+// The Size setting put through again (2.14.003; shellzoom.js).
+window.__size = {apply: ()=> applyDisplaySettings()};
+// "Your library is ordinary files": whether it would be said (2.14.002; desktoplibs.js, folderlib.js).
+window.__filesNotice = {wanted: ()=> filesNoticeWanted()};
+// What the app is called on this device (2.14.000; devicewords.js).
+window.__appName = {own: ()=> appOwnName(), shellSays: (n)=>{ desktopShell = Object.assign({}, desktopShell, {app_name: n}); }, denied: ()=> t("peerAppleDenied", {app: appOwnName()})};
 // A full device with files still to come (fullowned.js, 2.5.044).
 window.__shf = {text: (e)=> sharedFailText(e), st: ()=> sharedStatus, toCome: ()=> sharedStillToComeHere(), pending: (p)=>{ sharedPending = p; },
   dialog: (e)=>{ saveFailing = {since: Date.now(), full: isQuotaError(e), denied: false, text: errText(e)}; openNotSavingDialog(); }, unfail: ()=>{ saveFailing = null; }, render: ()=> renderSharedStatusInto()};
@@ -587,3 +602,9 @@ window.__nearby.failStreams = (n, after)=>{ window.__nearbyFail = {n, after}; };
   }};
 }; }
 { const _psp = peerSendPiece; peerSendPiece = async function(link){ if(window.__nearbySlow && link.cfg.kind === "room") await new Promise(r=> setTimeout(r, window.__nearbySlow)); return _psp.apply(this, arguments); }; }
+// Bells, Stitch, speed and places (bell.js, stitch.js, personal.js; 2.14.018–020).
+window.__bell = {level: trackLevel, supplied: suppliedBells, select: (ids)=>{ selectedB = new Set(ids); lastActivePane = "B"; renderEditorScreen(); }};
+window.__stitch = {busy: ()=> stitchWorking || stitchQueue.length > 0, converting: ()=> convertRunning};
+window.__personal = {fmt: fmtSilence, fromName: secondsOfSilenceName, itemFrom: itemFromPlaceholder, places: ()=> keptByPlaylist(PLACE_IN_KEY), speeds: ()=> keptByPlaylist(SPEEDS_KEY),
+  now: ()=> ({id: currentItemId, at: audioEl.currentTime, rate: audioEl.playbackRate, paused: audioEl.paused}), queueList: (id)=> queueFirstItemOfPlaylist(findNode(id).node), play: (id)=> playItem(id), toggle: ()=> togglePlay(), silence: ()=> ({on: silenceState.active, at: silenceState.elapsedMs / 1000}), overlay: (id)=> openPlaylistOverlay(id)};
+window.__stitchConverter = ()=> ensureConverter();

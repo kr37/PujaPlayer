@@ -202,7 +202,7 @@ const waitModal = async (p, re, ms)=>{ for(let i=0; i<(ms||15000)/200; i++){ con
   };
   // The old library's folder itself: refused, with "Open that library" offered.
   const t1 = await tryMove('picked/' + after.folder);
-  ok(/already holds a 37 Player library/.test(t1.modal) && /Open that library/.test(t1.modal) && t1.kind === 'IdbLibraryStore', 'choosing it is refused, offering to open that library (' + t1.modal.slice(0, 120).replace(/\n/g, ' | ') + ')');
+  ok(/already holds a PujaPlayer library/.test(t1.modal) && /Open that library/.test(t1.modal) && t1.kind === 'IdbLibraryStore', 'choosing it is refused, offering to open that library (' + t1.modal.slice(0, 120).replace(/\n/g, ' | ') + ')');
   await clickText(p, '.modal button', '^Cancel$'); await sleep(500);
   ok(await folderTracks('picked/' + after.folder) === oldTracks && (await p.evaluate(()=> window.__fl.kind())) === 'IdbLibraryStore', 'Cancel: its library is untouched, and this one stays in the browser');
   // The folder it's in, where the new library's folder would go by the same
@@ -211,7 +211,7 @@ const waitModal = async (p, re, ms)=>{ for(let i=0; i<(ms||15000)/200; i++){ con
   const newName = await p.evaluate(()=> window.__fl.folderNameFor());
   ok(newName === after.folder, 'the new library\'s folder would have the same name ("' + newName + '")');
   const t2 = await tryMove('picked');
-  ok(/already holds a 37 Player library/.test(t2.modal), 'choosing the folder it\'s in is refused too');
+  ok(/already holds a PujaPlayer library/.test(t2.modal), 'choosing the folder it\'s in is refused too');
   ok(await folderTracks('picked/' + after.folder) === oldTracks, 'and its library is still untouched');
   let nav2 = p.waitForNavigation({waitUntil: 'networkidle0', timeout: 60000}).catch(()=>{});
   await clickText(p, '.modal button', '^Open that library$');
@@ -300,6 +300,7 @@ const waitModal = async (p, re, ms)=>{ for(let i=0; i<(ms||15000)/200; i++){ con
   await p.click('#folderImportGo').catch(()=>{});
   for(let i=0; i<120; i++){ await sleep(250); if(await p.evaluate(()=> window.__dbg.getRoot().library.length > 0 && !document.getElementById('bulkImportStatus'))) break; }
   await p.evaluate(()=> document.querySelectorAll('.modal [data-close]').forEach(b=> b.click())).catch(()=>{});
+  ok(await p.evaluate(()=> window.__filesNotice.wanted()), 'a folder chosen in the browser, with a track: the note about ordinary files is due');
   const notice = await waitModal(p, /ordinary files/, 20000);
   ok(/Your library is ordinary files/.test(notice) && /“Second”/.test(notice) && /Join a shared library/.test(notice), 'after the first import: "Your library is ordinary files", naming its folder (' + notice.slice(0, 160).replace(/\n/g, ' | ') + ')');
   await clickText(p, '.modal button', '^OK$'); await sleep(500);

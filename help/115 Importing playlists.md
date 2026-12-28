@@ -4,7 +4,7 @@ Playlists from other players come in along with their audio: choose the folder t
 
 ### What's read as a playlist
 
-- **.m3u and .m3u8** files, from almost any player — and from 37 Player's own Portable export.
+- **.m3u and .m3u8** files, from almost any player — and from PujaPlayer's own Portable export.
 - **.xspf** files, from VLC and others.
 - **Library.xml**, exported from Music.app or iTunes (File → Library → Export Library…) — every playlist in it, in its playlist folders. See 'iTunes / Music.app'.
 
@@ -29,7 +29,7 @@ That last one is the thing to watch: a playlist saved beside its album's audio b
 - `Music/PLAYLISTS/Kangso.xspf` → **Kangso**, at the top level
 - `Music/Playlists/Festivals/Spring/Day 1.m3u8` → **Festivals** → **Spring** → **Day 1**
 
-So for the tidiest result, gather the playlist files into a "playlists" folder, arranged the way you'd like them to appear. 37 Player's Portable export always does this, so importing one gives back the same folders you had.
+So for the tidiest result, gather the playlist files into a "playlists" folder, arranged the way you'd like them to appear. PujaPlayer's Portable export always does this, so importing one gives back the same folders you had.
 
 Playlists from Music.app's Library.xml are the exception: they keep the playlist folders they had in Music.app.
 
@@ -54,3 +54,5 @@ You can drag folders from the file manager as well as choosing them. Dropped on 
 ### When a playlist is already here
 
 A playlist with the same name, in the same folder, as one already in 'Edit Playlists' (from a playlist file, or a folder made into a playlist) is listed for review before anything is imported: **Replace** it (the usual choice when bringing in a newer version), **Skip** it, or **Import as new** alongside it.
+
+An audio file named like a track already in the library is listed the same way, the two side by side. Press ▶ on either to listen, then choose: **Keep the library's**, **Replace with the new file**, or **Import as a separate track**. If the library track's recording isn't on this device, that's said there; when the name, the album and the length also match, Replace is already chosen.

@@ -58,12 +58,20 @@ async function open(b, {standalone, url}){
   const man = async (query)=> (await (await fetch('http://127.0.0.1:8870/manifest.php' + query)).json());
   const m1 = await man(tab.search + '&evil=1');
   const s1 = new URLSearchParams(m1.start_url.split('?')[1] || '');
-  ok(m1.id === './37-player.html' && m1.name === '37 Player' && Array.isArray(m1.file_handlers) && m1.start_url.startsWith('./37-player.html?'), "manifest.php: the website's manifest, id unchanged, the start address carrying choices");
+  ok(m1.id === './37-player.html' && m1.name === 'PujaPlayer' && Array.isArray(m1.file_handlers) && m1.start_url.startsWith('./37-player.html?'), "manifest.php: the website's manifest, id unchanged, the start address carrying choices");
   ok(s1.get('lang') === 'it' && s1.get('sc') === CODE && s1.get('sd') === 'Rz iPhone' && !s1.has('evil') && !s1.has('su'), 'only the checked ones: an unknown one dropped, and a server that isn\'t https (' + m1.start_url.slice(0, 80) + '…)');
   const m2 = await man('?lang=xyz&sk=g&sf=bad%20id&sd=Phone');
   ok(m2.start_url === './37-player.html', 'nothing valid: the plain start address (' + m2.start_url + ')');
   const m3 = await man('?lang=fr&sk=g&sf=1AbC_d-9&sd=Pixel&sn=KMC%20Texas');
   ok(m3.start_url === './37-player.html?lang=fr&sk=g&sf=1AbC_d-9&sd=Pixel&sn=KMC%20Texas', 'Google Drive: its folder, the device and the name (' + m3.start_url + ')');
+  // The page as puja-player.html (2.14.014): that name wherever the manifest names the page.
+  const m4 = await man('?app=puja-player.html');
+  ok(m4.id === './puja-player.html' && m4.start_url === './puja-player.html' && m4.file_handlers.every(f=> f.action === './puja-player.html') && m4.share_target.action === './puja-player.html?share-target' && m4.scope === './' && !JSON.stringify(m4).includes('37-player.html'), 'app=puja-player.html: its id, start, file and share addresses are that name (' + [m4.id, m4.start_url, m4.share_target.action].join(' | ') + ')');
+  const m5 = await man('?lang=it&app=puja-player.html');
+  ok(m5.start_url === './puja-player.html?lang=it', 'with choices carried: ' + m5.start_url);
+  const m6 = await man('?app=evil.html&lang=it'), m7 = await man('?app[]=puja-player.html');
+  ok(m6.id === './37-player.html' && m6.start_url === './37-player.html?lang=it' && m7.id === './37-player.html', 'no other name is taken (' + m6.start_url + ')');
+  ok(m4.icons.length === m2.icons.length && m4.name === 'PujaPlayer', 'the rest is the same manifest');
   // ---- The Home Screen app: its own storage, opened at the tab's address
   const app = await open(b, {standalone: true, url: APP + tab.search});
   const a = app.p;

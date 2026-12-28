@@ -54,7 +54,7 @@ let fails=0; const ok=(c,m)=>{ console.log((c?'ok   ':'FAIL ')+m); if(!c) fails+
   await p.evaluate(()=> window.__pread.go());
   await sleep(1500);
   s = await st();
-  ok(s.cur === 'a' && s.paused, 'and nothing starts by itself later (' + JSON.stringify(s) + ')');
+  ok(s.cur === 'b' && s.paused, 'the playlist waits at it (2.14.037), and nothing starts by itself later (' + JSON.stringify(s) + ')');
   await p.evaluate(()=> document.querySelectorAll('.modal [data-close]').forEach(x=> x.click()));
 
   // The read answering: a press plays at once.

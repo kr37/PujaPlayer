@@ -180,13 +180,13 @@ isn't. A version this device saved keeps its file's ID in the base (`own`,
   the page, so playing goes on. token.php accepts that address (exactly
   that path, on 127.0.0.1) and the app's origins whatever its config says;
   Google's redirect is still token.php, so nothing changed in Google
-  Cloud. The app uses 37player.com's token.php (`GDRIVE_TOKEN_URL`). Only
+  Cloud. The app uses pujaplayer.com's token.php (`GDRIVE_TOKEN_URL`). Only
   with bridge 2 (`driveCanSignInHere`; `driveNotInDesktop` on a 1.4
   shell). [1.x · 1.4.200]
-- **Which token.php:** the site's own (test.37player.com signs in through
-  its copy; each site's token.php is a redirect URI of the one Google
-  client). At an old address, the new one's; from a downloaded copy or the
-  desktop app, 37player.com's. [1.x · 1.4.010, "The move"]
+- **Which token.php:** the site's own (each site's is a redirect URI of
+  the one Google client; pujaplayer.com's since 26 Dec). At a
+  37dakinis.net address, from a file or in an app: pujaplayer.com's
+  (`DRIVE_SIGNIN_HOST`); a saved `tokenUrl` follows. [2.14.016]
 - **A refresh refused** (access removed in the Google account, or six
   months unused): `driveNeedsSignIn` (not for a peek at another
   library, `cfg.peek`: sync.md); the top bar says **Sign in to
@@ -434,8 +434,8 @@ steps 1 and 2; the whole picture and kr37's words: desktop/PLAN-sharing.md).
 **Taking one** (2.11.038; the plan's "The taker", kr37, 20 Dec 2026):
 
 - **Read with the API key, nobody signed in** (`OFFERING_KEY`, public by
-  design, limited at Google to the Drive API and to 37player.com and
-  test.37player.com; `offeringKeyFetch`: `key=` on the address,
+  design, limited at Google to the Drive API and the site's addresses,
+  old and new; `offeringKeyFetch`: `key=` on the address,
   `fetchWithLimits`, logged without the address, since the offering's
   file ID is its link). A taker never sends anything.
 - **In the apps the shell reads** (2.12.000, shell 2.12.0; kr37, 20 Dec
