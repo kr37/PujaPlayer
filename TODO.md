@@ -32,9 +32,10 @@ when it finishes, and brings the rest up to date.
 - **In progress:** pCloud for shared libraries, in the apps only, with
   the shell changes that were due, in one app build (kr37, 28 Dec). The
   page has it since 2.15.001 (docs/notes/pcloud.md); shell 2.15.0 is
-  written on `desktop`, not built yet: kr37 says when. Before it works
-  anywhere: token.php with pCloud's two settings on both sites (kr37
-  deploys), and the redirect URIs at pCloud. Not tried yet: in the
+  build 125d (28 Dec, kr37's yes), on his iPad and new Pixel; the Mac
+  and Surface update themselves. The test site's token.php has pCloud's
+  settings and pCloud has the redirect URIs (kr37, 28 Dec); the main
+  site's comes with a merge to `main`, which he hasn't said yes to. Not tried yet: in the
   app itself at real pCloud (a new test library only; the page was, by
   a proxy), the app unlinked (does signing in again give the same folder?), a VPN, Deny on the real page, Windows,
   Linux, the iPad, Android.
