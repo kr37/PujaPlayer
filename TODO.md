@@ -40,11 +40,12 @@ when it finishes, and brings the rest up to date.
   2.14.11: on kr37's Mac, Surface, iPad and new Pixel. Not yet on the
   Linux box.
 - **In progress:** Safari on the iPad as Personal, a recording in
-  WhatsApp. kr37, 28 Dec: "2 out of 3 times, it didn't respect WhatsApp",
-  on 2.14.034 (an old tab, before 2.14.035's fix). The log: paused, no
-  start of any kind, and the silent loop never ran, so it isn't the
-  cause that time. He tries 2.14.039 with the app closed, saying what
-  WhatsApp did each time (report 2026-12-28-124458-9989f6).
+  WhatsApp: the first press still fails on 2.14.039 with only Safari and
+  WhatsApp open (kr37, 28 Dec: "Each had a quick fail and then recorded
+  on the second press"; reports 2026-12-28-214941 and -215137). The log:
+  track and silent loop stopped, nothing started again. Next, his: the
+  same with a bare recording in Safari (libraries/starter.mp3). If that
+  fails too it is Safari's, not the page's; the iPad app is fine.
 - **The site is at pujaplayer.com** (platforms.md, "The site's
   address"): all done 28 Dec, Google's branding verified as PujaPlayer
   and the `/offering` rule on puja-player.html (kr37) the last of it.
