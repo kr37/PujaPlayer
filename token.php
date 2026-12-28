@@ -155,7 +155,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET' && $op === 'start' && ($_GET['for'] ?? 
         'response_type' => 'code',   // not "token": that answer comes after a #, which never reaches here
         'redirect_uri' => self_url(),
         'state' => $state,
-        'force_reapprove' => 1,      // its page every time, so the account is seen (and can be changed there)
+        // No force_reapprove: approving afresh ends every sign-in the account
+        // gave before (each device's token answered 2095, "Revoked"), so a
+        // second device signing in threw the first out (kr37's Pixel and
+        // iPad, 28 Dec 2026).
     ]), true, 302);
     exit;
 }

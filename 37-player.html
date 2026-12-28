@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.15.002">
+<meta name="app-version" content="2.15.003">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">PujaPlayer</title>
@@ -66604,7 +66604,7 @@ function pcloudReady(cfg){
 function pcloudFail(cfg, result, why, what){
   const e = new Error("pCloud " + what + ": " + result + (why ? " (" + String(why).slice(0, 120) + ")" : ""));
   e.pcloud = result;
-  if(result === 2094 || result === 1000 || result === 2000){ if(!cfg.peek) driveNeedsSignIn = true; e.rejected = true; e.signin = true; }
+  if(result === 2094 || result === 2095 /* revoked: unlinked at pCloud */ || result === 1000 || result === 2000){ if(!cfg.peek) driveNeedsSignIn = true; e.rejected = true; e.signin = true; }
   if(result === 2008) e.driveFull = true; // over quota: the pCloud is full, not this device
   if(result === 4000 || result === 5001) e.slowDown = true;
   return e;

@@ -105,7 +105,8 @@ the shell says about the network into the same kind of failure as a
 What the shell refuses as not PujaPlayer's to ask (a method off its
 lists, a host that isn't pCloud's) is a bug's message, not offline.
 pCloud's own refusals come with HTTP 200 and a result number
-(`pcloudFail`): 2094, 1000 and 2000 mean sign in again; 2008, the pCloud
+(`pcloudFail`): 2094, 2095 (revoked), 1000 and 2000 mean sign in
+again; 2008, the pCloud
 is full; 2005 on the library's folder, or one of its four missing, the
 library is gone (`pcloudLibrary`); 4000 and 5001, slow down.
 
@@ -148,8 +149,11 @@ token.php with a code, `pcloud_token` changes it for the token at the
 host pCloud named, checked against pCloud's two, and hands the app the
 token, the host and its nonce. The secret never leaves the server, and
 token.php keeps nothing. The token doesn't expire; it ends when the app
-is unlinked in the account's settings at pCloud, which reads here as
-"sign in again" (`driveNeedsSignIn`). On pCloud's page Allow is the grey
+is unlinked in the account's settings at pCloud, or when the account
+approves the app afresh, which reads here as "sign in again"
+(`driveNeedsSignIn`). So token.php never asks pCloud for
+`force_reapprove`: with it, each device signing in ended the sign-ins of
+the devices before it (2.15.003). On pCloud's page Allow is the grey
 button and Deny the coloured one; Help says so. A test build of the app
 asks the test site's token.php, any other the main site's
 (`pcloudTokenUrl`); both addresses are redirect URIs of the app at

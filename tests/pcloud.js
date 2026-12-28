@@ -84,7 +84,7 @@ const toPcloud = async (p)=>{ await p.evaluate(()=> document.getElementById('shJ
       ok((await fetch(TOKEN + '?op=start&return=' + encodeURIComponent(BACK) + '&nonce=abcdefgh12', {redirect: 'manual'})).status === 503, 'token.php: Google\'s sign-in says it isn\'t set up');
       const start = (ret, nonce)=> fetch(TOKEN + '?op=start&for=pcloud&return=' + encodeURIComponent(ret) + '&nonce=' + (nonce || 'abcdefgh12'), {redirect: 'manual'});
       const r = await start(BACK), to = new URL(r.headers.get('location') || 'http://x/');
-      ok(r.status === 302 && to.origin + to.pathname === PC + '/oauth2/authorize' && to.searchParams.get('client_id') === 'pc-test-client' && to.searchParams.get('response_type') === 'code' && to.searchParams.get('redirect_uri') === TOKEN && to.searchParams.get('force_reapprove') === '1', 'token.php: pCloud\'s sign-in goes to its approval page, for a code, to come back here: ' + to.pathname + to.search.slice(0, 90));
+      ok(r.status === 302 && to.origin + to.pathname === PC + '/oauth2/authorize' && to.searchParams.get('client_id') === 'pc-test-client' && to.searchParams.get('response_type') === 'code' && to.searchParams.get('redirect_uri') === TOKEN && !to.searchParams.has('force_reapprove'), 'token.php: pCloud\'s sign-in goes to its approval page, for a code, to come back here, never asking it to approve afresh: ' + to.pathname + to.search.slice(0, 90));
       ok(!/pc-test-secret/.test(to.href), 'and the secret isn\'t in the address');
       ok((await start('http://127.0.0.1:53123/elsewhere')).status === 400 && (await start('http://evil.example/p37auth')).status === 400 && (await start(BACK, 'short')).status === 400, 'token.php: only the app\'s own address to come back to, and a real nonce');
       const h = await signInRoad(TOKEN + '?op=start&for=pcloud&return={return}&nonce=abcdefgh12');
@@ -207,6 +207,7 @@ const toPcloud = async (p)=>{ await p.evaluate(()=> document.getElementById('shJ
     await sleep(1000); console.log('B:', JSON.stringify(await waitIdle(B)));
     await B.evaluate(()=> document.querySelectorAll('.modal [data-close]').forEach(x=> x.click()));
     ok(await names(B) === all, 'B has the library: ' + await names(B));
+    ok(g.tokens.has(cfgA.token) && !g.lastAuth.force_reapprove, 'B signing in left A signed in: pCloud isn\'t asked to approve afresh, which ends the sign-ins before it');
     const got = await B.evaluate(async()=>{ const out = []; for(const t of window.__dbg.getRoot().library){ const r = await window.__wk.stored(t.id).catch(()=> null); out.push(r ? r.read : 0); } return out.sort((a, b)=> a - b); });
     ok(JSON.stringify(got) === JSON.stringify([tone.length, starter.length]), 'B received both recordings whole: ' + got.join(', '));
     const gets = await B.evaluate(()=> window.__fakePcloudCalls.filter(c=> c.cmd === 'p37_pcloud_get' && c.root).map(c=> ({start: c.start, at: c.at, bytes: c.bytes})));

@@ -2,7 +2,8 @@
 // methods PujaPlayer's shell asks (pcloud.rs: ASK and PUT), getfilelink and
 // a file server, all on one port. It answers as pCloud itself was seen to on
 // 28 Dec 2026 (desktop/PLAN-pcloud.md, step 1's results): refusals as HTTP
-// 200 with a `result` number (2094 a token that isn't one, 2009 no such
+// 200 with a `result` number (2094 a token that isn't one, 2095 one that
+// was revoked: the app unlinked, or approved afresh, 2009 no such
 // file, 2005 no such folder, 2006 a folder that isn't empty, 2001 a bad
 // name, 2008 full, 2068 a piece that isn't the next), the same name sent
 // again replacing the file unless renameifexists, which gives "name (2).ext",
@@ -22,7 +23,7 @@
 const http = require('http'), url = require('url'), crypto = require('crypto');
 function start(port){
   const nodes = new Map(); let seq = 100;
-  const tokens = new Set(), codes = new Map(), uploads = new Map(), links = new Map();
+  const tokens = new Set(), revoked = new Set(), codes = new Map(), uploads = new Map(), links = new Map();
   const asked = [], hold = new Set(), fail = new Map(), lose = new Set();
   const srv = {nodes, tokens, asked, account: 'centre@example.org', quota: 10 * 1024 * 1024 * 1024, full: false, deny: false, cutNext: 0, clientId: 'pc-test-client', clientSecret: 'pc-test-secret', host: '127.0.0.1:' + port};
   nodes.set(0, {id: 0, folder: true, name: '/', parent: null, created: Date.now()});
@@ -30,7 +31,7 @@ function start(port){
   const byName = (parent, name)=> children(parent).find(n=> n.name === name) || null;
   srv.children = children; srv.byName = byName;
   srv.used = ()=> [...nodes.values()].reduce((n, f)=> n + (f.data ? f.data.length : 0), 0);
-  srv.unlink = ()=> tokens.clear();
+  srv.unlink = ()=>{ tokens.forEach(t=> revoked.add(t)); tokens.clear(); }; srv.revoked = revoked;
   srv.holdNext = (m)=> hold.add(m);
   srv.failNext = (m, result)=> fail.set(m, result);
   srv.loseNext = (m)=> lose.add(m); // (upload_write: the piece lands, its answer never comes)
@@ -71,6 +72,10 @@ function start(port){
         if(q.client_id !== srv.clientId || q.response_type !== 'code' || !q.redirect_uri) return send(400, 'bad request');
         const back = q.redirect_uri + (q.redirect_uri.includes('?') ? '&' : '?');
         if(srv.deny) return send(302, '', {Location: back + 'error=access_denied&state=' + encodeURIComponent(q.state || '')});
+        // Asked to approve afresh, pCloud ends the sign-ins the account gave
+        // the app before (seen on 28 Dec 2026: a second device signing in
+        // with force_reapprove=1 left the first with result 2095).
+        if(q.force_reapprove) srv.unlink();
         const code = 'code' + crypto.randomBytes(6).toString('hex'); codes.set(code, true);
         return send(302, '', {Location: back + 'code=' + code + '&state=' + encodeURIComponent(q.state || '') + '&locationid=1&hostname=' + (srv.sayHost || 'api.pcloud.com')});
       }
@@ -103,6 +108,7 @@ function start(port){
       if(fail.has(method)){ const r = fail.get(method); fail.delete(method); return no(r, 'Failed for the test.'); }
       const tok = /^Bearer (.+)$/.exec(req.headers.authorization || '');
       if(q.access_token || q.auth) return no(1000, 'Log in required.'); // (PujaPlayer never signs in by the address)
+      if(tok && revoked.has(tok[1])) return no(2095, 'Revoked \'access_token\' provided, you need to re-authorize the application.');
       if(!tok || !tokens.has(tok[1])) return no(2094, 'Invalid \'access_token\' provided.');
       const fields = q.filtermeta ? String(q.filtermeta).split(',') : null, ts = q.timeformat === 'timestamp';
       const folder = (id)=>{ const n = nodes.get(+id); return n && n.folder ? n : null; };
