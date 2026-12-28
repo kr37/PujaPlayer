@@ -860,8 +860,9 @@ wrong"; 2.8 · 2.8.006]
 ### Other storage looked at
 
 - **pCloud:** it can't serve files back to a web page (`getfilelink`'s
-  referrer and IP limits); the apps only, from the shell (on TODO.md
-  since 24 Dec). [1.x · 1 Nov, "pCloud"; 1.x · 20 Oct]
+  referrer and IP limits); the apps only, from the shell: planned, not
+  tried or built (desktop/PLAN-pcloud.md, 28 Dec). [1.x · 1 Nov,
+  "pCloud"; 1.x · 20 Oct]
 - **Dropbox:** browser apps get refresh tokens (PKCE), so no server. Not
   started. [1.x · 20 Oct, "Other providers' approvals"]
 - **iCloud (CloudKit): put aside** (12 Nov 2026): no file upload from a

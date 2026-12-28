@@ -364,11 +364,11 @@ Agreed work. kr37 orders and numbers these.
   (Merge brings both). kr37, 18 Dec. [2.11.007]
 - Rename a library's "37 Player's own files" folder (kr37: perhaps
   "Database"). [2.11.006]
-- **pCloud for shared libraries, in the apps** (kr37, 24 Dec: "Let's
-  just put pCloud on the TODO.md list"). It can't serve files back to a
-  web page; with an app on every platform it would leave out only the
-  website in a browser (requests from the shell, not the page). Built:
-  only `pcloud-test.html`. [1.x · 1 Nov, "pCloud"]
+- **pCloud for shared libraries, in the apps only** (kr37, 24 Dec: "Let's
+  just put pCloud on the TODO.md list"; planned 28 Dec). pCloud gives no
+  file back to a web page, so the shell would ask. First a test on kr37's
+  MacBook, in Claude Code: does it work outside a browser with our own
+  pCloud app? Then he decides. [desktop/PLAN-pcloud.md]
 - Other storage for shared libraries: Dropbox; iCloud and MEGA put
   aside. [1.x · 20 Oct, "Other storage"; desktop/RESEARCH-icloud-mega.md]
 - A QR join code. [1.x · "Sync"]
