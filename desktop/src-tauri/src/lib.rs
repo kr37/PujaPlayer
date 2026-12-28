@@ -37,6 +37,7 @@ mod files;
 mod oauth;
 mod links;
 mod offering;
+mod pcloud;
 mod pages;
 mod updates;
 mod fileserver;
@@ -158,7 +159,7 @@ const BRIDGE: u32 = 2;
 // Never on iOS.
 fn can_update_itself() -> bool { !cfg!(mobile) && (!cfg!(target_os = "linux") || std::env::var_os("APPIMAGE").is_some()) }
 #[derive(serde::Serialize)]
-struct ShellInfo { version: String, bridge: u32, pages: bool, device: bool, updates: bool, zoom: bool, trash: bool, trash_files: bool, files_choose: bool, show_file: bool, watch: bool, append_range: bool, typed_path: bool, opened: bool, slow_route: bool, close_seen: bool, silence: bool, append_at: bool, page_progress: bool, update_progress: bool, mp3_gain: bool, native_audio: bool, system: Option<String>, files_http: Option<String>, bytes_http: Option<String>, save_out: bool, busy: bool, offering: bool, links: bool, disk_free: bool, local_network: bool, app_name: &'static str, zoom_min: f64, carried: Option<String>, spare: Option<Vec<spare::Restored>> }
+struct ShellInfo { version: String, bridge: u32, pages: bool, device: bool, updates: bool, zoom: bool, trash: bool, trash_files: bool, files_choose: bool, show_file: bool, watch: bool, append_range: bool, typed_path: bool, opened: bool, slow_route: bool, close_seen: bool, silence: bool, append_at: bool, page_progress: bool, update_progress: bool, mp3_gain: bool, native_audio: bool, system: Option<String>, files_http: Option<String>, bytes_http: Option<String>, save_out: bool, busy: bool, offering: bool, pcloud: bool, links: bool, disk_free: bool, local_network: bool, app_name: &'static str, zoom_min: f64, carried: Option<String>, spare: Option<Vec<spare::Restored>> }
 
 // The shell's version is the page's version as of the shell's own last
 // change (tauri.conf.json "version"), like sync.php's.
@@ -212,6 +213,8 @@ fn p37_shell_info(app: tauri::AppHandle) -> ShellInfo {
         busy: cfg!(target_os = "android"),
         // offering: an offering's files read from Google Drive with the apps' own key (p37_offering_read, offering.rs, shell 2.12.0); false in a build made without the key.
         offering: offering::key().is_some(),
+        // pcloud: a shared library in pCloud, asked, fetched and sent here (pcloud.rs, shell 2.15.0).
+        pcloud: true,
         // links: links that open the app wait for p37_links_take, with "p37-link-opened" when one comes (shell 2.12.1).
         links: true,
         // disk_free: the room left on the drive that holds a library's folder, or the libraries' place (fs_disk_free, shell 2.13.0).
@@ -837,7 +840,7 @@ pub fn run() {
             oauth::p37_google_signin, oauth::p37_open_url, files::fs_find_libraries, files::fs_root_choose_library, files::fs_root_use_found,
             files::fs_list, files::fs_stat, files::fs_read, files::fs_write, files::fs_copy, files::fs_append_range, files::fs_rename, files::fs_remove, files::fs_mkdir, files::fs_tidy_leftovers, files::fs_mp3_turnable,
             updates::p37_shell_update_check, updates::p37_shell_update_install, updates::p37_shell_update_cancel, watch::p37_watch, p37_close_seen, p37_page_progress,
-            ios_native::p37_native_play, ios_native::p37_native_update, ios_native::p37_native_cmd, ios_native::p37_save_out, ios_native::p37_busy, offering::p37_offering_read,
+            ios_native::p37_native_play, ios_native::p37_native_update, ios_native::p37_native_cmd, ios_native::p37_save_out, ios_native::p37_busy, offering::p37_offering_read, pcloud::p37_pcloud_ask, pcloud::p37_pcloud_get, pcloud::p37_pcloud_put,
             files::fs_disk_free, ios_native::p37_local_network])
         .on_window_event(|window, event| {
             if let WindowEvent::Focused(f) = event { if let Some(w) = watch::get() { w.set_focused(*f, watch::now_ms()); } }
