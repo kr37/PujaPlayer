@@ -667,7 +667,10 @@ desktop/PLAN-nearby.md.
   is kr37's three devices taking one offering, once it's in `dev`.
   Thought of and left: the waveforms inside the offering's own file (no
   request at all, and a waveform before the recording), which changes
-  what a giver publishes.
+  what a giver publishes. **Help doesn't tell a Center to take it on one
+  device and give it on over local Wi-Fi** (kr37, 28 Dec: "3 just seems
+  so convoluted that I really don't want to suggest it"); what Help says
+  for several devices in one place is open, his options to come.
 - **Many takers at once** is a trial, not something to build: nothing
   limits it (kr37, 27 Dec).
 - The shell's reading and the link opening the app, on the iPad and on
