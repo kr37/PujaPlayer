@@ -41,10 +41,9 @@ when it finishes, and brings the rest up to date.
   2.15.1, on his iPad and Pixel too) adds All settings' "Version to
   follow" (2.15.004); its restart works on Windows, both ways (kr37's
   Surface, 28 Dec), not tried yet on the Mac, iPad or Android; it is for everyone (kr37, 28 Dec: "I mean for anyone to be able to switch
-  channels"). Build 127m, the first with pCloud that follows `main`, is
-  for him to try before the home page has it. `main` has 2.15 since #93, so a pCloud
-  library opens on the released version too, in an app of shell 2.15 (the
-  home page's build, 123m, is 2.14.11). Not tried yet: the app
+  channels"). Build 127m, the first with pCloud that
+  follows `main`, is on the home page (kr37, 28 Dec). `main` has 2.15 since #93, so a pCloud
+  library opens on the released version too, in an app of shell 2.15. Not tried yet: the app
   unlinked (does signing in again give the same folder?), a VPN, Deny on
   the real page.
   [desktop/PLAN-pcloud.md]
@@ -61,12 +60,11 @@ when it finishes, and brings the rest up to date.
   **Still to try:** as Personal with WhatsApp, an iPhone; 2.14.037 and
   038's playing on a phone or iPad (a library renamed while it plays, the
   iPad app: worked, kr37, 28 Dec).
-- **Builds** (Releases page): the newest is 123m, the first PujaPlayer
-  that follows `main` (page 2.14.039, shell 2.14.11),
-  on the public home page since 27 Dec, 11:40 PM, and offered to the Mac
-  and Windows apps installed from there. Tried by kr37 that night on his
-  Mac ("opened seamlessly at the same place") and the Surface ("All
-  libraries seem to be intact"); not yet on the Linux box. The test site
+- **Builds** (Releases page): the newest is 127m (page 2.15.010, shell
+  2.15.1), which follows `main`; on the public home page since 28 Dec,
+  10:43 PM (kr37), and offered to the Mac and Windows apps installed from
+  there. Its shell was tried by kr37 that day as build 126d on his Mac and
+  Surface; 127m itself, and Linux, not yet. Before it: 123m, 27 Dec. The test site
   offers the newest d build. The shell's log is docs/history/shell.md on
   `desktop`.
 - **Branches not merged:** `wifitest`, `driveshare` (test pages), `chat`
