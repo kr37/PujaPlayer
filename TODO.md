@@ -20,7 +20,7 @@ kr37 types anything here, in any form. The next session files it below and
 says where it went.
 
 
-## Right now (28 Dec 2026)
+## Right now (29 Dec 2026)
 
 Kept current, not added to. A conversation that starts work puts its line
 under "In progress" and pushes it to `dev` at once; it takes the line out
@@ -32,9 +32,9 @@ when it finishes, and brings the rest up to date.
 - **On `dev`, not yet on `main`:** 2.15.011, Google's files asked for
   gently. It waits for kr37's try at the real Google ("For kr37", below).
 - **Builds** (Releases page): 127m (page 2.15.010, shell 2.15.1) follows
-  `main` and is on the public home page since 28 Dec; the test site offers
-  126d, the same shell, which is also on kr37's iPad and Pixel. The shell's
-  log is docs/history/shell.md on `desktop`.
+  `main` and is on the public home page since 28 Dec; kr37, 29 Dec: "127m
+  works on all devices". The test site offers 126d, the same shell. The
+  shell's log is docs/history/shell.md on `desktop`.
 - **Branches not merged:** `wifitest`, `driveshare` (test pages), `chat`
   and `ffmpeg-nosimd` (old); nothing waits on them. Wholly merged, so they
   can be deleted: `gentler-fetch`, `site-move`, `pujaplayer` and the two
