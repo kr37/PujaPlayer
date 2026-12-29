@@ -78,10 +78,6 @@ Agreed work. kr37 orders and numbers these.
   an evening still syncs (its log has rounds all through).
   [2.13 · 23 Dec, "The Wi-Fi share: the audit of the connection"]
 
-- To do, on the droplet: /etc/fstab's `/var/www` line still says
-  `requires-mounts-for=/mnt/volume_1`, a volume no longer mounted; it
-  should say `/mnt/www`. (The libraries' line is right; kr37 showed the
-  file, 28 Dec.)
 - To try, pCloud in the apps (it works on every kind of device he has,
   28 Dec): PujaPlayer unlinked in the pCloud account (does signing in again
   give the same folder?), Deny on pCloud's page (it shows again after the
