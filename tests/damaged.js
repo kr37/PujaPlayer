@@ -75,5 +75,11 @@ const clickText = (p, sel, src) => p.evaluate((sel, src)=>{ const re=new RegExp(
   const zipNote = await p.evaluate(()=> document.getElementById('damagedList').innerText);
   const repairShown = await p.evaluate(()=> [...document.querySelectorAll('#damagedList button')].some(b=> !b.hidden && /Repair/.test(b.textContent)));
   ok(/Self generation 1/.test(zipNote) && /Can't be repaired here/.test(zipNote) && !repairShown, 'a .zip where the recording should be: found, and "can\'t be repaired" at once, no Repair (' + zipNote.replace(/\s+/g, ' ').slice(0, 100) + ')');
+  // A web page stored in place of the recording (2.15.006: a Wi-Fi's
+  // sign-in page, or what released page 2.14.039 kept from a library on
+  // pCloud): size and data agree, found by its first bytes.
+  await p.evaluate(async(id)=>{ const h = '<!DOCTYPE html>\n<html><head><title>PujaPlayer</title></head><body>' + 'x'.repeat(4000) + '</body></html>'; await window.__dmg.put(id, new Blob([h], {type: 'audio/mpeg'})); window.__dbg.getRoot().library.find(x=> x.id === id).fileSize = h.length; }, id);
+  await p.evaluate(()=> window.__dmg.check());
+  ok((await p.evaluate(()=> window.__dmg.ids())).includes(id), 'a web page where the recording should be: found by the check');
   console.log(fails ? fails + ' FAILED' : 'ALL OK'); await b.close();
 })();

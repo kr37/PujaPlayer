@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.15.005">
+<meta name="app-version" content="2.15.006">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">PujaPlayer</title>
@@ -8293,6 +8293,7 @@ const STRINGS = {
     "tidyDone": "Freed {size}.",
     "tidyFailed": "Stopped: {error}",
     "sharedFailServer": "The shared library's server answered with an error ({code}). It will try again.",
+    "sharedFailKind": "This shared library is kept somewhere this version of PujaPlayer doesn't know. Update PujaPlayer to sync it; nothing here was changed.",
     "sharedFailWentBack": "The shared library's server says its newest version is {to}, but this device already had {from}: something is wrong on the server. Nothing was synced, and nothing here was changed. It will try again.",
     "sharedFailWentBackDrive": "Google Drive shows version {to} as the shared library’s newest, but this device already had {from}. Some of the library’s files may be in Drive’s trash (restore them from there), or Drive may not be listing them all just now. Nothing was synced, and nothing here was changed. It will try again.",
     "sharedFailDriveNoVersions": "Google Drive lists no versions of this shared library, though it has recordings, so nothing was synced (a new library would have neither). Drive may not be listing them just now (it will try again), or they may be in Drive’s trash (restore them from there). If they were deleted for good, a device that had synced this library can put its own library up.",
@@ -11170,6 +11171,7 @@ const STRINGS = {
     "tidyDone": "Liberado: {size}.",
     "tidyFailed": "Detenido: {error}",
     "sharedFailServer": "El servidor de la biblioteca compartida respondió con un error ({code}). Se volverá a intentar.",
+    "sharedFailKind": "Esta biblioteca compartida se guarda en un lugar que esta versión de PujaPlayer no conoce. Actualiza PujaPlayer para sincronizarla; aquí no se cambió nada.",
     "sharedFailWentBack": "El servidor de la biblioteca compartida dice que su versión más reciente es {to}, pero este dispositivo ya tenía la {from}: algo va mal en el servidor. No se sincronizó nada y aquí no se cambió nada. Se volverá a intentar.",
     "sharedFailWentBackDrive": "Google Drive muestra la versión {to} como la más reciente de la biblioteca compartida, pero este dispositivo ya tenía la {from}. Puede que algunos archivos de la biblioteca estén en la papelera de Drive (restáuralos desde allí), o que Drive no los esté mostrando todos ahora mismo. No se sincronizó nada y aquí no se cambió nada. Se volverá a intentar.",
     "sharedFailDriveNoVersions": "Google Drive no muestra ninguna versión de esta biblioteca compartida, aunque tiene grabaciones, así que no se sincronizó nada (una biblioteca nueva no tendría ni lo uno ni lo otro). Puede que Drive no las esté mostrando ahora mismo (se volverá a intentar) o que estén en la papelera de Drive (restáuralas desde allí). Si se borraron definitivamente, un dispositivo que ya había sincronizado esta biblioteca puede subir la suya.",
@@ -14046,6 +14048,7 @@ const STRINGS = {
     "tidyDone": "{size} libérés.",
     "tidyFailed": "Arrêté : {error}",
     "sharedFailServer": "Le serveur de la bibliothèque partagée a répondu par une erreur ({code}). Un nouvel essai suivra.",
+    "sharedFailKind": "Cette bibliothèque partagée est conservée à un endroit que cette version de PujaPlayer ne connaît pas. Mettez PujaPlayer à jour pour la synchroniser ; rien n'a été modifié ici.",
     "sharedFailWentBack": "Le serveur de la bibliothèque partagée dit que sa version la plus récente est la {to}, mais cet appareil avait déjà la {from} : quelque chose ne va pas sur le serveur. Rien n'a été synchronisé et rien n'a été changé ici. Un nouvel essai suivra.",
     "sharedFailWentBackDrive": "Google Drive indique la version {to} comme la plus récente de la bibliothèque partagée, mais cet appareil avait déjà la {from}. Certains fichiers de la bibliothèque sont peut-être dans la corbeille de Drive (restaurez-les depuis là), ou Drive ne les liste pas tous en ce moment. Rien n’a été synchronisé et rien n’a changé ici. Nouvel essai plus tard.",
     "sharedFailDriveNoVersions": "Google Drive n’indique aucune version de cette bibliothèque partagée, alors qu’elle a des enregistrements : rien n’a été synchronisé (une nouvelle bibliothèque n’aurait ni l’un ni l’autre). Drive ne les liste peut-être pas en ce moment (nouvel essai plus tard), ou elles sont dans la corbeille de Drive (restaurez-les depuis là). Si elles ont été supprimées définitivement, un appareil qui avait synchronisé cette bibliothèque peut mettre la sienne en ligne.",
@@ -16922,6 +16925,7 @@ const STRINGS = {
     "tidyDone": "{size} liberados.",
     "tidyFailed": "Parado: {error}",
     "sharedFailServer": "O servidor da biblioteca compartilhada respondeu com um erro ({code}). Haverá nova tentativa.",
+    "sharedFailKind": "Esta biblioteca compartilhada fica em um lugar que esta versão do PujaPlayer não conhece. Atualize o PujaPlayer para sincronizá-la; nada foi alterado aqui.",
     "sharedFailWentBack": "O servidor da biblioteca compartilhada diz que a versão mais recente é a {to}, mas este dispositivo já tinha a {from}: algo está errado no servidor. Nada foi sincronizado e nada foi alterado aqui. Haverá nova tentativa.",
     "sharedFailWentBackDrive": "O Google Drive mostra a versão {to} como a mais recente da biblioteca compartilhada, mas este dispositivo já tinha a {from}. Alguns arquivos da biblioteca podem estar na lixeira do Drive (restaure-os de lá), ou o Drive pode não estar listando todos agora. Nada foi sincronizado e nada mudou aqui. Vai tentar de novo.",
     "sharedFailDriveNoVersions": "O Google Drive não mostra nenhuma versão desta biblioteca compartilhada, embora ela tenha gravações, então nada foi sincronizado (uma biblioteca nova não teria nenhum dos dois). Talvez o Drive não as esteja listando agora (vai tentar de novo), ou estejam na lixeira do Drive (restaure-as de lá). Se foram apagadas de vez, um dispositivo que já tinha sincronizado esta biblioteca pode enviar a sua.",
@@ -19798,6 +19802,7 @@ const STRINGS = {
     "tidyDone": "{size} freigegeben.",
     "tidyFailed": "Abgebrochen: {error}",
     "sharedFailServer": "Der Server der gemeinsamen Bibliothek hat mit einem Fehler geantwortet ({code}). Es wird erneut versucht.",
+    "sharedFailKind": "Diese gemeinsame Bibliothek liegt an einem Ort, den diese Version von PujaPlayer nicht kennt. Aktualisieren Sie PujaPlayer, um sie zu synchronisieren; hier wurde nichts geändert.",
     "sharedFailWentBack": "Der Server der gemeinsamen Bibliothek nennt Version {to} als neueste, dieses Gerät hatte aber schon {from}: Auf dem Server stimmt etwas nicht. Nichts wurde abgeglichen, und hier wurde nichts geändert. Es wird erneut versucht.",
     "sharedFailWentBackDrive": "Google Drive zeigt Version {to} als neueste der gemeinsamen Bibliothek, aber dieses Gerät hatte schon {from}. Vielleicht liegen Dateien der Bibliothek im Papierkorb von Drive (dort wiederherstellen), oder Drive listet gerade nicht alle auf. Nichts wurde synchronisiert, hier hat sich nichts geändert. Es wird erneut versucht.",
     "sharedFailDriveNoVersions": "Google Drive zeigt keine Versionen dieser gemeinsamen Bibliothek, obwohl sie Aufnahmen hat; daher wurde nichts synchronisiert (eine neue Bibliothek hätte keins von beiden). Vielleicht listet Drive sie gerade nicht auf (es wird erneut versucht), oder sie liegen im Papierkorb von Drive (dort wiederherstellen). Wurden sie endgültig gelöscht, kann ein Gerät, das diese Bibliothek schon synchronisiert hatte, seine eigene Bibliothek hochladen.",
@@ -22674,6 +22679,7 @@ const STRINGS = {
     "tidyDone": "已腾出 {size}。",
     "tidyFailed": "已停止：{error}",
     "sharedFailServer": "共享曲库的服务器返回了错误（{code}）。稍后会再试。",
+    "sharedFailKind": "此共享曲库保存在这个版本的 PujaPlayer 不认识的位置。请更新 PujaPlayer 以同步；此处未作任何更改。",
     "sharedFailWentBack": "共享曲库的服务器说它最新的版本是 {to}，但本设备已经有版本 {from}：服务器出了问题。没有同步任何内容，这里也没有任何改动。稍后会再试。",
     "sharedFailWentBackDrive": "Google 云端硬盘显示共享曲库最新的版本是 {to}，但本设备已经有版本 {from}。曲库的部分文件可能在云端硬盘的回收站里（请从那里恢复），也可能是云端硬盘此刻没有列出全部文件。没有同步任何内容，这里也没有任何改动。稍后会再试。",
     "sharedFailDriveNoVersions": "Google 云端硬盘没有列出这个共享曲库的任何版本，但它有录音，因此没有同步任何内容（新的曲库两者都不会有）。可能是云端硬盘此刻没有列出它们（稍后会再试），也可能它们在云端硬盘的回收站里（请从那里恢复）。如果已被永久删除，曾经同步过这个曲库的设备可以把自己的曲库上传。",
@@ -25550,6 +25556,7 @@ const STRINGS = {
     "tidyDone": "Đã giải phóng {size}.",
     "tidyFailed": "Đã dừng: {error}",
     "sharedFailServer": "Máy chủ của thư viện dùng chung trả về lỗi ({code}). Sẽ thử lại sau.",
+    "sharedFailKind": "Thư viện dùng chung này được lưu ở một nơi mà phiên bản PujaPlayer này không biết. Hãy cập nhật PujaPlayer để đồng bộ; không có gì ở đây bị thay đổi.",
     "sharedFailWentBack": "Máy chủ của thư viện dùng chung báo phiên bản mới nhất là {to}, nhưng thiết bị này đã có phiên bản {from}: máy chủ đang có vấn đề. Chưa đồng bộ gì, và ở đây không có gì bị thay đổi. Sẽ thử lại sau.",
     "sharedFailWentBackDrive": "Google Drive cho thấy phiên bản {to} là mới nhất của thư viện dùng chung, nhưng thiết bị này đã có phiên bản {from}. Có thể một số tệp của thư viện đang nằm trong thùng rác của Drive (hãy khôi phục từ đó), hoặc lúc này Drive chưa liệt kê đủ. Chưa đồng bộ gì, và ở đây không có gì bị thay đổi. Sẽ thử lại sau.",
     "sharedFailDriveNoVersions": "Google Drive không liệt kê phiên bản nào của thư viện dùng chung này, dù nó có bản ghi âm, nên chưa đồng bộ gì (một thư viện mới sẽ không có cả hai). Có thể lúc này Drive chưa liệt kê chúng (sẽ thử lại), hoặc chúng nằm trong thùng rác của Drive (hãy khôi phục từ đó). Nếu chúng đã bị xóa vĩnh viễn, một thiết bị đã từng đồng bộ thư viện này có thể đưa thư viện của nó lên.",
@@ -28426,6 +28433,7 @@ const STRINGS = {
     "tidyDone": "Ελευθερώθηκαν {size}.",
     "tidyFailed": "Σταμάτησε: {error}",
     "sharedFailServer": "Ο διακομιστής της κοινόχρηστης βιβλιοθήκης απάντησε με σφάλμα ({code}). Θα γίνει νέα προσπάθεια.",
+    "sharedFailKind": "Αυτή η κοινόχρηστη βιβλιοθήκη φυλάσσεται σε μέρος που αυτή η έκδοση του PujaPlayer δεν γνωρίζει. Ενημερώστε το PujaPlayer για να τη συγχρονίσετε· τίποτα δεν άλλαξε εδώ.",
     "sharedFailWentBack": "Ο διακομιστής της κοινόχρηστης βιβλιοθήκης λέει ότι η νεότερη έκδοσή του είναι η {to}, αλλά αυτή η συσκευή είχε ήδη την {from}: κάτι δεν πάει καλά στον διακομιστή. Δεν συγχρονίστηκε τίποτα και τίποτα δεν άλλαξε εδώ. Θα γίνει νέα προσπάθεια.",
     "sharedFailWentBackDrive": "Το Google Drive δείχνει την έκδοση {to} ως τη νεότερη της κοινόχρηστης βιβλιοθήκης, αλλά αυτή η συσκευή είχε ήδη την {from}. Ίσως κάποια αρχεία της βιβλιοθήκης είναι στον κάδο του Drive (επαναφέρετέ τα από εκεί) ή το Drive δεν τα εμφανίζει όλα αυτή τη στιγμή. Δεν συγχρονίστηκε τίποτα και τίποτα δεν άλλαξε εδώ. Θα γίνει νέα προσπάθεια.",
     "sharedFailDriveNoVersions": "Το Google Drive δεν δείχνει καμία έκδοση αυτής της κοινόχρηστης βιβλιοθήκης, αν και έχει ηχογραφήσεις, οπότε δεν συγχρονίστηκε τίποτα (μια νέα βιβλιοθήκη δεν θα είχε ούτε το ένα ούτε το άλλο). Ίσως το Drive δεν τις εμφανίζει αυτή τη στιγμή (θα γίνει νέα προσπάθεια) ή είναι στον κάδο του Drive (επαναφέρετέ τις από εκεί). Αν διαγράφηκαν οριστικά, μια συσκευή που είχε συγχρονίσει αυτή τη βιβλιοθήκη μπορεί να ανεβάσει τη δική της.",
@@ -31302,6 +31310,7 @@ const STRINGS = {
     "tidyDone": "Liberati {size}.",
     "tidyFailed": "Interrotto: {error}",
     "sharedFailServer": "Il server della libreria condivisa ha risposto con un errore ({code}). Si riproverà.",
+    "sharedFailKind": "Questa libreria condivisa è conservata in un posto che questa versione di PujaPlayer non conosce. Aggiorna PujaPlayer per sincronizzarla; qui non è stato cambiato nulla.",
     "sharedFailWentBack": "Il server della libreria condivisa dice che la sua versione più recente è la {to}, ma questo dispositivo aveva già la {from}: qualcosa non va sul server. Non è stato sincronizzato nulla e qui non è cambiato nulla. Si riproverà.",
     "sharedFailWentBackDrive": "Google Drive indica la versione {to} come la più recente della libreria condivisa, ma questo dispositivo aveva già la {from}. Alcuni file della libreria potrebbero essere nel cestino di Drive (ripristinali da lì), oppure Drive in questo momento non li elenca tutti. Non è stato sincronizzato nulla e qui non è cambiato nulla. Riproverà.",
     "sharedFailDriveNoVersions": "Google Drive non elenca nessuna versione di questa libreria condivisa, anche se ha delle registrazioni, quindi non è stato sincronizzato nulla (una libreria nuova non avrebbe né le une né le altre). Forse Drive in questo momento non le elenca (riproverà), oppure sono nel cestino di Drive (ripristinale da lì). Se sono state eliminate definitivamente, un dispositivo che aveva sincronizzato questa libreria può caricare la propria.",
@@ -40877,7 +40886,7 @@ async function storedAudioDamaged(id){
   const rec = await idbGet("audio", id).catch(()=> null);
   if(!rec || !rec.blob) return false;
   if(await looksDoubled(rec.blob)) return true;
-  if(await looksLikeZipStart(rec.blob)) return true;
+  if(await looksLikeZipStart(rec.blob) || await looksLikeWebPage(rec.blob)) return true;
   return (await blobReadableBytes(rec.blob)) !== rec.blob.size;
 }
 // Safari's pattern itself, whatever the size says: a copy that travelled
@@ -40893,9 +40902,24 @@ async function storedAudioDamaged(id){
 // (Not an MP3 with two ID3 tags in a row: Safari's MP3 pattern, but some
 // good files are like that too: dbl.js. Only the unambiguous ones here.)
 async function audioLooksWrong(blob){
-  if(await looksLikeZipStart(blob)) return true;
+  if(await looksLikeZipStart(blob) || await looksLikeWebPage(blob)) return true;
   try{ const u8 = await recordingBytes(blob, 0, 24), str = (a, n)=> String.fromCharCode(...u8.subarray(a, a + n));
     return u8.length >= 24 && str(0, 4) === "RIFF" && str(12, 4) === "RIFF" && str(20, 4) === "WAVE"; }catch(err){ return false; }
+}
+// A web page where a recording should be (2.15.006): what a Wi-Fi's sign-in
+// page gives in place of any file asked for, and what released page
+// 2.14.039 kept as a track's recording when it took a library on pCloud
+// for a server's and asked its own address (the Wi-Fi thread's finding,
+// 28 Dec 2026, after kr37's Surface said "gone back"). No audio format
+// begins "<!doctype html" or "<html". Never kept when it comes
+// (sharedFetchFileOnce), never sent on or exported (audioLooksWrong), and
+// Library cleanup's Damaged files finds one kept earlier (storedAudioDamaged).
+async function looksLikeWebPage(blob){
+  try{
+    const u8 = await recordingBytes(blob, 0, 64);
+    const head = new TextDecoder("latin1").decode(u8).replace(/^\xef\xbb\xbf/, "").replace(/^\s+/, "").slice(0, 14).toLowerCase();
+    return head.startsWith("<!doctype html") || head.startsWith("<html");
+  }catch(err){ return false; }
 }
 async function looksLikeZipStart(blob){
   try{ const u8 = await recordingBytes(blob, 0, 4); return u8.length === 4 && u8[0] === 0x50 && u8[1] === 0x4b && u8[2] === 3 && u8[3] === 4; }
@@ -64811,6 +64835,7 @@ document.addEventListener("click", async (e)=>{
 // iPad pointed at the server when the trouble was this device (1.4.064).
 function sharedFailText(err){
   if(err && err.rejected) return sharedRejectedText();
+  if(err && err.kindUnknown) return t("sharedFailKind"); // kept somewhere this page doesn't know (2.15.006)
   if(err && err.needsApp) return t(IN_DESKTOP_APP ? "pcloudNeedsNewerApp" : "pcloudNeedsApp"); // a pCloud library where pCloud can't be reached: a browser, or an app before shell 2.15
   if(err && err.driveFull){ const cfg = sharedConfig(); return cloudT(cfg, "sharedFailDriveFull", {account: (cfg && cfg.account) || (cfg && cfg.kind === "pcloud" ? "pCloud" : "Google")}); }
   // With files still to come here, they're what fills the device: say so,
@@ -64981,6 +65006,19 @@ async function fetchWithLimits(url, init, how){
   }
   return out;
 }
+/* A shared library kept somewhere this page doesn't know (2.15.006). Its
+   settings say where by `kind`: none or "server" for sync.php, "gdrive",
+   "pcloud", and "offering" for an offering's files. A page older than a
+   kind took such a library for a server's: with no address of its own to
+   ask, the request went to the page's own address, whose answer has no
+   version in it, and that read as "The shared library has gone back …
+   version 0" (kr37's Surface, 28 Dec 2026: page 2.14.039, chosen with
+   "Version to follow", meeting a library on pCloud). Now a kind that isn't
+   one of these is left alone: nothing is asked of anyone, the round fails
+   with "update PujaPlayer" (sharedFailKind), and nothing here changes. It
+   can't help the pages before it; it is for the next kind. */
+const SHARED_KINDS = ["server", "gdrive", "pcloud", "offering"];
+function sharedKindUnknown(cfg){ return !!cfg && cfg.kind != null && cfg.kind !== "" && !SHARED_KINDS.includes(cfg.kind); }
 async function sharedFetch(cfg, params, init){
   // A file of the desktop app's read where it lies goes as real bytes (whole
   // files are sent only below 48 MB; bigger ones go in 16 MB pieces).
@@ -64990,6 +65028,7 @@ async function sharedFetch(cfg, params, init){
   if(cfg.kind === "offering") return offeringFetch(params, init || {}); // an offering's file, read with the API key (2.11.038)
   if(cfg.kind === "gdrive") return driveFetch(cfg, params, init || {});
   if(cfg.kind === "pcloud") return pcloudFetch(cfg, params, init || {}); // (by the shell; a file on disk stays there, 2.15.001)
+  if(sharedKindUnknown(cfg)){ const e = new Error("the shared library is kept somewhere this version doesn't know (" + String(cfg.kind).slice(0, 40) + "): nothing asked, nothing synced"); e.kindUnknown = true; throw e; }
   if(init && isDiskBlob(init.body)) init = Object.assign({}, init, {body: await realBlob(init.body)});
   init = init || {};
   // A join code that only reads (2.12.018): nothing that writes is sent at
@@ -69516,6 +69555,13 @@ async function sharedFetchFileOnce(cfg, kind, id){
       blob.whole = true;
     }
     else blob = got.blob || new Blob(pieces, {type: got.type || ""});
+    // A web page in place of the recording (looksLikeWebPage, 2.15.006): not
+    // kept, and what came is dropped, so the next pass asks afresh.
+    if(store === "audio" && await looksLikeWebPage(blob)){
+      if(got.diskFile) await sharedDropDiskDownload(got);
+      if(got.pieceKeys) idbDeleteMany("state", got.pieceKeys).catch(()=>{});
+      throw new Error("a web page came in place of the recording (a Wi-Fi's sign-in page, or an address that isn't the library's): not kept");
+    }
     // A file that already starts with Safari's pattern as it comes from the
     // shared library (an MP3 with two tags in a row, which still plays) is
     // taken as it is: refusing it changed nothing and left it missing on

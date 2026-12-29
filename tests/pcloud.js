@@ -315,6 +315,9 @@ const toPcloud = async (p)=>{ await p.evaluate(()=> document.getElementById('shJ
     ok(/When full/.test(await names(B)), 'and once there is room it goes by itself');
     // ---- a request that never answers has an end
     {
+      // (One recording answers as a web page would, a Wi-Fi's sign-in page say, at the recording's own size: 2.15.006.)
+      const victim = g.children(sub(L, 'audio').id).find(f=> f.data.equals(tone)), real = victim.data;
+      victim.data = Buffer.concat([Buffer.from('\ufeff \n<!DOCTYPE html>\n<html><head><title>Sign in to the Wi-Fi</title></head><body>'), Buffer.alloc(real.length)]).subarray(0, real.length);
       const C = await device(b, 'C', {askMs: 2500});
       await clickText(C, '.modal button', '^English$'); await sleep(400);
       await C.evaluate(()=> window.__joinFromWelcome()); await sleep(400);
@@ -325,6 +328,19 @@ const toPcloud = async (p)=>{ await p.evaluate(()=> document.getElementById('shJ
       for(let k=0; k<60; k++){ if(await clickText(C, '.modal button', '^Do it now$') || await C.evaluate(()=> window.__radio('^Use the shared library here'))) break; await sleep(250); }
       await sleep(1000); await waitIdle(C);
       await C.evaluate(()=> document.querySelectorAll('.modal [data-close]').forEach(x=> x.click()));
+      {
+        const log = ()=> C.evaluate(()=> JSON.stringify(window.__dlogs.bg()));
+        let lines = ''; for(let k = 0; k < 80; k++){ lines = await log(); if(/a web page came in place of the recording/.test(lines)) break; await sleep(250); }
+        const left = await C.evaluate(()=> Object.keys((window.__dbg3.pending() || {}).audio || {}).length);
+        ok(/couldn't receive [^"]*a web page came in place of the recording/.test(lines) && left === 1, 'a web page in place of a recording isn\'t kept: the log says so and the track still waits (' + left + ' to come)');
+        victim.data = real;
+        await C.evaluate(()=> window.__dbg3.sync({force: true}));
+        let now = 1; for(let k = 0; k < 120; k++){ now = await C.evaluate(()=> Object.keys((window.__dbg3.pending() || {}).audio || {}).length); if(!now) break; await sleep(250); }
+        ok(now === 0, 'and the real recording comes at the next round');
+        const wrong = await C.evaluate(async()=>{ const page = new Blob(['<html><body>Sign in</body></html>']), mp3 = new Blob([new Uint8Array([0x49, 0x44, 0x33, 4, 0, 0, 0, 0, 0, 0, 0xff, 0xfb, 0x90, 0x64])]), xml = new Blob(['<?xml version="1.0"?><x/>']); return [await window.__pcloud.wrong(page), await window.__pcloud.wrong(mp3), await window.__pcloud.wrong(xml)]; });
+        ok(wrong[0] === true && wrong[1] === false && wrong[2] === false, 'a web page is never sent on or exported as a recording; an MP3\'s start, or other text, isn\'t taken for one: ' + JSON.stringify(wrong));
+        await waitIdle(C);
+      }
       await C.evaluate(()=>{ window.__fakePcloudHold = (cmd)=> cmd === 'p37_pcloud_ask'; });
       const t0 = Date.now();
       await C.evaluate(()=> window.__dbg3.sync({force: true}));
@@ -356,6 +372,23 @@ const toPcloud = async (p)=>{ await p.evaluate(()=> document.getElementById('shJ
       await A.evaluate(()=> document.getElementById('settingsClose')?.click());
       await sync(B);
       ok(await B.evaluate(()=> window.__dbg3.status().state) !== 'error', 'and the other device goes on syncing');
+    }
+    // ---- a library kept somewhere this page doesn't know (2.15.006): left alone, and never "gone back"
+    {
+      const was = await B.evaluate(()=> window.__dbg.getRoot().settings.sharedLibrary);
+      const asked = []; const onReq = r=>{ if(/[?&]op=/.test(r.url())) asked.push(r.url()); }; B.on('request', onReq);
+      await waitIdle(B); await sleep(1500); // (the round before has ended, and what follows it)
+      await B.evaluate((cfg)=> window.__moved.setShared(Object.assign({}, cfg, {kind: 'starcloud'})), was);
+      const calls0 = await B.evaluate(()=> (window.__fakePcloudCalls || []).length);
+      await B.evaluate(()=> window.__dbg3.sync({force: true})); await sleep(2000);
+      const st = await B.evaluate(()=> window.__dbg3.status()), dlg = await modal(B);
+      ok(st.state === 'error' && /kept somewhere this version of PujaPlayer doesn't know/.test(st.message || '') && /Update PujaPlayer/.test(st.message || ''), 'a library kept somewhere this page doesn\'t know: it says to update PujaPlayer: ' + (st.message || '').slice(0, 100));
+      const since = await B.evaluate((n)=> (window.__fakePcloudCalls || []).slice(n).map(c=> c.cmd + ' ' + (c.method || '')), calls0);
+      ok(!/gone back/.test(dlg) && asked.length === 0 && since.length === 0, 'never "gone back", and nothing is asked of a server, the page\'s own address or pCloud (' + asked.length + ' requests; ' + since.join(', ') + '; ' + dlg.slice(0, 60).replace(/\n/g, ' | ') + ')');
+      B.off('request', onReq);
+      await B.evaluate((cfg)=> window.__moved.setShared(cfg), was);
+      await sync(B);
+      ok(await B.evaluate(()=> window.__dbg3.status().state) !== 'error', 'and with its kind known again it syncs as before');
     }
     // ---- the library's folder deleted at pCloud
     {

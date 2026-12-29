@@ -585,8 +585,8 @@ page's layout"; 2.9.077):
   (`looksLikeZipStart`). Repair takes the old file out of the doubled
   pattern (`salvageOldFile`) and writes the details again; a .zip start
   can only be imported again. [1.x · 1.4.017, 1.4.018, 1.4.186]
-- **Never passed on:** a recording that starts like a .zip or with the
-  doubled-WAV pattern counts as damaged on every engine
+- **Never passed on:** a recording that starts like a .zip, a web page
+  (`looksLikeWebPage`, pcloud.md) or the doubled-WAV pattern is damaged
   (`audioLooksWrong`), so it's never sent to a shared library or exported;
   an export leaves a damaged file out and names it (`zipSkipped`);
   converting skips them. The MP3 two-ID3 pattern alone isn't damage (good

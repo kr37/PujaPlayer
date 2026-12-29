@@ -40,7 +40,9 @@ when it finishes, and brings the rest up to date.
   every device: .dmg .exe ipad, android, .rpm, .deb"). Build 126d (shell
   2.15.1, on his iPad and Pixel too) adds All settings' "Version to
   follow" (2.15.004); its restart isn't tried in a real app yet, and
-  whether the store versions should have that row is open. Not tried yet: the app
+  whether the store versions should have that row is open. Until `main` has 2.15, a pCloud library
+  mustn't be opened on the released version (pcloud.md, "A page older
+  than pCloud"; 2.15.006). Not tried yet: the app
   unlinked (does signing in again give the same folder?), a VPN, Deny on
   the real page.
   [desktop/PLAN-pcloud.md]

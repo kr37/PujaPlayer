@@ -175,6 +175,38 @@ the library, and a sign-in as someone else is refused with both named.
   ask it: a cancelled new library is removed folder by folder, only
   while empty (`pcloudRemoveIfUnused`).
 
+### A page older than pCloud meeting a pCloud library
+
+Released page 2.14.039 knows no kind but Google Drive's, so it takes a
+library on pCloud for a server's. With no address in its settings, its
+requests go to the page's own address, which answers with the page
+itself and no version: it says "The shared library has gone back …
+version 0" (kr37's Surface, 28 Dec 2026, put on the released version
+with All settings' "Version to follow"). Nothing reaches pCloud, and
+"put it up" fails. But a press on a track that hasn't arrived kept the
+page's own file as that track's recording (found by the Wi-Fi thread on
+2.14.039 in Chrome). Back on a page that knows pCloud the library
+carries on; the "gone back" state isn't kept across a start. A page
+that old can't be changed, so until `main` has 2.15 a pCloud library
+shouldn't be opened on the released version. What is done for the pages
+after it:
+
+- **A kind the page doesn't know is left alone** (`sharedKindUnknown`,
+  in `sharedFetch`): nothing is asked of anyone, and the round fails
+  with "update PujaPlayer" (`sharedFailText`). For the next kind of
+  storage.
+- **A web page is never a recording** (`looksLikeWebPage`): not kept
+  when it comes (`sharedFetchFileOnce`; it's tried again next round),
+  never sent on or exported (`audioLooksWrong`), and Library cleanup's
+  Damaged files finds one kept earlier (`storedAudioDamaged`). This
+  holds for every kind of shared library: a Wi-Fi's sign-in page is the
+  same thing.
+
+Not done: giving a pCloud library an address that never answers, so the
+old page would fail as "no connection" (many places read a library's
+address to tell a server's library from another's), and a warning in
+"Version to follow" (the released page will know pCloud soon after).
+
 ### Free up space
 
 `pcloudTidyPlan` gives the same plan as Drive's: every version older
