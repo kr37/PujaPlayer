@@ -61,6 +61,7 @@ pcloud          pcloud             quick chrome    # not tried in WebKit or Fire
 offering        google-drive       quick
 follow          google-drive       quick
 keepup          google-drive
+gentlefetch     google-drive                   # its own site and fake Google (ports 8866 and 8876); needs ffmpeg
 moved           backups
 emptyshared     sync
 webkitstore     platforms

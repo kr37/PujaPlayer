@@ -46,7 +46,7 @@ async function device(b, name){
 async function taker(b, name, url){
   const ctx = await b.createBrowserContext();
   const p = await ctx.newPage(); await p.setViewport({width: 1300, height: 900});
-  await p.evaluateOnNewDocument((d, l)=>{ window.__noAutoConverter = true; window.__p37DriveApi = d; window.__p37DriveKey = 'test-key'; window.__p37OfferingBase = l; window.__pressWaitMs = 6000; window.__nextReadyMs = 300; window.__playableCheckMs = 600000; window.__followLookStartMs = 700; try{ localStorage.setItem('37player.playingAutoHide', '0'); }catch(e){} }, DRIVE, LINK_BASE);
+  await p.evaluateOnNewDocument((d, l)=>{ window.__noAutoConverter = true; window.__p37DriveApi = d; window.__p37DriveKey = 'test-key'; window.__p37OfferingBase = l; window.__pressWaitMs = 6000; window.__nextReadyMs = 300; window.__playableCheckMs = 600000; window.__followLookStartMs = 700; window.__offerPauseMs = 30; /* the pause between Google's files, 1.5 s in life (gentlefetch.js is its test) */ try{ localStorage.setItem('37player.playingAutoHide', '0'); }catch(e){} }, DRIVE, LINK_BASE);
   p.on('pageerror', e=> console.log(name, 'PAGE ERROR:', e.message));
   p.on('dialog', d=>{ console.log(name, 'ALERT:', d.message()); d.dismiss(); });
   await p.goto(url, {waitUntil: 'networkidle0'}); await sleep(700);
@@ -252,18 +252,18 @@ const SENTENCE = /This library is a read-only offering from elsewhere\./;
     const d2 = await publish(oR.f.id, 2);
     ok(d2.edition === 2 && d2.tracks.length === 3, 'the giver publishes edition 2 under the same link: three tracks now');
     const oldAudio = Object.values(oR.d.files.audio).map(v=> v[0]);
-    // Playing that begins while the edition's waveforms are fetched makes it wait too.
+    // Playing that begins while the offering's file is being read makes it wait too. (Google's waveforms aren't read any more, so the read held here is the file's own.)
     await clickRail(C, 'One'); await sleep(300);
-    g.keyHoldParent = top.appProperties.pk;
+    g.keyHoldId = oR.f.id;
     const early = C.evaluate(()=> window.__follow.look('asked'));
     for(let k = 0; k < 80 && !g.keyHeld.length; k++) await sleep(100);
-    ok(g.keyHeld.length === 1, 'the look finds edition 2 and asks for the new track\'s waveform (held back here)');
+    ok(g.keyHeld.length === 1, 'the look asks for the offering\'s file (held back here)');
     await C.evaluate(()=> window.__play('i1'));
     await waitFor(C, ()=> !window.__st().paused && window.__st().t > 0.2, 15000);
-    g.keyHoldParent = null; g.keyHoldRelease();
+    g.keyHoldId = null; g.keyHoldRelease();
     const earlyHow = await early;
     let lgE = await followLog(C, 1);
-    ok(earlyHow === 'playing' && await C.evaluate(()=> window.__follow.info().edition === 1 && window.__follow.owed() && window.__dbg.getRoot().library.length === 2) && !(await pos(C)).paused && /something began to play while edition 2 was being read/.test(lgE[0]), 'something began to play meanwhile: edition 2 isn\'t brought in, the look is owed, and playing goes on (' + lgE[0] + ')');
+    ok(earlyHow === 'playing' && await C.evaluate(()=> window.__follow.info().edition === 1 && window.__follow.owed() && window.__dbg.getRoot().library.length === 2) && !(await pos(C)).paused && /edition 2 is there; something plays, so it comes in at housekeeping's first turn after/.test(lgE[0]), 'something began to play meanwhile: edition 2 isn\'t brought in, the look is owed, and playing goes on (' + lgE[0] + ')');
     await C.evaluate(()=> document.getElementById('btnPlay').click());
     await waitFor(C, ()=> window.__st().paused, 5000);
     await C.evaluate(()=> document.getElementById('btnSettings').click()); await sleep(500);
@@ -280,11 +280,13 @@ const SENTENCE = /This library is a read-only offering from elsewhere\./;
     const t2 = await treeOf(C);
     ok(t2 === await giverTree() && /p:pOne:Dawn\[3\]/.test(t2) && /p:pTwo:Two\[2\]/.test(t2) && /p:pThree:Three\[1\]/.test(t2), 'its tree is edition 2\'s: the playlist renamed, the track added, the new playlist:\n' + t2);
     let lib = await C.evaluate(()=> window.__dbg.getRoot().library.map(t=> ({id: t.id, peaks: (t.peaks || []).length})));
-    ok(lib.length === 3 && lib.every(t=> t.peaks > 10), 'its tracks are edition 2\'s three, the new one with its waveform at once');
+    ok(lib.length === 3 && lib.filter(t=> t.id !== ids.extra).every(t=> t.peaks > 10), 'its tracks are edition 2\'s three');
     let pend = await C.evaluate(()=> window.__offerTake.pending());
     ok(Object.keys(pend.audio).join() === ids.extra || !Object.keys(pend.audio).length, 'only the new track is listed to fetch: ' + JSON.stringify(Object.keys(pend.audio)));
     await noPending(C);
     ok(await sizeOf(C, ids.extra) === 600000, 'its recording arrives');
+    await waitFor(C, (id)=> (window.__dbg.getRoot().library.find(t=> t.id === id).peaks || []).length > 10, 30000, ids.extra);
+    ok(await C.evaluate((id)=> (window.__dbg.getRoot().library.find(t=> t.id === id).peaks || []).length > 10, ids.extra) && !g.keyReads.some(r=> Object.values(d2.files.peaks).some(v=> r.includes(v[0]))), 'and its waveform is made here from it: Google isn\'t asked for one');
     ok(g.keyReads.filter(r=> r === READ_R).length === 1 && !oldAudio.some(id=> g.keyReads.some(r=> r.includes(id))), 'one read of the offering\'s file, and nothing already here is fetched again (' + g.keyReads.length + ' reads)');
     lg = await followLog(C, 3);
     ok(/edition 2 came in \(this library had edition 1\): 3 playlists, 3 tracks; 1 new, 0 recordings changed, 0 gone; 1 to fetch/.test(lg.join('\n')), 'the background log says what came in: ' + lg.join(' / '));

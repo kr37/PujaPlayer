@@ -53,7 +53,7 @@ async function taker(b, name, url, opts){
   const ctx = opts.ctx || await b.createBrowserContext();
   const p = await ctx.newPage(); await p.setViewport({width: 1300, height: 900});
   if(opts.ua) await p.setUserAgent(opts.ua);
-  await p.evaluateOnNewDocument((d, l, o)=>{ window.__noAutoConverter = true; window.__p37DriveApi = d; window.__p37DriveKey = 'test-key'; window.__p37OfferingBase = l; window.__pressWaitMs = 6000; if(o.welcome) window.__welcomeOn = true; if(o.noTake) window.__p37NoOfferingTake = true; if(o.piece) window.__pieceBytes = o.piece; if(o.noFolder) delete window.showDirectoryPicker; }, DRIVE, LINK_BASE, {welcome: !!opts.welcome, noTake: !!opts.noTake, piece: opts.piece || 0, noFolder: !!opts.noFolder});
+  await p.evaluateOnNewDocument((d, l, o)=>{ window.__noAutoConverter = true; window.__p37DriveApi = d; window.__p37DriveKey = 'test-key'; window.__p37OfferingBase = l; window.__pressWaitMs = 6000; window.__offerPauseMs = 30; /* the pause between Google's files, 1.5 s in life (gentlefetch.js is its test) */ if(o.welcome) window.__welcomeOn = true; if(o.noTake) window.__p37NoOfferingTake = true; if(o.piece) window.__pieceBytes = o.piece; if(o.noFolder) delete window.showDirectoryPicker; }, DRIVE, LINK_BASE, {welcome: !!opts.welcome, noTake: !!opts.noTake, piece: opts.piece || 0, noFolder: !!opts.noFolder});
   p.on('pageerror', e=> console.log(name, 'PAGE ERROR:', e.message));
   p.on('dialog', d=>{ console.log(name, 'ALERT:', d.message()); d.dismiss(); });
   await p.goto(url, {waitUntil: 'networkidle0'}); await sleep(700);
@@ -362,7 +362,7 @@ const rows = p=> p.evaluate(()=> [...document.querySelectorAll('#shOfferings tr'
     ok(/Receiving an offering's recordings: 1 of 2: /.test(bar), 'the status bar counts recordings, as the toast did, not files (2.11.039): ' + bar);
     const libC = await C.evaluate(()=> window.__dbg.getRoot().library.map(t=> ({id: t.id, name: t.name, peaks: (t.peaks || []).length, from: t.audioFrom, size: t.fileSize})));
     const newC = libC.filter(t=> d2.tracks.some(x=> x.id === t.id));
-    ok(libC.length === libBefore + 2 && newC.length === 2 && newC.every(t=> t.peaks > 10 && !t.from), 'its two tracks are in the library at once, under their own IDs, with their waveforms: ' + JSON.stringify(newC.map(t=> [t.name, t.peaks])));
+    ok(libC.length === libBefore + 2 && newC.length === 2 && newC.every(t=> !t.peaks && !t.from) && !g.keyReads.some(r=> Object.values(d2.files.peaks).some(v=> r.includes(v[0]))), 'its two tracks are in the library at once, under their own IDs; Google isn\'t asked for their waveforms, which this device makes as each recording arrives: ' + JSON.stringify(newC.map(t=> [t.name, t.peaks])));
     ok(await C.evaluate(()=>{ const r = window.__dbg.getRoot(); let ids = []; (function w(a){ (a||[]).forEach(n=>{ ids.push(n.id); (n.items||[]).forEach(i=> ids.push(i.id)); if(n.children) w(n.children); }); })(r.tree.filter(n=> n.name === 'Received')); return ids; }).then(ids=> !ids.includes(retreat.id) && !ids.includes(one.id)), 'the playlists are the taker\'s own, with IDs of their own');
     let pend = await C.evaluate(()=> window.__offerTake.pending());
     ok(Object.keys(pend.audio).length === 2 && newC.every(t=> pend.from[t.id] === 'g.' + f2.id), 'their recordings are on the list of what\'s still to come from the offering');
@@ -383,6 +383,8 @@ const rows = p=> p.evaluate(()=> [...document.querySelectorAll('#shOfferings tr'
     let st = await stored(C);
     ok(newC.every(t=> st[t.id] === t.size && t.size > 0), 'the rest follow in the background: every recording is here, whole (' + newC.map(t=> st[t.id]).join(', ') + ' bytes)');
     ok(await pendingN(C) === 0, 'and nothing is left on the list');
+    await waitFor(C, (ids)=> window.__dbg.getRoot().library.filter(t=> ids.includes(t.id)).every(t=> (t.peaks || []).length > 10), 30000, newC.map(t=> t.id));
+    ok(await C.evaluate((ids)=> window.__dbg.getRoot().library.filter(t=> ids.includes(t.id)).every(t=> (t.peaks || []).length > 10), newC.map(t=> t.id)) && !g.keyReads.some(r=> Object.values(d2.files.peaks).some(v=> r.includes(v[0]))), 'and each has its waveform, made here from the recording: none was read from Google');
     const audioReads = g.keyReads.filter(r=> d2.files.audio && Object.values(d2.files.audio).some(v=> r.includes(v[0])));
     ok(audioReads.length >= 2, 'all read with the key, nobody signed in (' + g.keyReads.length + ' reads with the key)');
     const logC = await C.evaluate(()=> window.__bglog().join('\n'));
@@ -470,7 +472,7 @@ const rows = p=> p.evaluate(()=> [...document.querySelectorAll('#shOfferings tr'
       const ctx = await b.createBrowserContext();
       const Q = await ctx.newPage(); await Q.setViewport({width: 1300, height: 900});
       await Q.evaluateOnNewDocument((d, l, shell)=>{
-        window.__noAutoConverter = true; window.__p37DriveApi = d; window.__p37OfferingBase = l; window.__pressWaitMs = 6000;
+        window.__noAutoConverter = true; window.__p37DriveApi = d; window.__p37OfferingBase = l; window.__pressWaitMs = 6000; window.__offerPauseMs = 30;
         window.__p37DriveKey = 'the-website-key-is-no-use-here'; // the page's own key: Google (the fake one too) refuses it; only the shell's reads
         window.__fakeShellNoPlace = true; window.__fakeShellAppendAt = true; window.__fakeShellOffering = sessionStorage.getItem('__noOfferingShell') ? null : {api: d, key: 'test-key'};
         window.__fakeShellLinks = true; // it hands over links that opened the app (shell 2.12.1)
@@ -506,9 +508,10 @@ const rows = p=> p.evaluate(()=> [...document.querySelectorAll('#shOfferings tr'
       await Q.evaluate(()=> document.querySelector('.modal [data-act="offerUseHere"]').click());
       await waitFor(Q, ()=> window.__dbg.getRoot().tree.some(n=> n.name === 'Received'), 15000);
       await waitFor(Q, ()=>{ const x = window.__offerTake.pending(); return x && !Object.keys(x.audio).length && !Object.keys(x.art).length && !window.__offerTake.downloading(); }, 40000);
+      await waitFor(Q, (ids)=> window.__dbg.getRoot().library.filter(t=> ids.includes(t.id)).every(t=> (t.peaks || []).length > 10), 30000, d2.tracks.map(t=> t.id));
       const qLib = await Q.evaluate(()=> window.__dbg.getRoot().library.map(t=> ({id: t.id, size: t.fileSize, peaks: (t.peaks || []).length})));
       const qNew = qLib.filter(t=> d2.tracks.some(x=> x.id === t.id)), qSt = await stored(Q);
-      ok(qNew.length === 2 && qNew.every(t=> t.peaks > 10 && qSt[t.id] === t.size && t.size > 0), 'Import now: its tracks with their waveforms, and every recording here, whole (' + qNew.map(t=> qSt[t.id]).join(', ') + ' bytes)');
+      ok(qNew.length === 2 && qNew.every(t=> t.peaks > 10 && qSt[t.id] === t.size && t.size > 0), 'Import now: every recording here, whole, and its waveform made from it (' + qNew.map(t=> qSt[t.id]).join(', ') + ' bytes)');
       qr = await Q.evaluate(()=> window.__fakeOfferingReads);
       const sizes = Object.values(d2.files.audio).map(v=> v[1]), disk = qr.filter(r=> r.path);
       const perFile = {}; disk.forEach(r=>{ (perFile[r.file] = perFile[r.file] || []).push(r); });
@@ -583,12 +586,13 @@ const rows = p=> p.evaluate(()=> [...document.querySelectorAll('#shOfferings tr'
     let fLog = await F.evaluate(()=> window.__bglog().join('\n')), fPend = await F.evaluate(()=> window.__offerTake.pending());
     const heldNote = await F.evaluate(()=>{ const id = Object.keys(window.__offerTake.pending().audio)[0]; return window.__offerTake.note(id); });
     // (The failure's own words are the engine's: Chrome's "Failed to fetch", WebKit's "Load failed", Firefox's "NetworkError when attempting to fetch resource.")
-    ok(/didn't come: TypeError: (Failed to fetch|Load failed|NetworkError[^(]*?) \(Google is holding back downloads from this network\); stopped, and tried again later/.test(fLog) && !/received \d+ files of an offering/.test(fLog) && Object.keys(fPend.audio).length === 2, 'Google holding back: the pass stops at once, both still to come: ' + (fLog.match(/an offering's recordings: [^\n]*/) || [''])[0]);
+    ok(/didn't come: TypeError: (Failed to fetch|Load failed|NetworkError[^(]*?) \(Google is holding back downloads from this network\); stopped, and tried again in 5 minutes \(refused 1 time since [^)]+\)/.test(fLog) && !/received \d+ files of an offering/.test(fLog) && Object.keys(fPend.audio).length === 2, 'Google holding back: the pass stops at once, both still to come, and it says when it asks again: ' + (fLog.match(/an offering's recordings: [^\n]*/) || [''])[0]);
     ok(/Google is holding back downloads from this network for a while/.test(heldNote), 'and their rows say why: ' + heldNote);
     ok(/asked again to see why: its details with the key: HTTP 200/.test(fLog), 'and the log says what answered');
     // ---- one that fails some other way (a readable error) is passed by, and the pass goes on (2.11.041)
+    // (Asked for, as importing the link again or "Check in now" is: housekeeping's own turn would wait out the five minutes, which gentlefetch.js tests.)
     g.keyDownParent = top.appProperties.au; g.keyDownNext = 1;
-    await F.evaluate(()=> window.__offerTake.down());
+    await F.evaluate(()=> window.__offerTake.down(true));
     await waitFor(F, ()=> !window.__offerTake.downloading() && /the next one, and this one again later/.test(window.__bglog().join('\n')), 20000);
     fLog = await F.evaluate(()=> window.__bglog().join('\n')); fPend = await F.evaluate(()=> window.__offerTake.pending());
     const backNote = await F.evaluate(()=>{ const id = Object.keys(window.__offerTake.pending().audio)[0]; return id ? window.__offerTake.note(id) : ''; });

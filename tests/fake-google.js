@@ -14,7 +14,7 @@
 //   calls are answered "slow down" (403 userRateLimitExceeded);
 //   srv.shareFailAfter = n: after n more sharing calls, each one fails (500).
 //   srv.keyReads: the key's reads, as "GET <path>"; srv.keyDownNext, with srv.keyDownParent: the next that many files of that folder fail with 503; srv.keyUnreadableNext, with srv.keyUnreadableParent: the next that many files of that folder get such an answer; srv.keyUnreadable: a file's contents get an answer no page may read (srv.keyUnread counts them); srv.keyDown: they fail
-//   (503); srv.keyHoldParent = <folder id>: reads of its files wait for
+//   (503); srv.keyHoldParent = <folder id>, or srv.keyHoldId = <one file's id>: reads of those wait for
 //   srv.keyHoldRelease(). srv.keyAll: every request with the key, preflights and
 //   refused ones too ({at, end, m, id, media, range, status}); srv.keyRefuseAfter
 //   = n: after n more files' contents (those srv.keyRefuseOnly(id) says, if set),
@@ -79,7 +79,7 @@ function start(port){
       const km = p.match(/^\/drive\/v3\/files\/([^/]+)$/), kf = km && files.get(decodeURIComponent(km[1]));
       if(req.method !== 'GET' || !km) return send(res, 403, {error: {code: 403, message: 'The request is missing a valid API key or sign-in for this.'}});
       srv.keyReads.push('GET ' + p + (q.alt === 'media' ? '?alt=media' : ''));
-      if(kf && q.alt === 'media' && srv.keyHoldParent && kf.parents.includes(srv.keyHoldParent)) await new Promise(r=> srv.keyHeld.push(r)); // (held until keyHoldRelease; what it then finds is answered)
+      if(kf && q.alt === 'media' && ((srv.keyHoldParent && kf.parents.includes(srv.keyHoldParent)) || srv.keyHoldId === kf.id)) await new Promise(r=> srv.keyHeld.push(r)); // (held until keyHoldRelease; what it then finds is answered)
       if(!kf || kf.trashed || !(kf.anyone || openAbove(kf))) return send(res, 404, {error: {code: 404, message: 'File not found: ' + km[1] + '.', errors: [{reason: 'notFound'}]}});
       res.setHeader('Access-Control-Expose-Headers', 'Location, Range'); // (no Content-Range)
       if(q.alt === 'media'){
@@ -172,7 +172,7 @@ function start(port){
   srv.account = 'center@example.org'; srv.forceAccount = null; srv.lastAuth = null;
   srv.files = files; srv.calls = []; srv.uploads = [];
   srv.key = 'test-key'; srv.keyReads = []; srv.keyAll = []; srv.keyRefuseAfter = null; srv.keyRefuseOnly = null; srv.keyDelayMs = 0; srv.shares = []; srv.slowDown = 0; srv.keyDown = false; srv.shareFailAfter = null; srv.shareLies = 0;
-  srv.keyHoldParent = null; srv.keyHeld = []; srv.keyHoldRelease = ()=>{ srv.keyHeld.splice(0).forEach(r=> r()); }; // the key's reads of files in this folder wait
+  srv.keyHoldParent = null; srv.keyHoldId = null; srv.keyHeld = []; srv.keyHoldRelease = ()=>{ srv.keyHeld.splice(0).forEach(r=> r()); }; // the key's reads of files in this folder wait
   // Everything made so far, made `ms` earlier (the tidy-up's cutoffs, drive.js).
   srv.ageAll = (ms)=>{ for(const f of files.values()) f.createdTime = new Date(Date.parse(f.createdTime) - ms).toISOString(); };
   srv.grant = (token)=> access.add(token); // a test's own access token (bigfile.js)

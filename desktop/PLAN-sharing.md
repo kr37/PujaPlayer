@@ -651,6 +651,23 @@ desktop/PLAN-nearby.md.
   recording or wait). And for a Center's several devices, the way that
   exists: one takes it from Drive and gives it on over local Wi-Fi.
   Google's thresholds aren't known, so it would be measured, not assumed.
+  **Built on the branch `gentler-fetch`, not in `dev` yet** (28 Dec;
+  docs/notes/google-drive.md, "Google's files are asked for gently").
+  kr37, 28 Dec, of the write-up saying he was refused once: "Google
+  denied me pretty much every time, but eventually let all the files
+  through. But I was doing testing, which probably involved more hits."
+  The reports' logs agree (refusals on 20, 21 and 22 Dec): a hold lasted
+  between about 5 and 40 minutes; one device alone was refused after 6
+  files of 44; a 1.6 GB offering of 15 long recordings was refused after
+  5 or 6 of them on two devices, so the bytes or the 16 MB pieces may
+  count, not only the files; asking every five minutes during a hold
+  didn't plainly lengthen it. Counted against the stand-in Google
+  (tests/gentlefetch.js): 12 tracks, 37 requests then, 25 now; an hour
+  of refusals, 48 then, 3 now. Not yet tried at the real Google: that
+  is kr37's three devices taking one offering, once it's in `dev`.
+  Thought of and left: the waveforms inside the offering's own file (no
+  request at all, and a waveform before the recording), which changes
+  what a giver publishes.
 - **Many takers at once** is a trial, not something to build: nothing
   limits it (kr37, 27 Dec).
 - The shell's reading and the link opening the app, on the iPad and on

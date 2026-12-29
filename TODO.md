@@ -48,14 +48,18 @@ when it finishes, and brings the rest up to date.
   unlinked (does signing in again give the same folder?), a VPN, Deny on
   the real page.
   [desktop/PLAN-pcloud.md]
-- **In progress:** a gentler way to fetch an offering's files from
-  Google Drive (kr37, 28 Dec), on branch `gentler-fetch`, not in `dev`
-  yet: a pause between files, longer waits after Google's refusal,
-  fewer requests a track. It touches the page only: the recordings'
-  pass (`offeringDownloadPending`), the waveforms read at an import
-  (`offeringFetchPeaks`), housekeeping's line for it, and tests/offering.
-  Droplet, pCloud and local Wi-Fi offerings stay as they are.
-  [desktop/PLAN-sharing.md, "Open"]
+- **In progress:** a gentler way to fetch an offering's files from Google
+  Drive (kr37, 28 Dec), **built on branch `gentler-fetch`, not in `dev`
+  yet** (it takes its version and history entry when it goes in): a
+  pause between files, waits that double after Google's refusal, no
+  waveform read from Google and artwork after the recordings. It touches
+  the page (`offeringDownloadPending`, `offeringFetchPeaks`,
+  `offeringRead`, `offeringFetch`, `sharedReceiveOnDisk`'s shell loop),
+  Help's offerings section, and tests/offering, follow, keepup and the
+  new gentlefetch. Droplet, pCloud and local Wi-Fi offerings stay as
+  they are. Then: kr37's three devices take one offering from the real
+  Google. [docs/notes/google-drive.md, "Google's files are asked for
+  gently"; desktop/PLAN-sharing.md, "Open"]
 - **The apps are PujaPlayer** (`com.pujaplayer.app`), in `desktop` since
   28 Dec (branch `pujaplayer` merged; it holds nothing more), shell
   2.14.11: on kr37's Mac, Surface, iPad and new Pixel. Not yet on the
