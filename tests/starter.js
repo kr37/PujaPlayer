@@ -64,8 +64,8 @@ async function open(b){
   await D.goto(APP, {waitUntil: 'networkidle0'}); await sleep(600);
   let got = null;
   for(let k = 0; k < 40 && !got; k++){ await sleep(250); got = await D.evaluate(()=>{ const r = window.__dbg.getRoot(); const t = r.library[0]; return t ? {name: t.name, file: t.filename, tree: JSON.stringify(r.tree.map(n=> [n.name, (n.children || []).map(c=> [c.name, (c.items || []).length])])), just: window.__starter.just()} : null; }); }
-  ok(got && got.name === 'Bowl Meditation' && got.tree === '[["Archive",[["Acoustic",1]]]]', 'a new library gets the starter track in Archive → Acoustic: ' + JSON.stringify(got));
-  ok(got && got.file === 'Bowl Meditation.mp3' && got.just, 'named after the track, and still "not yet the person\'s library"');
+  ok(got && got.name === 'Morning Light' && got.tree === '[["Archive",[["Acoustic",1]]]]', 'a new library gets the starter track in Archive → Acoustic: ' + JSON.stringify(got));
+  ok(got && got.file === 'Morning Light.mp3' && got.just, 'named after the track, and still "not yet the person\'s library"');
   fs.rmSync(path.join(__dirname, 'www', 'libraries', 'starter.mp3'), {force: true}); // the other tests start without it
   console.log(fails ? fails + ' FAILED' : 'ALL OK'); await b.close();
 })();

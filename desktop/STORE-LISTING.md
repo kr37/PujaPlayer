@@ -113,7 +113,7 @@ with shell 2.15.3, which gives the strips above and below the page its colors.
   only Apple's own encryption for its connections, besides checking
   signatures on its pages.
 - **Content rights:** answered No, 29 Dec: the starter track, the only
-  recording in the app, is our own (Bowl Meditation, made by computer for
+  recording in the app, is our own (Morning Light, made by computer for
   PujaPlayer; before it, a recording of a tune that isn't ours). Any other
   starter has to be ours too, tune and recording.
 - **Age rating, EU trader status, price and countries:** answered 29 Dec.
