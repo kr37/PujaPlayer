@@ -39,8 +39,8 @@ when it finishes, and brings the rest up to date.
   kind of device he has (kr37, 28 Dec, 2.15.003 on: "pCloud works on
   every device: .dmg .exe ipad, android, .rpm, .deb"). Build 126d (shell
   2.15.1, on his iPad and Pixel too) adds All settings' "Version to
-  follow" (2.15.004); its restart isn't tried in a real app yet, and
-  it is for everyone (kr37, 28 Dec: "I mean for anyone to be able to switch
+  follow" (2.15.004); its restart works on Windows, both ways (kr37's
+  Surface, 28 Dec), not tried yet on the Mac, iPad or Android; it is for everyone (kr37, 28 Dec: "I mean for anyone to be able to switch
   channels"). Build 127m, the first with pCloud that follows `main`, is
   for him to try before the home page has it. `main` has 2.15 since #93, so a pCloud
   library opens on the released version too, in an app of shell 2.15 (the
