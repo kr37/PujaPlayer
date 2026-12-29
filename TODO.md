@@ -58,8 +58,7 @@ when it finishes, and brings the rest up to date.
   Help's offerings section, and tests/offering, follow, keepup and the
   new gentlefetch. Droplet, pCloud and local Wi-Fi offerings stay as
   they are. Then: kr37's three devices take one offering from the real
-  Google. Open: what Help says for several devices in one place (not
-  "take it on one and give it on over local Wi-Fi": kr37, 28 Dec). [docs/notes/google-drive.md, "Google's files are asked for
+  Google. [docs/notes/google-drive.md, "Google's files are asked for
   gently"; desktop/PLAN-sharing.md, "Open"]
 - **The apps are PujaPlayer** (`com.pujaplayer.app`), in `desktop` since
   28 Dec (branch `pujaplayer` merged; it holds nothing more), shell

@@ -669,8 +669,19 @@ desktop/PLAN-nearby.md.
   request at all, and a waveform before the recording), which changes
   what a giver publishes. **Help doesn't tell a Center to take it on one
   device and give it on over local Wi-Fi** (kr37, 28 Dec: "3 just seems
-  so convoluted that I really don't want to suggest it"); what Help says
-  for several devices in one place is open, his options to come.
+  so convoluted that I really don't want to suggest it", and "I just
+  don't think we need to be so desperate to solve people's sharing
+  problems"). The ways he listed for a Center's own devices: an ordinary
+  shared library on Drive, signed in on each (signed-in reads aren't
+  what Google holds back); or the read-only link "with patience - the
+  files will get there eventually", which is what the waits now do by
+  themselves. His third, for a truly massive one (receive signed in, or
+  import from a USB stick, then "hook up with a read-only share"), isn't
+  possible as built: a followed library fills only from its link
+  (`followApply` looks at its own tracks, and it refuses imports).
+  Letting it use recordings another library on the device already has
+  is not built and not asked for. He also wondered whether a pCloud
+  could give by link after all (its public links): not looked into.
 - **Many takers at once** is a trial, not something to build: nothing
   limits it (kr37, 27 Dec).
 - The shell's reading and the link opening the app, on the iPad and on
