@@ -57,8 +57,8 @@ when it finishes, and brings the rest up to date.
 - **Released:** #93, 2.15.010, 28 Dec, live on pujaplayer.com that night
   (kr37's `update`) and published to the installed computer apps. All of
   2.14.040 on, docs/history/2.14.md and 2.15.md. Before it: #92, 2.14.039.
-  **Still to try:** as Personal with WhatsApp, an iPhone; 2.14.037 and
-  038's playing on a phone or iPad (a library renamed while it plays, the
+  **Tried** by kr37, 28 Dec: "Check in now", and Personal with WhatsApp.
+  **Still to try:** 2.14.037 and 038's playing on a phone or iPad (a library renamed while it plays, the
   iPad app: worked, kr37, 28 Dec).
 - **Builds** (Releases page): the newest is 127m (page 2.15.010, shell
   2.15.1), which follows `main`; on the public home page since 28 Dec,
