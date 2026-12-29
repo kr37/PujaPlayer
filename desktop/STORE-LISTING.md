@@ -65,6 +65,8 @@ bars other mobile platforms from them.
 >
 > Local network: used only to copy recordings straight between two devices on the same Wi-Fi, when one gives a playlist to another ("offering"). The system's question comes before the first such connection.
 >
+> Camera, microphone and photos: only when the person picks them in the system's own file chooser, for example to take a picture for an album's cover.
+>
 > Google Drive and pCloud are optional places a person can keep a shared library, in their own account. An offering is a playlist of the person's own files that they choose to share by a link.
 >
 > Updates: the app's screens are HTML and JavaScript shown in WKWebView. Fixes to them are fetched from the project's releases on GitHub, signed, and checked before use. They don't change what the app is for. The app follows only our released version. A converter for audio formats iOS can't play (ffmpeg, as WebAssembly, run inside WebKit) is fetched from pujaplayer.com the first time one is needed.
@@ -97,9 +99,14 @@ longer than it takes to answer the request. The app's privacy manifest
 One set for iPhone and one for the 13-inch iPad (Apple's page of sizes,
 read 29 Dec 2026: 1320 × 2868 or 1290 × 2796 for the largest iPhone, 2064 ×
 2752 or 2048 × 2732 for the iPad, either way up; PNG or JPEG, no
-transparency; up to ten each). From the Simulator, with the demo library:
-Playing with a stop ahead, Edit Playlists, the Library's albums, a silence
-counting, the dark colours.
+transparency; up to ten each).
+
+**Taken 29 Dec 2026** in the Simulator, with the store build (shell 2.15.2,
+page 2.15.012) and the demo library, for kr37 to approve: iPhone 18 Pro Max,
+1320 × 2868, four; iPad Pro 13-inch, 2752 × 2064, five. Playing with a stop
+ahead, a silence counting, Edit Playlists, the Library, and on the iPad the
+dark colors. In the dark colors the strip behind the status bar and the one
+at the bottom stay white: better mended before that picture is used.
 
 ## Only kr37 can answer
 
