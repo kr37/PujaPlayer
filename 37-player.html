@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.15.008">
+<meta name="app-version" content="2.15.009">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">PujaPlayer</title>
@@ -65433,6 +65433,11 @@ function peerWhy(err){
   const m = err && err.netGivenUp && /^Failed to fetch \(([\s\S]*)\)$/.exec(err.message || "");
   return m ? m[1] : errText(err);
 }
+// In a room (2.15.009): the giver may look sooner than it said, at a press of
+// Check in now there or as its link is shown, so its answer is looked for all
+// the way to the look it named, not only from then on: until then a taker
+// that asked first waited out the giver's five minutes whatever was pressed.
+const PEER_ROOM_EARLY_S = [8, 18, 30, 45, 60, 90, 120, 150, 180, 210, 240, 270];
 // The seconds after an offer at which its answer is asked for.
 function peerLooks(due, byHand, overdue){
   if(overdue && byHand) return PEER_LOOKS_EARLY.slice(); // its round isn't coming by itself: the person has these two minutes to open it there
@@ -65464,7 +65469,7 @@ async function peerOffer(link, o){
   const d = heard && heard.list ? heard.list.find(x=> x.name === name) : null;
   if(!d) throw new Error(room ? name + " is no longer in the room" : name + " hasn't been open, with this switched on, in the last few minutes");
   const due = Math.max(0, (d.due == null ? (room ? 0 : SHARED_SYNC_EVERY_MS / 1000 - d.ago) : d.due) - (Date.now() - heard.at) / 1000);
-  const late = peerOverdue(d, heard), looks = peerLooks(due, o.byHand, late);
+  const late = peerOverdue(d, heard), after = peerLooks(due, o.byHand, late), looks = room && !o.byHand ? PEER_ROOM_EARLY_S.filter(s=> s <= after[0] - 5).concat(after) : after;
   if(late) peerLog(name + (room ? "'s look at the room" : "'s sync") + " is overdue by " + (late < 100 ? late + " s" : Math.round(late / 60) + " min") + ": it may be busy with a question or in the background, and answers once PujaPlayer is opened there");
   await peerBoard(cfg, {put: [{to: name, kind: "offer", body: Object.assign({id: link.id, sdp: pc.localDescription.sdp, looks, v: APP_VERSION}, o.back ? {back: true} : {})}]});
   if(link.state === "closed") return;

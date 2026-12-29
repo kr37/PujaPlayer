@@ -219,12 +219,25 @@ const AWAY = / ·\w{4} isn't there just now\. It has to be on this local Wi-Fi, 
   ok(pk.r === 3 && pk.n === 3 && /Edition 3 of this offering is out/.test(mark), 'the giver back with edition 3: the peek finds it, and the library\'s header is marked (' + mark + ')');
   await F2.screenshot({path: 'shots/nearby3-peek.png'});
 
+  // ---- The follower asks first, the giver looking every five minutes; then Check in now is pressed there (2.15.009)
+  await F.evaluate(()=> window.__nearby.closeAll()); await G.evaluate(()=> window.__nearby.closeAll()); await sleep(3000);
+  const slow = await G.evaluate(()=> window.__nearby3.slow());
+  await F.evaluate(()=>{ window.__follow.look('asked'); });
+  const offered = await until(()=> F.evaluate(()=> window.__nearby.links().some(l=> l.state === 'offered')), 15000, 100);
+  const saidDue = +((/its next look is due in about (\d+) s, and its answer is looked for (?:.*)/.exec((await log(F)).split('\n').filter(l=> /an offer left for/.test(l)).pop() || '') || [])[1] || 0);
+  await settingsOffering(G); const pressedAt = Date.now();
+  await G.evaluate(()=> document.getElementById('shCheckInBtn').click());
+  const met = await until(()=> F.evaluate(()=> window.__nearby.links().some(l=> l.state === 'open')), 60000, 200), took = Math.round((Date.now() - pressedAt) / 1000);
+  ok(slow === 0 && offered && saidDue > 200 && met && took <= 35, 'a follower that asked while the giver looked every five minutes (its next look in ' + saidDue + ' s) is met ' + took + ' s after Check in now is pressed on the giver');
+  await until(()=> F.evaluate(()=> !window.__follow.looking()), 30000, 150);
+  await closeModals(G); await G.evaluate(()=>{ document.getElementById('settingsClose')?.click(); window.__nearby3.brisk(); });
+
   // ---- Turned off: the follower says so
   await G.evaluate((id)=> window.__nearby3.end(id), OID); await sleep(500);
   await F.evaluate(()=> window.__follow.look('asked')); await sleep(300);
   await until(()=> F.evaluate(()=> !window.__follow.looking()), 30000, 150);
   const ended = await F.evaluate(()=> window.__follow.endedLine());
-  ok(/Access to this library has been terminated by the offerer\. No more updates will arrive\./.test(ended || '') && (await info(F)).edition === 2 && !!(await stored(F, big.id)), 'the offering turned off: the follower\'s next look says so, and what it has stays (' + ended + ')');
+  ok(/Access to this library has been terminated by the offerer\. No more updates will arrive\./.test(ended || '') && (await info(F)).edition === 3 && !!(await stored(F, big.id)), 'the offering turned off: the follower\'s next look says so, and what it has stays (' + ended + ')');
 
   await G.evaluate(()=> window.__nearby2.leave()); // (so no room is left on the test server)
   await b.close();

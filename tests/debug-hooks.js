@@ -587,6 +587,8 @@ window.__nearby2 = {
 window.__nearby3 = {
   make: (scope)=>{ try{ localStorage.setItem(OFFERING_SAID_KEY, "1"); }catch(e){} nearbyMake(scope, "none"); },
   publish: (id)=> nearbyPublish(id, true), end: (id)=> nearbyEnd(id), brisk: ()=> nearbyBriskFor(),
+  // the giver at housekeeping's pace, its next look five minutes off, and the room told so (a device still in the room would keep it brisk)
+  slow: async ()=>{ const p = nearbyPlace; nearbyBriskUntil = 0; clearTimeout(p.timer); p.timer = null; p.every = 0; p.nextAt = Date.now() + HOUSEKEEPING_EVERY_MS; await peerRoomBoard(p, {}); return p.every; },
   met: (why)=> followMetAgain(why || "the test says the two may have met"), metForget: ()=>{ followMetAt = 0; }, metEvery: ()=> FOLLOW_MET_EVERY_MS,
   turn: ()=> housekeepingTable.find(l=> /followed offering/.test(l.name)).run(), near: ()=> followNear(),
 };

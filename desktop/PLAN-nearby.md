@@ -165,6 +165,10 @@ viral, then 300 rooms would need to increase."
   five minutes. A giver can be told to look briskly for a while (a pace
   of its own on the room): step 2 sets it while the offering's dialog is
   open or a taker is part-way (agreed, above).
+  A taker looks for the answer all along, 30 seconds apart at most, not
+  only from the look the giver named (2.15.009, `PEER_ROOM_EARLY_S`): a
+  press of Check in now on the giver would otherwise change nothing for
+  a taker that had asked before it.
 - **The third door** is a file ID of its own form, `n|<token>|kind|name`,
   beside Google's and the droplet's under `offeringKeyFetch`, so
   receiving is the code every recording already comes through: pieces
