@@ -105,8 +105,8 @@ transparency; up to ten each).
 page 2.15.012) and the demo library, for kr37 to approve: iPhone 18 Pro Max,
 1320 × 2868, four; iPad Pro 13-inch, 2752 × 2064, five. Playing with a stop
 ahead, a silence counting, Edit Playlists, the Library, and on the iPad the
-dark colors. In the dark colors the strip behind the status bar and the one
-at the bottom stay white: better mended before that picture is used.
+dark colors. The dark one was taken again
+with shell 2.15.3, which gives the strips above and below the page its colors.
 
 ## Only kr37 can answer
 
