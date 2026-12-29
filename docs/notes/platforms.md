@@ -358,6 +358,16 @@ Safari on a Mac, iPads and iPhones, the Mac app; WebKitGTK too.
   WebKit's bug with two Home Screen web apps (bugs.webkit.org 235243),
   nothing in the page. A restart of the iPad brought it back. One install
   per device.
+- **Closing another Home Screen web app may close PujaPlayer too** (not
+  confirmed; report 2026-12-28-190018-ded656, kp's iPad mini, Safari
+  installed): it stopped playing off screen as kp closed another app made
+  with Claude. The log has "the page was left" with no pause or error
+  before it: the page was closed in order, as when it's swiped away, not
+  ended for memory (which gives no `pagehide`), and it didn't reload
+  itself. If the other is a web app too, iPadOS probably closed both; no
+  report of just this was found. To settle it: was the other added from
+  Safari, and does closing an ordinary app do the same? Nothing known for
+  the page to do; the iPad app isn't a Safari web app.
 - **Safari's player says double for some .m4a files** (reports
   2026-12-22-064552-e7941f and 2026-12-23-200808-6db984, kp's iPad mini
   and iPhone, iOS 18.7): iTunes 8 AAC .m4a files (44.1 kHz, 2009) whose
