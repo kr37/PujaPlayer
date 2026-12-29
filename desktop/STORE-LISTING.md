@@ -11,13 +11,12 @@ special features for pujas and retreats. Free, with no ads."
 ## Names and texts
 
 - **Name** (30): PujaPlayer
-- **Subtitle** (30): Meditation center music player (the tagline's opening
-  words are 35 characters, too long here)
+- **Subtitle** (30): Music player & playlist maker (kr37's own, 29 Dec 2026)
 - **Category:** Music. **Price:** free. **Copyright:** kr37's to give.
 - **Support URL:** https://pujaplayer.com/support.html
 - **Marketing URL:** https://pujaplayer.com/
 - **Privacy policy URL:** https://pujaplayer.com/privacy.html
-- **Keywords** (100): `puja,retreat,chanting,prayers,mantra,playlist,editor,audio,offline,waveform,mp3,buddhist,temple`
+- **Keywords** (100): `puja,retreat,meditation,center,chanting,prayers,mantra,editor,audio,offline,waveform,buddhist,temple`
   (Apple already searches the name's and subtitle's words)
 - **Promotional text** (170): Music player for meditation centers - excellent playlist editing, and special features for pujas and retreats. Free, with no ads.
 
