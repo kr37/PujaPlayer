@@ -588,3 +588,12 @@ Topics: desktop-app, import-and-files
 - **The version:** 2.15.2 in tauri.conf.json and the iOS project's Info.plist.
 - **Stability:** 3 (the same time limits on every request, set on the same agents); 8 (one place says how requests are encrypted, one constant says store).
 - **Tests:** `cargo test`, 129, as an ordinary build and again with `P37_STORE=1 P37_PAGE_CHANNEL=test`: `only_the_two_names_are_taken` also has that a store build never reads the line, follows main and has no switch.
+
+### Shell 2.15.3 · 29 Dec 2026 · iPad and iPhone: the strips above and below the page have its colors
+Topics: desktop-app
+
+- **What was wrong:** in the dark colors, on an iPad or iPhone set to light, the strips behind the status bar and at the bottom of the screen stayed white (seen in the Simulator, taking the App Store's screenshots). They show the web view's own background, which followed the device's light or dark, not PujaPlayer's Theme.
+- **Now:** they have the color of the page's top bar. A small script the app puts in the page (`EdgeColor`, NativeAudioPlugin.swift) tells it at the start and whenever the theme changes, and `matchEdges` sets it; white in the light colors, as before. The clock and battery are light on dark. The page still sees the device's own light or dark, so Theme's Auto goes on working; a hidden view in the window (`DeviceLook`) hears the device change, without which Auto stayed light when the iPad turned dark with the app open. No page change, so it works with every page.
+- **Tried first, and no use:** WebKit's `underPageBackgroundColor`, which on iOS gives back the view's own background, not the page's.
+- **Tried** in the iPad simulator (iOS 27.3): Dark on a light iPad, and Auto with the iPad turned light, dark and light again with the app open. Not on a real one yet, nor on an older iOS.
+- **The version:** 2.15.3 in tauri.conf.json and the iOS project's Info.plist.

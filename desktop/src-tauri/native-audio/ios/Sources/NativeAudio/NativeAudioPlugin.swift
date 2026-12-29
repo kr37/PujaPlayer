@@ -170,9 +170,14 @@ class NativeAudioPlugin: Plugin {
   private var commandsOn = false
   private var sessionActive = false
   private weak var web: WKWebView?
+  private var edge: UIColor?  // the page's top bar's color, for the strips above and below it
+  private var deviceLook: DeviceLook?  // in the window: hears the device turn light or dark
 
   override func load(webview: WKWebView) {
     web = webview
+    let content = webview.configuration.userContentController
+    content.add(EdgeColor { [weak self] c in self?.edge = c; self?.matchEdges() }, name: "p37edge")
+    content.addUserScript(WKUserScript(source: EdgeColor.script, injectionTime: .atDocumentEnd, forMainFrameOnly: true))
     engine.attach(node)
     engine.attach(conv)
     engine.attach(eq)
@@ -193,6 +198,36 @@ class NativeAudioPlugin: Plugin {
     nc.addObserver(self, selector: #selector(becameActive(_:)), name: UIApplication.didBecomeActiveNotification, object: nil)
   }
 
+  // MARK: the strips above and below the page
+  // The page stops short of the status bar and the home indicator. What
+  // shows there is the view's own background, which followed the iPad's
+  // light or dark, not PujaPlayer's: white strips around the dark colors,
+  // black ones around the light. They now have the top bar's color
+  // (EdgeColor, below). WebKit's underPageBackgroundColor would have been
+  // the plain way, but on iOS it only gives this same background back.
+  // The clock and battery go by the controller's light or dark. The page
+  // must not (its Auto theme asks for the device's), so the web view is
+  // given the device's own, read from the window, which nothing here sets.
+  private func matchEdges() {
+    guard let web = web, let edge = edge else { return }
+    web.backgroundColor = edge
+    web.superview?.backgroundColor = edge
+    guard let window = web.window, let top = window.rootViewController else { return }
+    var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0
+    edge.getRed(&r, green: &g, blue: &b, alpha: nil)
+    if deviceLook?.window !== window {
+      deviceLook?.removeFromSuperview()
+      let look = DeviceLook(frame: .zero)
+      look.isHidden = true
+      look.changed = { [weak self] in self?.matchEdges() }
+      window.addSubview(look)
+      deviceLook = look
+    }
+    web.overrideUserInterfaceStyle = window.traitCollection.userInterfaceStyle
+    top.overrideUserInterfaceStyle = 0.299 * r + 0.587 * g + 0.114 * b < 0.5 ? .dark : .light
+    top.setNeedsStatusBarAppearanceUpdate()
+  }
+
   // MARK: the page's view, drawn again
   // Leaving the screen, the app is resized to the other orientation and back
   // within a second (iOS's snapshots for the app switcher). The page's
@@ -211,6 +246,7 @@ class NativeAudioPlugin: Plugin {
   }
 
   @objc func becameActive(_ n: Notification) {
+    DispatchQueue.main.async { self.matchEdges() }  // the device's light or dark may have changed meanwhile
     DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) { self.redraw("back on screen") }
   }
 
@@ -1126,6 +1162,37 @@ class FolderPick: NSObject, UIDocumentPickerDelegate {
   init(_ done: @escaping (URL?) -> Void) { self.done = done }
   func documentPicker(_ controller: UIDocumentPickerViewController, didPickDocumentsAt urls: [URL]) { done(urls.first) }
   func documentPickerWasCancelled(_ controller: UIDocumentPickerViewController) { done(nil) }
+}
+
+// A hidden view straight in the window, so the device's light or dark reaches
+// it whatever the controller and the web view are given (matchEdges).
+class DeviceLook: UIView {
+  var changed: (() -> Void)?
+  override func traitCollectionDidChange(_ before: UITraitCollection?) {
+    super.traitCollectionDidChange(before)
+    if before != nil, before?.userInterfaceStyle != traitCollection.userInterfaceStyle { changed?() }
+  }
+}
+
+// The color of the page's top bar (--bg-panel), told at the start and when
+// the theme changes, which is a class on the body.
+class EdgeColor: NSObject, WKScriptMessageHandler {
+  static let script = """
+    (function(){
+      let last = "";
+      function tell(){
+        const c = getComputedStyle(document.body).getPropertyValue("--bg-panel").trim();
+        if(c && c !== last){ last = c; window.webkit.messageHandlers.p37edge.postMessage(c); }
+      }
+      try{ new MutationObserver(tell).observe(document.body, { attributes:true, attributeFilter:["class"] }); tell(); }catch(e){}
+    })();
+    """
+  private let told: (UIColor) -> Void
+  init(_ told: @escaping (UIColor) -> Void) { self.told = told }
+  func userContentController(_ c: WKUserContentController, didReceive message: WKScriptMessage) {
+    guard let s = message.body as? String, s.count == 7, s.hasPrefix("#"), let v = Int(s.dropFirst(), radix: 16) else { return }
+    told(UIColor(red: CGFloat(v >> 16) / 255, green: CGFloat(v >> 8 & 255) / 255, blue: CGFloat(v & 255) / 255, alpha: 1))
+  }
 }
 
 @_cdecl("init_plugin_p37_native_audio")
