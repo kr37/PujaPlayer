@@ -44,6 +44,7 @@ mod updates;
 mod fileserver;
 mod ios_native;
 mod mp3gain;
+mod net;
 mod watch;
 mod renamed;
 mod spare;
@@ -160,7 +161,7 @@ const BRIDGE: u32 = 2;
 // Never on iOS.
 fn can_update_itself() -> bool { !cfg!(mobile) && (!cfg!(target_os = "linux") || std::env::var_os("APPIMAGE").is_some()) }
 #[derive(serde::Serialize)]
-struct ShellInfo { version: String, bridge: u32, pages: bool, device: bool, updates: bool, zoom: bool, trash: bool, trash_files: bool, files_choose: bool, show_file: bool, watch: bool, append_range: bool, typed_path: bool, opened: bool, slow_route: bool, close_seen: bool, silence: bool, append_at: bool, page_progress: bool, update_progress: bool, mp3_gain: bool, native_audio: bool, system: Option<String>, files_http: Option<String>, bytes_http: Option<String>, save_out: bool, busy: bool, offering: bool, pcloud: bool, channel_switch: &'static str, links: bool, disk_free: bool, local_network: bool, app_name: &'static str, zoom_min: f64, carried: Option<String>, spare: Option<Vec<spare::Restored>> }
+struct ShellInfo { version: String, bridge: u32, pages: bool, device: bool, updates: bool, zoom: bool, trash: bool, trash_files: bool, files_choose: bool, show_file: bool, watch: bool, append_range: bool, typed_path: bool, opened: bool, slow_route: bool, close_seen: bool, silence: bool, append_at: bool, page_progress: bool, update_progress: bool, mp3_gain: bool, native_audio: bool, system: Option<String>, files_http: Option<String>, bytes_http: Option<String>, save_out: bool, busy: bool, offering: bool, pcloud: bool, channel_switch: &'static str, store: bool, links: bool, disk_free: bool, local_network: bool, app_name: &'static str, zoom_min: f64, carried: Option<String>, spare: Option<Vec<spare::Restored>> }
 
 // The shell's version is the page's version as of the shell's own last
 // change (tauri.conf.json "version"), like sync.php's.
@@ -217,8 +218,10 @@ fn p37_shell_info(app: tauri::AppHandle) -> ShellInfo {
         // pcloud: a shared library in pCloud, asked, fetched and sent here (pcloud.rs, shell 2.15.0).
         pcloud: true,
         // channel_switch: main's pages and app updates or the test site's, chosen in All settings (p37_channel_set, channel.rs, shell 2.15.1).
-        // It says how the change ends: the app starts again, or (a phone or tablet) closes for the person to open.
-        channel_switch: if cfg!(mobile) { "closes" } else { "restarts" },
+        // It says how the change ends: the app starts again, or (a phone or tablet) closes for the person to open. Empty in a store build, which has no such choice (shell 2.15.2).
+        channel_switch: channel::switch(),
+        // store: a build for the App Store or Google Play (channel.rs's STORE, shell 2.15.2). It carries no converter (copy-app.mjs), so the page fetches it from pujaplayer.com the first time it is needed, as a copy opened from a file does.
+        store: channel::STORE,
         // links: links that open the app wait for p37_links_take, with "p37-link-opened" when one comes (shell 2.12.1).
         links: true,
         // disk_free: the room left on the drive that holds a library's folder, or the libraries' place (fs_disk_free, shell 2.13.0).
@@ -329,6 +332,7 @@ async fn p37_page_ok(pages: tauri::State<'_, Arc<pages::Pages>>, version: String
 const CHANNEL_FETCH_S: u64 = 45;
 #[tauri::command]
 async fn p37_channel_set(app: tauri::AppHandle, channel: String) -> Result<bool, String> {
+    if channel::STORE { return Err("this app always follows the released version".into()); }
     let name = channel::known(&channel).ok_or("no such channel")?;
     if name == channel::current() { return Ok(false); }
     let identifier = app.config().identifier.clone();

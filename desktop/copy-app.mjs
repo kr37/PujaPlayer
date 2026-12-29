@@ -9,7 +9,7 @@
 // this repository's release, checked against the script's SHA-256 sums, and
 // kept in dist/ until the script names another.
 import { createHash } from "node:crypto";
-import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -57,6 +57,15 @@ copyFileSync(join(repo, "libraries", "starter.mp3"), join(dist, "libraries", "st
 console.log("37-player.html, help.json and the starter track are in dist/");
 
 const ffmpegDir = join(dist, "ffmpeg");
+// Not in a store build (P37_STORE, shell 2.15.2): ffmpeg's build has GPL
+// parts, whose terms and the App Store's don't go together, so there it is a
+// download from pujaplayer.com the first time something needs converting
+// (the page: converterBaseUrl).
+if (process.env.P37_STORE || process.env.TAURI_P37_STORE) {
+  rmSync(ffmpegDir, { recursive: true, force: true });
+  console.log("a store build: no converter in it");
+  process.exit(0);
+}
 mkdirSync(ffmpegDir, { recursive: true });
 const getScript = readFileSync(join(repo, "scripts", "get_ffmpeg.sh"), "utf8");
 const setting = (name) => {

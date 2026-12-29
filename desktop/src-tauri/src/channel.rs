@@ -13,6 +13,12 @@
 // channel's newest page so the next start opens straight into it, and the
 // app starts again.
 //
+// A build for the App Store or Google Play (STORE: P37_STORE=1 at build time)
+// follows main's pages and nothing else: no row, no line read, no change taken
+// (shell 2.15.2; kr37, 29 Dec 2026: "leave Version to follow out. Too much
+// ambiguity for the stores."). It would let anyone move an app the stores have
+// reviewed to pages they haven't, and kr37 hasn't released.
+//
 // Only the two names are taken. Anything else in the file, or no file, is
 // the build's own channel.
 use std::path::Path;
@@ -20,7 +26,9 @@ use std::sync::OnceLock;
 
 // An iOS build takes it as TAURI_P37_PAGE_CHANNEL (shell 2.10.3): Tauri's
 // build inside Xcode passes on only TAURI_… settings (desktop/ios-run.sh).
-pub const BUILT: &str = match option_env!("P37_PAGE_CHANNEL") { Some(c) => c, None => match option_env!("TAURI_P37_PAGE_CHANNEL") { Some(c) => c, None => "latest" } };
+pub const STORE: bool = option_env!("P37_STORE").is_some() || option_env!("TAURI_P37_STORE").is_some();
+pub const BUILT: &str = if STORE { "latest" } else { FOR };
+const FOR: &str = match option_env!("P37_PAGE_CHANNEL") { Some(c) => c, None => match option_env!("TAURI_P37_PAGE_CHANNEL") { Some(c) => c, None => "latest" } };
 const FILE: &str = "channel.txt";
 static CHOSEN: OnceLock<&'static str> = OnceLock::new();
 
@@ -47,7 +55,20 @@ pub fn save(data_dir: &Path, name: &str) -> Result<(), String> {
 
 /// At the start, once: the saved choice, or the build's own.
 pub fn at_start(data_dir: Option<&Path>) -> &'static str {
-    CHOSEN.get_or_init(|| data_dir.and_then(saved).unwrap_or(BUILT))
+    CHOSEN.get_or_init(|| chosen(data_dir, STORE))
+}
+
+// (A store build may be put over a desk build of the same ID, whose line is
+// still there.)
+fn chosen(data_dir: Option<&Path>, store: bool) -> &'static str {
+    if store { return BUILT; }
+    data_dir.and_then(saved).unwrap_or(BUILT)
+}
+
+/// What p37_shell_info says of the switch: how changing ends ("restarts" or
+/// "closes"), or nothing in a store build, and then the page has no row.
+pub fn switch() -> &'static str {
+    if STORE { "" } else if cfg!(mobile) { "closes" } else { "restarts" }
 }
 
 /// The channel this run follows (the build's own before at_start).
@@ -74,6 +95,8 @@ mod tests {
         }
         std::fs::write(d.join(FILE), " test \n").unwrap();
         assert_eq!(saved(&d), Some("test"), "space around it doesn't matter");
+        assert_eq!(chosen(Some(&d), false), "test", "a build of ours follows what was chosen");
+        assert_eq!(chosen(Some(&d), true), BUILT, "a store build never reads it");
         for junk in ["nightly", "", "test2", "latest test"] {
             std::fs::write(d.join(FILE), junk).unwrap();
             assert_eq!(saved(&d), None, "{junk:?} in the file: the build's own");
@@ -85,5 +108,6 @@ mod tests {
         assert_eq!(saved(&d), None, "a folder of that name: the build's own");
         let _ = std::fs::remove_dir_all(&d);
         assert!(known(BUILT).is_some(), "this build's own channel is one of the two");
+        assert!(!STORE || (BUILT == "latest" && switch().is_empty()), "a store build follows main's pages and has no switch");
     }
 }

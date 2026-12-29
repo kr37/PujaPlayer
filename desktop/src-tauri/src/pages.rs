@@ -522,6 +522,7 @@ pub fn data_dir(identifier: &str) -> Option<PathBuf> {
 /// GETs a URL (following GitHub's redirect to its file store).
 pub fn http_get(url: &str) -> Result<Vec<u8>, String> {
     let agent: ureq::Agent = ureq::Agent::config_builder()
+        .tls_config(crate::net::tls())
         .timeout_global(Some(std::time::Duration::from_secs(120)))
         .user_agent("PujaPlayer desktop")
         .build().into();

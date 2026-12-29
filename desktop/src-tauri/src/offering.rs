@@ -91,6 +91,7 @@ pub fn read(base: &str, key: &str, ask: &Ask, into: Option<(&Path, &str, Option<
     };
     let url = format!("{}/drive/v3/files/{}?{}&key={}", base, ask.file, if ask.details { "fields=id" } else { "alt=media" }, crate::oauth::percent_encode(key));
     let agent: ureq::Agent = ureq::Agent::config_builder()
+        .tls_config(crate::net::tls())
         .timeout_connect(Some(Duration::from_secs(30)))
         .timeout_recv_response(Some(Duration::from_secs(30)))
         .timeout_per_read(Some(Duration::from_secs(60)))

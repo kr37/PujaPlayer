@@ -15,13 +15,12 @@ crate-type = ["staticlib", "cdylib", "rlib"]
 tauri-build = { version = "2", features = [] }
 
 [dependencies]
-# devtools: right-click → Inspect Element in the test builds too
-tauri = { version = "2", features = ["devtools"] }
+tauri = { version = "2", features = [] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 minisign-verify = "0.2"
 base64 = "0.22"
-ureq = "3"
+ureq = { version = "3", default-features = false, features = ["gzip"] }
 # Message boxes, and the page's alert() as one (its init script); on iOS too
 # (shell 2.10.4: without it WebKit there drops alert() silently).
 tauri-plugin-dialog = "2"
@@ -45,8 +44,18 @@ opt-level = 3
 panic = "abort"
 strip = true
 
+# The shell's requests: Apple's own TLS on iOS, rustls elsewhere (net.rs, shell 2.15.2).
+[target.'cfg(target_os = "ios")'.dependencies]
+ureq = { version = "3", default-features = false, features = ["native-tls-no-default"] }
+[target.'cfg(not(target_os = "ios"))'.dependencies]
+ureq = { version = "3", default-features = false, features = ["rustls"] }
+
 # Not on iOS: no Trash, second instances or self-updates there.
 [target.'cfg(any(target_os = "macos", windows, target_os = "linux"))'.dependencies]
+# devtools: right-click → Inspect Element in the test builds too. Computers
+# only since shell 2.15.2: on iOS it sets a private WebKit preference, which
+# the App Store refuses (a debug build has it all the same).
+tauri = { version = "2", features = ["devtools"] }
 # A library's folder to the Trash / Recycle Bin (fs_root_trash, shell 2.5.2).
 trash = "5"
 # deep-link: a second start by a link hands it to the running app (shell 2.12.1)
