@@ -9,6 +9,9 @@ let fails = 0; const ok=(c,m)=>{ console.log((c?'ok   ':'FAIL ')+m); if(!c) fail
 const clickText = (p, sel, src) => p.evaluate((sel, src)=>{ const re=new RegExp(src); const el=[...document.querySelectorAll(sel)].find(e=>e.offsetParent!==null && re.test(e.textContent.trim())); if(el){ el.click(); return true; } return false; }, sel, src);
 const settle = async p=>{ for(const x of ['^English$','^Start a library on this device$','^No, just start$','^Skip for now$','^Finish$']){ await clickText(p,'.modal button',x); await sleep(300); } await p.evaluate(()=> document.querySelector('.modal [data-close]')?.click()); await sleep(200); };
 async function reloading(p, fn){ const nav = p.waitForNavigation({waitUntil:'networkidle0', timeout: 20000}); await p.evaluate(fn).catch(()=>{}); await nav; await sleep(1200); }
+// Settings comes back once the app has started: 1.6 s after the page's load in Firefox on kr37's Mac (28 Dec 2026), so
+// it is waited for. (reloading's pause alone was only just enough, and too little on a slow machine of GitHub's.)
+const settingsBack = p=> p.waitForFunction(()=> !!document.querySelector('#settingsNav .settings-nav-item.active'), {timeout: 10000}).catch(()=>{});
 const where = p=> p.evaluate(()=> ({mode: document.querySelector('.mode-tab.active')?.dataset.mode || '', settings: document.querySelector('#settingsNav .settings-nav-item.active')?.textContent || '', help: document.querySelector('#helpTopicsList .active, #helpTopicsList [aria-current]')?.textContent || (document.getElementById('helpPage') ? 'open' : ''), modal: document.querySelector('.modal-backdrop.show .modal h3')?.textContent || ''}));
 (async()=>{
   const b = await puppeteer.launch({executablePath: process.env.CHROME || '/usr/bin/google-chrome', args:['--no-sandbox']});
@@ -28,6 +31,7 @@ const where = p=> p.evaluate(()=> ({mode: document.querySelector('.mode-tab.acti
   await p.evaluate(()=>{ window.__dbg.setMode('editing'); document.getElementById('btnSettings').click(); }); await sleep(400);
   await p.evaluate(()=> { [...document.querySelectorAll('#settingsNav .settings-nav-item')].find(e=> e.textContent.trim() === 'Library').click(); const d = document.getElementById('libsMore'); if(d) d.open = true; }); await sleep(300);
   await reloading(p, ()=> location.reload());
+  await settingsBack(p);
   let w = await where(p);
   ok(w.settings === 'Library', 'refresh: back in Settings → Library (' + JSON.stringify(w) + ')');
 
@@ -37,6 +41,7 @@ const where = p=> p.evaluate(()=> ({mode: document.querySelector('.mode-tab.acti
   await p.evaluate(()=>{ window.__dbg.setMode('editing'); document.getElementById('btnSettings').click(); }); await sleep(400);
   await p.evaluate(()=> { [...document.querySelectorAll('#settingsNav .settings-nav-item')].find(e=> e.textContent.trim() === 'Library').click(); const d = document.getElementById('libsMore'); if(d) d.open = true; }); await sleep(300);
   await reloading(p, ()=> [...document.querySelectorAll('.library-row:not(.current) [data-act=open]')][0].click());
+  await settingsBack(p);
   w = await where(p);
   ok(w.settings === 'Library', 'library switch: back in Settings → Library (' + JSON.stringify(w) + ')');
   ok(/theme-light/.test(await p.evaluate(()=> window.__earlyClass)), 'and no dark flash on the switch either');
@@ -66,6 +71,7 @@ const where = p=> p.evaluate(()=> ({mode: document.querySelector('.mode-tab.acti
   };
   await toLibrary();
   await reloading(p, ()=> [...document.querySelectorAll('.library-row:not(.current) [data-act=open]')][0].click());
+  await settingsBack(p);
   w = await where(p);
   ok(w.settings === 'Library' && !/PIN/.test(w.modal || ''), 'a switch into a library with no PIN still comes back to Settings → Library (' + JSON.stringify(w) + ')');
   await reloading(p, ()=> [...document.querySelectorAll('.library-row:not(.current) [data-act=open]')][0].click());

@@ -395,6 +395,11 @@ does off screen has to be tried on the phone, with the playback log.
     (marked since); tablewrap and wrapalbum in WebKit, their numbers from
     before 100% became the start and before Playing's toolbar grew
     (repaired).
+  - **The whole run of 28 Dec 2026** (2.15.010, run 52435209146): eight
+    failures, none by the page. silenceshell, drive and conv, above; by
+    chance, on main as often or passing when run again: readagain (3 of 8
+    on both), hookin and follow in WebKit, sleptwatch in Firefox; place in
+    Firefox looked for Settings just as it opens (it waits now).
   - **The whole run in batches** (19 Dec 2026, run 50436202640): 34
     minutes in all, each job 17–34 minutes. WebKit 225 passed, 10 skipped,
     12 not; Firefox 205 passed, 34 skipped, 9 not. starter and wrapalbum

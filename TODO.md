@@ -35,14 +35,14 @@ when it finishes, and brings the rest up to date.
   build 125d (28 Dec, kr37's yes), on his iPad and new Pixel; the Mac
   and Surface update themselves. The test site's token.php has pCloud's
   settings and pCloud has the redirect URIs (kr37, 28 Dec); the main
-  site's comes with a merge to `main`, which he hasn't said yes to. It works at real pCloud on every
+  site's too, since the merge of 28 Dec (#93). It works at real pCloud on every
   kind of device he has (kr37, 28 Dec, 2.15.003 on: "pCloud works on
   every device: .dmg .exe ipad, android, .rpm, .deb"). Build 126d (shell
   2.15.1, on his iPad and Pixel too) adds All settings' "Version to
   follow" (2.15.004); its restart isn't tried in a real app yet, and
-  whether the store versions should have that row is open. Until `main` has 2.15, a pCloud library
-  mustn't be opened on the released version (pcloud.md, "A page older
-  than pCloud"; 2.15.006). Not tried yet: the app
+  whether the store versions should have that row is open. `main` has 2.15 since #93, so a pCloud
+  library opens on the released version too, in an app of shell 2.15 (the
+  home page's build, 123m, is 2.14.11). Not tried yet: the app
   unlinked (does signing in again give the same folder?), a VPN, Deny on
   the real page.
   [desktop/PLAN-pcloud.md]
@@ -53,9 +53,9 @@ when it finishes, and brings the rest up to date.
 - **The site is at pujaplayer.com** (platforms.md, "The site's
   address"): all done 28 Dec, Google's branding verified as PujaPlayer
   and the `/offering` rule on puja-player.html (kr37) the last of it.
-- **Released:** #92, 2.14.039, 27 Dec, live on pujaplayer.com that night
+- **Released:** #93, 2.15.010, 28 Dec, live on pujaplayer.com that night
   (kr37's `update`) and published to the installed computer apps. All of
-  2.13.035 on, docs/history/2.13.md and 2.14.md. Before it: #84, 2.13.034.
+  2.14.040 on, docs/history/2.14.md and 2.15.md. Before it: #92, 2.14.039.
   **Still to try:** as Personal with WhatsApp, an iPhone; 2.14.037 and
   038's playing on a phone or iPad (a library renamed while it plays, the
   iPad app: worked, kr37, 28 Dec).

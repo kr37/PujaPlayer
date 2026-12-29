@@ -187,9 +187,9 @@ with All settings' "Version to follow"). Nothing reaches pCloud, and
 page's own file as that track's recording (found by the Wi-Fi thread on
 2.14.039 in Chrome). Back on a page that knows pCloud the library
 carries on; the "gone back" state isn't kept across a start. A page
-that old can't be changed, so until `main` has 2.15 a pCloud library
-shouldn't be opened on the released version. What is done for the pages
-after it:
+that old can't be changed; `main` has had 2.15 since 28 Dec 2026 (#93),
+so only a device that hasn't updated can meet it. What is done for the
+pages after it:
 
 - **A kind the page doesn't know is left alone** (`sharedKindUnknown`,
   in `sharedFetch`): nothing is asked of anyone, and the round fails
