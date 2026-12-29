@@ -15,7 +15,10 @@
 //   srv.shareFailAfter = n: after n more sharing calls, each one fails (500).
 //   srv.keyReads: the key's reads, as "GET <path>"; srv.keyDownNext, with srv.keyDownParent: the next that many files of that folder fail with 503; srv.keyUnreadableNext, with srv.keyUnreadableParent: the next that many files of that folder get such an answer; srv.keyUnreadable: a file's contents get an answer no page may read (srv.keyUnread counts them); srv.keyDown: they fail
 //   (503); srv.keyHoldParent = <folder id>: reads of its files wait for
-//   srv.keyHoldRelease().
+//   srv.keyHoldRelease(). srv.keyAll: every request with the key, preflights and
+//   refused ones too ({at, end, m, id, media, range, status}); srv.keyRefuseAfter
+//   = n: after n more files' contents (those srv.keyRefuseOnly(id) says, if set),
+//   srv.keyUnreadable turns on by itself; srv.keyDelayMs: each answer's delay.
 const http = require('http'), url = require('url'), crypto = require('crypto');
 function start(port){
   const files = new Map(); let seq = 0;
@@ -47,6 +50,8 @@ function start(port){
     res.setHeader('Access-Control-Allow-Headers', 'Authorization, Content-Type, Content-Range, X-Upload-Content-Type, X-Upload-Content-Length, Range');
     res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, PATCH, DELETE, OPTIONS');
     res.setHeader('Access-Control-Expose-Headers', 'Location, Range, Content-Range');
+    // Every request with the key, preflights and refused ones too (gentlefetch.js counts what a taker asks of Google).
+    if(q.key !== undefined && !req.headers.authorization){ const e = {at: Date.now(), end: 0, m: req.method, id: decodeURIComponent((p.match(/^\/drive\/v3\/files\/([^/]+)$/) || [])[1] || p), media: q.alt === 'media', range: req.headers.range || '', mode: req.headers['sec-fetch-mode'] || ''}; srv.keyAll.push(e); res.on('finish', ()=>{ e.end = Date.now(); e.status = res.statusCode; }); }
     if(req.method === 'OPTIONS'){ res.writeHead(204); return res.end(); }
     // ---- OAuth (no Authorization)
     if(p === '/o/oauth2/v2/auth'){ srv.lastAuth = q; const code = 'CODE' + (tokSeq + 1); who.set(code, srv.forceAccount || q.login_hint || srv.account); res.writeHead(302, {Location: q.redirect_uri + '?code=CODE' + (++tokSeq) + '&state=' + encodeURIComponent(q.state)}); return res.end(); }
@@ -66,6 +71,10 @@ function start(port){
         const df = srv.keyDownNext > 0 && q.alt === 'media' && files.get(decodeURIComponent((p.match(/^\/drive\/v3\/files\/([^/]+)$/) || [])[1] || ''));
         if(df && df.parents.includes(srv.keyDownParent)){ srv.keyDownNext--; return send(res, 503, {error: {code: 503, message: 'Backend Error'}}); }
         if(uf && uf.parents.includes(srv.keyUnreadableParent) && req.headers['sec-fetch-mode'] !== 'no-cors'){ srv.keyUnreadableNext--; res.removeHeader('Access-Control-Allow-Origin'); return send(res, 403, '<html><body>Sorry...</body></html>', {'Content-Type': 'text/html'}); } }
+      // srv.keyRefuseAfter = n: Google's hold begins once n more files' contents have been read (keyUnreadable from then on);
+      // srv.keyRefuseOnly = (id)=> bool: only those files count. srv.keyDelayMs: every answer to the key takes that long.
+      if(srv.keyDelayMs) await new Promise(r=> setTimeout(r, srv.keyDelayMs));
+      if(srv.keyRefuseAfter != null && q.alt === 'media' && !srv.keyUnreadable && req.headers['sec-fetch-mode'] !== 'no-cors' && (!srv.keyRefuseOnly || srv.keyRefuseOnly(decodeURIComponent((p.match(/^\/drive\/v3\/files\/([^/]+)$/) || [])[1] || '')))){ if(srv.keyRefuseAfter <= 0){ srv.keyUnreadable = true; srv.keyRefuseAfter = null; } else srv.keyRefuseAfter--; }
       if(srv.keyUnreadable && q.alt === 'media'){ srv.keyUnread = (srv.keyUnread || 0) + 1; res.removeHeader('Access-Control-Allow-Origin'); return send(res, 403, '<html><body>Sorry...</body></html>', {'Content-Type': 'text/html'}); }
       const km = p.match(/^\/drive\/v3\/files\/([^/]+)$/), kf = km && files.get(decodeURIComponent(km[1]));
       if(req.method !== 'GET' || !km) return send(res, 403, {error: {code: 403, message: 'The request is missing a valid API key or sign-in for this.'}});
@@ -162,7 +171,7 @@ function start(port){
   });
   srv.account = 'center@example.org'; srv.forceAccount = null; srv.lastAuth = null;
   srv.files = files; srv.calls = []; srv.uploads = [];
-  srv.key = 'test-key'; srv.keyReads = []; srv.shares = []; srv.slowDown = 0; srv.keyDown = false; srv.shareFailAfter = null; srv.shareLies = 0;
+  srv.key = 'test-key'; srv.keyReads = []; srv.keyAll = []; srv.keyRefuseAfter = null; srv.keyRefuseOnly = null; srv.keyDelayMs = 0; srv.shares = []; srv.slowDown = 0; srv.keyDown = false; srv.shareFailAfter = null; srv.shareLies = 0;
   srv.keyHoldParent = null; srv.keyHeld = []; srv.keyHoldRelease = ()=>{ srv.keyHeld.splice(0).forEach(r=> r()); }; // the key's reads of files in this folder wait
   // Everything made so far, made `ms` earlier (the tidy-up's cutoffs, drive.js).
   srv.ageAll = (ms)=>{ for(const f of files.values()) f.createdTime = new Date(Date.parse(f.createdTime) - ms).toISOString(); };
