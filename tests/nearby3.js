@@ -5,8 +5,8 @@
 // says when its editions come and from whose device. Followed: the library
 // fills from that device, its recordings byte for byte. Settings → The
 // offering says how it keeps up, whose local Wi-Fi the link serves, and
-// leaves out "Link with instructions". The giver away: "Look for a new
-// edition now" names the device waited for instead of an error, the next
+// leaves out "Link with instructions". The giver away: "Check in
+// now" names the device waited for instead of an error, the next
 // look comes 4 minutes on and then 8, and the log says it once. Back in
 // front (or back on line) with the last look having found the device away:
 // it looks again by itself, at most once in five minutes. The giver back
@@ -57,7 +57,7 @@ const cardActs = p=> p.evaluate(()=> [...document.querySelectorAll('#offerCardBo
 const lineOf = (p, act)=> p.evaluate((act)=>{ const b = document.querySelector('#offerCardBody [data-act="' + act + '"]'); return b ? b.nextElementSibling.textContent : ''; }, act);
 const cardReady = p=> until(()=> p.evaluate(()=> !!document.querySelector('#offerCardBody [data-act="offerFollowBtn"]')), 40000, 150);
 const giverBack = async G=>{ await G.evaluate(()=> window.__nearby2.start()); await until(()=> G.evaluate(()=>{ const p = window.__nearby2.place(); return p && p.in; }), 15000, 200); await G.evaluate(()=> window.__nearby3.brisk()); };
-const AWAY = / ·\w{4} isn't on this local Wi-Fi with PujaPlayer open just now\. This carries on by itself once that device is on the same local Wi-Fi with PujaPlayer open\./;
+const AWAY = / ·\w{4} isn't there just now\. It has to be on this local Wi-Fi, with PujaPlayer open in the library that gives this\. This carries on by itself once that device can give it\./;
 (async()=>{
   const b = await puppeteer.launch({executablePath: process.env.CHROME || '/usr/bin/google-chrome', args:['--no-sandbox']});
   const G = await device(b, 'G'), F = await device(b, 'F');
@@ -82,7 +82,16 @@ const AWAY = / ·\w{4} isn't on this local Wi-Fi with PujaPlayer open just now\.
   const link = await G.evaluate(()=> document.getElementById('offerLink').value), TOKEN = link.split('#')[1] || '';
   const OID = (await G.evaluate(()=> window.__nearby2.give())).list[0].id;
   ok(/^n\./.test(TOKEN) && OID, 'offered from this device, over local Wi-Fi');
-  await closeModals(G); await G.evaluate(()=> window.__nearby3.brisk());
+  await closeModals(G);
+  // ---- Check in now, on the giver (2.15.007): above the list, a look at once and brisk ones after it
+  await settingsOffering(G);
+  await G.evaluate(()=> window.__nearby2.briskOff());
+  const before = await G.evaluate(()=>{ const b = document.getElementById('shCheckInBtn'); window.__inAt = (window.__nearby2.place().in || {}).at || 0; const r = [b.offsetParent !== null, b.textContent, !!(b.compareDocumentPosition(document.querySelector('#shNearby table')) & 4)]; b.focus(); b.click(); return r; });
+  const nobody = await until(()=> G.evaluate(()=>{ const x = document.getElementById('shCheckInSaid').textContent; return /Checking/.test(x) ? '' : x; }), 10000, 60);
+  const pl = await G.evaluate(()=> ({every: window.__nearby2.place().every, fresh: window.__nearby2.place().in.at > window.__inAt, on: !document.getElementById('shCheckInBtn').disabled}));
+  ok(before.join() === 'true,Check in now,true' && /^No other device is asking for anything at this moment\. It is looked for every 15 seconds for the next 10 minutes\./.test(nobody || '') && pl.every === 1500 && pl.fresh && pl.on, 'Check in now, above the list of offerings: the room is looked at there and then, briskly from now on, and with nobody there it says what the other device needs: ' + nobody);
+  await G.screenshot({path: 'shots/nearby3-checkin.png'});
+  await G.evaluate(()=> document.getElementById('settingsClose')?.click()); await sleep(300);
 
   // ---- The card: Follow it
   await openLink(F, TOKEN);
@@ -104,7 +113,7 @@ const AWAY = / ·\w{4} isn't on this local Wi-Fi with PujaPlayer open just now\.
   // ---- Settings → The offering
   await settingsOffering(F);
   let looked = await text(F, '#followLooked'), share = await text(F, '#followShareLine');
-  ok(looked && looked.startsWith('A new edition comes when this device and ' + DEV + ' are on the same local Wi-Fi with PujaPlayer open. It is looked for when this library is opened, when PujaPlayer comes back to the front, and now and then.') && !/every 6 hours/.test(looked), 'Settings → The offering says how one given from a device keeps up: ' + (looked || '').slice(0, 120) + '…');
+  ok(looked && looked.startsWith('A new edition comes when this device and ' + DEV + ' are on the same local Wi-Fi with PujaPlayer open, there in the library that gives it. It is looked for when this library is opened, when PujaPlayer comes back to the front, and now and then.') && !/every 6 hours/.test(looked), 'Settings → The offering says how one given from a device keeps up: ' + (looked || '').slice(0, 120) + '…');
   ok(share === 'This link gives the offering to anyone on the same local Wi-Fi as ' + DEV + ', while PujaPlayer is open there:' && await text(F, '#followCopy') && await text(F, '#followCopyMsg') === null && await text(F, '#followLink') === link, 'whose local Wi-Fi the link serves, with Copy link and without "Link with instructions" (the giver\'s own words)');
   await F.screenshot({path: 'shots/nearby3-settings.png'});
 
@@ -112,7 +121,7 @@ const AWAY = / ·\w{4} isn't on this local Wi-Fi with PujaPlayer open just now\.
   await G.evaluate(()=> window.__nearby2.leave()); await sleep(400);
   await F.evaluate(()=> document.getElementById('followLookBtn').click());
   let said = await until(async ()=>{ const x = await text(F, '#followLookSaid'); return x && !/Reading/.test(x) ? x : ''; }, 20000, 150);
-  ok(said && said.startsWith(DEV) && AWAY.test(said), '"Look for a new edition now" with the giver away names the device waited for, and no error: ' + said);
+  ok(said && said.startsWith(DEV) && AWAY.test(said), '"Check in now" with the giver away names the device waited for, and no error: ' + said);
   f = await info(F);
   let due = await F.evaluate(()=> window.__follow.every() - (Date.now() - window.__follow.lookedAt()));
   ok(f.edition === 1 && f.lookProblem && f.lookProblem.away && f.lookProblem.away.device === DEV && f.lookProblem.tries === 1 && Math.abs(due - 240000) < 5000, 'what is here stays, and housekeeping looks again 4 minutes on (' + Math.round(due / 1000) + ' s)');
@@ -174,8 +183,18 @@ const AWAY = / ·\w{4} isn't on this local Wi-Fi with PujaPlayer open just now\.
   line = await F2.evaluate(()=>{ const l = window.__housekeeping.table().find(l=> /followed offering/.test(l.name)); return l.every - (Date.now() - l.last); });
   ok(f2.problem.tries === 2 && Math.abs(line - 480000) < 6000 && count(await log(F2), /a followed offering was read: unreachable/) === 1, 'its turn with the device still away: 8 minutes on then, said once in the log');
   await giverBack(G);
+  await G.evaluate(()=> window.__nearby.slowAll(80));
   await F2.evaluate(()=>{ window.__nearby3.turn(); });
-  await until(async ()=> ((await info(F2)) || {}).edition === 2, 60000, 250);
+  await until(async ()=> ((await info(F2)) || {}).edition === 2, 60000, 100);
+  // ---- Check in now, on the follower (2.15.007): the recordings still to come too, not only a new edition
+  await G.evaluate(()=>{ window.__nearby.closeAll(); return window.__nearby2.leave(); });
+  await until(()=> F2.evaluate(()=> !window.__offerTake.downloading()), 20000, 150); await sleep(6000); // (its one try after a cut, too)
+  await G.evaluate(()=> window.__nearby.slowAll(0)); await giverBack(G); await sleep(4000);
+  const stillToCome = await pendingN(F2);
+  await settingsOffering(F2);
+  await F2.evaluate(()=> document.getElementById('followLookBtn').click());
+  const told = await until(async ()=>{ const x = await text(F2, '#followLookSaid'); return x && !/Reading/.test(x) ? x : ''; }, 30000, 100);
+  ok(stillToCome > 0 && /^Nothing new: edition 2 is the newest\. Fetching the recordings still to arrive: \d\.$/.test(told || ''), 'cut off with ' + stillToCome + ' still to come, and nothing coming by itself with the giver back: Check in now says there is no new edition and that it fetches those: ' + told);
   await until(async ()=> (await pendingN(F2)) === 0 && !!(await stored(F2, big.id)), 90000, 250);
   f2 = await info(F2);
   ok(f2.edition === 2 && !f2.problem && ((await stored(F2, big.id)) || {}).sha === gs.big.sha && ((await stored(F2, small.id)) || {}).sha === gs.small.sha, 'the giver back: housekeeping\'s turn fills it with edition 2, both recordings byte for byte');
@@ -200,12 +219,25 @@ const AWAY = / ·\w{4} isn't on this local Wi-Fi with PujaPlayer open just now\.
   ok(pk.r === 3 && pk.n === 3 && /Edition 3 of this offering is out/.test(mark), 'the giver back with edition 3: the peek finds it, and the library\'s header is marked (' + mark + ')');
   await F2.screenshot({path: 'shots/nearby3-peek.png'});
 
+  // ---- The follower asks first, the giver looking every five minutes; then Check in now is pressed there (2.15.009)
+  await F.evaluate(()=> window.__nearby.closeAll()); await G.evaluate(()=> window.__nearby.closeAll()); await sleep(3000);
+  const slow = await G.evaluate(()=> window.__nearby3.slow());
+  await F.evaluate(()=>{ window.__follow.look('asked'); });
+  const offered = await until(()=> F.evaluate(()=> window.__nearby.links().some(l=> l.state === 'offered')), 15000, 100);
+  const saidDue = +((/its next look is due in about (\d+) s, and its answer is looked for (?:.*)/.exec((await log(F)).split('\n').filter(l=> /an offer left for/.test(l)).pop() || '') || [])[1] || 0);
+  await settingsOffering(G); const pressedAt = Date.now();
+  await G.evaluate(()=> document.getElementById('shCheckInBtn').click());
+  const met = await until(()=> F.evaluate(()=> window.__nearby.links().some(l=> l.state === 'open')), 60000, 200), took = Math.round((Date.now() - pressedAt) / 1000);
+  ok(slow === 0 && offered && saidDue > 200 && met && took <= 35, 'a follower that asked while the giver looked every five minutes (its next look in ' + saidDue + ' s) is met ' + took + ' s after Check in now is pressed on the giver');
+  await until(()=> F.evaluate(()=> !window.__follow.looking()), 30000, 150);
+  await closeModals(G); await G.evaluate(()=>{ document.getElementById('settingsClose')?.click(); window.__nearby3.brisk(); });
+
   // ---- Turned off: the follower says so
   await G.evaluate((id)=> window.__nearby3.end(id), OID); await sleep(500);
   await F.evaluate(()=> window.__follow.look('asked')); await sleep(300);
   await until(()=> F.evaluate(()=> !window.__follow.looking()), 30000, 150);
   const ended = await F.evaluate(()=> window.__follow.endedLine());
-  ok(/Access to this library has been terminated by the offerer\. No more updates will arrive\./.test(ended || '') && (await info(F)).edition === 2 && !!(await stored(F, big.id)), 'the offering turned off: the follower\'s next look says so, and what it has stays (' + ended + ')');
+  ok(/Access to this library has been terminated by the offerer\. No more updates will arrive\./.test(ended || '') && (await info(F)).edition === 3 && !!(await stored(F, big.id)), 'the offering turned off: the follower\'s next look says so, and what it has stays (' + ended + ')');
 
   await G.evaluate(()=> window.__nearby2.leave()); // (so no room is left on the test server)
   await b.close();

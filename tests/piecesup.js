@@ -31,6 +31,9 @@ const waitIdle = async (p)=>{ for(let k=0;k<400;k++){ const s = await p.evaluate
       const at = (u.match(/[?&]at=(\d+)/) || [])[1];
       puts.push(at === undefined ? 'whole' : Number(at));
       if(at !== undefined && Number(at) === 5 * 65536 && !dropped){ dropped = true; return r.abort('connectionreset'); }
+      // Each piece takes a moment, as on a real connection: this Mac sent all 21
+      // faster than the bar's words are looked at (28 Dec 2026).
+      if(at !== undefined){ setTimeout(()=> r.continue(), 150); return; }
     }
     r.continue();
   });

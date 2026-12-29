@@ -1,6 +1,7 @@
 <?php
 /*
- * 37 Player — Google sign-in helper for shared libraries on Google Drive.
+ * PujaPlayer — sign-in helper for shared libraries on Google Drive (and,
+ * at the end of this note, pCloud).
  *
  * A web page alone gets only an hour of access to someone's Google Drive,
  * and renewing it silently doesn't work reliably (Safari, iPads). Google
@@ -33,6 +34,19 @@
  *         'https://37player.com', 'https://test.37player.com']);   // the former names too
  *     // optional: this script's address, if it can't be worked out
  *     define('TOKEN_URL', 'https://pujaplayer.com/token.php');
+ *
+ * pCloud too (2.15, the apps only; desktop/PLAN-pcloud.md). The same
+ * redirect, with for=pcloud:
+ *   GET  ?op=status                     … and "pcloud": true|false
+ *   GET  ?op=start&for=pcloud&return=URL&nonce=N   → pCloud's approval page
+ *   GET  ?code=…&state=…&hostname=…     (pCloud sends the person here) →
+ *        back to URL#p37auth={"nonce","pcloud":1,"access_token","hostname"}
+ *        or URL#p37auth_error=…
+ * pCloud's token doesn't run out, so there is nothing to renew here. Its
+ * settings go in the same file; either service works without the other:
+ *     define('PCLOUD_CLIENT_ID', '...');
+ *     define('PCLOUD_CLIENT_SECRET', '...');
+ * This script's own address must be one of the pCloud app's Redirect URIs.
  */
 
 $config = getenv('P37_GOOGLE_CONFIG') ?: '/etc/37player/google-config.php';
@@ -41,6 +55,12 @@ if (is_file($config)) require $config;
 if (!defined('GOOGLE_TOKEN_ENDPOINT')) define('GOOGLE_TOKEN_ENDPOINT', getenv('P37_GOOGLE_TOKEN_ENDPOINT') ?: 'https://oauth2.googleapis.com/token');
 if (!defined('GOOGLE_AUTH_ENDPOINT')) define('GOOGLE_AUTH_ENDPOINT', getenv('P37_GOOGLE_AUTH_ENDPOINT') ?: 'https://accounts.google.com/o/oauth2/v2/auth');
 const DRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.file';
+// pCloud's two API hosts: an account is on one of them (the United States,
+// Europe), and its sign-in says which. The secret is sent only to these.
+const PCLOUD_HOSTS = ['api.pcloud.com', 'eapi.pcloud.com'];
+if (!defined('PCLOUD_AUTH_ENDPOINT')) define('PCLOUD_AUTH_ENDPOINT', getenv('P37_PCLOUD_AUTH_ENDPOINT') ?: 'https://my.pcloud.com/oauth2/authorize');
+// Tests only: a fake pCloud, asked in place of https://<host>/oauth2_token (never set in production).
+if (!defined('PCLOUD_TOKEN_ENDPOINT')) define('PCLOUD_TOKEN_ENDPOINT', getenv('P37_PCLOUD_TOKEN_ENDPOINT') ?: '');
 
 $allowed = defined('ALLOWED_ORIGINS') ? ALLOWED_ORIGINS : ['https://pujaplayer.com', 'https://37player.com'];
 // The desktop app's page (Mac and Linux, Windows), always: it refreshes its
@@ -99,10 +119,70 @@ function google_token($form) {
     return [200, $reply];
 }
 
+// The code pCloud gave, changed for a token at the host its sign-in named.
+// pCloud answers HTTP 200 with a `result` number; anything but 0 is a refusal.
+function pcloud_token($host, $code) {
+    $ctx = stream_context_create(['http' => [
+        'method' => 'POST',
+        'header' => "Content-Type: application/x-www-form-urlencoded\r\n",
+        'content' => http_build_query(['client_id' => PCLOUD_CLIENT_ID, 'client_secret' => PCLOUD_CLIENT_SECRET, 'code' => $code]),
+        'timeout' => 20,
+        'ignore_errors' => true,
+    ]]);
+    $body = @file_get_contents(PCLOUD_TOKEN_ENDPOINT !== '' ? PCLOUD_TOKEN_ENDPOINT : 'https://' . $host . '/oauth2_token', false, $ctx);
+    if ($body === false) return [502, ['error' => 'pcloud_unreachable']];
+    $g = json_decode($body, true);
+    if (!is_array($g)) return [502, ['error' => 'bad_reply_from_pcloud']];
+    if (($g['result'] ?? -1) !== 0 || empty($g['access_token']) || !is_string($g['access_token'])) return [400, ['error' => 'pcloud_' . intval($g['result'] ?? -1)]];
+    return [200, ['pcloud' => 1, 'access_token' => $g['access_token'], 'hostname' => $host]];
+}
+
 $op = $_GET['op'] ?? '';
-// Is Google Drive set up here? (37 Player asks before sending anyone to sign in.)
-if ($_SERVER['REQUEST_METHOD'] === 'GET' && $op === 'status') out(200, ['configured' => defined('GOOGLE_CLIENT_ID') && defined('GOOGLE_CLIENT_SECRET')]);
-if (!defined('GOOGLE_CLIENT_ID') || !defined('GOOGLE_CLIENT_SECRET')) out(503, ['error' => 'not_configured']);
+$google = defined('GOOGLE_CLIENT_ID') && defined('GOOGLE_CLIENT_SECRET');
+$pcloud = defined('PCLOUD_CLIENT_ID') && defined('PCLOUD_CLIENT_SECRET');
+// Is Google Drive set up here, and pCloud? (37 Player asks before sending anyone to sign in.)
+if ($_SERVER['REQUEST_METHOD'] === 'GET' && $op === 'status') out(200, ['configured' => $google, 'pcloud' => $pcloud]);
+
+// ---- pCloud (the two requests of its sign-in; everything else below is Google's)
+if ($_SERVER['REQUEST_METHOD'] === 'GET' && $op === 'start' && ($_GET['for'] ?? '') === 'pcloud') {
+    if (!$pcloud) out(503, ['error' => 'not_configured']);
+    $return = $_GET['return'] ?? '';
+    $nonce = $_GET['nonce'] ?? '';
+    if (!is_string($return) || !is_string($nonce) || !allowed_return($return, $allowed) || !preg_match('/^[A-Za-z0-9_-]{8,64}$/', $nonce)) out(400, ['error' => 'bad_request']);
+    $state = rtrim(strtr(base64_encode(json_encode(['r' => $return, 'n' => $nonce, 'p' => 'pcloud'])), '+/', '-_'), '=');
+    header('Location: ' . PCLOUD_AUTH_ENDPOINT . '?' . http_build_query([
+        'client_id' => PCLOUD_CLIENT_ID,
+        'response_type' => 'code',   // not "token": that answer comes after a #, which never reaches here
+        'redirect_uri' => self_url(),
+        'state' => $state,
+        // No force_reapprove: approving afresh ends every sign-in the account
+        // gave before (each device's token answered 2095, "Revoked"), so a
+        // second device signing in threw the first out (kr37's Pixel and
+        // iPad, 28 Dec 2026).
+    ]), true, 302);
+    exit;
+}
+$s = (isset($_GET['state']) && is_string($_GET['state'])) ? json_decode(base64_decode(strtr($_GET['state'], '-_', '+/')), true) : null;
+if ($_SERVER['REQUEST_METHOD'] === 'GET' && is_array($s) && ($s['p'] ?? '') === 'pcloud') {
+    $return = is_string($s['r'] ?? null) ? $s['r'] : '';
+    $nonce = is_string($s['n'] ?? null) ? $s['n'] : '';
+    if (!allowed_return($return, $allowed)) out(400, ['error' => 'bad_state']);
+    if (!$pcloud) back($return, 'p37auth_error', 'not_configured');
+    if (!empty($_GET['error'])) back($return, 'p37auth_error', is_string($_GET['error']) ? substr($_GET['error'], 0, 200) : 'error');
+    $code = $_GET['code'] ?? '';
+    if (!is_string($code) || $code === '' || strlen($code) > 512) back($return, 'p37auth_error', 'no_code');
+    // Which of pCloud's two hosts: its own word, or the region's number
+    // (1 the United States, 2 Europe). Checked: the secret goes there.
+    $host = $_GET['hostname'] ?? '';
+    if ($host === '' || !is_string($host)) $host = (($_GET['locationid'] ?? '1') === '2') ? 'eapi.pcloud.com' : 'api.pcloud.com';
+    if (!in_array($host, PCLOUD_HOSTS, true)) back($return, 'p37auth_error', 'bad_host');
+    [$status, $reply] = pcloud_token($host, $code);
+    if ($status !== 200) back($return, 'p37auth_error', $reply['error'] ?? 'token_failed');
+    $reply['nonce'] = $nonce;
+    back($return, 'p37auth', json_encode($reply, JSON_UNESCAPED_SLASHES));
+}
+
+if (!$google) out(503, ['error' => 'not_configured']);
 
 if ($_SERVER['REQUEST_METHOD'] === 'GET' && $op === 'start') {
     $return = $_GET['return'] ?? '';

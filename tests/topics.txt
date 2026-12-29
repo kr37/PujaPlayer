@@ -57,6 +57,7 @@ setup           backups
 share           backups
 choose          sync
 drive           google-drive       quick
+pcloud          pcloud             quick chrome    # not tried in WebKit or Firefox (pCloud is for the apps only)
 offering        google-drive       quick
 follow          google-drive       quick
 keepup          google-drive
@@ -151,10 +152,13 @@ leaving         testing
 id3read         import-and-files   quick
 savefast        libraries
 analyzebar      import-and-files
+oneimport       import-and-files
+oneimportdesk   import-and-files
 pldetails       screens
 volume          playback
 lazyconv        import-and-files
 shellupd        desktop-app
+channel         desktop-app        chrome          # the stand-in shell (All settings' Version to follow is the apps' only)
 denied          libraries
 stuckpause      playback
 wakeplay        playback

@@ -20,7 +20,7 @@ kr37 types anything here, in any form. The next session files it below and
 says where it went.
 
 
-## Right now (27 Dec 2026)
+## Right now (28 Dec 2026)
 
 Kept current, not added to. A conversation that starts work puts its line
 under "In progress" and pushes it to `dev` at once; it takes the line out
@@ -29,37 +29,44 @@ when it finishes, and brings the rest up to date.
 - **In progress:** Android (Tauri 2), in `desktop` since shell 2.11.1,
   on kr37's Pixel 6a. Next: release signing, Play's closed test
   (desktop/PLAN-stores.md).
-- **In progress:** the apps become PujaPlayer, `com.pujaplayer.app`:
-  branch `pujaplayer` (from `desktop`), now shell 2.14.11, on the
-  iPad (the new Pixel has 2.14.9 until it's at the Mac) (the apps' players are told Center or Personal;
-  the iPad with WhatsApp, kr37, 27 Dec: "it respects WhatsApp perfectly
-  in either mode"; the Pixel, WhatsApp in both modes, a puja with the
-  screen off, a shared library both ways, Chrome as Personal: all good). Its newest
-  build for computers is 122d (27 Dec, shell 2.14.5), offered to every
-  d install; the Surface has taken it (kr37, 27 Dec: "Surface is on
-  2.14.030 and 2.14.5") and so has his Mac app (2.14.5 in
-  /Applications since that morning), the Linux box not yet.
-- **In progress:** the site moves to pujaplayer.com (kr37, 26 Dec;
-  platforms.md, "The site's address"). Done: the droplet (both
-  names), the page (2.14.005), the apps' links (shell 2.14.3), Google
-  and the Drive sign-in (2.14.016), the mailbox.
-  **Left, kr37's:** Google's "View issues" on Branding, a day after
-  26 Dec and once `main`'s home page says PujaPlayer.
-- **On `dev`, not yet in `main`:** 2.13.035–2.14.039 (027: the same as `main`'s 2.13.034.1; 028: a waiting Wi-Fi offering's card says Cancel; 029–035: Center or Personal; to try as Personal with WhatsApp: Safari on the iPad, the first press of record, and an iPhone). Tried by kr37, 26–27 Dec:
-  the Bell, Stitch, part seconds, speed (Safari), kept places, Free up
-  space…, Show its folder [2.14 · 2.14.018 to 2.14.025]. Also an import's review
-  knows a track with no recording here and plays both sides (tried by
-  kr37, 25 Dec); the page, Help, site, manifests and .well-known say
-  PujaPlayer (the site goes out with the first PujaPlayer build); Size
-  is 0.85 to 1.3, a new device at 100%.
-- **Released:** #84, 2.13.034, 25 Dec, live on 37player.com with sync.php
-  2.13.016. On `main` since, 27 Dec: 2.13.034.1 (paused for another app's
-  sound, the silent loop lets go), for kr37 to put on the site. Earlier
-  ones: docs/history/.
-- **Builds** (Releases page): the newest test build is 122d (PujaPlayer,
-  shell 2.14.5, from `pujaplayer`); 37player.com's home page offers 120m
-  (app 2.13.2, page 2.13.034). `desktop` has shell 2.13.2 and `main` as of
-  shell 2.8.0; the shell's log is docs/history/shell.md there.
+- **In progress:** pCloud for shared libraries, in the apps only, with
+  the shell changes that were due, in one app build (kr37, 28 Dec). The
+  page has it since 2.15.001 (docs/notes/pcloud.md); shell 2.15.0 is
+  build 125d (28 Dec, kr37's yes), on his iPad and new Pixel; the Mac
+  and Surface update themselves. The test site's token.php has pCloud's
+  settings and pCloud has the redirect URIs (kr37, 28 Dec); the main
+  site's comes with a merge to `main`, which he hasn't said yes to. It works at real pCloud on every
+  kind of device he has (kr37, 28 Dec, 2.15.003 on: "pCloud works on
+  every device: .dmg .exe ipad, android, .rpm, .deb"). Build 126d (shell
+  2.15.1, on his iPad and Pixel too) adds All settings' "Version to
+  follow" (2.15.004); its restart isn't tried in a real app yet, and
+  whether the store versions should have that row is open. Until `main` has 2.15, a pCloud library
+  mustn't be opened on the released version (pcloud.md, "A page older
+  than pCloud"; 2.15.006). Not tried yet: the app
+  unlinked (does signing in again give the same folder?), a VPN, Deny on
+  the real page.
+  [desktop/PLAN-pcloud.md]
+- **The apps are PujaPlayer** (`com.pujaplayer.app`), in `desktop` since
+  28 Dec (branch `pujaplayer` merged; it holds nothing more), shell
+  2.14.11: on kr37's Mac, Surface, iPad and new Pixel. Not yet on the
+  Linux box.
+- **The site is at pujaplayer.com** (platforms.md, "The site's
+  address"): all done 28 Dec, Google's branding verified as PujaPlayer
+  and the `/offering` rule on puja-player.html (kr37) the last of it.
+- **Released:** #92, 2.14.039, 27 Dec, live on pujaplayer.com that night
+  (kr37's `update`) and published to the installed computer apps. All of
+  2.13.035 on, docs/history/2.13.md and 2.14.md. Before it: #84, 2.13.034.
+  **Still to try:** as Personal with WhatsApp, an iPhone; 2.14.037 and
+  038's playing on a phone or iPad (a library renamed while it plays, the
+  iPad app: worked, kr37, 28 Dec).
+- **Builds** (Releases page): the newest is 123m, the first PujaPlayer
+  that follows `main` (page 2.14.039, shell 2.14.11),
+  on the public home page since 27 Dec, 11:40 PM, and offered to the Mac
+  and Windows apps installed from there. Tried by kr37 that night on his
+  Mac ("opened seamlessly at the same place") and the Surface ("All
+  libraries seem to be intact"); not yet on the Linux box. The test site
+  offers the newest d build. The shell's log is docs/history/shell.md on
+  `desktop`.
 - **Branches not merged:** `wifitest`, `driveshare` (test pages), `chat`
   and `ffmpeg-nosimd` (old); nothing waits on them. Tag `ios-archive`
   keeps the old `ios` step by step.
@@ -82,7 +89,7 @@ Agreed work. kr37 orders and numbers these.
   (the phone had taken the sound?). Not found by reading; the net stays.
   [2.9 · 2.9.055; docs/notes/screens.md, "Redraws"]
 
-(Not numbered yet.) **PujaPlayer everywhere** (kr37, 25 Dec; all of it before #1, since the stores fix the app's ID at the first upload). **Done:** the page, Help, the site's files and both sites' .well-known (2.13.039 to 2.14.016); the apps as `com.pujaplayer.app` on branch `pujaplayer` (docs/notes/desktop-app.md, "PujaPlayer was 37 Player"), on kr37's iPad and both Pixels; the repository (kr37/PujaPlayer), puja-player.html, the icon's files and the downloads' names (2.14.039); pujaplayer.com as the site's address, the droplet serving both names (platforms.md, "The site's address"); Google's four steps and the Drive sign-in (kr37, 27 Dec: "Google sign in works on iPad."); support@pujaplayer.com. **Left, in order:** kr37 installs the .deb on the Linux box (his Mac app and the Surface have 122d, 27 Dec, so hooks.nsh has run); his iPad and Pixel join their shared libraries again, Export/Import for the rest; merge `pujaplayer` into `desktop`, and `dev` into `main`; deploy the site with the first PujaPlayer build (the main site's `/offering` rule becomes puja-player.html in the same visit as its pull). **His:** Google's "View issues" (Right now); renaming `37player-reports` (feedback.php's `FEEDBACK_REPO` at the same moment; he tells the session first). **Open:** whether names on disks and Drives ever change (recommended: no).
+(Not numbered yet.) **PujaPlayer everywhere** (kr37, 25 Dec; all of it before #1, since the stores fix the app's ID at the first upload). **Done:** the page, Help, the site's files and both sites' .well-known (2.13.039 to 2.14.016); the apps as `com.pujaplayer.app` in `desktop` (docs/notes/desktop-app.md, "PujaPlayer was 37 Player"), on kr37's iPad and both Pixels; the repository (kr37/PujaPlayer), puja-player.html, the icon's files and the downloads' names (2.14.039); pujaplayer.com as the site's address, the droplet serving both names (platforms.md, "The site's address"); Google's four steps and the Drive sign-in (kr37, 27 Dec: "Google sign in works on iPad."); support@pujaplayer.com. **Left:** kr37 installs 123m's .deb on the Linux box (released 27 Dec, Right now). (`pujaplayer` is in `desktop`, and his devices are back in their shared libraries, 28 Dec; the reports' repository is kr37/PujaPlayer-reports.) **Open:** whether names on disks and Drives ever change (recommended: no).
 
 #1. **The App Store and Google Play** (kr37, 22 Dec): the iPhone and iPad app (built from `desktop`, tried on the iPad since 16 Dec: "Playback perfect.") and the Android app, submitted once the features needing shell changes are in. Start now: support@pujaplayer.com (done), the Play account and its 14-day closed test (12+ testers), the App Store record. In the shell since 2.14.6 (27 Dec): speed, the iOS privacy manifest, the TV lines out. kr37's: the export-compliance answer (the shell's HTTPS is rustls, not Apple's), signing, Play's certificate in assetlinks.json. [desktop/PLAN-stores.md]
 
@@ -90,7 +97,7 @@ Agreed work. kr37 orders and numbers these.
 
 #15. **Ways of sharing** (assessed 19–20 Dec): steps 1 and 2 released (#78, #79; in the apps, shell 2.12.0–1); 3–5 and 6 on the droplet released (#80, 2.12.015–021; sync.php 2.12.021 deployed 23 Dec); 6 on Drive not to be built (kr37, 23 Dec; the plan says why). [desktop/PLAN-sharing.md; google-drive.md, "Offerings"]
 
-(Not numbered yet.) **Nearby: an offering given from one device over the same Wi-Fi** (kr37, 24 Dec), in place of the Wi-Fi share, whose two-way library with no cloud copy is not to be built ("OK, option 1 and 2 are out"). Give and Follow as today's offerings, the recordings coming from the giver's device. Steps 1 to 4 are built and released (#84). Left open by step 2: "What it holds…" on its rows (the picker, as on a cloud offering's). No QR code of the link (kr37, 27 Dec). [desktop/PLAN-nearby.md, "Step 2, as built"]
+(Not numbered yet.) **Nearby: an offering given from one device over the same Wi-Fi** (kr37, 24 Dec), in place of the Wi-Fi share, whose two-way library with no cloud copy is not to be built ("OK, option 1 and 2 are out"). Give and Follow as today's offerings, the recordings coming from the giver's device. Steps 1 to 4 are built and released (#84). Left open by step 2: "What it holds…" on its rows (the picker, as on a cloud offering's); giving while another library is open, a bigger job (kr37 met it 28 Dec; his to decide). No QR code of the link (kr37, 27 Dec). [desktop/PLAN-nearby.md, "Step 2, as built"]
 
 (Not numbered yet.) **Assess the changes since the audits of Nov-Dec** (kr37, 26 Dec 2026: another conversation, soon) against NOTES.md's stability questions. Start with question 3: the iPad app's player came after them, and a question to it with no limit stopped the seekbar for good (2.14.021). Its other calls (`iosNativeCmd`) and `desktopInvoke`'s have none still; perhaps a test that finds such waits. [2.14 · 2.14.021]
 (Not numbered yet.) **Free up space, what's left** (kr37, 17 and 26 Dec 2026; Undo's kept files done in 2.14.022): converted tracks' kept originals and audio not in the library on the same page (both are on Library cleanup now); in a folder library, the files already on the waiting list (`FILES_GRACE_MS`). [docs/notes/history-and-undo.md]
@@ -109,12 +116,7 @@ Agreed work. kr37 orders and numbers these.
 
 - To see at Play's closed test (shell 2.14.5; `bmgr` did, 26 Dec): a
   phone-to-phone copy and Google's backup carry a library's records.
-  Unbuilt: renaming artwork named .img. [2.14 · 2.14.017]
-- To try on the iPad (shell 2.14.6, page 2.14.026; there since 27 Dec;
-  on the old Pixel kr37, 27 Dec: "Yes, it's great."): speed in the apps.
-  Personal on Playing's toolbar, then its Speed menu: a track at
-  1.5×, its end going on, a silence its own length, the lock screen's
-  time. [2.14 · 2.14.026]
+  [2.14 · 2.14.017]
 - To try (2.14.011), the iPad app at 130%: a dialog in the middle, and
   the text sharp. [2.14 · 2.14.011]
 - To try, the iPad and Android apps (2.13.020–021): a removed library's
@@ -135,12 +137,15 @@ Agreed work. kr37 orders and numbers these.
   27 Dec). To decide: whether to say when recordings stop coming.
   [2.11 · 2.11.037–2.11.044]
 
-- To try (2.9.078–2.10.004, build 105d): Check library's box (run two,
-  only they get a date); in a shared library, a stick used in place, then
-  out at a start: asked once to fetch; Copy to another library from a
-  Drive library with tracks still coming: asked first; Move from a folder
-  with copies of the library's tracks and a file of yours: the review says
-  what goes, the summary what went and what stayed. [2.9 · 2.9.078; 2.10]
+- To try: in a shared library, a stick used in place, then out at a
+  start: asked once to fetch its tracks; Not now isn't asked again.
+  [2.9 · 2.9.080]
+- To try: Copy to another library from a Drive library with tracks still
+  coming: asked first (a Stop, take them out, or leave out those
+  playlists). [2.9 · 2.9.081]
+- To try: Move from a folder with copies of the library's tracks and a
+  file of yours: the review says what goes, the summary what went and
+  what stayed. With 2.14.042 too. [2.10 · 2.10.000, 2.10.004]
 
 - To try (2.9.060): nothing should look different. In a shared library, a
   track deleted on one device is no longer kept by another just because
@@ -152,9 +157,9 @@ Agreed work. kr37 orders and numbers these.
   browser convert up to 4 hours by itself, on the strength of kr37's newer
   iPad (report 2026-12-11-193853-433c16). [import-and-files.md, "Long
   recordings"; 2.9 · 2.9.050]
-- To look at (report 2026-12-11-055454): two big imports at once froze the
-  app; the first review's same-name list never filled in, and OK and
-  Cancel were out of reach. Not looked into yet.
+- To try (2.14.042): Import while another import is under way (looking
+  through, at its review, being brought in) says so, and Show it brings
+  it back. [2.14 · 2.14.042]
 
 - Copy to another library into the Drive library again: it
   says how many were given their audio or artwork from here, and the Drive
@@ -162,19 +167,11 @@ Agreed work. kr37 orders and numbers these.
 
 - To try, an iPhone (kp): paused off screen, record a WhatsApp voice
   message: PujaPlayer stays quiet. [2.11 · 2.11.036]
-- To try, an iPhone: after a call with the screen locked, does Playing
-  carry on by itself? [2.6-2.7 · 2.7.012]
 - To try, an iPhone: the Home Screen app keeps the choices made in Safari.
   [2.5 · 2.5.051]
 - To try, IKRC's old MacBook: converting while playing. Only if it shows
   "the window didn't respond" is the audit's fix 17 needed.
   [2.5 · 20 Nov, "The audit of every place"]
-- To decide: Roll back's temporary switch, "Show unchanged in grey" or
-  "Only what changed". One of them goes (`rbMode`). [2.5 · 14 Nov,
-  "History redesign"]
-- To decide: after "Undo it" for a change over 2 hours old, no more asking
-  for that run of undos? Proposed 14 Nov, not confirmed.
-  [2.5 · 14 Nov, "History and Undo, the next piece"]
 - To decide: should details travel alone? Today a change to a track's
   title, artist, album, number or picture is written into its recording,
   a new revision sent whole (129 MB for a title, 9 Dec). Instead each
@@ -191,9 +188,6 @@ Agreed work. kr37 orders and numbers these.
   no shell version (`setupEnvironment` names only the phone and tablet
   apps). kr37 sent one titled "version?" to learn his Mac app's, report
   2026-12-27-160032-e9eec3. Found 27 Dec.
-- piecesup and moreformats fail in the full runs of 27 Dec, the Mac's lid
-  open too, and on main's 2.13.034 (testing.md, "Full runs"): the count of
-  what's left read too seldom; the GSM file. [2.14 · 2.14.026]
 - **Still 37-player.html** in the repository and in a backup folder
   (platforms.md, "The site's address"). Not asked.
 - **A recording deleted in Finder or Files isn't noticed** (found by
@@ -218,8 +212,6 @@ Agreed work. kr37 orders and numbers these.
 - **The desktop app's folder look-through reads every picture** under
   64 MB as it goes (`placeFileAt`, for covers): a folder of images is
   slow. One per folder can be a cover. Found 19 Dec (2.11.030).
-- **The shell refuses a file name with ":"** (`safe_rel`), on a Mac too
-  (report 2026-12-20-064540-f1c667). For the desktop work.
 - **opusgain fails in WebKit** (GitHub's engines run, 19 Dec, runs
   50531313836 and 50533246474): the Ogg copy with its header gain raised
   decodes 6.02 dB louder but its player gets "stuck"; the original plays.
@@ -234,7 +226,7 @@ Agreed work. kr37 orders and numbers these.
   twowin and `old.html`, as 2.11.018 did once ("the version announcement
   goes"). [libraries.md, "One window at a time"]
 
-- **A .37p double-clicked opens nothing** (kr37, 18 Dec, Finder: "it didn't have any app associated"): the desktop app should own .37p and offer to import it. [docs/notes/desktop-app.md, "Agreed, not built"]
+- **A .37p opened from Files on the iPad** (the computers' apps open one from shell 2.15.0): after the first store version (kr37, 28 Dec); about a day with the iPad at hand. Not Android. [2.15 · 2.15.000]
 
 
 - **History doesn't show every kind of change** (report
@@ -286,8 +278,9 @@ Agreed work. kr37 orders and numbers these.
   another artist reads as a renamed artist. [2.5 · 14 Nov, "History redesign"]
 - Edit several tracks at once on Edit Playlists (column B). kr37, 20 Nov.
   [2.5 · 20 Nov]
-- More in the rows' ⋯ menus (2.9.064): Show in Finder / Explorer / file
-  manager, Convert, Check for duplicates, "Send this file with feedback".
+- More in the rows' ⋯ menus (2.9.064): Convert, Check for duplicates,
+  "Send this file with feedback"; Show in Finder / Explorer (in a track's
+  menu from 2.15.000) for a folder, an album or a playlist too.
   kr37, 17–20 Nov and 13 Dec. [2.5 · 17 Nov, 18 Nov, 20 Nov; 2.9 · 2.9.064]
 - Very small windows keep play/pause, the track and next. kr37, 6 Nov.
   [1.x · 6 Nov]
@@ -301,8 +294,6 @@ Agreed work. kr37 orders and numbers these.
   alphabetically. [list 11 Nov]
 - Reconsider converting WAV to MP3 by default in a library used in place.
   [2.0-2.4 · 8 Nov, "From the Mac mini"; list 11 Nov]
-- The Mac app's menu bar: a Settings… item. kr37, 15 Nov, for later.
-  [2.5 · 15 Nov; docs/notes/desktop-app.md]
 - wry: issue #1822 was fixed by pull request #1988 (merged into wry's
   `dev` 13 Dec; #1856 closed in its favour), not yet in a release (the
   newest is 0.58.2; a patch release comes next). When it's out: Tauri 2.13
@@ -373,11 +364,8 @@ Agreed work. kr37 orders and numbers these.
   (Merge brings both). kr37, 18 Dec. [2.11.007]
 - Rename a library's "37 Player's own files" folder (kr37: perhaps
   "Database"). [2.11.006]
-- **pCloud for shared libraries, in the apps** (kr37, 24 Dec: "Let's
-  just put pCloud on the TODO.md list"). It can't serve files back to a
-  web page; with an app on every platform it would leave out only the
-  website in a browser (requests from the shell, not the page). Built:
-  only `pcloud-test.html`. [1.x · 1 Nov, "pCloud"]
+- **The apps first, the browser to try it out:** put aside until the
+  stores approve (kr37, 28 Dec); a skeleton. [desktop/PLAN-two-modes.md]
 - Other storage for shared libraries: Dropbox; iCloud and MEGA put
   aside. [1.x · 20 Oct, "Other storage"; desktop/RESEARCH-icloud-mega.md]
 - A QR join code. [1.x · "Sync"]
@@ -431,8 +419,6 @@ section above, or deletes it.
 Found in older notes with nothing later that settles them. Not checked on
 a device since. Delete what's done or no longer wanted; the rest moves up.
 
-- The in-place limit ("a folder used in place can't be changed") inside
-  the shell itself, not only in the page. [2.5 · 14 Nov, "History redesign"]
 - A warning on every device when no device has backed up the shared
   library for about 7 days. [1.x · 24 Oct, "Left from 24 Oct 2026"]
 - The Linux app's page process aborting inside GStreamer (the T470,

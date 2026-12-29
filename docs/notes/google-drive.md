@@ -38,6 +38,8 @@ A change here can reach these; read the other file's part first.
   token.php accepts the app's origins and its one-time address. A
   recording sent from a folder library stays on the disk until each piece
   is read (`DiskBlob` through `driveUpload`).
+- **pCloud** (pcloud.md) goes through Drive's sign-in, chooser, space
+  line and Free up space, with its own case in each.
 - **Backups and the first run** (backups.md): automatic restore carries a
   Drive library's folder and account, never a sign-in; the first run's
   "Keeping it safe" step asks "Do you use Google Drive?"; a Safari tab's
@@ -859,9 +861,8 @@ wrong"; 2.8 · 2.8.006]
 
 ### Other storage looked at
 
-- **pCloud:** it can't serve files back to a web page (`getfilelink`'s
-  referrer and IP limits); the apps only, from the shell (on TODO.md
-  since 24 Dec). [1.x · 1 Nov, "pCloud"; 1.x · 20 Oct]
+- **pCloud:** built for the apps only, since 2.15.001: pcloud.md.
+  [1.x · 1 Nov, "pCloud"; 2.15 · 2.15.001]
 - **Dropbox:** browser apps get refresh tokens (PKCE), so no server. Not
   started. [1.x · 20 Oct, "Other providers' approvals"]
 - **iCloud (CloudKit): put aside** (12 Nov 2026): no file upload from a

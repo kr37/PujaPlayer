@@ -7,7 +7,9 @@
 // empties storage the way CCleaner would keeps the keys starting "__").
 // Commands: fs_* (files.rs), p37_shell_info, p37_device_get/put, the page
 // update commands (no updates), p37_quit, p37_opened_take, p37_offering_read,
-// p37_links_take (links that opened the app: window.__fakeLink(url)).
+// p37_links_take (links that opened the app: window.__fakeLink(url)),
+// p37_pcloud_ask/get/put (pCloud, with __fakePcloud), p37_google_signin
+// (with __fakeSignIn).
 // Files opened with 37 Player (shell 2.6.0; openshell.js): with
 // __fakeShellOpened set, a test calls window.__fakeOpen('Downloads/Talk.mp3')
 // for a file on the stand-in disk: it gets a root "open-<n>" through which
@@ -52,6 +54,16 @@
     while(window.__fakeHang && window.__fakeHang.includes(cmd)) await new Promise(r=> setTimeout(r, 100));
     window.__fakeShellPaths.push(cmd + ' ' + ((args && (args.path || args.from)) || '')); // which file, for tests that count reads of one file
     args = args || {};
+    // A folder used in place isn't changed, whatever the page asks (files.rs,
+    // may_change and may_remove; shell 2.15.0): only the Move's removal of one
+    // file or an empty folder. window.__fakeOldInPlace: a shell from before.
+    if(!window.__fakeOldInPlace){
+      const h = (opts && opts.headers) || {};
+      const changed = cmd === 'fs_write' ? [decodeURIComponent(h['p37-root'] || '')] : cmd === 'fs_mkdir' ? [args.root] : cmd === 'fs_rename' ? [args.root, args.toRoot || args.root]
+        : (cmd === 'fs_copy' || cmd === 'fs_append_range') ? [args.toRoot || args.root] : ((cmd === 'p37_offering_read' || cmd === 'p37_pcloud_get') && args.root != null) ? [args.root]
+        : (cmd === 'fs_remove' && (args.recursive || !args.moving)) ? [args.root] : [];
+      if(changed.some(id=> typeof id === 'string' && id.startsWith('in-'))) throw new Error("PujaPlayer doesn't change a folder used in place");
+    }
     // An opened file's root: that one file read, nothing else (files::Roots::get_read; get doesn't know it).
     if(args.root != null && opened[args.root] != null){
       const only = parts(opened[args.root]).pop(), rel = cmd === 'fs_copy' || cmd === 'fs_append_range' ? args.from : args.path;
@@ -103,9 +115,86 @@
       let bin = ''; for(let i = 0; i < u8.length; i += 8192) bin += String.fromCharCode.apply(null, u8.subarray(i, i + 8192));
       return {status: res.status, held: false, total: null, bytes: u8.length, body: btoa(bin), kind};
     }
+    // pCloud by the shell (pcloud.js; shell 2.15.0's pcloud.rs): with
+    // __fakePcloud = {base}, the three commands ask the fake pCloud
+    // (fake-pcloud.js) at that address in place of https://<host>, with the
+    // shell's own rules: only pCloud's two hosts named, only the short
+    // lists of methods, the token in a header, a link followed here and
+    // never handed back, a stretch onto the end of a file that must be `at`
+    // bytes long, a stretch past the end as 416. Each call is kept in
+    // __fakePcloudCalls ({cmd, method, params, root, path, start, end, at,
+    // sent, bytes}). __fakePcloudHold(cmd, args) true: that call never
+    // answers. __fakePcloudDown: nothing answers (an error, as the shell's).
+    if(cmd === 'p37_pcloud_ask' || cmd === 'p37_pcloud_get' || cmd === 'p37_pcloud_put'){
+      const o = window.__fakePcloud; if(!o) throw new Error('unknown command');
+      const note = {cmd, method: cmd === 'p37_pcloud_get' ? 'getfilelink' : args.method, params: args.params || {}, file: args.file, root: args.root || null, path: args.path || null, start: args.start, end: args.end, at: args.at, bytes: 0};
+      (window.__fakePcloudCalls = window.__fakePcloudCalls || []).push(note);
+      if(!['api.pcloud.com', 'eapi.pcloud.com'].includes(args.host)) throw "not one of pCloud's hosts";
+      if(!/^[\x21-\x7e]{8,512}$/.test(args.token || '')) throw 'no sign-in to ask pCloud with';
+      const head = {Authorization: 'Bearer ' + args.token};
+      const query = ()=>{
+        const ks = Object.keys(args.params || {}).sort();
+        for(const k of ks) if(!/^[a-z_]{1,40}$/.test(k) || ['access_token', 'auth', 'username', 'password', 'passworddigest', 'getauth', 'logout', 'callback', 'authexpire', 'authinactiveexpire'].includes(k) || typeof args.params[k] !== 'string' || args.params[k].length > 4096) throw 'not a parameter to ask pCloud with: ' + k;
+        return ks.length ? '?' + ks.map(k=> k + '=' + encodeURIComponent(args.params[k])).join('&') : '';
+      };
+      const ask = async (path, init)=>{
+        if(window.__fakePcloudDown) throw 'io: nothing answered';
+        try{ return await fetch(o.base + path, Object.assign({cache: 'no-store'}, init, {headers: Object.assign({}, head, (init && init.headers) || {})})); }catch(e){ throw 'io: nothing answered'; }
+      };
+      if(window.__fakePcloudHold && window.__fakePcloudHold(cmd, args)) return new Promise(()=>{});
+      if(cmd === 'p37_pcloud_ask'){
+        if(!['userinfo', 'listfolder', 'stat', 'createfolderifnotexists', 'deletefile', 'deletefolder', 'upload_create', 'upload_info', 'upload_save'].includes(args.method)) throw 'not something PujaPlayer asks of pCloud';
+        const res = await ask('/' + args.method + query());
+        return {status: res.status, body: await res.text()};
+      }
+      if(cmd === 'p37_pcloud_put'){
+        if(!['uploadfile', 'upload_write'].includes(args.method)) throw 'not a way PujaPlayer sends to pCloud';
+        let bytes;
+        if(args.root != null && args.path != null && args.body == null){
+          checkRel(args.path);
+          const f = await fileOf(args.root, args.path), s = args.start || 0, e = Math.min(args.end == null ? f.size : args.end, f.size);
+          if(s > e) throw "that stretch isn't in the file";
+          bytes = new Uint8Array(await f.slice(s, e).arrayBuffer());
+        } else if(args.root == null && args.path == null && args.body != null){
+          const bin = atob(args.body); bytes = new Uint8Array(bin.length); for(let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        } else throw 'a root and a path, or the bytes';
+        if(bytes.length > 64 * 1048576) throw 'too much for one request';
+        note.sent = bytes.length;
+        const res = await ask('/' + args.method + query(), {method: 'PUT', body: bytes});
+        return {status: res.status, body: await res.text()};
+      }
+      if((args.root == null) !== (args.path == null)) throw 'a root and a path, or neither';
+      if(args.root != null){ checkRel(args.path); const st = await statOf(args.root, args.path), n = st ? st.size : 0; if(args.at != null && n !== +args.at) throw 'the file is ' + n + ' bytes, not ' + args.at + ': a piece is missing or came twice'; }
+      const link = await (await ask('/getfilelink?fileid=' + (+args.file) + '&forcedownload=1')).json();
+      if(link.result !== 0) return {status: 0, result: link.result, error: link.error || '', total: null, bytes: 0, body: null};
+      const ranged = args.start != null || args.end != null, headers = {};
+      if(ranged) headers.Range = 'bytes=' + (args.start || 0) + '-' + (args.end != null ? args.end - 1 : '');
+      let res;
+      try{ res = await fetch('http://' + link.hosts[0] + link.path, {headers, cache: 'no-store'}); }catch(e){ throw 'io: nothing answered'; }
+      const out = {status: res.status, result: null, error: null, total: link.size == null ? null : link.size, bytes: 0, body: null};
+      if(res.status < 200 || res.status > 299) throw "pCloud's file server answered HTTP " + res.status;
+      if(ranged){
+        if(res.status !== 206) throw 'pCloud sent the whole file for a stretch of it';
+        const m = /^bytes (\d+)-(\d+)\//.exec(res.headers.get('Content-Range') || '');
+        if(!m) throw "pCloud didn't say which stretch it sent";
+        if(+m[2] + 1 <= +m[1]){ out.status = 416; return out; }
+        if(+m[1] !== (args.start || 0)) throw 'pCloud sent another stretch than the one asked for';
+      }
+      let u8;
+      try{ u8 = new Uint8Array(await res.arrayBuffer()); }catch(e){ throw 'io: the connection closed'; } // (cut short: nothing of it lands, where the shell keeps what came)
+      note.bytes = out.bytes = u8.length;
+      if(args.root != null){ await writeFile(args.root, args.path, u8, true); return out; }
+      let bin = ''; for(let i = 0; i < u8.length; i += 8192) bin += String.fromCharCode.apply(null, u8.subarray(i, i + 8192));
+      out.body = btoa(bin);
+      return out;
+    }
+    // Signing in in the person's browser (shell 2.0's p37_google_signin):
+    // the test's own __fakeSignIn(url) goes there and back and gives what
+    // follows the "#".
+    if(cmd === 'p37_google_signin'){ if(!window.__fakeSignIn) throw new Error('unknown command'); return window.__fakeSignIn(args.url); }
     if(cmd === 'fs_remove' && args.root === 'outbox' && window.__fakeSaveOut){ delete (window.__fakeOutbox || {})[args.path]; return null; }
     switch(cmd){
-      case 'p37_shell_info': return {version: '2.0.000', bridge: 2, links: !!window.__fakeShellLinks, pages: !!window.__fakeShellPages, device: true, updates: !!window.__fakeShellUpdates, zoom: !!window.__fakeShellZoom, zoom_min: window.__fakeShellZoomMin || undefined, disk_free: window.__fakeDiskFree != null, trash: window.__fakeShellTrash !== false, trash_files: window.__fakeShellTrashFiles !== false, files_choose: window.__fakeShellFilesChoose !== false, watch: true, append_range: !window.__fakeNoAppendRange, typed_path: !!window.__fakeShellTypedPath, opened: !!window.__fakeShellOpened, slow_route: !!window.__fakeShellSlowRoute, bytes_http: window.__fakeBytesHttp ? 'http://127.0.0.1:1/f4ke' : null, save_out: !!window.__fakeSaveOut, busy: !!window.__fakeBusy, close_seen: !!window.__fakeShellCloseSeen, silence: !!window.__fakeShellSilence, append_at: !!window.__fakeShellAppendAt, page_progress: !!window.__fakeShellPageProgress, update_progress: !!window.__fakeShellUpdateProgress, system: window.__fakeShellSystem || undefined, mp3_gain: !!window.__fakeShellMp3Gain, files_http: window.__fakeFilesHttp || null, offering: !!window.__fakeShellOffering, spare: window.__fakeShellSpare || undefined};
+      case 'p37_shell_info': return {version: '2.0.000', bridge: 2, show_file: !!window.__fakeShellShowFile, pcloud: !!window.__fakePcloud, channel_switch: window.__fakeShellChannel || undefined, links: !!window.__fakeShellLinks, pages: !!window.__fakeShellPages, device: true, updates: !!window.__fakeShellUpdates, zoom: !!window.__fakeShellZoom, zoom_min: window.__fakeShellZoomMin || undefined, disk_free: window.__fakeDiskFree != null, trash: window.__fakeShellTrash !== false, trash_files: window.__fakeShellTrashFiles !== false, files_choose: window.__fakeShellFilesChoose !== false, watch: true, append_range: !window.__fakeNoAppendRange, typed_path: !!window.__fakeShellTypedPath, opened: !!window.__fakeShellOpened, slow_route: !!window.__fakeShellSlowRoute, bytes_http: window.__fakeBytesHttp ? 'http://127.0.0.1:1/f4ke' : null, save_out: !!window.__fakeSaveOut, busy: !!window.__fakeBusy, close_seen: !!window.__fakeShellCloseSeen, silence: !!window.__fakeShellSilence, append_at: !!window.__fakeShellAppendAt, page_progress: !!window.__fakeShellPageProgress, update_progress: !!window.__fakeShellUpdateProgress, system: window.__fakeShellSystem || undefined, mp3_gain: !!window.__fakeShellMp3Gain, files_http: window.__fakeFilesHttp || null, offering: !!window.__fakeShellOffering, spare: window.__fakeShellSpare || undefined};
       case 'p37_links_take': { if(!window.__fakeShellLinks) throw new Error('unknown command'); const w = linksWaiting; linksWaiting = []; return w; }
       case 'p37_opened_take': { if(!window.__fakeShellOpened) throw new Error('unknown command'); await openedAtStart; const w = openedWaiting; openedWaiting = []; return w; }
       // The Size setting, by the shell (2.4.000): what it was asked for is kept for the test.
@@ -127,7 +216,18 @@
       case 'p37_shell_update_cancel': if(!window.__fakeShellUpdateProgress) throw new Error('unknown command'); window.__fakeUpdateCancel = true; return true;
       case 'p37_device_get': return JSON.parse(localStorage.getItem('__fakeDevice') || '{}');
       case 'p37_device_put': localStorage.setItem('__fakeDevice', JSON.stringify(args.values || {})); return null;
-      case 'p37_page_info': return {running: '', bundled: '', ready: null, reverted: null, channel: 'test', enabled: false};
+      case 'p37_page_info': return {running: '', bundled: '', ready: null, reverted: null, channel: window.__fakeShellChannelNow || 'test', enabled: false};
+      // channel.js: All settings' "Version to follow" (shell 2.15.1). window.__fakeShellChannel = "restarts" or "closes" (what
+      // p37_shell_info says), __fakeShellChannelNow the channel it runs. As the shell does: nothing but the two names, false
+      // for the channel it has already, and otherwise no answer (the app starts again); __fakeChannelFails is its refusal.
+      case 'p37_channel_set': {
+        if(!window.__fakeShellChannel) throw new Error('unknown command');
+        (window.__fakeChannelSets = window.__fakeChannelSets || []).push({channel: args.channel, saved: localStorage.getItem('__fakeDevice') || ''});
+        if(args.channel !== 'test' && args.channel !== 'latest') throw 'no such channel';
+        if(window.__fakeChannelFails) throw window.__fakeChannelFails;
+        if(args.channel === (window.__fakeShellChannelNow || 'test')) return false;
+        return new Promise(()=>{});
+      }
       case 'p37_page_ok': (window.__fakePageOk = window.__fakePageOk || []).push(Date.now()); return null;
       // pageprogress.js: the page's start getting on (shell 2.7.6).
       case 'p37_page_progress': if(!window.__fakeShellPageProgress) throw new Error('unknown command'); (window.__fakeProgress = window.__fakeProgress || []).push(Date.now()); return null;
@@ -183,6 +283,10 @@
         await copy(tmp, await pathDir(to, true)); await parent.removeEntry('.renaming', {recursive: true});
         r[args.id] = to; await writeRoots(r); return to;
       }
+      // One file shown in Finder or Explorer (files.rs fs_show, shell 2.15.0;
+      // p37_shell_info's show_file when window.__fakeShellShowFile is set):
+      // what was shown is kept in window.__fakeShown.
+      case 'fs_show': { const st = await statOf(args.root, args.path); if(!st) throw new Error("the file isn't there"); if(st.kind === 'directory') throw new Error('not a file'); (window.__fakeShown = window.__fakeShown || []).push(args.root + '/' + args.path); return null; }
       case 'fs_root_show': { const r = await readRoots(); if(!(args.id in r)) throw new Error('no folder called ' + args.id + ' on the list'); if(window.__fakeShellShowFails) throw new Error('no app here can show a folder'); window.__fakeShellShown = r[args.id]; return null; }
       // files.rs places_to_restore: the library's own record names its folders.
       case 'fs_places_restore': {

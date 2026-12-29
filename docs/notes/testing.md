@@ -150,8 +150,8 @@ A change here can reach these; read the other file's part first.
   tone) is in git. With the converter there, the default setting converts
   imported WAVs: a test that needs one kept sets `when: 'untouched'`.
   On a Mac with Homebrew's ffmpeg the script uses ffmpeg's own Vorbis
-  encoder, and one file can't be made (GSM: `moreformats` fails there on
-  it); the converter comes from `scripts/get_ffmpeg.sh`'s release, or
+  encoder, and the GSM file is written by hand, bit by bit (no Homebrew
+  ffmpeg encodes it; 28 Dec); the converter comes from `scripts/get_ffmpeg.sh`'s release, or
   from a desk build's `desktop/dist/ffmpeg/`.
   [1.x · 24 Oct, "Full test run"; 2.13.015]
 - **A wait for the network to go quiet doesn't wait on a paused player**
@@ -414,8 +414,8 @@ does off screen has to be tried on the phone, with the playback log.
 | 19 Dec 2026 | 2.11.019 | 257 | 255; busy and twolog fail on the page from before 2.11.015 too (TODO.md); readnames was out of date (fixed) |
 | 20 Dec 2026 | 2.11.036 | 268 (260 and the engine's 8) | 266; share and pldetails were out of date since 2.11.021–022 (fixed), busy as on 19 Dec |
 | 11 Dec 2026 | 2.9.054 | 228 (221 and the engine's 7) | 221; drive and reconcile were the tests' (fixed); brake, leaveunsent, missdel and clocklead fail on 2.9.051 too (TODO.md); bkmanual passes but isn't read |
-| 27 Dec 2026 | 2.14.026 | 304 (296 and the engine's 8) | 296, then 302: the MacBook's lid was closed (below); piecesup and moreformats still fail, on main's 2.13.034 too (TODO.md) |
-| 27 Dec 2026 | 2.14.038 | 304 (296 and the engine's 8) | 297, then 302: five passed run again; piecesup and moreformats fail with the lid open too (TODO.md) |
+| 27 Dec 2026 | 2.14.026 | 304 (296 and the engine's 8) | 296, then 302: the MacBook's lid was closed (below); piecesup and moreformats still fail, on main's 2.13.034 too (the tests' own; mended 28 Dec) |
+| 27 Dec 2026 | 2.14.038 | 304 (296 and the engine's 8) | 297, then 302: five passed run again; piecesup and moreformats fail with the lid open too (mended 28 Dec) |
 
 **Side by side** (27 Dec 2026): that run took 31 minutes on the MacBook, five
 to seven tests at a time from one list. What got in each other's way, each
@@ -693,7 +693,7 @@ locks, backups and files in the background log.
 - **feedback.php:** mails only `FEEDBACK_TO` (kr37), through the droplet's
   own Postfix, subject "37-Player: <first line>", logs attached, a reply
   address only as Reply-To; keeps a copy in `DATA_DIR/feedback/<when>-<id>/`;
-  and files it in the private repository `kr37/37player-reports` as
+  and files it in the private repository `kr37/PujaPlayer-reports` as
   `reports/<when>-<id>/` when `DATA_DIR/feedback-github-token` exists.
   Same origin only, plus the desktop app's own origins (`tauri://localhost`,
   `https://tauri.localhost`). Limits: 3 MB a message, 1 MB a log, 8 logs;
@@ -719,7 +719,7 @@ locks, backups and files in the background log.
 
 ### Reading feedback reports
 
-- Each report is `reports/<date-time-id>/` in `kr37/37player-reports`:
+- Each report is `reports/<date-time-id>/` in `kr37/PujaPlayer-reports`:
   `message.md`, this device's logs, and the other devices' logs chosen.
   `INDEX.md` there lists every report with what came of it, and names the
   newest one a session has read.
@@ -750,6 +750,9 @@ of them touches a 37 Player library.
   mp3gain.js and opusgain.js. Whether Apple's Safari applies an Opus
   file's header gain is kr37's to try. [2.8 · 29 Nov, "Opus on the test
   page"; playback.md]
+- `record-test.html`, taken away once it had answered (in git at
+  1486e37): what of PujaPlayer's makes WhatsApp's first press of record
+  fail in Safari on an iPad (28 Dec 2026).
 - `pcloud-test.html`: pCloud's API from a page (3 Nov 2026), before pCloud
   was put aside. [1.x · 1 Nov, "pCloud"]
 - `decode-test.html` (at the site's root): one recording's length three

@@ -269,7 +269,7 @@ const SENTENCE = /This library is a read-only offering from elsewhere\./;
     await C.evaluate(()=> document.getElementById('btnSettings').click()); await sleep(500);
     await C.evaluate(()=>{ const n = [...document.querySelectorAll('.settings-nav-item')].find(x=> /^The offering$/.test(x.textContent.trim())); n.click(); }); await sleep(400);
     let st = await C.evaluate(()=> document.getElementById('settingsContent').innerText);
-    ok(/Edition 1, /.test(st) && /It looks for a new edition when this library is opened, and every 6 hours\. Last looked: \S+/.test(st) && await C.evaluate(()=> document.getElementById('followLookBtn').textContent) === 'Look for a new edition now', 'Settings → The offering says how it keeps up and when it last looked, with "Look for a new edition now": ' + st.replace(/\n+/g, ' | ').slice(0, 330));
+    ok(/Edition 1, /.test(st) && /It looks for a new edition when this library is opened, and every 6 hours\. Last looked: \S+/.test(st) && await C.evaluate(()=> document.getElementById('followLookBtn').textContent) === 'Check in now', 'Settings → The offering says how it keeps up and when it last looked, with "Check in now": ' + st.replace(/\n+/g, ' | ').slice(0, 330));
     await C.screenshot({path: 'shots/keepup-settings.png'});
     g.keyReads.length = 0;
     await C.evaluate(()=> document.getElementById('followLookBtn').click());
@@ -323,7 +323,7 @@ const SENTENCE = /This library is a read-only offering from elsewhere\./;
     await C.evaluate(()=>{ const n = [...document.querySelectorAll('.settings-nav-item')].find(x=> /^The offering$/.test(x.textContent.trim())); n.click(); }); await sleep(400);
     await C.evaluate(()=> document.getElementById('followLookBtn').click()); await sleep(700);
     const saidPlaying = await C.evaluate(()=> document.getElementById('followLookSaid')?.textContent || '');
-    ok(saidPlaying === 'Not while something is playing: a new edition comes in once playing has stopped.' && !g.keyReads.length && !(await pos(C)).paused, '"Look for a new edition now" while playing says why not, and playing goes on: ' + saidPlaying);
+    ok(saidPlaying === 'Not while something is playing: a new edition comes in once playing has stopped.' && !g.keyReads.length && !(await pos(C)).paused, '"Check in now" while playing says why not, and playing goes on: ' + saidPlaying);
     await C.evaluate(()=> document.getElementById('settingsClose')?.click()); await sleep(300);
     // playing began while the offering's file was being read: what was found waits
     await C.evaluate(()=> document.getElementById('btnPlay').click());

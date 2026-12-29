@@ -1,8 +1,8 @@
-# 37 Player: for AI agents
+# PujaPlayer: for AI agents
 
 ## Read first
 
-1. `NOTES.md`, whole: what 37 Player is, how it's built, and kr37's standing
+1. `NOTES.md`, whole: what PujaPlayer is, how it's built, and kr37's standing
    decisions.
 2. `TODO.md`, whole: everything open. See whether your task touches
    something already asked for or planned.
@@ -13,6 +13,7 @@
    | playing, silences and stops, the lock screen, loudness | `playback.md` |
    | shared libraries, merging, sending and receiving, sync.php | `sync.md` |
    | Google Drive, other storage | `google-drive.md` |
+   | pCloud (the apps only) | `pcloud.md` |
    | where a library is kept, folders, Use in place, a full device | `libraries.md` |
    | backups, restore, the first run, sw.js | `backups.md` |
    | import, tags, converting, Library cleanup, the Splitter, export | `import-and-files.md` |
@@ -79,7 +80,7 @@
 ## Feedback reports
 
 People's Send feedback reports land in the private repository
-`kr37/37player-reports`, and `INDEX.md` there lists every report and names
+`kr37/PujaPlayer-reports`, and `INDEX.md` there lists every report and names
 the newest one a session has read.
 
 - **At the start of every conversation**, before the task: add that

@@ -610,9 +610,10 @@ Chrome and Edge folder libraries, the desktop app's, and OPFS in tests.
   `placeRemember`, `placeKnownPaths`). Settings → Library lists them
   (`renderPlaceFolders`): **Look for new files** (`placeLookForNew`),
   **Copy into the library**, **Move into the library**, and **Find this
-  folder…** when it can't be reached. `tidyPlaces` (from the start's list,
-  screens.md, "Redraws"; not while a folder's question is open, `placeChoosing`) forgets
-  folders nothing points into. [2.0-2.4 · 2.0.003, 2.0.002]
+  folder…** when it can't be reached. `tidyPlaces` (the start's list,
+  screens.md, "Redraws"; not during an import, `placeChoosing`,
+  `pendingPlaceImport`, which `importEnd` clears) forgets folders
+  nothing uses. [2.0-2.4 · 2.0.003]
 - **A recording that can't be reached:** if its folder can't be reached,
   "On a drive that isn't connected"; if the folder can but the file is
   gone, "Its recording isn't in its folder" (`placeMarkMissing`), with how

@@ -27,7 +27,7 @@ On the left is the list of points to go back to, newest first, grouped by day. C
 
 **A library that isn't shared** lists the changes Undo has kept on this device (the last 30), and at the bottom **Before these changes**, the point before all of them.
 
-**A shared library** lists its **versions**: every time a device saves a change, the shared library keeps that version, on pujaplayer.com for 30 days, on Google Drive all of them. Each shows its time, the device that saved it and what it changed, for example "1 track changed · changed “Heart Jewel”". If this device has changes it hasn't sent yet, they're listed above the versions, under "This device, not yet synced" (usually there are none: History sends anything waiting when it opens). Offline, only those are listed: the versions need a connection.
+**A shared library** lists its **versions**: every time a device saves a change, the shared library keeps that version, on pujaplayer.com for 30 days, on Google Drive or pCloud all of them. Each shows its time, the device that saved it and what it changed, for example "1 track changed · changed “Heart Jewel”". If this device has changes it hasn't sent yet, they're listed above the versions, under "This device, not yet synced" (usually there are none: History sends anything waiting when it opens). Offline, only those are listed: the versions need a connection.
 
 A shared library's History has two tabs: **Roll back the library** and **Bring back tracks or playlists**.
 
@@ -42,11 +42,13 @@ Choose a version on the left. The versions above it are struck through, under "a
 
 **Green** is what rolling back would bring back, **red** what would be lost, *blue italic* a new name; a tag beside each says "deleted since", "added since", "renamed" or "changed". Grey is unchanged. A space left blank means it isn't there on that side. As you move from version to version, anything that has been listed stays listed while History is open, in grey once both sides agree, so nothing seems to vanish. **Wrap** shows long names in full.
 
+Above the two sides, choose how much of a changed playlist or album to see. **Show unchanged in grey**, the first choice, lists every entry in its order, so each change can be seen in its place. **Only what changed** lists just the changes, with a line saying how many are unchanged: cleaner for tracks, or for a playlist when you only want to know when a track came or went.
+
 You needn't roll back at all: often it's enough to see what changed, then mend a playlist by hand on 'Edit Playlists'.
 
 **Roll back to this** asks first, and says how much audio would move: recordings that come back are downloaded again by each device that holds them; recordings that would be lost leave every device. Then every device that shares the library gets it as it was then, at its next sync.
 
-- **Nothing is erased.** The rollback is added as a new version at the top of the list, and can be rolled back too. The versions above it are kept for at least 30 days (on Google Drive, until you choose **Free up space…**), so you can still go back to any of them.
+- **Nothing is erased.** The rollback is added as a new version at the top of the list, and can be rolled back too. The versions above it are kept for at least 30 days (on Google Drive or pCloud, until you choose **Free up space…**), so you can still go back to any of them.
 - **Choosing one of this device's changes** (not yet synced) shows the library with those changes undone, and the button is **Undo back to this**: it undoes them here, and Redo brings them back.
 - **If this device has changes not yet sent,** a version can't be rolled back to until they're undone or synced: rolling back underneath them would mix them back in.
 - **If someone saves while you're looking,** the comparison is brought up to date and asks you to look again before rolling back.

@@ -641,7 +641,7 @@ A change here can reach these; read the other file's part first.
   window at a time") isn't a dialog: the app hasn't started behind it, so
   its page (`oneWindowAsidePage`) is its own, over everything, built from
   the dialogs' look (`.modal`, `.modal-actions`, `.btn.primary`).
-- **Toasts** (`showToast`): one line at the bottom, 4.5 s, `role=status`.
+- **Toasts** (`showToast`): at the bottom, for `toastMs`, `role=status`.
 - **The status bar** (`#globalOperationBar`) shows every job on a line of
   its own (`activeOps`, keyed; `setActiveOperationProgress`,
   `clearActiveOperation(key)`): its words cut short with "…" (all of them
@@ -922,14 +922,15 @@ A change here can reach these; read the other file's part first.
   at the place dropped (kr37, 6 Nov 2026). Touch drags from column C
   aren't wired at all yet. [1.x · 6 Nov, "drag an album"]
 - **More in the rows' ⋯ menus** (built in 2.9.064 with the actions the
-  rows had): Show in Finder / Explorer / file manager, Convert, Check for
-  duplicates, and "Send this file with feedback" (kr37, 17–20 Nov and
-  13 Dec 2026). [2.5 · 17 Nov; 2.9 · 2.9.064]
+  rows had): Convert, Check for duplicates, and "Send this file with
+  feedback" (kr37, 17–20 Nov and 13 Dec 2026). A track's Show in Finder /
+  Explorer is in (`showFileMenuItem`, 2.15.000).
+  [2.5 · 17 Nov; 2.9 · 2.9.064]
 - **Edit several tracks at once on Edit Playlists,** never changing the
   titles and with no track number (kr37, 20 Nov 2026). [2.5 · 20 Nov]
-- **The Mac app's menu bar:** a Settings… item; Undo and Redo there only
-  perhaps, since the buttons say on hover what they'd undo (kr37, 15 Nov
-  2026). [2.5 · 15 Nov, "the Mac app's menu bar"]
+- **The Mac app's menu bar:** Undo and Redo there only perhaps, since
+  the buttons say on hover what they'd undo (kr37, 15 Nov 2026).
+  [2.5 · 15 Nov, "the Mac app's menu bar"]
 - **The page's background work as a whole** (kr37, 26 Nov 2026): about a
   dozen repeating timers wake the page a few times a second; an
   inventory, then keep, slow or wake on an event (TODO.md, "Next").

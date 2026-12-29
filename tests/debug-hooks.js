@@ -125,7 +125,8 @@ window.__hist = {open: openSharedHistory, busy: ()=> !!(histState && histState.r
   keepInView: histKeepInView, index: opts=> histChangeIndex(sharedConfig(), opts), putIndex: idx=> idbPut('state', idx), versionsOf: (idx, kind, id)=> histVersionsOf(idx, kind, id), allNames: (idx, doc)=> histAllNames(idx, doc), changed: (a, b)=> syncChangedIds(a, b), // changes.js, drive.js
   point: async (then, sel)=>{ histState.sel = sel; histState.thenDoc = then; histComputeRows(); renderSharedHistory(); },
   state: ()=> histState};
-window.__desk = {invoke: desktopInvoke};
+window.__desk = {invoke: desktopInvoke, invokeMoving: desktopInvokeMoving};
+window.__rowMenu = {libTrack: libTrackMenu, edItem: edItemMenu, showFile: showTrackFile};
 window.__undo = {undo: doUndo, redo: doRedo, del: deleteLibraryTracks, stacks: ()=> ({undo: undoStack.length, redo: redoStack.length, labels: undoStack.map(undoLabel)}), rebase: undoRebase,
   age: ms=>{ undoStack.forEach(x=>{ x.at -= ms; }); },
   keepFile: (id, kind)=> undoKeepFile(findLibraryTrack(id), kind), put: (store, rec)=> idbPut(store, rec), get: (store, id)=> idbGet(store, id), delRec: (store, id)=> idbDelete(store, id), trash: ()=> undoTrashKeys(),
@@ -133,8 +134,12 @@ window.__undo = {undo: doUndo, redo: doRedo, del: deleteLibraryTracks, stacks: (
 window.__split = performTrackSplit; window.__queueSplit = queueTrackSplit; window.__audioUrl = getAudioUrl; window.__retag = rewriteFileTagsIfPossible;
 window.__share.missingNote = ()=> sharedMissingNote({waiting: false, from: "Laptop"});
 window.openImportExportForTest = openImportExportDialog;
+// One import at a time (oneimport.js, 2.14.042): the one under way, and what the desktop app's import leaves set.
+window.__imp = {on: ()=> importOn && {stage: importOn.stage, id: importOn.id}, busy: ()=> importBusy(), place: ()=> pendingPlaceImport, setPlace: (v)=>{ pendingPlaceImport = v; }, videos: ()=> folderImportVideos.length, setVideos: (n)=>{ folderImportVideos = Array.from({length: n}, (_, i)=> new File([new Uint8Array(4)], "v" + i + ".mp4")); }};
 window.__choose = {open: openSharedChoose, markAllSeen: sharedMarkAllSeen, cfg: ()=> sharedConfig()};
 window.__drive = {fetch: (params, init)=> driveFetch(sharedConfig(), params, init || {}), doc: ()=> sharedDocFromLibrary(), forget: ()=> driveFolders.clear()};
+// pCloud (pcloud.js): the adapter itself, its lists forgotten, the stand-in gzip, and Free up space's plan.
+window.__pcloud = {fetch: (params, init)=> pcloudFetch(sharedConfig(), params, init || {}), wrong: (blob)=> audioLooksWrong(blob), doc: ()=> sharedDocFromLibrary(), forget: ()=>{ pcloudFolders.clear(); pcloudNames.clear(); }, gz: (text)=>{ const b = new TextEncoder().encode(text); return new TextDecoder().decode(gunzipBytes(gzipStored(b))) === text ? gzipStored(b).length - b.length : -1; }, plan: (days)=> pcloudTidyPlan(sharedConfig(), days), sendFile: async (root, path, name)=>{ const st = await desktopInvoke("fs_stat", {root, path}); let had = []; const r = await pcloudFetch(sharedConfig(), {op: "file", kind: "audio", name}, {method: "PUT", body: new DiskBlob(root, path, st.size, "", name, 0), onProgress: (have)=> had.push(have)}); return {answer: await r.json(), progress: had}; }, cantWhy: ()=> pcloudCantWhy(), failText: (e)=> sharedFailText(e), uploads: ()=> pcloudUploads.size};
 // the move to pujaplayer.com (moved.js)
 window.__moved = {to: ()=> MOVED_TO, newAddress: newAddressFor, open: openMovedDialog, isDefault: isDefaultServer, settings: moveOldAddresses,
   setShared: (cfg)=>{ root.settings.sharedLibrary = cfg; },
@@ -563,6 +568,7 @@ window.__nearby = {
 // a taker's offerings whose giving device is away; a link opened as the app's start opens one.
 if(window.__nearbyServer) NEARBY_SERVER = window.__nearbyServer;
 { const n = window.__nearbyTimes || {}; if(n.brisk) NEARBY_BRISK_MS = n.brisk; if(n.wait) NEARBY_WAIT_MS = n.wait; if(n.again) NEARBY_AGAIN_MS = n.again; if(n.idle) NEARBY_GIVING_IDLE_MS = n.idle; }
+window.__toast = {show: (x)=> showToast(x), ms: (x)=> toastMs(x)};
 window.__nearby2 = {
   give: async ()=> JSON.parse(JSON.stringify(await nearbyGiveLoad())),
   place: ()=> nearbyPlace ? {room: nearbyPlace.room, every: nearbyPlace.every, in: nearbyPlace.in, meet: nearbyPlace.meet, lastError: nearbyPlace.lastError || "", held: peerRooms.get(nearbyPlace.key) === nearbyPlace} : null,
@@ -581,6 +587,8 @@ window.__nearby2 = {
 window.__nearby3 = {
   make: (scope)=>{ try{ localStorage.setItem(OFFERING_SAID_KEY, "1"); }catch(e){} nearbyMake(scope, "none"); },
   publish: (id)=> nearbyPublish(id, true), end: (id)=> nearbyEnd(id), brisk: ()=> nearbyBriskFor(),
+  // the giver at housekeeping's pace, its next look five minutes off, and the room told so (a device still in the room would keep it brisk)
+  slow: async ()=>{ const p = nearbyPlace; nearbyBriskUntil = 0; clearTimeout(p.timer); p.timer = null; p.every = 0; p.nextAt = Date.now() + HOUSEKEEPING_EVERY_MS; await peerRoomBoard(p, {}); return p.every; },
   met: (why)=> followMetAgain(why || "the test says the two may have met"), metForget: ()=>{ followMetAt = 0; }, metEvery: ()=> FOLLOW_MET_EVERY_MS,
   turn: ()=> housekeepingTable.find(l=> /followed offering/.test(l.name)).run(), near: ()=> followNear(),
 };

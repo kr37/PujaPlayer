@@ -39,9 +39,9 @@ A change here can reach these; read the other file's part first.
 - **Google Drive** (google-drive.md): `driveFetch` answers the requests
   sync.php answers, so everything above `sharedFetch` is the same code for
   both, offerings too ("sync.php on the droplet"; an offering's row reads
-  `cfg.partial`). What only Drive does
-  (no lock: a save adds the next number; two saves of one version; an
-  empty list; Free up space) is there.
+  `cfg.partial`). What only Drive does (no lock, two saves of one
+  version, an empty list, Free up space) is there; pCloud's
+  is pcloud.md.
 - **Libraries** (libraries.md): only the open library syncs, with locks and
   keys of its own (`libScoped`); the others are peeked at ("The peek");
   another library's track is not fetched (libraries.md, "Playing's own library");
@@ -834,14 +834,14 @@ desktop/PLAN-nearby.md, step 4). Not on Drive.
   last 64 KB (`nearbyCheckArrived`).
 - **Nearby, giving** (2.13.017; desktop/PLAN-nearby.md): Export's offering with "This device, over local Wi-Fi", any
   library (`nearbyMake`; a device with no name is asked one,
-  `nearbyAskName`). Its file stays on the device (`nearbyOfferings`), with
-  the server its room is on (`nearbyServer`: All settings'); one room for the library, held while it is open
+  `nearbyAskName`). Its file stays here (`nearbyOfferings`), with
+  its room's server (`nearbyServer`: All settings'); one room for the library, held while it is open
   (`nearbyGiveStart`); the link is `n.<room>-<ID>` (`nearbyToken`). Looks:
-  housekeeping's (`peerRoomsLook`), every 15 s while its link shows or a
-  taker is about (`nearbyBrisk`). Served: its file (`nearbyServeDoc`,
+  housekeeping's (`peerRoomsLook`), every 15 s while its link shows, a
+  taker is about or "Check in now" (`nearbyCheckIn`, `nearbyBrisk`). Served: its file (`nearbyServeDoc`,
   `offeringReadNearby`) and what an edition lists at the track's present
   revision (`nearbyGiveFile`), else "not there". Requests say which
-  offering and how many are still wanted, for the row and the status bar
+  offering and how many are left, for the row and status bar
   (`nearbyGiving`, `nearbyDraw`, `nearbyGivingSay`). `nearbyPublish`,
   `nearbyEnd`.
 - **Nearby, taking:** the giver away or playing, the card says so and

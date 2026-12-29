@@ -143,7 +143,8 @@ A change here can reach these; read the other file's part first.
   made more than 2 hours ago (Yesterday 10:12 PM): new playlist “Evening”.
   Undo it?" with **Undo it**, **Cancel**, **View detailed history**. One
   yes covers the run (`undoOldOk`) until the next change made here, a step
-  from a sync, or a reload. Redo never asks. [2.5 · 2.5.011]
+  from a sync, or a reload (confirmed by kr37, 28 Dec 2026). Redo never
+  asks. [2.5 · 2.5.011]
 - **A long press (0.6 s) or right-click on ↶ opens History.** Not when ↶
   is greyed: Settings is the way in then. [2.5 · 2.5.011]
 - **Added and Changed** (`stampTrackDates`, `TRACK_DATE_FIELDS`): a track's
@@ -239,8 +240,12 @@ A change here can reach these; read the other file's part first.
 - **A version chosen while this device has unsynced steps:** no button,
   and a line saying to undo them or sync first.
 - **A receive-only device** can look and not roll back.
-- **Temporary:** "Show unchanged in grey" / "Only what changed" (`rbMode`),
-  for kr37 to choose between (TODO.md, "For kr37").
+- **"Show unchanged in grey" / "Only what changed"** (`rbMode`; grey to
+  start with): both stay (kr37, 28 Dec 2026). Grey is needed for
+  playlists, to see a change in its place; changes only is cleaner for
+  tracks, and for a playlist when one is sure of the order and only
+  looking for when a track came or went. Built 14 Nov as a temporary
+  switch for him to choose between.
 
 ### Bring back tracks or playlists
 
@@ -423,10 +428,6 @@ A change here can reach these; read the other file's part first.
 
 ## Agreed, not built
 
-- **Roll back's temporary switch:** "Show unchanged in grey" or "Only what
-  changed"; one goes once kr37 has chosen (`rbMode`). TODO.md, "For kr37".
-- **After "Undo it", no more asking for that run:** built so, but proposed
-  14 Nov and not confirmed by him. TODO.md, "For kr37".
 - **History: a way to jump to a date** in a long list (Dropbox's users
   complain of it); **a track moved to another artist** reads as a renamed
   artist holding one track. [2.5 · 14 Nov, "History redesign"]

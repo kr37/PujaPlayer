@@ -194,7 +194,7 @@ GitHub doesn't hold the person's dialog up).
    as a TXT record at Namecheap, or set `FEEDBACK_FROM` in
    `sync-config.php` to an address the droplet may already send for.
 
-2. **GitHub (optional).** Make a private repository `kr37/37player-reports`,
+2. **GitHub (optional).** Make a private repository `kr37/PujaPlayer-reports`,
    then a fine-grained token (GitHub → Settings → Developer settings →
    Fine-grained tokens) with access to **only that repository**, permission
    **Contents: Read and write**. Put it on the droplet, outside the web root:

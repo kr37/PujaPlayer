@@ -6,8 +6,8 @@ the following days); everything here is what can be got ready meanwhile,
 and what those sessions should fold into their shell work. Earlier talks:
 "Rust for iPads" (13–16 Dec: the iOS shell, the App Store, his legal name
 as seller), Google Play's terms as found on 18 Dec (now here, below), and
-"App store and browser modes" (19 Dec: the browser as a try-it-out mode,
-not written up as a plan yet). How it went is in docs/history/2.12.md,
+"App store and browser modes" (19 Dec: the browser as a try-it-out mode;
+a skeleton, desktop/PLAN-two-modes.md). How it went is in docs/history/2.12.md,
 "The App Store and Google Play: the plan" (22 Dec).
 
 **Since then** (kr37, 25 and 26 Dec) the app is PujaPlayer,
@@ -166,7 +166,11 @@ nothing for the stores. kr37 looked in the droplet's access logs on
   feedback, Help, and moving a library from Safari or Chrome into the app
   (join its shared library, or a .37p out and in: a browser's library
   isn't visible to the app).
-- **The home page:** the App Store, Google Play and the desktop
+- **The home page,** once the stores approve (kr37, 28 Dec: "I plan to
+  reformat the home page to really steer people just to the apps, and
+  help people to think of those as the main way of using PujaPlayer,
+  discouraging any attempt at a stable library in Web browsers
+  versions."): the App Store, Google Play and the desktop
   downloads first, "Try it in this browser" second; Hardware requirements
   rewritten around the real minimums (iOS/iPadOS 15, Android 7, macOS
   10.15.4, Windows 10; the before-iOS-17 1 GB limit and browser storage

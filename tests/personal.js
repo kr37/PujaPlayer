@@ -128,6 +128,13 @@ const tone = (f, d)=>{ const o = path.join(tmp, f + '.mp3'); execFileSync('ffmpe
   ok(q.id === 'sit1' && !q.on && Math.abs(q.at - was - 1.5) < 2, 'after closing and opening PujaPlayer too: ' + JSON.stringify(q));
   await p.evaluate(()=> window.__personal.play('sit1')); await sleep(400); q = await sil();
   ok(q.on && q.at < 2, 'the silence started by itself starts at its beginning: ' + JSON.stringify(q));
+  // The message at the bottom stays as long as it takes to read (2.15.008).
+  const long = "Hall Mac ·1b8f isn't there just now. It has to be on this local Wi-Fi, with PujaPlayer open in the library that gives this. This carries on by itself once that device can give it.";
+  const ms = await p.evaluate((x)=> [window.__toast.ms('Copied.'), window.__toast.ms(x), window.__toast.ms(x + x), window.__toast.ms('这'.repeat(40))], long);
+  ok(ms[0] === 4500 && ms[1] > 14000 && ms[1] < 15500 && ms[2] === 20000 && ms[3] === 10400, 'a short message at the bottom stays 4.5 s, one of three sentences 14 to 15, none over 20: ' + ms.join(', '));
+  await p.evaluate((x)=>{ window.__toast.show(x); }, long); await sleep(6000); const longStays = await toastSays();
+  await p.evaluate(()=>{ window.__toast.show('Copied.'); }); await sleep(5200);
+  ok(longStays === long && !(await toastSays()), 'the long one is still there after 6 s; a short one after it goes in its own time');
   // (The iPhone, iPad and Android apps, whose own player plays: nativespeed.js.)
   console.log(fails ? fails + ' FAILED' : 'ALL OK'); await b.close(); process.exit(fails ? 1 : 0);
 })();

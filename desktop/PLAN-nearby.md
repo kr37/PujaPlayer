@@ -165,6 +165,10 @@ viral, then 300 rooms would need to increase."
   five minutes. A giver can be told to look briskly for a while (a pace
   of its own on the room): step 2 sets it while the offering's dialog is
   open or a taker is part-way (agreed, above).
+  A taker looks for the answer all along, 30 seconds apart at most, not
+  only from the look the giver named (2.15.009, `PEER_ROOM_EARLY_S`): a
+  press of Check in now on the giver would otherwise change nothing for
+  a taker that had asked before it.
 - **The third door** is a file ID of its own form, `n|<token>|kind|name`,
   beside Google's and the droplet's under `offeringKeyFetch`, so
   receiving is the code every recording already comes through: pieces
@@ -326,7 +330,7 @@ chosen in building it, for kr37 before step 4.
   this local Wi-Fi with 37 Player open just now. This carries on by
   itself once that device is on the same local Wi-Fi with 37 Player
   open." On the rail, in Settings → The offering, and as the answer to
-  "Look for a new edition now". Once in the log while it lasts.
+  "Check in now". Once in the log while it lasts.
 - **When a follower asks.** There is no way to be told that the giver
   has come near: the follower has to ask the room. It asks (one small
   request to the droplet when the giver isn't there):
@@ -338,7 +342,8 @@ chosen in building it, for kr37 before step 4.
   - at housekeeping's turns: 4 minutes after a try that found the device
     away, then 8, 16… up to every 6 hours, as a look that got no answer
     always did;
-  - "Look for a new edition now", and Try again.
+  - "Check in now" ("Look for a new edition now" until 2.15.007, when it
+    began to fetch the recordings still to come as well), and Try again.
   A library followed while its giver was away, with nothing of it here
   yet, is filled the same ways (before, a first fill was tried again
   only at a start or by a press).
@@ -506,6 +511,10 @@ each other (see "Open, for kr37", answered).
   device (kr37, 24 Dec: "Fair enough. Let's try this out for a while
   before adding complexity."). Another library open, takers see that
   the giver isn't there just now, and carry on when it is back.
+  Met on 28 Dec (kr37, his Surface following, his Mac giving): "none was
+  coming until I made the right library active on both". Since 2.15.007
+  the words say which library, and "Check in now" hurries both sides;
+  giving from a library that isn't open is still his to decide.
 - **A phone as the giver** is allowed (kr37, 24 Dec: "Yes"), the dialog
   on a phone saying to keep 37 Player in front with the screen on while
   it is being taken. The Pixel gave 86 MB at 2 MB a second so.
