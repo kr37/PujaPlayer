@@ -321,7 +321,11 @@ A change here can reach these; read the other file's part first.
   `TAURI_SIGNING_PRIVATE_KEY`); the same key signs the app's own updates.
 - **A build is made for one channel** (`P37_PAGE_CHANNEL`: m
   `page-latest`, d `page-test`); All settings' "Version to follow" changes
-  it (`setDesktopChannel`, channel.rs, shell 2.15.1). Each one's pages are
+  it (`setDesktopChannel`, channel.rs, shell 2.15.1). A **store build**
+  (`P37_STORE=1`, shell 2.15.2) follows `page-latest` always and has no such
+  row (kr37, 29 Dec 2026), and has no converter inside, since
+  ffmpeg has GPL parts: the page fetches it from pujaplayer.com (the shell's
+  `store`; page 2.15.012). Each one's pages are
   kept apart (`pages/latest`, `pages/test`).
 - **Checking:** about every 20 hours (looked at hourly, from a minute after
   the start) and when About's Check for updates asks (`p37_page_check`). The
@@ -444,8 +448,10 @@ A change here can reach these; read the other file's part first.
   checkout's own page, for one not yet pushed. The apps' Drive key comes
   from `GOOGLE_DRIVE_APPS_KEY` in the shell they're run from (above,
   "Offerings are read by the shell"). testing.md, "On a real phone
-  or tablet", says how to watch and drive what's on the device. Neither has
-  a release build or a store's signing yet. [shell · 2.10.3; 18 Dec 2026,
+  or tablet", says how to watch and drive what's on the device. The App
+  Store's archive is desktop/ios-store.sh's (shell 2.15.2): a store build
+  with `main`'s page and no converter, opened in Xcode's Organizer for kr37
+  to send. [shell · 2.10.3; 18 Dec 2026,
   "desktop/android-run.sh"]
 
 ### Signing
@@ -934,4 +940,4 @@ Run the ones for what you changed (tests/README.md).
   `com.player37.app`) should reload the window and log it; the wipe test
   (the webview's storage, then the data folder too).
 
-<!-- names not in the page: carry_over, mac_bundle_name, offer_old_app_trash, app_name, GOOGLE_DRIVE_APPS_KEY, TAURI_P37_DRIVE_KEY, OpenPanelAnswer, WriteTimes, beginSheetModalForWindow, runModal, useHttpsScheme, fit_window, run_on_main_thread, body_bytes, SERVE_PIECE, mime_for_file, strip_type_suffix, TAURI_SIGNING_PRIVATE_KEY, P37_PAGE_CHANNEL, START_QUIET_MS, START_TOTAL_MS, watch_page, StartClock, P37_PAGE_BRANCH, can_update_itself, page_branch, workflow_run, APPLE_CERTIFICATE, on_web_content_process_terminate, ProcessFailed, windows_page_watch, linux_page_watch, p37_open_url, minimumSystemVersion, piece_of, android_home, hasFragileUserData, BusyService, bytes_http, save_out -->
+<!-- names not in the page: P37_STORE, carry_over, mac_bundle_name, offer_old_app_trash, app_name, GOOGLE_DRIVE_APPS_KEY, TAURI_P37_DRIVE_KEY, OpenPanelAnswer, WriteTimes, beginSheetModalForWindow, runModal, useHttpsScheme, fit_window, run_on_main_thread, body_bytes, SERVE_PIECE, mime_for_file, strip_type_suffix, TAURI_SIGNING_PRIVATE_KEY, P37_PAGE_CHANNEL, START_QUIET_MS, START_TOTAL_MS, watch_page, StartClock, P37_PAGE_BRANCH, can_update_itself, page_branch, workflow_run, APPLE_CERTIFICATE, on_web_content_process_terminate, ProcessFailed, windows_page_watch, linux_page_watch, p37_open_url, minimumSystemVersion, piece_of, android_home, hasFragileUserData, BusyService, bytes_http, save_out -->

@@ -26,7 +26,10 @@ Kept current, not added to. A conversation that starts work puts its line
 under "In progress" and pushes it to `dev` at once; it takes the line out
 when it finishes, and brings the rest up to date.
 
-- **In progress:** nothing on a branch.
+- **In progress:** the App Store (#1), branch `app-store` (page 2.15.012:
+  privacy.html, support.html, About's links, the converter's address,
+  desktop/STORE-LISTING.md) and `app-store-shell` from `desktop` (shell
+  2.15.2: store builds). Google Play is another conversation's.
 - **Released:** #93, page 2.15.010, 28 Dec, on pujaplayer.com and in the
   installed apps. Before it: #92, 2.14.039.
 - **On `dev`, not yet on `main`:** 2.15.011, Google's files asked for
@@ -59,7 +62,7 @@ Agreed work. kr37 orders and numbers these.
   phone had taken the sound?). Not found by reading; the net stays.
   [2.9 · 2.9.055; docs/notes/screens.md, "Redraws"]
 
-#1. **The App Store and Google Play** (kr37, 22 Dec): the iPhone and iPad app and the Android app, both built from `desktop` and on kr37's devices; the features that needed shell changes are in (shell 2.15). Next, kr37's: the Play account and its 14-day closed test (12+ testers), the App Store record, the export-compliance answer (the shell's HTTPS is rustls, not Apple's), release signing, Play's certificate in assetlinks.json. [desktop/PLAN-stores.md]
+#1. **The App Store and Google Play** (kr37, 22 Dec): the iPhone and iPad app and the Android app, both built from `desktop` and on kr37's devices; the features that needed shell changes are in (shell 2.15). Store copies always follow Released, with no "Version to follow" (kr37, 29 Dec; shell 2.15.2). Next, kr37's: the Play account and its 14-day closed test (12+ testers), the App Store record, the export-compliance answer (the iOS app uses Apple's own encryption since shell 2.15.2), the listing's texts (desktop/STORE-LISTING.md), release signing, Play's certificate in assetlinks.json. [desktop/PLAN-stores.md]
 
 #9. On Duplicates, try to put together the best package for the user to decide on. If one track has no audio on this device, use a different track's audio, but if somehow the track without audio is the only one with an image, then Take from this copy: Artwork. If another track is the only one with an artist, use that one's artist. And in any event, give some note for any track that doesn't have audio (or maybe we even should have a dialog warning?
 

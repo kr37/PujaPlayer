@@ -338,7 +338,7 @@ window.__early = {round: ()=> runSharedSync({}), full: ()=> runSharedSync({force
   // the base saved slowly at a round's end, so an edit can come meanwhile
   slowBase: (ms)=>{ if(!window.__baseWas) window.__baseWas = sharedSaveBase; const was = window.__baseWas; sharedSaveBase = ms ? async function(){ window.__baseWaiting = true; await new Promise(r=> setTimeout(r, ms)); window.__baseWaiting = false; return was.apply(this, arguments); } : was; }};
 // Requests outside the sync with the sync's limits (outlimits.js; 2.9.021)
-window.__outl = {drive: ()=> driveAvailable(), check: ()=> checkForUpdatesNow(), about: ()=>{ const el = document.createElement("span"); document.body.appendChild(el); return aboutConverterLine(el).then(()=>{ const t = el.textContent; el.remove(); return t; }); },
+window.__outl = {converterFrom: ()=> converterBaseUrl(), drive: ()=> driveAvailable(), check: ()=> checkForUpdatesNow(), about: ()=>{ const el = document.createElement("span"); document.body.appendChild(el); return aboutConverterLine(el).then(()=>{ const t = el.textContent; el.remove(); return t; }); },
   progress: (u)=> fetchWithProgress(u).then(b=> b.size), slog: ()=> logLines(BG_LOG).slice(), plog: ()=> logLines(PLAY_LOG).slice()};
 // Watches that count time awake, and locks waited on (sleptwatch.js; 2.9.022)
 window.__slept = {

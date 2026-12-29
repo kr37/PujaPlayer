@@ -46,6 +46,12 @@ for 37player.com is left as it was.
   the EU store pages.
 - **Store builds follow `main`'s pages** (an m build's channel).
   desktop/ios-run.sh and android-run.sh follow `dev`'s by default.
+- **No "Version to follow" in store copies** (kr37, 29 Dec 2026: "I agree,
+  leave Version to follow out. Too much ambiguity for the stores."): they
+  always follow Released. A build made with `P37_STORE=1` (shell 2.15.2,
+  channel.rs's `STORE`) has no such row, whatever was chosen before; the
+  copies kr37 installs by cable and the computers' apps keep it.
+  `desktop/ios-store.sh` makes the App Store's.
 
 ## The long pole: Google's closed test
 
@@ -159,10 +165,12 @@ nothing for the stores. kr37 looked in the droplet's access logs on
   Google's crash figures, when the person allows sharing them;
   support@ as the contact; a new date. The cookie's section goes if
   Automatic restore does.
+  **Written,** page 2.15.012, but the cookie's section stays until
+  Automatic restore is decided.
 - **A link to the privacy page inside the app** (About, in Settings and
-  in Help). There's none today, and Apple expects the policy to be reachable
-  from within the app as well as from the listing.
-- **support.html** (Apple requires a support address): support@, Send
+  in Help), which Apple expects as well as the listing's: there since
+  2.15.012, with one to the support page.
+- **support.html** (**written,** 2.15.012; Apple requires a support address): support@, Send
   feedback, Help, and moving a library from Safari or Chrome into the app
   (join its shared library, or a .37p out and in: a browser's library
   isn't visible to the app).
@@ -194,10 +202,12 @@ nothing for the stores. kr37 looked in the droplet's access logs on
   to its store (the two store addresses as constants, turned on at
   launch). Play's is known now:
   `https://play.google.com/store/apps/details?id=com.pujaplayer.app`.
-- **THIRD-PARTY-NOTICES.md:** ffmpeg.wasm isn't listed. Its standard
-  core includes GPL parts, as far as is known; keep it a download from
-  pujaplayer.com rather than part of the store builds, and list it with
-  where its source is (the `ffmpeg-nosimd` branch's workflow).
+- **THIRD-PARTY-NOTICES.md:** ffmpeg.wasm is listed since 2.15.012, with
+  where its source is. Its core is a GPL build (its own configuration says
+  `--enable-gpl`, x264 and x265), so a store build carries none (shell
+  2.15.2, copy-app.mjs) and its page fetches it from pujaplayer.com the
+  first time (2.15.012, `converterBaseUrl`). **So a store build needs page
+  2.15.012 or later in it.**
 - Perhaps a README for the public repository.
 
 ## The shell (for the Code sessions, with the features)
@@ -214,8 +224,11 @@ nothing for the stores. kr37 looked in the droplet's access logs on
   Xcode's privacy report (Organizer), to see whether Tauri's own Swift
   or a plugin uses a call it doesn't name; and keep its data list the
   same as the App Privacy answers given in App Store Connect.
-- **`ITSAppUsesNonExemptEncryption`: not set, kr37's to answer** (27 Dec
-  2026). This plan had it as false, "HTTPS only". The purpose is HTTPS
+- **`ITSAppUsesNonExemptEncryption`: not set, kr37's to answer.** Since
+  shell 2.15.2 (29 Dec 2026) the iOS app's requests use Apple's own TLS
+  (net.rs), the second way out below, chosen because the first can ask for a
+  French declaration before the app is offered in France; so false is the
+  answer to propose to him. What was found on 27 Dec: This plan had it as false, "HTTPS only". The purpose is HTTPS
   only, but the shell doesn't use Apple's own for it: its requests go
   through rustls and ring, built into the app (Cargo.lock: ureq and
   reqwest). Apple's page says NO is for an app, "including any
@@ -227,7 +240,9 @@ nothing for the stores. kr37 looked in the droplet's access logs on
   match), or the shell's requests on iOS are moved to Apple's own TLS
   (native-tls), after which false is plainly right. Not a blocker: an
   upload without the key only asks.
-- **Archiving and uploading:** ios-run.sh notes Xcode 27's export step
+- **Archiving:** `desktop/ios-store.sh` (shell 2.15.2) makes the release
+  archive and opens Xcode's Organizer; it sends nothing.
+- **Uploading:** ios-run.sh notes Xcode 27's export step
   failing ("Couldn't load -exportOptionsPlist"); Xcode's Organizer
   (Product → Archive, then Distribute) for the first upload. The build
   number rises with each upload.
@@ -294,6 +309,10 @@ the page it shipped with.
 
 ## Store materials (a Claude session can draft these)
 
+**Drafted 29 Dec 2026** for the App Store: desktop/STORE-LISTING.md (the
+texts, the review notes, the privacy answers with pCloud, the sizes). What
+follows is what they were drafted from.
+
 - **The listing:** Apple's name, subtitle (30 characters), promotional
   text, description and keywords (100); Play's title (30), short
   description (80) and full description. Category Music (Apple), Music &
@@ -317,8 +336,8 @@ the page it shipped with.
   no tracking, advertising or analytics. Send feedback: an email address
   if given, the message, the chosen logs, for support. A shared library on
   pujaplayer.com: its recordings, playlists, device names and logs, for the
-  app's working. Google Drive: between the device and the person's own
-  Drive, never ours. Removal on request (Send feedback, support@).
+  app's working. Google Drive and pCloud: between the device and the person's
+  own account, never ours. Removal on request (Send feedback, support@).
 - **Ratings:** Apple's age questions; Play's content rating (IARC) and
   target audience (not for children).
 

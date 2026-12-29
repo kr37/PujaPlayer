@@ -574,7 +574,8 @@ A change here can reach these; read the other file's part first.
   11 Dec 2026): the page's version, where it runs from (the desktop app's
   version), the converter's (`aboutConverterLine`), a d build's note that
   it's a test build (`aboutTestBuild`), the site of its own channel
-  (`aboutShowSite`), then Check for updates and Send feedback as plain
+  (`aboutShowSite`) with links to the privacy and support pages (the App
+  Store asks for the first; 2.15.012), then Check for updates and Send feedback as plain
   `.btn`s, like Settings → Library's Rename (2.9.054).
   In Settings only, the background log, folded (kr37, 11 Dec 2026;
   testing.md, "The logs").

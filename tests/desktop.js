@@ -23,7 +23,7 @@ const modalText = p=> p.evaluate(()=> document.querySelector('.modal-backdrop.sh
       // Page updates (1.4.182): what the stand-in shell says comes from localStorage, and the calls are kept in sessionStorage across reloads.
       const calls = JSON.parse(sessionStorage.getItem('__calls') || '[]'); calls.push(cmd + (args && args.version ? ' ' + args.version : '')); sessionStorage.setItem('__calls', JSON.stringify(calls));
       if(cmd === 'p37_quit') window.__quits++;
-      if(cmd === 'p37_shell_info') return {version: '1.4.159', bridge: Number(localStorage.getItem('__bridge') || 1), pages: localStorage.getItem('__pages') === '1'};
+      if(cmd === 'p37_shell_info') return {version: '1.4.159', bridge: Number(localStorage.getItem('__bridge') || 1), pages: localStorage.getItem('__pages') === '1', store: localStorage.getItem('__store') === '1'};
       if(cmd === 'p37_page_info'){ const i = JSON.parse(localStorage.getItem('__pageInfo') || '{}'); const once = {...i}; delete i.reverted; localStorage.setItem('__pageInfo', JSON.stringify(i)); return once; }
       if(cmd === 'p37_page_check') return JSON.parse(localStorage.getItem('__pageCheck') || '{"status":"error","error":"none"}');
       if(cmd === 'p37_page_switch') return localStorage.getItem('__switchTo') || '9.9.001';
@@ -49,6 +49,13 @@ const modalText = p=> p.evaluate(()=> document.querySelector('.modal-backdrop.sh
   const servedConv = fs.readFileSync(path.join(__dirname, 'www', 'ffmpeg', 'VERSION'), 'utf8').trim();
   let conv = ''; for(let i = 0; i < 20 && !(conv = await p.evaluate(()=> document.getElementById('aboutConverter')?.textContent || '')); i++) await sleep(150);
   ok(conv.startsWith('Converter: ffmpeg.wasm ' + servedConv + ' (not on this device yet'), 'About names the converter\'s version (' + conv + ')');
+  // 2.15.012: a store build carries no converter, so its page looks on pujaplayer.com for one; any other app, beside itself.
+  const convFrom = ()=> p.evaluate(()=> window.__outl.converterFrom());
+  ok((await convFrom()) === 'http://localhost:8861/ffmpeg/', 'an app of ours fetches the converter from beside itself');
+  await p.evaluate(()=> localStorage.setItem('__store', '1')); await p.reload({waitUntil:'networkidle0'}); await sleep(1200);
+  ok((await convFrom()) === 'https://pujaplayer.com/ffmpeg/', 'a store build, from pujaplayer.com (' + (await convFrom()) + ')');
+  await p.evaluate(()=> localStorage.removeItem('__store')); await p.reload({waitUntil:'networkidle0'}); await sleep(1200);
+  await p.evaluate(()=>{ window.__dbg.setMode('editing'); window.__dbg4.settings(); });
   await p.evaluate(()=> window.__dbg4.section('cleanup')); await sleep(600);
   const cnote = await p.evaluate(()=> document.getElementById('converterNote')?.textContent || '');
   ok(cnote && !/ffmpeg\.wasm/.test(cnote), 'Library cleanup no longer names it (' + cnote.slice(0, 60) + ')');
