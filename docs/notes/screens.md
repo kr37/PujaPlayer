@@ -641,7 +641,7 @@ A change here can reach these; read the other file's part first.
   window at a time") isn't a dialog: the app hasn't started behind it, so
   its page (`oneWindowAsidePage`) is its own, over everything, built from
   the dialogs' look (`.modal`, `.modal-actions`, `.btn.primary`).
-- **Toasts** (`showToast`): one line at the bottom, 4.5 s, `role=status`.
+- **Toasts** (`showToast`): at the bottom, for `toastMs`, `role=status`.
 - **The status bar** (`#globalOperationBar`) shows every job on a line of
   its own (`activeOps`, keyed; `setActiveOperationProgress`,
   `clearActiveOperation(key)`): its words cut short with "…" (all of them

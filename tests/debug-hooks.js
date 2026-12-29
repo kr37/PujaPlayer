@@ -568,6 +568,7 @@ window.__nearby = {
 // a taker's offerings whose giving device is away; a link opened as the app's start opens one.
 if(window.__nearbyServer) NEARBY_SERVER = window.__nearbyServer;
 { const n = window.__nearbyTimes || {}; if(n.brisk) NEARBY_BRISK_MS = n.brisk; if(n.wait) NEARBY_WAIT_MS = n.wait; if(n.again) NEARBY_AGAIN_MS = n.again; if(n.idle) NEARBY_GIVING_IDLE_MS = n.idle; }
+window.__toast = {show: (x)=> showToast(x), ms: (x)=> toastMs(x)};
 window.__nearby2 = {
   give: async ()=> JSON.parse(JSON.stringify(await nearbyGiveLoad())),
   place: ()=> nearbyPlace ? {room: nearbyPlace.room, every: nearbyPlace.every, in: nearbyPlace.in, meet: nearbyPlace.meet, lastError: nearbyPlace.lastError || "", held: peerRooms.get(nearbyPlace.key) === nearbyPlace} : null,

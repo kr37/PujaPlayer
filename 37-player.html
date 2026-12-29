@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.15.007">
+<meta name="app-version" content="2.15.008">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">PujaPlayer</title>
@@ -33907,15 +33907,22 @@ document.addEventListener("keydown", (e)=>{
   e.preventDefault();
   if(k === "y" || e.shiftKey) doRedo(); else doUndo();
 });
-// A short message at the bottom of the screen.
+// A short message at the bottom of the screen. It stays as long as it takes
+// to read (2.15.008; 4.5 s whatever its length until then, too short for two
+// or three sentences): 2 s to see it, then about 14 letters a second, a
+// Chinese character counting as three; never under 4.5 s nor over 20 s.
 let toastTimer = null;
+function toastMs(text){
+  const s = String(text || ""), wide = (s.match(/[\u3400-\u9fff]/g) || []).length;
+  return Math.min(20000, Math.max(4500, 2000 + 70 * (s.length + 2 * wide)));
+}
 function showToast(text){
   let el = document.getElementById("toast");
   if(!el){ el = document.createElement("div"); el.id = "toast"; el.className = "toast"; el.setAttribute("role", "status"); document.body.appendChild(el); }
   el.textContent = text;
   el.classList.add("show");
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(()=> el.classList.remove("show"), 4500);
+  toastTimer = setTimeout(()=> el.classList.remove("show"), toastMs(text));
 }
 // Replaces this window's copy of the library with what's in storage: after
 // a library write refused as out of date (doSaveState), when something else
