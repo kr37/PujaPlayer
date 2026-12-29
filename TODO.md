@@ -40,7 +40,9 @@ when it finishes, and brings the rest up to date.
   every device: .dmg .exe ipad, android, .rpm, .deb"). Build 126d (shell
   2.15.1, on his iPad and Pixel too) adds All settings' "Version to
   follow" (2.15.004); its restart isn't tried in a real app yet, and
-  whether the store versions should have that row is open. `main` has 2.15 since #93, so a pCloud
+  it is for everyone (kr37, 28 Dec: "I mean for anyone to be able to switch
+  channels"). Build 127m, the first with pCloud that follows `main`, is
+  for him to try before the home page has it. `main` has 2.15 since #93, so a pCloud
   library opens on the released version too, in an app of shell 2.15 (the
   home page's build, 123m, is 2.14.11). Not tried yet: the app
   unlinked (does signing in again give the same folder?), a VPN, Deny on
