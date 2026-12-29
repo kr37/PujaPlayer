@@ -163,7 +163,7 @@ How they work:
   - **Follow it** makes it a library of its own on your device, beside your others. Nothing in it can be changed there, and each new edition the giver publishes arrives by itself. To change a playlist of it, copy it into a library of your own: ☰ → Import / Export → Copy to another library.
 - **Where the link opens:** in a web browser, PujaPlayer there. If your own library is in the PujaPlayer app, use **Open in the PujaPlayer app**, or **Copy the link** and paste it in the app: ☰ → Import / Export → **Open an offering**. On an iPhone or iPad, PujaPlayer on the Home Screen keeps its own library apart from Safari's, and a link can't open it: copy the link and paste it there.
 - **Over local Wi-Fi, what to expect:**
-  - Keep PujaPlayer open on both devices, with the library that gives it open on yours, until everything has arrived. On a phone or tablet, keep PujaPlayer in front with the screen on.
+  - Keep PujaPlayer open on both devices until everything has arrived, **with the right library open on each**: on yours, the library that gives the offering; on the other, the library it was imported into, or the followed offering itself. If either device has another library open, nothing arrives. It carries on by itself once both are open again, within about five minutes. On a phone or tablet, keep PujaPlayer in front with the screen on.
   - The first connection can take up to five minutes, and is quicker while your device still shows the offering's link.
   - If it stops (a device closed, or taken away), it carries on from where it was when the two are next on the same local Wi-Fi with PujaPlayer open.
   - Your offering's row says which device is taking it and how many recordings are still to go.
