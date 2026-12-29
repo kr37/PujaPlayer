@@ -26,13 +26,15 @@ Kept current, not added to. A conversation that starts work puts its line
 under "In progress" and pushes it to `dev` at once; it takes the line out
 when it finishes, and brings the rest up to date.
 
-- **In progress:** the App Store (#1), branch `app-store` (page 2.15.012:
-  privacy.html, support.html, About's links, the converter's address,
-  desktop/STORE-LISTING.md) and `app-store-shell` from `desktop` (shell
-  2.15.2: store builds). Google Play is another conversation's.
+- **In progress:** the App Store (#1): the app's record is made in App
+  Store Connect; the texts, privacy answers and screenshots are in
+  desktop/STORE-LISTING.md. Left: kr37's answers there, a try on a real
+  device, page 2.15.012 on `main`, then the upload. Google Play is another
+  conversation's.
 - **Released:** #93, page 2.15.010, 28 Dec, on pujaplayer.com and in the
   installed apps. Before it: #92, 2.14.039.
-- **On `dev`, not yet on `main`:** 2.15.011, Google's files asked for
+- **On `dev`, not yet on `main`:** 2.15.012, the privacy and support pages
+  for the stores; and 2.15.011, Google's files asked for
   gently. It waits for kr37's try at the real Google ("For kr37", below).
 - **Builds** (Releases page): 127m (page 2.15.010, shell 2.15.1) follows
   `main` and is on the public home page since 28 Dec; kr37, 29 Dec: "127m
