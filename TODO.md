@@ -49,8 +49,9 @@ when it finishes, and brings the rest up to date.
   2.14.11: on kr37's Mac, Surface, iPad and new Pixel. Not yet on the
   Linux box.
 - To try (2.15.002), Safari on the iPad as Personal: a playlist with a
-  silence, the iPad locked, and a track paused first, then a recording in
-  WhatsApp. A recording while a track plays works (kr37, 28 Dec).
+  silence, the iPad locked (his try of 28 Dec was as a Center's device,
+  where the loop is on throughout). A recording in WhatsApp works, while
+  a track plays and paused first (kr37, 28 Dec).
 - **The site is at pujaplayer.com** (platforms.md, "The site's
   address"): all done 28 Dec, Google's branding verified as PujaPlayer
   and the `/offering` rule on puja-player.html (kr37) the last of it.
