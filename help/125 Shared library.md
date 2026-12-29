@@ -164,7 +164,7 @@ How they work:
 - **Where the link opens:** in a web browser, PujaPlayer there. If your own library is in the PujaPlayer app, use **Open in the PujaPlayer app**, or **Copy the link** and paste it in the app: ☰ → Import / Export → **Open an offering**. On an iPhone or iPad, PujaPlayer on the Home Screen keeps its own library apart from Safari's, and a link can't open it: copy the link and paste it there.
 - **Over local Wi-Fi, what to expect:**
   - Keep PujaPlayer open on both devices until everything has arrived, **with the right library open on each**: on yours, the library that gives the offering; on the other, the library it was imported into, or the followed offering itself. If either device has another library open, nothing arrives. It carries on by itself once both are open again, within about five minutes. On a phone or tablet, keep PujaPlayer in front with the screen on.
-  - The first connection can take up to five minutes, and is quicker while your device still shows the offering's link.
+  - The first connection can take up to five minutes, and is quicker while your device still shows the offering's link. To start it sooner, press **Check in now** on both devices: on yours in Settings → Shared library, under **Offerings**; on one that follows it, in Settings → **The offering**, where it looks for a new edition and fetches the recordings still to arrive.
   - If it stops (a device closed, or taken away), it carries on from where it was when the two are next on the same local Wi-Fi with PujaPlayer open.
   - Your offering's row says which device is taking it and how many recordings are still to go.
   - Roughly, as measured: between two computers a gigabyte takes a minute or two; to an iPad about five; to or from a phone, ten to twenty.

@@ -127,7 +127,10 @@ const pressImport = async p=>{ const had = await until(()=> p.evaluate(()=> !!do
   let rows = await until(async ()=>{ const r = await rowsOf(G); return r.length && /is taking it/.test(r[0].text) ? r : null; }, 15000, 150) || await rowsOf(G);
   ok(rows.length === 1 && /Evening/.test(rows[0].text) && /Given from this device, over local Wi-Fi\./.test(rows[0].text) && /·\w{4} is taking it\. Recordings still to go: [12]\./.test(rows[0].text), 'the offering\'s row in Settings → Shared library → Offerings says it is given from this device, who is taking it and how far: ' + rows[0].text.replace(/\n/g, ' / '));
   ok(rows[0].acts.join(',') === 'nearbyTakingLine,offeringPublish,offeringCopyLink,offeringCopyMessage,offeringTurnOff', 'with Publish edition 2, Copy link, Link with instructions and Turn off beside it (' + rows[0].acts.join(',') + ')');
-  ok(await G.evaluate(()=> !document.getElementById('shOfferings') && /Offerings/.test(document.getElementById('shNearby').innerText)), 'under a heading of its own, the library not being shared');
+  ok(await G.evaluate(()=> !document.getElementById('shOfferings') && /Offerings\s+Check in now/.test(document.getElementById('shCheckIn').innerText) && document.getElementById('shCheckIn').nextElementSibling.id === 'shNearby'), 'under a heading of its own, the library not being shared, with Check in now between the heading and the list');
+  await G.evaluate(()=>{ window.__nearby2.briskOff(); const b = document.getElementById('shCheckInBtn'); b.focus(); b.click(); });
+  const inTouch = await until(()=> G.evaluate(()=>{ const x = document.getElementById('shCheckInSaid').textContent; return /Checking/.test(x) ? '' : x; }), 10000, 60);
+  ok(/^In touch now: .* ·\w{4}\.$/.test(inTouch || '') && await G.evaluate(()=> window.__nearby2.brisk() && window.__nearby2.place().every === 1500), 'Check in now while a device is taking: it says which, and the looks are brisk (' + inTouch + ')');
   await G.screenshot({path: 'shots/nearby2-row.png'});
   await until(async ()=> (await pendingN(T1)) === 0, 60000, 250);
   let s1 = {small: await stored(T1, small.id), big: await stored(T1, big.id)};
@@ -163,8 +166,8 @@ const pressImport = async p=>{ const had = await until(()=> p.evaluate(()=> !!do
   const had = await until(()=> T2.evaluate(()=> window.__nearby.pieces().then(n=> n >= 8 ? n : 0)), 40000, 100); // (more pieces than the small one has: part-way through the big one)
   await G.evaluate(()=> window.__nearby.closeAll());
   const awayNote = await until(()=> T2.evaluate((id)=>{ const m = window.__nearby2.missing(id); return m && m.m.away != null ? m.note : ''; }, big.id), 10000, 100);
-  ok(had >= 8 && /Not on this device yet: it comes from Hall Mac ·\w{4}, when that is on the same local Wi-Fi with PujaPlayer open/.test(awayNote || ''), 'cut off after ' + had + ' pieces: the taker\'s track says whose device it comes from, and when: ' + awayNote);
-  ok(/^The connection to .* ·\w{4} stopped part-way\. This carries on by itself once that device is on the same local Wi-Fi with PujaPlayer open/.test(await toast(T2)), 'and a toast says the connection to that device stopped part-way (not that the device isn\'t there: 2.13.018), and that it carries on by itself: ' + await toast(T2));
+  ok(had >= 8 && /Not on this device yet: it comes from Hall Mac ·\w{4}, when that is on the same local Wi-Fi with PujaPlayer open in the library that gives it/.test(awayNote || ''), 'cut off after ' + had + ' pieces: the taker\'s track says whose device it comes from, and when: ' + awayNote);
+  ok(/^The connection to .* ·\w{4} stopped part-way\. This carries on by itself once that device can give it\./.test(await toast(T2)), 'and a toast says the connection to that device stopped part-way (not that the device isn\'t there: 2.13.018), and that it carries on by itself: ' + await toast(T2));
   rows = await until(async ()=>{ const r = await rowsOf(G); return /stopped part-way/.test(r[0].text) ? r : null; }, 5000, 150) || await rowsOf(G);
   ok(/stopped part-way\. Recordings still to go: [12]\. It carries on when both are on the same local Wi-Fi/.test(rows[0].text), 'the giver\'s row says that device stopped part-way, and how many are still to go: ' + rows[0].text.split('\n').slice(2).join(' / ') + ' ' + JSON.stringify(await G.evaluate(()=> window.__nearby2.takers())));
   const keptPieces = await T2.evaluate(()=> window.__nearby.pieces());
@@ -192,7 +195,7 @@ const pressImport = async p=>{ const had = await until(()=> p.evaluate(()=> !!do
   await T4.evaluate(()=>{ window.__peerNet = 'denied'; }); // (as the iPad's, iPhone's or Android app says when the person refused it the local network)
   await openLink(T4, TOKEN);
   const awayCard = await until(()=> text(T4, '#offerCardAway'), 15000, 150);
-  ok(/^The device that gives it isn't on this local Wi-Fi with PujaPlayer open just now\.$/.test(awayCard || '') && /This carries on by itself once that device is on the same local Wi-Fi with PujaPlayer open/.test(await modal(T4)), 'with the giver away the card says so, and that it carries on by itself: ' + awayCard);
+  ok(/^The device that gives it isn't there just now\. It has to be on this local Wi-Fi, with PujaPlayer open in the library that gives this\.$/.test(awayCard || '') && /This carries on by itself once that device can give it\./.test(await modal(T4)), 'with the giver away the card says so, and that it carries on by itself: ' + awayCard);
   ok(/its device isn't there just now/.test(await log(T4)), 'said once in the log');
   // While it waits, the card's button says Cancel: closing it ends the attempt (2.14.028).
   const closeSays = P=> P.evaluate(()=> (document.getElementById('offerCardClose') || {}).textContent || '');
