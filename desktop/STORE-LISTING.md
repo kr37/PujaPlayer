@@ -4,22 +4,33 @@ What goes into App Store Connect for PujaPlayer, drafted 29 Dec 2026 for
 kr37 to change or approve. Nothing here has been sent. Google Play's texts
 can start from the same words. Limits are Apple's, in characters.
 
+**The tagline is kr37's own** (29 Dec 2026), and the texts follow it:
+"Music player for meditation centers - excellent playlist editing, and
+special features for pujas and retreats. Free, with no ads."
+
 ## Names and texts
 
 - **Name** (30): PujaPlayer
-- **Subtitle** (30): Playlists for live sessions
+- **Subtitle** (30): Meditation center music player (the tagline's opening
+  words are 35 characters, too long here)
 - **Category:** Music. **Price:** free. **Copyright:** kr37's to give.
 - **Support URL:** https://pujaplayer.com/support.html
 - **Marketing URL:** https://pujaplayer.com/
 - **Privacy policy URL:** https://pujaplayer.com/privacy.html
-- **Keywords** (100): `puja,meditation,chanting,prayers,retreat,mantra,playlist,audio,player,offline,waveform,mp3,buddhist`
-- **Promotional text** (170): The right recording, in the right order, every time. Playlists with stops and silences, for pujas, meditations and retreats, and for your own listening.
+- **Keywords** (100): `puja,retreat,chanting,prayers,mantra,playlist,editor,audio,offline,waveform,mp3,buddhist,temple`
+  (Apple already searches the name's and subtitle's words)
+- **Promotional text** (170): Music player for meditation centers - excellent playlist editing, and special features for pujas and retreats. Free, with no ads.
 
 **Description** (4000):
 
-> PujaPlayer plays your own recordings, in the order you set, for pujas, guided meditations, classes and retreats. It was made for the person at the back of the meditation room who needs the next track to be the right one.
+> PujaPlayer is a music player for meditation centers, with excellent playlist editing and special features for pujas and retreats. It plays your own recordings, in the order you set. It was made for the person at the back of the meditation room who needs the next track to be the right one.
 >
-> PLAYLISTS FOR A LIVE SESSION
+> EXCELLENT PLAYLIST EDITING
+> • Drag tracks, whole albums or other playlists into place.
+> • Keep playlists in folders, and duplicate one to make the next.
+> • Undo and redo your changes.
+>
+> FOR PUJAS AND RETREATS
 > • Put a stop between tracks, and the playlist waits there until you press play.
 > • Put in a silence of any length, for a meditation or a pause.
 > • See the whole session at a glance, with what's playing and what comes next.
@@ -35,13 +46,16 @@ can start from the same words. Limits are Apple's, in characters.
 > ON SEVERAL DEVICES
 > • Keep one library alike on several devices with a shared library, in your own Google Drive or pCloud.
 > • Give a playlist to someone else by a link, or straight from your device over local Wi-Fi.
-> • PujaPlayer is also free for Mac, Windows, Linux and Android.
+> • PujaPlayer is also free for computers, and runs in a web browser.
 >
-> Free, with no advertising, no tracking and no account. PujaPlayer comes without recordings, apart from one prayer to start with: you bring your own.
+> Free, with no ads, no tracking and no account. PujaPlayer comes without recordings, apart from one prayer to start with: you bring your own.
+
+Don't name Android or its store in these texts: Apple's guideline 2.3.10
+bars other mobile platforms from them.
 
 ## Review notes (App Review Information)
 
-> PujaPlayer is a player for people's own audio recordings, made for pujas (prayer services), meditations and retreats at Buddhist centres, and for personal listening. It needs no account, and everything can be tried without signing in.
+> PujaPlayer is a music player for meditation centers. It plays people's own recordings, with playlist editing and special features for pujas (prayer services) and retreats, and is for personal listening too. It needs no account, and everything can be tried without signing in.
 >
 > To try it: [the demo library's join code, or the offering's link: to be filled in]. Its sounds were made for this demo and belong to us.
 >
