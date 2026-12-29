@@ -975,8 +975,11 @@ pub struct Place { path: String, chosen: bool }
 
 #[tauri::command]
 pub fn fs_place(app: tauri::AppHandle) -> Result<Place, String> {
-    // Android: the app's own folder, never asked (android_home).
-    let chosen = cfg!(target_os = "android") || roots(&app).get("place").is_ok();
+    // Android: the app's own folder, never asked (android_home). iPhone and
+    // iPad the same (shell 2.15.2): a new install's first screen asked about
+    // "this computer" and showed the app container's long path. A place
+    // chosen before stays.
+    let chosen = cfg!(mobile) || roots(&app).get("place").is_ok();
     Ok(Place { path: place(&app)?.to_string_lossy().into_owned(), chosen })
 }
 

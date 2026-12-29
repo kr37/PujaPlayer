@@ -59,8 +59,12 @@
 			<string>$(PRODUCT_BUNDLE_IDENTIFIER).player37</string>
 		</dict>
 	</array>
+	<key>NSCameraUsageDescription</key>
+	<string>PujaPlayer uses the camera only when you choose to take a picture or video to add, such as an album&apos;s cover.</string>
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>PujaPlayer copies recordings straight between devices on the same Wi-Fi.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>PujaPlayer uses the microphone only for the sound of a video you choose to take and add.</string>
 	<key>NSBonjourServices</key>
 	<array>
 		<string>_p37player._tcp</string>
