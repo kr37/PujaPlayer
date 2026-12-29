@@ -47,7 +47,7 @@ special features for pujas and retreats. Free, with no ads."
 > • Give a playlist to someone else by a link, or straight from your device over local Wi-Fi.
 > • PujaPlayer is also free for computers, and runs in a web browser.
 >
-> Free, with no ads, no tracking and no account. PujaPlayer comes without recordings, apart from one prayer to start with: you bring your own.
+> Free, with no ads, no tracking and no account. PujaPlayer comes without recordings, apart from one short track to start with: you bring your own.
 
 Don't name Android or its store in these texts: Apple's guideline 2.3.10
 bars other mobile platforms from them.
@@ -112,7 +112,10 @@ with shell 2.15.3, which gives the strips above and below the page its colors.
 - **Encryption,** at the first upload. With shell 2.15.2 the iOS app uses
   only Apple's own encryption for its connections, besides checking
   signatures on its pages.
-- **Content rights:** the starter track is a recording in the app; Apple
-  asks whether the app holds others' content and whether he has the right to it.
-- **Age rating, EU trader status, price and countries.** Turn off the iPad
-  app on Macs.
+- **Content rights:** answered No, 29 Dec: the starter track, the only
+  recording in the app, is our own (Bowl Meditation, made by computer for
+  PujaPlayer; before it, a recording of a tune that isn't ours). Any other
+  starter has to be ours too, tune and recording.
+- **Age rating, EU trader status, price and countries:** answered 29 Dec.
+  4+; free; everywhere but mainland China, which asks for declarations of
+  its own. The iPad app off on Macs.
