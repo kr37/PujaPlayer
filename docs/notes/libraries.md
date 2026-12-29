@@ -4,8 +4,7 @@ Where a library is kept and how it's stored: the storage layer, several
 libraries on one device, libraries kept as files (in Chrome and Edge, and
 always in the desktop app), readable names, Use in place / Copy / Move,
 copying between libraries, taking a library off the list, a full device
-and storage that comes back empty. As of 2.8.011 (30 Nov 2026; shell
-2.8.0). The words in brackets say where the full entry is: a file in
+and storage that comes back empty. Written 30 Nov 2026, kept true since. The words in brackets say where the full entry is: a file in
 docs/history/ and the version or date to search for; "as-of" is
 docs/history/as-of-2026-11-30.md, which has what NOTES.md said about
 libraries until this file was written ("Where a library lives:
@@ -830,7 +829,7 @@ one with a PIN is asked for it first (`askOtherLibraryPin`, 2.11.022).
   in a folder… offered "Open that library", which refused, nothing
   changed; Import → Folder brings such a library's tracks in). Giving the folder a new ID would break its being found
   by anything that knows the old one. [as-of, "Opening a library folder
-  that's already there"; TODO.md, "For kr37"]
+  that's already there"]
 - **The desktop app: the place is the person's choice,**
   a folder in Music suggested (kr37, 5 Nov 2026).
   [1.x · 1.4.195]
@@ -944,8 +943,8 @@ leaves there for the active library is copied in (TODO #14 step 2; kr37,
   then Check library's size step (out of the start since 2.8.013)
   compares each file with its own record. [2.5 · 20 Nov, "The 8-second
   size check"]
-- Ideas not decided (two import modes; encouraging a backup in the
-  desktop app) are in TODO.md.
+- An idea not decided (encouraging a backup in the desktop app) is in
+  TODO.md.
 
 ## Tests
 

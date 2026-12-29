@@ -4,7 +4,7 @@ How 37 Player is tested, and how a problem on someone's device reaches us:
 the test copy and its servers, the tests by area, the runs in WebKit and
 Firefox, the playback and background logs, the watches that write into them, Send
 feedback and the reports repository, and what has been tried on real
-devices. As of 2.8.011 (30 Nov 2026). The words in brackets say where the
+devices. Written 30 Nov 2026, kept true since. The words in brackets say where the
 full entry is: a file in docs/history/ and the version or date to search
 for; "as-of" is docs/history/as-of-2026-11-30.md, which has what NOTES.md
 said about testing until this file was written.
@@ -766,7 +766,7 @@ of them touches a 37 Player library.
   1486e37): what of PujaPlayer's makes WhatsApp's first press of record
   fail in Safari on an iPad (28 Dec 2026).
 - `pcloud-test.html`: pCloud's API from a page (3 Nov 2026), before pCloud
-  was put aside. [1.x · 1 Nov, "pCloud"]
+  was put aside for browsers; the apps have it (pcloud.md). [1.x · 1 Nov, "pCloud"]
 - `decode-test.html` (at the site's root): one recording's length three
   ways, the file's own, the player's and the decoder's (at the device's
   rate and at 44.1 kHz), with the device's audio rate, and again with the
@@ -876,10 +876,6 @@ were tried by hand. The details are in the entries.
   [1.x · 1.4.148, "Feedback of 31 Oct – 1 Nov"]
 - **A warning on every device** when no device has backed up the shared
   library for about 7 days. [1.x · 24 Oct, "Keeper warning"]
-- **The page's background work, as a whole** (kr37, 26 Nov 2026): an
-  inventory of the dozen repeating timers, measured on his MacBook and the
-  iPad, then each kept, slowed, woken by an event or paused while hidden.
-  [2.6-2.7 · 26 Nov, "Planned"; TODO.md, Next]
 - These are in TODO.md, with the open findings (the engines' failures).
 
 ## Tests

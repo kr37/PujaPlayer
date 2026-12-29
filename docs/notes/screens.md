@@ -3,7 +3,7 @@
 How 37 Player looks and answers a press: the frame (top bar, three tabs,
 the PIN), the display settings, the vocabulary of colours and controls,
 the toolbars, the three screens, Settings and Help, dialogs, the status
-bar, redraws and translations. As of 2.8.011 (30 Nov 2026). The words in
+bar, redraws and translations. Written 30 Nov 2026, kept true since. The words in
 brackets say where the full entry is: a file in docs/history/ and the
 version or date to search for; "as-of" is docs/history/as-of-2026-11-30.md,
 which has what NOTES.md said about screens until this file was written.
@@ -803,9 +803,7 @@ A change here can reach these; read the other file's part first.
 - **The language** is the device's (`DEVICE_SETTING_KEYS`), from the
   browser's at first (`detectDefaultLanguage`), asked once at the first
   run, changed in ◐.
-- **Not translated:** Help, by design; and the two "Enter PIN" dialogs
-  (`requestAppMode`, `withPin`), whose words are written into the markup
-  although `enterPinTitle` exists (TODO.md).
+- **Not translated:** Help, by design.
 
 ## Decisions, and why
 
@@ -913,14 +911,8 @@ A change here can reach these; read the other file's part first.
 - **Very small windows keep play/pause, the track and next** (kr37, 6 Nov
   2026): at small heights the header folds and the player comes first.
   [1.x · 6 Nov, "very small windows"]
-- **Searching columns C and D** (kr37, 7 Nov 2026): a magnifying glass on
-  the plum bar opens a box over its words. Open: how to go back to just
-  the glass. [2.0-2.4 · 7 Nov]
 - **A watermark for Library's Show** naming what it shows, none for All
   (kr37, 7 Nov 2026). [2.0-2.4 · 7 Nov]
-- **Drag an album onto column A** to start a new playlist with its name,
-  at the place dropped (kr37, 6 Nov 2026). Touch drags from column C
-  aren't wired at all yet. [1.x · 6 Nov, "drag an album"]
 - **More in the rows' ⋯ menus** (built in 2.9.064 with the actions the
   rows had): Convert, Check for duplicates, and "Send this file with
   feedback" (kr37, 17–20 Nov and 13 Dec 2026). A track's Show in Finder /
@@ -931,10 +923,6 @@ A change here can reach these; read the other file's part first.
 - **The Mac app's menu bar:** Undo and Redo there only perhaps, since
   the buttons say on hover what they'd undo (kr37, 15 Nov 2026).
   [2.5 · 15 Nov, "the Mac app's menu bar"]
-- **The page's background work as a whole** (kr37, 26 Nov 2026): about a
-  dozen repeating timers wake the page a few times a second; an
-  inventory, then keep, slow or wake on an event (TODO.md, "Next").
-  [2.6-2.7 · 26 Nov]
 - **Not done:** in a browser, dialogs, Settings and Help don't follow
   Size. [2.0-2.4 · 2.4.000]
 

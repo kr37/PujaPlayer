@@ -4,7 +4,7 @@ How a change is taken back: Undo and Redo (this device's own steps,
 including what a sync brought in), the History page (the list of steps and
 versions, Roll back the library, Bring back tracks or playlists), what each
 version of a shared library records about itself, and the files kept aside
-so a track comes back whole. As of 2.8.011 (30 Nov 2026; sync.php 2.8.008).
+so a track comes back whole. Written 30 Nov 2026, kept true since.
 The words in brackets say where the full entry is: a file in docs/history/
 and the version or date to search for. NOTES.md never had a section of its
 own on this; everything here comes from the entries tagged
@@ -433,20 +433,14 @@ A change here can reach these; read the other file's part first.
   artist holding one track. [2.5 · 14 Nov, "History redesign"]
 - **Not handled:** a split's two parts are just "added since" (nothing
   records what they came from). [same entry]
-- **The in-place limit inside the shell,** not only in the page's
-  `desktopInvoke` (raised while building Roll back). TODO.md, "Still
-  open?". [2.5 · 2.5.008]
-- **Bringing back a replaced recording** is a big feature on TODO.md's
-  list (11 Nov); since then Undo does it for 36 hours (2.5.012), and Bring
-  back's "Replace the current track with this" puts back an earlier
-  state's recording where the shared library still has it. What's still
-  wanted beyond that: not settled. [list 11 Nov]
-- **Help 128 and two comments say "the last 30" and "a day"** where the
-  code keeps 36 hours, however many (2.8.004; `UNDO_TRASH_MS` is
-  `UNDO_KEEP_MS`). The code is right. TODO.md, "Fixes and small changes".
-- **Things to try on a device** are in TODO.md, "For kr37"; in WebKit,
-  Undo of a deleted track once came back without its audio (TODO.md,
-  "Still open?").
+- **Bringing back a replaced recording:** Undo does it for 36 hours
+  (2.5.012), and Bring back's "Replace the current track with this" where
+  the shared library still has it. Enough as it is (kr37, 28 Dec 2026: "at
+  a good place"). [list 11 Nov]
+- **Help 128 says "the last 30"** where the code keeps 36 hours, however
+  many (2.8.004; `UNDO_TRASH_MS` is `UNDO_KEEP_MS`). The code is right.
+  TODO.md, "Fixes and small changes".
+- **Things to try on a device** are in TODO.md, "For kr37".
 
 ## Tests
 

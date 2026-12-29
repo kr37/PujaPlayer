@@ -3,8 +3,7 @@
 The ways 37 Player runs and what each engine does differently: how the page
 tells them apart, the minimum requirements, older WebKit, WebKit, Safari,
 the iPad and iPhone, Chromium, Firefox, WebKitGTK, which kinds of audio
-play where, memory with long recordings, and old Macs. As of 2.8.011 (30
-Nov 2026; shell 2.8.0). The words in brackets say where the full entry is:
+play where, memory with long recordings, and old Macs. Written 30 Nov 2026, kept true since. The words in brackets say where the full entry is:
 a file in docs/history/ and the version or date to search for; "as-of" is
 docs/history/as-of-2026-11-30.md, which has what NOTES.md said about
 platforms until this file was written ("Platforms and browser quirks").
@@ -758,10 +757,8 @@ What was seen on kr37's parents' Mac mini (Late 2012), 26–27 Nov 2026:
 - **A faster start on an old Mac,** if the white window stays long: less
   to parse before the first screen, or WebKit keeping the compiled code.
   Not agreed; measured only. [2.5 · 19 Nov, "The Mac mini's start-up"]
-- Open questions about devices (WebKit's Undo of a deleted track without
-  its audio, the Linux app's page process aborting in GStreamer, the
-  not-loaded guard on a full iPad, the .37p-only picker on an iPad) and
-  things to try are in TODO.md, "Still open?" and "For kr37".
+- Open questions about devices (the Linux app's page process aborting in GStreamer, the
+  not-loaded guard on a full iPad) and things to try are in TODO.md, "Still open?" and "For kr37".
 
 ## Tests
 

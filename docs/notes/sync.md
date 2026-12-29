@@ -4,7 +4,7 @@ How several devices keep one library alike: the shared library and its
 versions, a sync round, merging, joining, sending and receiving recordings,
 Everything or Only what I choose, Receive updates only and Review changes,
 leaving, the guards against losing a library, and sync.php on the droplet.
-As of 2.8.011 (30 Nov 2026; sync.php 2.8.008). Google Drive as the place a
+Written 30 Nov 2026, kept true since. Google Drive as the place a
 shared library is kept, and what goes wrong only there, is google-drive.md.
 The words in brackets say where the full entry is: a file in docs/history/
 and the version or date to search for; "as-of" is
@@ -773,7 +773,7 @@ shown paused (said again as the loop plays: 2.11.013); play resumes it.
 - **Its version:** `SYNC_VERSION`, and the comment at the top, set to the
   app's version whenever sync.php changes, not otherwise. Settings → Shared
   library and `php sync.php version` show it.
-- **Offerings** (2.12.016; TODO.md #15, step 4): a droplet library gives
+- **Offerings** (2.12.016): a droplet library gives
   them as a Drive library does (google-drive.md, "Offerings"). sync.php keeps each one's own file,
   `offerings/<id>.json`. `PUT op=offering` writes it (made, an edition,
   turned off: `dropletOfferingPut`), filling in each file's size from the
@@ -957,9 +957,7 @@ desktop/PLAN-nearby.md, step 4). Not on Drive.
   from the app. [2.0-2.4 · 7 Nov]
 - **Droplet shares behind a switch in All settings,** Google Drive the one
   offered (desktop/PLAN-protections.md, "Later").
-- **Nearby's step 3, Follow:** desktop/PLAN-nearby.md.
-- Things to try on a device and older loose ends (a QR join code, new
-  items highlighted): TODO.md.
+- Things to try on a device, and a QR join code (an idea): TODO.md.
 
 ## Tests
 

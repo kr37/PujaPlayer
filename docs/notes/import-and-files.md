@@ -3,8 +3,7 @@
 How recordings come into 37 Player and what happens to them as files:
 import, tags, what a track's file is, File conversion and the converter,
 waveforms and loudness as they're measured, damaged files, Library cleanup
-and Check library, Replace file, the Splitter, export. As of 2.8.011 (30
-Nov 2026; shell 2.8.0). The words in brackets say where the full entry is:
+and Check library, Replace file, the Splitter, export. Written 30 Nov 2026, kept true since. The words in brackets say where the full entry is:
 a file in docs/history/ and the version or date to search for; "as-of" is
 docs/history/as-of-2026-11-30.md, which has what NOTES.md said about files
 until this file was written ("Import, files and conversion").
@@ -931,8 +930,9 @@ happens by itself. [1.x · 1.4.194; 2.0-2.4 · 2.2.010]
   it only with a check of what Chrome and Safari do); a smaller,
   audio-only converter build; converting on the server.
   [1.x · 24 Oct, "Left from 24 Oct 2026"; 1.x · 1.3.048]
-- Other kinds turned up without Web Audio: playback.md. Ideas (two import
-  modes, import codes, playlists exported as folders) are in TODO.md.
+- Other kinds turned up without Web Audio: playback.md. Import codes:
+  offerings' links do that (kr37, 28 Dec 2026: "at a good place").
+  Playlists exported as folders: an idea in TODO.md.
 
 ## Tests
 

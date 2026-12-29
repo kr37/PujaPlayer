@@ -1,7 +1,7 @@
 # Playback
 
 How 37 Player plays: items and the queue, silences and stops, loudness, the
-screen off and the lock screen, interruptions. As of 2.8.011 (30 Nov 2026).
+screen off and the lock screen, interruptions. Written 30 Nov 2026, kept true since.
 The words in brackets say where the full entry is: a file in docs/history/
 and the version or date to search for; "as-of" is
 docs/history/as-of-2026-11-30.md, which has what NOTES.md said about

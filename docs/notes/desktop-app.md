@@ -4,12 +4,11 @@ The desktop app for Mac, Windows and Linux, and the iPad and Android apps
 built from the same shell: the shell around the page, how
 the two talk, how recordings are served, the page's updates and the app's
 own, builds and channels, signing, the wry patch, the watch, closing, and
-what differs on each system. As of 2.8.011 (30 Nov 2026; shell 2.8.0). The
+what differs on each system. Written 30 Nov 2026, kept true since. The
 words in brackets say where the full entry is: a file in docs/history/ and
 the version or date to search for. "shell" is docs/history/shell.md, the
-shell's own log by shell version, which only the `desktop` branch keeps
-(until `desktop-notes` is merged into it, it's on that branch; `desktop`'s
-NOTES.md has the same entries). The shell's source is on `desktop`
+shell's own log by shell version, which only the `desktop` branch keeps.
+The shell's source is on `desktop`
 (`desktop/src-tauri`); the plans and reports behind it are
 desktop/PAGE-UPDATES.md (page updates), desktop/AUDIT-boundaries.md (every
 place the page and the shell talk, 20–28 Nov 2026), desktop/FILES-DESIGN.md
@@ -883,16 +882,9 @@ A change here can reach these; read the other file's part first.
 
 ## Agreed, not built
 
-- **The audit's last fixes:** 20 (kr37's iPad test of the silent loop,
-  under way on 26 Nov: playback.md); N (playback in the shell), later, and
-  only if sound still stops. (17, C, bodies read in bigger pieces, came in
-  shell 2.8.1, with the picker.)
+- **The audit's last fix,** N (playback in the shell on a computer):
+  later, and only if sound still stops.
   [desktop/AUDIT-boundaries.md, "The fixes, in order"]
-- **Keeping the audit's checks going** (kr37, 23 Nov 2026): once its fixes
-  are done, a way to make sure its questions are asked of future features
-  and fixes; to discuss. The Wi-Fi share (WebRTC between devices) is a new
-  kind of crossing that would want them. [desktop/AUDIT-boundaries.md,
-  "Afterwards"]
 - **wry:** when a wry release has #1988, move to it (it needs Tauri 2.13
   or later) and drop our change 1; when one also has a sheet for WebKit's
   picker and bodies read in big pieces, `desktop/vendor/wry` and the
@@ -906,8 +898,7 @@ A change here can reach these; read the other file's part first.
   run a closed test (12 testers, 14 days). What's left before submitting,
   and why: desktop/PLAN-stores.md.
 - Ideas not decided (whether the app encourages a backup or a shared
-  library) and things to try on a device (the .rpm on Fedora, an m build
-  for the home page) are in TODO.md.
+  library) and things to try on a device are in TODO.md.
 
 ## Tests
 

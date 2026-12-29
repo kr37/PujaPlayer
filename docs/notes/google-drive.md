@@ -5,8 +5,7 @@ signing in through token.php, saving without a lock, sending and
 receiving, one Google account per library, a full Drive and Free up
 space, offerings, and what can go wrong there; then the other storage
 looked at
-(pCloud, Dropbox, iCloud, MEGA, OneDrive, S3). As of 2.8.011 (30 Nov
-2026). What a shared library is, merging, joining and the guards that
+(pCloud, Dropbox, iCloud, MEGA, OneDrive, S3). Written 30 Nov 2026, kept true since. What a shared library is, merging, joining and the guards that
 apply to both kinds are sync.md; this file is what only Drive does. The
 words in brackets say where the full entry is: a file in docs/history/
 and the version or date to search for; "as-of" is
@@ -271,8 +270,7 @@ isn't. A version this device saved keeps its file's ID in the base (`own`,
 
 ### Offerings
 
-Part of a library under a link, for other people to copy (TODO.md #15,
-steps 1 and 2; the whole picture and kr37's words: desktop/PLAN-sharing.md).
+Part of a library under a link, for other people to copy (the whole picture and kr37's words: desktop/PLAN-sharing.md).
 [2.11 · 2.11.037; 2.12 · 2.12.006]
 
 - **What one is:** one playlist, or one folder with all under it, or
@@ -914,8 +912,7 @@ wrong"; 2.8 · 2.8.006]
   use Google Drive?" hides 37player.com's shared libraries behind Yes, and
   "No" has no way back; the choices named for what they are, and a Back.
   [2.6-2.7 · 26 Nov; backups.md]
-- Things to try or decide (a sign-in trouble on an iPhone, the deleted
-  folder's message) are in TODO.md.
+- Things to try on a device are in TODO.md.
 
 ## Tests
 

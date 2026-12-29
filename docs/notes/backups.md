@@ -4,7 +4,7 @@ How a library is kept safe outside the place it lives: the backup folder,
 backups by hand (.37p), who keeps backups, the backup button and its
 prompts, restoring, a library record that can't be read, automatic
 restore, the first run and the Install guide, and the saved copies of the
-app (sw.js). As of 2.8.011 (30 Nov 2026). The words in brackets say where
+app (sw.js). Written 30 Nov 2026, kept true since. The words in brackets say where
 the full entry is: a file in docs/history/ and the version or date to
 search for; "as-of" is docs/history/as-of-2026-11-30.md, which has what
 NOTES.md said about backups until this file was written. The plan behind

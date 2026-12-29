@@ -78,10 +78,10 @@ Agreed work. kr37 orders and numbers these.
   an evening still syncs (its log has rounds all through).
   [2.13 · 23 Dec, "The Wi-Fi share: the audit of the connection"]
 
-- To do, on the droplet, if not done yet (suggested 1 Nov): the fstab line
-  that binds `/var/lib/37player` should wait for its own volume,
-  `x-systemd.requires-mounts-for=/mnt/37-player-libraries` (it said
-  `/mnt/volume_1`).
+- To do, on the droplet: /etc/fstab's `/var/www` line still says
+  `requires-mounts-for=/mnt/volume_1`, a volume no longer mounted; it
+  should say `/mnt/www`. (The libraries' line is right; kr37 showed the
+  file, 28 Dec.)
 - To try, pCloud in the apps (it works on every kind of device he has,
   28 Dec): PujaPlayer unlinked in the pCloud account (does signing in again
   give the same folder?), Deny on pCloud's page (it shows again after the
@@ -168,6 +168,8 @@ Agreed work. kr37 orders and numbers these.
   version (`setupEnvironment` names only the phone and tablet apps; still
   so on 28 Dec, report 2026-12-29-054015-9ae0a1). kr37 sent one titled
   "version?" to learn his Mac app's, report 2026-12-27-160032-e9eec3.
+- Help 128 says Undo keeps "the last 30" changes; it keeps 36 hours of
+  them, however many. [docs/notes/history-and-undo.md]
 - **Still 37-player.html** in the repository and in a backup folder
   (platforms.md, "The site's address"). Not asked.
 - **A recording deleted in Finder or Files isn't noticed** (found by
@@ -386,11 +388,6 @@ a device since. Delete what's done or no longer wanted; the rest moves up.
 
 - A warning on every device when no device has backed up the shared
   library for about 7 days. [1.x · 24 Oct, "Left from 24 Oct 2026"]
-- Bringing back a replaced recording: Undo does it for 36 hours, and Bring
-  back where the shared library still has it. Is more wanted?
-  [list 11 Nov; docs/notes/history-and-undo.md]
-- Import codes: offerings' links do this now. Is more wanted?
-  [list 11 Nov]
 - The Linux app's page process aborting inside GStreamer (the T470,
   28 Nov): not reproduced here; his WebKitGTK and GStreamer versions and
   the abort's own message were asked for. Since shell 2.7.14 the window
