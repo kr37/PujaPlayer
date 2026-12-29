@@ -584,8 +584,7 @@ steps 1 and 2; the whole picture and kr37's words: desktop/PLAN-sharing.md).
   arrives) stop it till the next start of it
   (2.11.041). The failure that begins a
   hold is asked about for the log (`offeringWhyUnread`).
-- **Google's files are asked for gently** (branch `gentler-fetch`, 28 Dec
-  2026; why and the counts: desktop/PLAN-sharing.md, "Open").
+- **Google's files are asked for gently** (2.15.011; why and the counts: desktop/PLAN-sharing.md, "Open").
   Only what is read from Google.
   - **A pause before each read nobody pressed for**
     (`offeringGoogleTurn`, 1.5 s): a file after a file, a 16 MB piece

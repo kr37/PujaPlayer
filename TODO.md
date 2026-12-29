@@ -48,18 +48,6 @@ when it finishes, and brings the rest up to date.
   unlinked (does signing in again give the same folder?), a VPN, Deny on
   the real page.
   [desktop/PLAN-pcloud.md]
-- **In progress:** a gentler way to fetch an offering's files from Google
-  Drive (kr37, 28 Dec), **built on branch `gentler-fetch`, not in `dev`
-  yet** (it takes its version and history entry when it goes in): a
-  pause between files, waits that double after Google's refusal, no
-  waveform read from Google and artwork after the recordings. It touches
-  the page (`offeringDownloadPending`, `offeringFetchPeaks`,
-  `offeringRead`, `offeringFetch`, `sharedReceiveOnDisk`'s shell loop),
-  Help's offerings section, and tests/offering, follow, keepup and the
-  new gentlefetch. Droplet, pCloud and local Wi-Fi offerings stay as
-  they are. Then: kr37's three devices take one offering from the real
-  Google. [docs/notes/google-drive.md, "Google's files are asked for
-  gently"; desktop/PLAN-sharing.md, "Open"]
 - **The apps are PujaPlayer** (`com.pujaplayer.app`), in `desktop` since
   28 Dec (branch `pujaplayer` merged; it holds nothing more), shell
   2.14.11: on kr37's Mac, Surface, iPad and new Pixel. Not yet on the
@@ -147,7 +135,9 @@ Agreed work. kr37 orders and numbers these.
   5 Dec: every library in it is readable), then Finish on the
   offering's row. To try (2.11.044): the link after that; an iPhone. **Google
   refuses the key's downloads for a while after heavy use** (403, an
-  HTML page): PLAN-sharing.md, "Open". The word stays "offering" (kr37,
+  HTML page): asked for gently since 2.15.011 (PLAN-sharing.md, "Open").
+  To try: kr37's three devices take one offering from the real Google
+  on the test site, and what their logs say of the waits. The word stays "offering" (kr37,
   27 Dec). To decide: whether to say when recordings stop coming.
   [2.11 · 2.11.037–2.11.044]
 

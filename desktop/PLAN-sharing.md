@@ -651,7 +651,7 @@ desktop/PLAN-nearby.md.
   recording or wait). And for a Center's several devices, the way that
   exists: one takes it from Drive and gives it on over local Wi-Fi.
   Google's thresholds aren't known, so it would be measured, not assumed.
-  **Built on the branch `gentler-fetch`, not in `dev` yet** (28 Dec;
+  **Built: 2.15.011** (28 Dec;
   docs/notes/google-drive.md, "Google's files are asked for gently").
   kr37, 28 Dec, of the write-up saying he was refused once: "Google
   denied me pretty much every time, but eventually let all the files
@@ -664,7 +664,7 @@ desktop/PLAN-nearby.md.
   didn't plainly lengthen it. Counted against the stand-in Google
   (tests/gentlefetch.js): 12 tracks, 37 requests then, 25 now; an hour
   of refusals, 48 then, 3 now. Not yet tried at the real Google: that
-  is kr37's three devices taking one offering, once it's in `dev`.
+  is kr37's three devices taking one offering on the test site.
   Thought of and left: the waveforms inside the offering's own file (no
   request at all, and a waveform before the recording), which changes
   what a giver publishes. **Help doesn't tell a Center to take it on one

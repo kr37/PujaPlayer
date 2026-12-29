@@ -141,6 +141,13 @@ A change here can reach these; read the other file's part first.
   down", a sharing call that fails and the key's reads failing; an
   appProperty set to null is taken away, as Drive does, 2.12.006), feedback (feedback.php on 8874, its mail
   caught by a stand-in sendmail).
+- **Google's pause and waits in the tests** (2.15.011): `__offerPauseMs`
+  shortens the 1.5 s between Google's files (offering.js, follow.js and
+  keepup.js set 30 ms), `__offerHoldFirstMs` and `__offerHoldMaxMs` the
+  waits after a refusal. gentlefetch.js needs none of `serve.sh`'s
+  servers: its page is on port 8866 and its fake Google on 8876, whose
+  list (keyAll) has every request made with the key, and which can
+  refuse after so many files (keyRefuseAfter).
 - **The test audio** is made by `make-fixtures.sh` with ffmpeg (about
   1.3 GB in tests/www, not in git; nothing copyrighted is kept): sine
   tones whose volume changes (a steady tone has a flat waveform, which the
