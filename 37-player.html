@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.15.009">
+<meta name="app-version" content="2.15.010">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">PujaPlayer</title>
@@ -6828,6 +6828,9 @@ const STRINGS = {
     "checkInNobody": "No other device is asking for anything at this moment. It is looked for every 15 seconds for the next 10 minutes. The other device needs the library open that this goes to; pressing Check in now there starts it at once.",
     "checkInSeen": "In touch now: {devices}.",
     "checkInFetching": "Fetching the recordings still to arrive: {n}.",
+    "offerConnecting": "Connecting to {device}. Recordings still to arrive: {n}",
+    "offerConnectingLib": "Connecting to {device}, library “{library}”. Recordings still to arrive: {n}",
+    "offerConnectingDevice": "the giving device",
     "nearbyWaits": "This carries on by itself once that device can give it.",
     "nearbyMine": "This offering is given from this very device. Open its link on another device on the same local Wi-Fi.",
     "nearbyCardLine": "Its recordings come from {device}, over local Wi-Fi. Keep both devices on the same Wi-Fi with PujaPlayer open until they have all arrived. If it stops, it carries on when the two next meet.",
@@ -9708,6 +9711,9 @@ const STRINGS = {
     "checkInNobody": "Ningún otro dispositivo pide nada en este momento. Se busca cada 15 segundos durante los próximos 10 minutos. El otro dispositivo debe tener abierta la biblioteca a la que va esto; pulsar allí «Contactar ahora» lo inicia enseguida.",
     "checkInSeen": "En contacto ahora: {devices}.",
     "checkInFetching": "Recibiendo las grabaciones que faltan por llegar: {n}.",
+    "offerConnecting": "Conectando con {device}. Grabaciones que faltan por llegar: {n}",
+    "offerConnectingLib": "Conectando con {device}, biblioteca “{library}”. Grabaciones que faltan por llegar: {n}",
+    "offerConnectingDevice": "el dispositivo que lo da",
     "nearbyWaits": "Continúa solo en cuanto ese dispositivo pueda darlo.",
     "nearbyMine": "Este ofrecimiento se da desde este mismo dispositivo. Abre su enlace en otro dispositivo de la misma Wi-Fi local.",
     "nearbyCardLine": "Sus grabaciones vienen de {device}, por la Wi-Fi local. Mantén ambos dispositivos en la misma Wi-Fi con PujaPlayer abierto hasta que hayan llegado todas. Si se detiene, continúa cuando los dos vuelvan a encontrarse.",
@@ -12588,6 +12594,9 @@ const STRINGS = {
     "checkInNobody": "Aucun autre appareil ne demande rien pour l'instant. La recherche se fait toutes les 15 secondes pendant les 10 prochaines minutes. L'autre appareil doit avoir ouvert la bibliothèque où cela va ; appuyer là-bas sur « Prendre contact maintenant » démarre tout de suite.",
     "checkInSeen": "En contact maintenant : {devices}.",
     "checkInFetching": "Réception des enregistrements encore à venir : {n}.",
+    "offerConnecting": "Connexion à {device}. Enregistrements encore à venir : {n}",
+    "offerConnectingLib": "Connexion à {device}, bibliothèque « {library} ». Enregistrements encore à venir : {n}",
+    "offerConnectingDevice": "l'appareil qui la donne",
     "nearbyWaits": "Cela reprend tout seul dès que cet appareil peut la donner.",
     "nearbyMine": "Cette offre est donnée depuis cet appareil même. Ouvrez son lien sur un autre appareil du même Wi-Fi local.",
     "nearbyCardLine": "Ses enregistrements viennent de {device}, par le Wi-Fi local. Gardez les deux appareils sur le même Wi-Fi avec PujaPlayer ouvert jusqu'à ce qu'ils soient tous arrivés. Si cela s'arrête, cela reprend quand les deux se retrouvent.",
@@ -15468,6 +15477,9 @@ const STRINGS = {
     "checkInNobody": "Nenhum outro dispositivo está a pedir nada neste momento. É procurado a cada 15 segundos durante os próximos 10 minutos. O outro dispositivo precisa de ter aberta a biblioteca para onde isto vai; tocar lá em «Contactar agora» começa logo.",
     "checkInSeen": "Em contacto agora: {devices}.",
     "checkInFetching": "A receber as gravações ainda por chegar: {n}.",
+    "offerConnecting": "A ligar a {device}. Gravações ainda por chegar: {n}",
+    "offerConnectingLib": "A ligar a {device}, biblioteca “{library}”. Gravações ainda por chegar: {n}",
+    "offerConnectingDevice": "o dispositivo que a dá",
     "nearbyWaits": "Continua sozinho assim que esse dispositivo a puder dar.",
     "nearbyMine": "Esta oferta é dada a partir deste mesmo dispositivo. Abra o link noutro dispositivo do mesmo Wi-Fi local.",
     "nearbyCardLine": "As suas gravações vêm de {device}, pelo Wi-Fi local. Mantenha os dois dispositivos no mesmo Wi-Fi com o PujaPlayer aberto até chegarem todas. Se parar, continua quando os dois voltarem a encontrar-se.",
@@ -18348,6 +18360,9 @@ const STRINGS = {
     "checkInNobody": "Im Moment fragt kein anderes Gerät nach etwas. In den nächsten 10 Minuten wird alle 15 Sekunden nachgesehen. Auf dem anderen Gerät muss die Bibliothek geöffnet sein, in die es geht; „Jetzt Kontakt aufnehmen“ dort startet es sofort.",
     "checkInSeen": "Jetzt in Kontakt: {devices}.",
     "checkInFetching": "Die Aufnahmen, die noch kommen, werden geholt: {n}.",
+    "offerConnecting": "Verbindung mit {device} wird aufgebaut. Aufnahmen, die noch kommen: {n}",
+    "offerConnectingLib": "Verbindung mit {device}, Bibliothek „{library}“, wird aufgebaut. Aufnahmen, die noch kommen: {n}",
+    "offerConnectingDevice": "dem gebenden Gerät",
     "nearbyWaits": "Es geht von selbst weiter, sobald jenes Gerät es geben kann.",
     "nearbyMine": "Dieses Angebot wird von genau diesem Gerät gegeben. Öffnen Sie den Link auf einem anderen Gerät im selben lokalen WLAN.",
     "nearbyCardLine": "Seine Aufnahmen kommen von {device}, über das lokale WLAN. Lassen Sie beide Geräte im selben WLAN und PujaPlayer geöffnet, bis alle angekommen sind. Wenn es abbricht, geht es weiter, sobald sich die beiden wieder treffen.",
@@ -21228,6 +21243,9 @@ const STRINGS = {
     "checkInNobody": "此刻没有其他设备在请求。接下来 10 分钟内每 15 秒查看一次。另一台设备需要打开接收它的曲库；在那边按“立即联络”会马上开始。",
     "checkInSeen": "现在已联络上：{devices}。",
     "checkInFetching": "正在获取尚未到达的录音：{n}。",
+    "offerConnecting": "正在连接{device}。尚未到达的录音：{n}",
+    "offerConnectingLib": "正在连接{device}，曲库“{library}”。尚未到达的录音：{n}",
+    "offerConnectingDevice": "提供它的设备",
     "nearbyWaits": "一旦那台设备能够提供，就会自动继续。",
     "nearbyMine": "这份馈赠正是由此设备提供的。请在同一本地 Wi-Fi 上的另一台设备上打开它的链接。",
     "nearbyCardLine": "它的录音通过本地 Wi-Fi 来自 {device}。请让两台设备保持在同一 Wi-Fi 上并开着 PujaPlayer，直到全部到达。如果中断，两台设备再次相遇时会继续。",
@@ -24108,6 +24126,9 @@ const STRINGS = {
     "checkInNobody": "Lúc này không có thiết bị nào khác đang yêu cầu. Sẽ kiểm tra 15 giây một lần trong 10 phút tới. Thiết bị kia cần mở thư viện nhận phần này; nhấn “Liên lạc ngay” ở đó sẽ bắt đầu ngay.",
     "checkInSeen": "Đang liên lạc: {devices}.",
     "checkInFetching": "Đang nhận các bản ghi âm còn chưa đến: {n}.",
+    "offerConnecting": "Đang kết nối với {device}. Bản ghi âm còn chưa đến: {n}",
+    "offerConnectingLib": "Đang kết nối với {device}, thư viện “{library}”. Bản ghi âm còn chưa đến: {n}",
+    "offerConnectingDevice": "thiết bị trao nó",
     "nearbyWaits": "Việc này sẽ tự tiếp tục ngay khi thiết bị đó có thể trao nó.",
     "nearbyMine": "Phần tặng này được tặng từ chính thiết bị này. Hãy mở liên kết của nó trên một thiết bị khác ở cùng Wi-Fi cục bộ.",
     "nearbyCardLine": "Các bản ghi âm của nó đến từ {device}, qua Wi-Fi cục bộ. Hãy để cả hai thiết bị ở trên cùng một Wi-Fi và mở PujaPlayer cho đến khi tất cả đã đến. Nếu bị ngừng, nó sẽ tiếp tục khi hai thiết bị gặp lại nhau.",
@@ -26988,6 +27009,9 @@ const STRINGS = {
     "checkInNobody": "Καμία άλλη συσκευή δεν ζητά κάτι αυτή τη στιγμή. Γίνεται έλεγχος κάθε 15 δευτερόλεπτα για τα επόμενα 10 λεπτά. Η άλλη συσκευή πρέπει να έχει ανοιχτή τη βιβλιοθήκη όπου πηγαίνει αυτό· το «Επικοινωνία τώρα» εκεί το ξεκινά αμέσως.",
     "checkInSeen": "Σε επαφή τώρα: {devices}.",
     "checkInFetching": "Λήψη των ηχογραφήσεων που δεν έχουν φτάσει ακόμη: {n}.",
+    "offerConnecting": "Σύνδεση με {device}. Ηχογραφήσεις που δεν έχουν φτάσει ακόμη: {n}",
+    "offerConnectingLib": "Σύνδεση με {device}, βιβλιοθήκη «{library}». Ηχογραφήσεις που δεν έχουν φτάσει ακόμη: {n}",
+    "offerConnectingDevice": "τη συσκευή που τη δίνει",
     "nearbyWaits": "Συνεχίζει από μόνο του μόλις εκείνη η συσκευή μπορεί να τη δώσει.",
     "nearbyMine": "Αυτή η προσφορά δίνεται από αυτήν ακριβώς τη συσκευή. Ανοίξτε τον σύνδεσμό της σε άλλη συσκευή στο ίδιο τοπικό Wi-Fi.",
     "nearbyCardLine": "Οι ηχογραφήσεις της προέρχονται από τη συσκευή {device}, μέσω του τοπικού Wi-Fi. Κρατήστε και τις δύο συσκευές στο ίδιο Wi-Fi με το PujaPlayer ανοιχτό μέχρι να φτάσουν όλες. Αν σταματήσει, συνεχίζει όταν οι δύο ξανασυναντηθούν.",
@@ -29868,6 +29892,9 @@ const STRINGS = {
     "checkInNobody": "Nessun altro dispositivo sta chiedendo qualcosa in questo momento. Si controlla ogni 15 secondi per i prossimi 10 minuti. L'altro dispositivo deve avere aperta la libreria a cui va questo; premere lì «Contatta ora» lo avvia subito.",
     "checkInSeen": "In contatto ora: {devices}.",
     "checkInFetching": "Ricezione delle registrazioni ancora in arrivo: {n}.",
+    "offerConnecting": "Connessione a {device}. Registrazioni ancora in arrivo: {n}",
+    "offerConnectingLib": "Connessione a {device}, libreria “{library}”. Registrazioni ancora in arrivo: {n}",
+    "offerConnectingDevice": "il dispositivo che la dà",
     "nearbyWaits": "Riprende da solo non appena quel dispositivo può darla.",
     "nearbyMine": "Questa offerta è data proprio da questo dispositivo. Apri il suo link su un altro dispositivo dello stesso Wi-Fi locale.",
     "nearbyCardLine": "Le sue registrazioni arrivano da {device}, tramite il Wi-Fi locale. Tieni entrambi i dispositivi sullo stesso Wi-Fi con PujaPlayer aperto finché non sono arrivate tutte. Se si interrompe, riprende quando i due si ritrovano.",
@@ -74725,6 +74752,13 @@ async function offeringNotThere(id){
 // an import, the start, and housekeeping while any are left; what stops it
 // (no connection, a full device) is tried again then.
 let offeringDownloading = false, offeringDownloadAgain = false;
+// The status bar's words while the giving device is being met: its name, the library there that gives it (as the
+// offering's file names it), and how many tracks wait.
+function offeringConnectingSaid(token, n){
+  const p = offeringPending, device = nearbyDeviceOf(token) || t("offerConnectingDevice");
+  const library = (p && p.libs && p.libs[token]) || (followInfo && followInfo.token === token && followInfo.from) || "";
+  return t(library ? "offerConnectingLib" : "offerConnecting", {device, library, n});
+}
 function offeringDownloadSoon(){ offeringDownloadPending().catch(err=> bgLog("an offering's recordings: " + errText(err))); }
 async function offeringDownloadPending(){
   if(offeringDownloading){ offeringDownloadAgain = true; return; }
@@ -74733,7 +74767,7 @@ async function offeringDownloadPending(){
   let pruned = false;
   [["audio", p.audio], ["artwork", p.art]].forEach(([store, map])=> Object.keys(map).forEach(id=>{ if(!findLibraryTrack(id)){ delete p.files[store][id + "." + map[id]]; delete map[id]; pruned = true; } }));
   Object.keys(p.from).forEach(id=>{ if(p.audio[id] === undefined && p.art[id] === undefined){ delete p.from[id]; delete p.ended[id]; if(p.missing) delete p.missing[id]; pruned = true; } });
-  Object.keys(p.names).forEach(tk=>{ if(!Object.values(p.from).includes(tk)){ delete p.names[tk]; if(p.devices) delete p.devices[tk]; nearbyAway.delete(tk); pruned = true; } });
+  Object.keys(p.names).forEach(tk=>{ if(!Object.values(p.from).includes(tk)){ delete p.names[tk]; if(p.devices) delete p.devices[tk]; if(p.libs) delete p.libs[tk]; nearbyAway.delete(tk); pruned = true; } });
   if(pruned) await offeringSavePending();
   const wanted = [...new Set([...Object.keys(p.audio), ...Object.keys(p.art)])].filter(id=> !p.ended[id] && !offeringMissingNow(p, id)); // tracks: each one's recording, then its artwork (one found missing waits its hour: 2.12.003)
   if(!wanted.length) return;
@@ -74751,11 +74785,18 @@ async function offeringDownloadPending(){
       for(const kind of ["audio", "art"]){
         if(!tr || (kind === "audio" ? p.audio : p.art)[id] === undefined || p.ended[id]) continue; // came meanwhile (pressed), or gone
         // Counted by tracks, as the toast counted them (2.11.039: it counted files, recordings and artwork alike).
-        setActiveOperationProgress(t("offerReceiving", {done: workingOn(done, wanted.length), total: wanted.length}) + (tr.name ? ": " + tr.name : ""), null, KEY);
+        // Given from a device there is no connection to yet: it says so until there is one (2.15.010; kr37: "1 of 24" stood
+        // there for as long as the two took to meet, up to five minutes, with nothing coming).
+        const near = nearbyOf(fromTk), place = near ? peerRoom({url: near.url, room: near.room}) : null;
+        const meeting = !!place && ![...peerLinks.values()].some(l=> l.cfg === place && l.state === "open");
+        const receiving = ()=> setActiveOperationProgress(t("offerReceiving", {done: workingOn(done, wanted.length), total: wanted.length}) + (tr.name ? ": " + tr.name : ""), null, KEY);
+        if(meeting) setActiveOperationProgress(offeringConnectingSaid(fromTk, wanted.length - done), null, KEY); else receiving();
         await sharedWaitForTransfers();
         const revAsked = (kind === "audio" ? p.audio : p.art)[id];
-        try{ await sharedFetchFile(OFFERING_CFG, kind, id); got++; failsInRow = 0; gotFrom.add(fromTk); }
-        catch(err){
+        try{
+          if(meeting){ await peerRoomGiverLink(place); receiving(); } // (the same connection the file is then asked for over; none to be had ends as that would)
+          await sharedFetchFile(OFFERING_CFG, kind, id); got++; failsInRow = 0; gotFrom.add(fromTk);
+        }catch(err){
           // A new edition came in while it was fetched (a followed library):
           // the file asked for is no longer the one listed. The next pass.
           if((kind === "audio" ? p.audio : p.art)[id] !== revAsked){ offeringDownloadAgain = true; break; }
@@ -74927,7 +74968,7 @@ async function offeringImport(doc, token){
     });
     if(coming.length || again){
       p.names[token] = name;
-      if(nearbyOf(token)){ p.devices = p.devices || {}; p.devices[token] = doc.device || ""; }
+      if(nearbyOf(token)){ p.devices = p.devices || {}; p.devices[token] = doc.device || ""; p.libs = p.libs || {}; p.libs[token] = doc.from || ""; }
       await offeringSavePending();
     }
     coming.forEach(c=>{ if(!findLibraryTrack(c.id)) root.library.push(c); });
@@ -75202,7 +75243,7 @@ async function followApply(doc, KEY){
   });
   // What's to fetch is noted first, then the tracks and the tree in one save (as an import does).
   p.names[token] = name;
-  if(nearbyOf(token)){ p.devices = p.devices || {}; p.devices[token] = doc.device || f.device || ""; if(doc.device) f.device = doc.device; }
+  if(nearbyOf(token)){ p.devices = p.devices || {}; p.devices[token] = doc.device || f.device || ""; p.libs = p.libs || {}; p.libs[token] = doc.from || f.from || ""; if(doc.device) f.device = doc.device; }
   await offeringSavePending();
   const foldersBefore = new Set();
   (function walk(nodes){ (nodes || []).forEach(n=>{ if(n.kind === "folder"){ foldersBefore.add(n.id); walk(n.children); } }); })(root.tree);

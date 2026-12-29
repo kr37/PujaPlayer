@@ -183,8 +183,11 @@ const pressImport = async p=>{ const had = await until(()=> p.evaluate(()=> !!do
   await openLink(T3, TOKEN); await pressImport(T3); await received(T3);
   await until(()=> T3.evaluate(()=> window.__nearby.pieces().then(n=> n >= 3 ? n : 0)), 30000, 100);
   await T3.reload({waitUntil: 'domcontentloaded'}); await sleep(1500); await settle(T3);
+  await T3.evaluate(()=>{ window.__bars = []; setInterval(()=>{ const x = window.__nearby2.bar().filter(l=> /^offeringDown/.test(l)).join(''); if(x && x !== window.__bars[window.__bars.length - 1]) window.__bars.push(x); }, 20); });
   await G.evaluate(()=>{ window.__nearby.slowAll(0); });
   await until(async ()=> (await pendingN(T3)) === 0, 90000, 250);
+  const bars = await T3.evaluate(()=> window.__bars), libG = await G.evaluate(async ()=> (await window.__nearby2.give()).list[0].from);
+  ok(libG && /Connecting to Hall Mac ·\w{4}, library “.+”\. Recordings still to arrive: [12]$/.test(bars[0] || '') && bars[0].includes('“' + libG + '”') && /Receiving an offering's recordings: 1 of [12]/.test(bars[1] || '') && !bars.slice(1).some(x=> /Connecting/.test(x)), 'until the two have met its status bar says it is connecting, to which device and library, and only then that it is receiving: ' + bars.join(' | '));
   const after = await stored(T3, big.id);
   if(!after) console.log('     T3: ' + (await log(T3)).split('\n').slice(-14).join('\n     '));
   ok(after && after.sha === gs.big.sha && (await stored(T3, small.id)).sha === gs.small.sha, 'a taker\'s page loaded again part-way carries on by itself, and both recordings are whole');
