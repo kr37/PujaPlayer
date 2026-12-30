@@ -105,7 +105,7 @@ window.IMPORT_ACCEPT_FOR_TEST = IMPORT_ACCEPT;
 window.backupInfoForTest = ()=> backupInfo;
 window.saveBackupInfoForTest = ()=> saveBackupInfo();
 // shared library as the backup (share.js)
-window.__share = {offer: (meta)=> offerNativeImport(meta, {}, {}, null, {backupRestore: true}), meta: ()=> buildNativeMeta({type: "library"}).meta,
+window.__share = {offer: (meta)=> offerNativeImport(meta, {}, {}, null, {backupRestore: true}), bring: (meta, audio, art)=> offerNativeImport(meta, audio, art, null, {}), meta: ()=> buildNativeMeta({type: "library"}).meta,
   prompt: ()=> libraryNeedsBackup() && !libraryProtected() && !sharedAboutToCover(), covered: sharedCoversLibrary, keepers: ()=> root.backupKeepers, keeperLines,
   noteKept: ()=>{ root.backupKeepers = Object.assign({}, root.backupKeepers, {[sharedConfig().deviceName]: Date.now()}); return saveState(); },
   label: ()=> document.getElementById("btnBackup").textContent, setup: ()=> backupInfo.setupDone};

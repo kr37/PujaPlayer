@@ -317,29 +317,40 @@ that fits:
   before the choice, declining it hid Merge (kr37, 18 Dec 2026). [2.11.007]
   Merging asks about tracks whose details or recording differ: **Keep this
   library's** (suggested) or **Take the file's**. [1.x · 1.4.187]
-- **One that stops part-way** (2.15.013; the same for any .37p imported):
-  whatever goes wrong in Merge or Replace is said (`importStoppedSay`):
-  how many recordings are in, why, and what to do. Recordings go in
-  first, and tracks and playlists are added once all of it is here, so
-  what's in isn't listed until then (kr37, 29 Dec 2026: "It's odd that the
-  files are secret but taking up space"); the dialogs say so. A note in
-  localStorage (`IMPORT_LEFT_KEY`: the file's name, how many of how many)
-  is kept as it goes, so the next start asks to carry on
-  (`importLeftAsk`), also after a page that ended or was swiped away: in
-  place of "A restore didn't finish". The question's other answer is
-  **Delete what came in** (kr37, 30 Dec 2026: "do the files just live
-  forever in indexedDB taking up space"): the recordings that import was
-  bringing (their ids in the state record "importLeft") that no track
-  uses, with their pictures (`deleteUnusedAudio`), and the size that
-  frees. There is no "Don't ask again": it left them there unsaid. With
-  none left (deleted in Library cleanup), nothing is asked; another
-  import meanwhile doesn't lose the question (`importLeftDone`). The same file chosen again offers
-  only **Carry on**, a Merge that passes over recordings and pictures
+- **Tracks are listed as they arrive** (2.15.015, any .37p or backup, Merge
+  or Replace; kr37, 30 Dec 2026: "I think tracks should appear as they
+  arrive"): each once its recording and picture are here, the playlists
+  last. The library is saved after the first, then every 25 tracks or
+  10 s, less often where a save is slow (never over a twentieth of the
+  time). All of it is one step for Undo (`importStep`). Meanwhile
+  (`importingAudio`) no sync round starts, so a shared library never gets
+  half of it, and backups and the background scans wait. Recovering from a
+  damaged record lists nothing until all of it is in: that record is
+  written over only then. (Until then every import listed all at the end,
+  so that nothing half-filled looked whole; the dialogs now say it.)
+- **One that stops part-way** (2.15.013): whatever goes wrong is said
+  (`importStoppedSay`): how many tracks are in, why, and what to do. A
+  note in localStorage (`IMPORT_LEFT_KEY`: the file's name, "" for a
+  folder, and how many of how many) is kept as it goes, so the next start
+  asks to carry on (`importLeftAsk`), also after a page that ended or was
+  swiped away: in place of "A restore didn't finish". The same file or
+  folder again offers only **Carry on**, a Merge that passes over what's
   stored already (`storedAudioMatches`); after a Replace, which had
-  cleared the library, that comes to the same. A backup from a folder
-  can't be offered again (no file to pick): its dialog says to choose
-  Merge, and what it left goes in Library cleanup. When it was restored into an empty shared library, that library
-  is joined again by hand. [2.15 · 2.15.013, 2.15.014]
+  cleared the library, that comes to the same. A folder can't be picked
+  from there, so it says to restore from it again. When it was restored
+  into an empty shared library, that library is joined again by hand.
+- **Delete what came in** is the question's other answer (2.15.014; kr37,
+  30 Dec 2026: "do the files just live forever in indexedDB taking up
+  space"; `importLeftDelete`): the tracks that import brought and the
+  library didn't have before (the state record "importLeft"), and
+  recordings stored but not yet listed, for good and at once, with the
+  size that frees; not a track in a playlist by now, or one a player
+  holds. No Undo step: it couldn't bring the recordings back. On a joined
+  device with everything it's a delete like any other; one that chooses
+  what it holds only lets go of them. There is no "Don't ask again": it
+  left them there unsaid. With none left, nothing is asked; another import
+  meanwhile doesn't lose the question (`importLeftDone`).
+  [2.15 · 2.15.013 to 2.15.015]
 - **On a joined device** a whole restore offers **Get the current shared
   library** first, or leaves; joined to an empty shared library, it
   restores between leaving and joining again (sync.md). [1.x · 1.4.004,

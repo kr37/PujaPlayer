@@ -31,13 +31,11 @@ when it finishes, and brings the rest up to date.
   desktop/STORE-LISTING.md. Left: kr37's answers there, a try on a real
   device, page 2.15.012 on `main`, then the upload. Google Play is another
   conversation's.
-- **In progress:** a .37p's tracks listed as they arrive (kr37, 30 Dec: "I
-  think tracks should appear as they arrive"). On `dev`, 2.15.015; touches
-  `offerNativeImportNow`, `undoNoteSaved`, `runSharedSync`.
 - **Released:** #93, page 2.15.010, 28 Dec, on pujaplayer.com and in the
   installed apps. Before it: #92, 2.14.039.
-- **On `dev`, not yet on `main`:** 2.15.013 and .014, a .37p import that
-  stops says so, carries on, or is cleared away; 2.15.012, the privacy and support pages
+- **On `dev`, not yet on `main`:** 2.15.013 to .015, a .37p's tracks appear
+  as they arrive, and an import that stops says so, carries on, or is
+  cleared away; 2.15.012, the privacy and support pages
   for the stores; and 2.15.011, Google's files asked for
   gently. It waits for kr37's try at the real Google ("For kr37", below).
 - **Builds** (Releases page): 127m (page 2.15.010, shell 2.15.1) follows
@@ -93,7 +91,7 @@ Agreed work. kr37 orders and numbers these.
   unlink), a VPN. [desktop/PLAN-pcloud.md]
 - To try: "Version to follow"'s restart on the Mac, and its closing on the
   iPad and Android (Windows works both ways, 28 Dec). [2.15 · 2.15.004]
-- To try, 2.15.013, the old iPad (Safari 16.6): the big .37p again, into a
+- To try, 2.15.015, the old iPad (Safari 16.6): the big .37p again, into a
   new library. If it stops: the dialog, Reopen PujaPlayer, Carry on, or
   Delete what came in. Its log now says how much each try got through. [2.15 · 2.15.013]
 - To try, 2.15.011 on the test site: three devices take one offering from

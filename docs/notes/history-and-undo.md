@@ -137,7 +137,8 @@ A change here can reach these; read the other file's part first.
   holding part or only receiving gets from a sync, waveforms, loudness,
   tags written into files, conversions ("Keep the originals?" is for
   those), and Undo itself. Each moves the starting point.
-- **One action, one step:** deleting tracks with the playlists they leave
+- **One action, one step:** a .37p's tracks, saved as they arrive, and its
+  playlists (`importStep`, 2.15.015); deleting tracks with the playlists they leave
   empty goes in one save (`pendingTrackDeleteTidy`,
   `tidyTreeAfterTrackDelete`); a split that replaces its entry
   (`splitReplaceEntry`); a copy into another library is one step there.

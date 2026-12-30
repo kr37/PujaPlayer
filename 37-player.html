@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.15.014">
+<meta name="app-version" content="2.15.015">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">PujaPlayer</title>
@@ -9571,24 +9571,24 @@ const STRINGS = {
     "restoringTitle": "Restoring…",
     "importingTitle": "Importing…",
     "restoringAudioProgress": "Copying audio: {done} of {total}",
-    "importLeftKept": "{done} of {total} recordings are in and stay on this device. They aren't listed yet: the tracks and playlists appear once everything is here.",
+    "importLeftKept": "{done} of {total} tracks are in your library. The rest, and the playlists, come in when you carry on.",
     "importLeftStorage": "The browser closed PujaPlayer's storage, which can happen when a lot is brought in on an older iPad. Reopen PujaPlayer to go on. If the button doesn't help, close PujaPlayer (on an iPad or a phone, swipe it away) and open it again.",
-    "importLeftSameFile": "Then choose the same file again: it carries on from there.",
-    "importLeftSameFolder": "Then bring in the same file or folder again and choose Merge: it carries on from there.",
+    "importLeftSameFile": "To carry on, choose the same file again.",
+    "importLeftSameFolder": "To carry on, restore from the same folder again.",
     "importLeftWhy": "What went wrong: {error}",
     "reopenAppBtn": "Reopen PujaPlayer",
     "importLeftChooseBtn": "Choose the file…",
     "importLeftTitle": "An import didn't finish",
     "importLeftBody": "“{name}” didn't come in completely. Choose the same file again, and it carries on from there.",
     "importLeftDropBtn": "Delete what came in ({size})",
-    "importLeftDropNote": "Deleting frees that space on this device. The file “{name}” itself isn't touched, nor anything already in the library.",
+    "importLeftBodyFolder": "A restore from a folder didn't come in completely.",
+    "importLeftDropNote": "Deleting removes only the tracks this import brought, and frees their space on this device. The file or folder they came from isn't touched, nor is anything that was in your library before, or a track you've put in a playlist since.",
     "orphanDelAllBtn": "Delete all {n}",
     "orphanDelAllBody": "{n} audio files ({size}) that no track in this library uses will be deleted from this device. This can't be undone. The tracks and playlists you have stay as they are.",
     "roomOrphans": "Audio not in the library: {n} files, {size}. It isn't part of what's freed above.",
     "roomOrphansBtn": "Show them",
     "importLeftCarryBtn": "Carry on",
     "importAlreadyHere": "Already here: {n}.",
-    "importingPictures": "Copying pictures: {done} of {total}",
     "notSavingLostBody": "The browser closed PujaPlayer's storage, so nothing can be saved until PujaPlayer is opened again. This doesn't mean the device is full. What was saved before {time} is safe; changes made since then will be lost.",
     "restoringKeepOpen": "Please keep this window open until it's finished — a large library can take several minutes.",
     "audioMissingTitle": "This track can't be played",
@@ -12476,24 +12476,24 @@ const STRINGS = {
     "restoringTitle": "Restaurando…",
     "importingTitle": "Importando…",
     "restoringAudioProgress": "Copiando audio: {done} de {total}",
-    "importLeftKept": "{done} de {total} grabaciones ya están aquí y se quedan en este dispositivo. Todavía no aparecen en la lista: las pistas y las listas de reproducción aparecen cuando todo ha llegado.",
+    "importLeftKept": "{done} de {total} pistas están en su biblioteca. El resto y las listas de reproducción llegan al continuar.",
     "importLeftStorage": "El navegador cerró el almacenamiento de PujaPlayer, algo que puede ocurrir al importar mucho en un iPad antiguo. Vuelva a abrir PujaPlayer para continuar. Si el botón no ayuda, cierre PujaPlayer (en un iPad o un teléfono, deslícelo hacia arriba) y ábralo de nuevo.",
-    "importLeftSameFile": "Después elija otra vez el mismo archivo: continúa desde ahí.",
-    "importLeftSameFolder": "Después importe otra vez el mismo archivo o carpeta y elija Combinar: continúa desde ahí.",
+    "importLeftSameFile": "Para continuar, elija otra vez el mismo archivo.",
+    "importLeftSameFolder": "Para continuar, restaure otra vez desde la misma carpeta.",
     "importLeftWhy": "Qué falló: {error}",
     "reopenAppBtn": "Volver a abrir PujaPlayer",
     "importLeftChooseBtn": "Elegir el archivo…",
     "importLeftTitle": "Una importación no terminó",
     "importLeftBody": "“{name}” no llegó completo. Elija otra vez el mismo archivo y continúa desde ahí.",
     "importLeftDropBtn": "Eliminar lo que llegó ({size})",
-    "importLeftDropNote": "Eliminarlo libera ese espacio en este dispositivo. El archivo “{name}” no se toca, ni nada que ya esté en la biblioteca.",
+    "importLeftBodyFolder": "Una restauración desde una carpeta no llegó completa.",
+    "importLeftDropNote": "Al eliminar solo se quitan las pistas que trajo esta importación y se libera su espacio en este dispositivo. No se toca el archivo o la carpeta de donde vinieron, ni lo que ya estaba en su biblioteca, ni las pistas que haya puesto después en una lista de reproducción.",
     "orphanDelAllBtn": "Eliminar los {n}",
     "orphanDelAllBody": "Se eliminarán de este dispositivo {n} archivos de audio ({size}) que ninguna pista de esta biblioteca usa. No se puede deshacer. Las pistas y listas de reproducción que hay siguen como están.",
     "roomOrphans": "Audio que no está en la biblioteca: {n} archivos, {size}. No forma parte de lo que se libera arriba.",
     "roomOrphansBtn": "Mostrarlos",
     "importLeftCarryBtn": "Continuar",
     "importAlreadyHere": "Ya estaban aquí: {n}.",
-    "importingPictures": "Copiando imágenes: {done} de {total}",
     "notSavingLostBody": "El navegador cerró el almacenamiento de PujaPlayer, así que no se puede guardar nada hasta que se vuelva a abrir PujaPlayer. Esto no significa que el dispositivo esté lleno. Lo guardado antes de las {time} está a salvo; los cambios hechos desde entonces se perderán.",
     "restoringKeepOpen": "Mantenga esta ventana abierta hasta que termine; una biblioteca grande puede tardar varios minutos.",
     "audioMissingTitle": "No se puede reproducir esta pista",
@@ -15381,24 +15381,24 @@ const STRINGS = {
     "restoringTitle": "Restauration…",
     "importingTitle": "Importation…",
     "restoringAudioProgress": "Copie de l'audio : {done} sur {total}",
-    "importLeftKept": "{done} enregistrements sur {total} sont arrivés et restent sur cet appareil. Ils ne sont pas encore dans la liste : les pistes et les playlists apparaissent une fois que tout est là.",
+    "importLeftKept": "{done} pistes sur {total} sont dans votre bibliothèque. Le reste et les playlists arrivent quand vous continuez.",
     "importLeftStorage": "Le navigateur a fermé le stockage de PujaPlayer, ce qui peut arriver lors d'une grosse importation sur un ancien iPad. Rouvrez PujaPlayer pour continuer. Si le bouton ne suffit pas, fermez PujaPlayer (sur un iPad ou un téléphone, balayez-le vers le haut) et ouvrez-le à nouveau.",
-    "importLeftSameFile": "Choisissez ensuite à nouveau le même fichier : l'importation reprend où elle en était.",
-    "importLeftSameFolder": "Importez ensuite à nouveau le même fichier ou dossier et choisissez Fusionner : l'importation reprend où elle en était.",
+    "importLeftSameFile": "Pour continuer, choisissez à nouveau le même fichier.",
+    "importLeftSameFolder": "Pour continuer, restaurez à nouveau depuis le même dossier.",
     "importLeftWhy": "Ce qui n'a pas marché : {error}",
     "reopenAppBtn": "Rouvrir PujaPlayer",
     "importLeftChooseBtn": "Choisir le fichier…",
     "importLeftTitle": "Une importation n'est pas terminée",
     "importLeftBody": "« {name} » n'est pas arrivé en entier. Choisissez à nouveau le même fichier : l'importation reprend où elle en était.",
     "importLeftDropBtn": "Supprimer ce qui est arrivé ({size})",
-    "importLeftDropNote": "La suppression libère cet espace sur cet appareil. Le fichier « {name} » lui-même n'est pas touché, ni rien de ce qui est déjà dans la bibliothèque.",
+    "importLeftBodyFolder": "Une restauration depuis un dossier n'est pas arrivée en entier.",
+    "importLeftDropNote": "La suppression ne retire que les pistes apportées par cette importation et libère leur espace sur cet appareil. Le fichier ou dossier d'origine n'est pas touché, ni ce qui était déjà dans votre bibliothèque, ni une piste que vous avez mise depuis dans une playlist.",
     "orphanDelAllBtn": "Supprimer les {n}",
     "orphanDelAllBody": "{n} fichiers audio ({size}) qu'aucune piste de cette bibliothèque n'utilise seront supprimés de cet appareil. C'est irréversible. Vos pistes et playlists restent telles quelles.",
     "roomOrphans": "Audio absent de la bibliothèque : {n} fichiers, {size}. Il ne fait pas partie de ce qui est libéré ci-dessus.",
     "roomOrphansBtn": "Les afficher",
     "importLeftCarryBtn": "Continuer",
     "importAlreadyHere": "Déjà là : {n}.",
-    "importingPictures": "Copie des images : {done} sur {total}",
     "notSavingLostBody": "Le navigateur a fermé le stockage de PujaPlayer : rien ne peut être enregistré tant que PujaPlayer n'est pas rouvert. Cela ne veut pas dire que l'appareil est plein. Ce qui a été enregistré avant {time} est en sécurité ; les modifications faites depuis seront perdues.",
     "restoringKeepOpen": "Gardez cette fenêtre ouverte jusqu'à la fin — une grande bibliothèque peut prendre plusieurs minutes.",
     "audioMissingTitle": "Impossible de lire cette piste",
@@ -18286,24 +18286,24 @@ const STRINGS = {
     "restoringTitle": "Restaurando…",
     "importingTitle": "Importando…",
     "restoringAudioProgress": "Copiando áudio: {done} de {total}",
-    "importLeftKept": "{done} de {total} gravações já chegaram e ficam neste dispositivo. Ainda não aparecem na lista: as faixas e as playlists aparecem quando tudo estiver aqui.",
+    "importLeftKept": "{done} de {total} faixas estão na sua biblioteca. O resto e as playlists chegam quando você continuar.",
     "importLeftStorage": "O navegador fechou o armazenamento do PujaPlayer, o que pode acontecer ao importar muita coisa num iPad mais antigo. Abra o PujaPlayer de novo para continuar. Se o botão não ajudar, feche o PujaPlayer (num iPad ou telefone, deslize-o para cima) e abra-o outra vez.",
-    "importLeftSameFile": "Depois escolha o mesmo arquivo outra vez: continua de onde parou.",
-    "importLeftSameFolder": "Depois importe o mesmo arquivo ou pasta outra vez e escolha Mesclar: continua de onde parou.",
+    "importLeftSameFile": "Para continuar, escolha o mesmo arquivo outra vez.",
+    "importLeftSameFolder": "Para continuar, restaure outra vez a partir da mesma pasta.",
     "importLeftWhy": "O que deu errado: {error}",
     "reopenAppBtn": "Abrir o PujaPlayer de novo",
     "importLeftChooseBtn": "Escolher o arquivo…",
     "importLeftTitle": "Uma importação não terminou",
     "importLeftBody": "“{name}” não chegou por completo. Escolha o mesmo arquivo outra vez e continua de onde parou.",
     "importLeftDropBtn": "Excluir o que chegou ({size})",
-    "importLeftDropNote": "Excluir libera esse espaço neste dispositivo. O arquivo “{name}” em si não é alterado, nem nada que já esteja na biblioteca.",
+    "importLeftBodyFolder": "Uma restauração a partir de uma pasta não chegou por completo.",
+    "importLeftDropNote": "Excluir remove só as faixas trazidas por esta importação e libera o espaço delas neste dispositivo. O arquivo ou a pasta de origem não é alterado, nem o que já estava na sua biblioteca, nem uma faixa que você tenha colocado depois numa playlist.",
     "orphanDelAllBtn": "Excluir os {n}",
     "orphanDelAllBody": "{n} arquivos de áudio ({size}) que nenhuma faixa desta biblioteca usa serão excluídos deste dispositivo. Não é possível desfazer. As faixas e playlists que você tem ficam como estão.",
     "roomOrphans": "Áudio fora da biblioteca: {n} arquivos, {size}. Não faz parte do que é liberado acima.",
     "roomOrphansBtn": "Mostrar",
     "importLeftCarryBtn": "Continuar",
     "importAlreadyHere": "Já estavam aqui: {n}.",
-    "importingPictures": "Copiando imagens: {done} de {total}",
     "notSavingLostBody": "O navegador fechou o armazenamento do PujaPlayer, por isso nada pode ser salvo até o PujaPlayer ser aberto de novo. Isso não significa que o dispositivo esteja cheio. O que foi salvo antes das {time} está seguro; as alterações feitas desde então serão perdidas.",
     "restoringKeepOpen": "Mantenha esta janela aberta até terminar — uma biblioteca grande pode levar vários minutos.",
     "audioMissingTitle": "Não é possível reproduzir esta faixa",
@@ -21191,24 +21191,24 @@ const STRINGS = {
     "restoringTitle": "Wird wiederhergestellt…",
     "importingTitle": "Wird importiert…",
     "restoringAudioProgress": "Audio wird kopiert: {done} von {total}",
-    "importLeftKept": "{done} von {total} Aufnahmen sind da und bleiben auf diesem Gerät. Sie stehen noch nicht in der Liste: Titel und Playlists erscheinen, sobald alles da ist.",
+    "importLeftKept": "{done} von {total} Titeln sind in Ihrer Bibliothek. Der Rest und die Playlists kommen, wenn Sie weitermachen.",
     "importLeftStorage": "Der Browser hat den Speicher von PujaPlayer geschlossen. Das kann bei einem großen Import auf einem älteren iPad vorkommen. Öffnen Sie PujaPlayer neu, um weiterzumachen. Hilft die Taste nicht, schließen Sie PujaPlayer (auf iPad oder Telefon wegwischen) und öffnen Sie es wieder.",
-    "importLeftSameFile": "Wählen Sie dann dieselbe Datei noch einmal: Es geht dort weiter.",
-    "importLeftSameFolder": "Importieren Sie dann dieselbe Datei oder denselben Ordner noch einmal und wählen Sie Zusammenführen: Es geht dort weiter.",
+    "importLeftSameFile": "Um weiterzumachen, wählen Sie dieselbe Datei noch einmal.",
+    "importLeftSameFolder": "Um weiterzumachen, stellen Sie noch einmal aus demselben Ordner wieder her.",
     "importLeftWhy": "Was schiefging: {error}",
     "reopenAppBtn": "PujaPlayer neu öffnen",
     "importLeftChooseBtn": "Datei auswählen…",
     "importLeftTitle": "Ein Import wurde nicht fertig",
     "importLeftBody": "„{name}“ ist nicht vollständig angekommen. Wählen Sie dieselbe Datei noch einmal, dann geht es dort weiter.",
     "importLeftDropBtn": "Löschen, was angekommen ist ({size})",
-    "importLeftDropNote": "Das Löschen gibt diesen Platz auf dem Gerät frei. Die Datei „{name}“ selbst bleibt unberührt, ebenso alles, was schon in der Bibliothek ist.",
+    "importLeftBodyFolder": "Eine Wiederherstellung aus einem Ordner ist nicht vollständig angekommen.",
+    "importLeftDropNote": "Das Löschen entfernt nur die Titel, die dieser Import gebracht hat, und gibt ihren Platz auf diesem Gerät frei. Die Datei oder der Ordner, woher sie kamen, bleibt unberührt, ebenso alles, was vorher in Ihrer Bibliothek war, und Titel, die Sie seitdem in eine Playlist gelegt haben.",
     "orphanDelAllBtn": "Alle {n} löschen",
     "orphanDelAllBody": "{n} Audiodateien ({size}), die kein Titel dieser Bibliothek verwendet, werden von diesem Gerät gelöscht. Das lässt sich nicht rückgängig machen. Ihre Titel und Playlists bleiben, wie sie sind.",
     "roomOrphans": "Audio ohne Titel in der Bibliothek: {n} Dateien, {size}. Das gehört nicht zu dem, was oben freigegeben wird.",
     "roomOrphansBtn": "Anzeigen",
     "importLeftCarryBtn": "Weitermachen",
     "importAlreadyHere": "Schon da: {n}.",
-    "importingPictures": "Bilder werden kopiert: {done} von {total}",
     "notSavingLostBody": "Der Browser hat den Speicher von PujaPlayer geschlossen. Es kann nichts gespeichert werden, bis PujaPlayer neu geöffnet wird. Das heißt nicht, dass das Gerät voll ist. Was vor {time} gespeichert wurde, ist sicher; Änderungen seitdem gehen verloren.",
     "restoringKeepOpen": "Bitte lassen Sie dieses Fenster geöffnet, bis es fertig ist – eine große Bibliothek kann einige Minuten dauern.",
     "audioMissingTitle": "Dieser Titel kann nicht abgespielt werden",
@@ -24096,24 +24096,24 @@ const STRINGS = {
     "restoringTitle": "正在恢复…",
     "importingTitle": "正在导入…",
     "restoringAudioProgress": "正在复制音频：{done} / {total}",
-    "importLeftKept": "{total} 个录音中已有 {done} 个存入本设备，并会保留。它们暂时不会列出：全部到齐后，曲目和播放列表才会显示。",
+    "importLeftKept": "{total} 首曲目中已有 {done} 首在您的曲库中。其余曲目和播放列表会在继续导入时加入。",
     "importLeftStorage": "浏览器关闭了 PujaPlayer 的存储空间，在较旧的 iPad 上导入大量内容时可能会这样。请重新打开 PujaPlayer 以继续。如果按钮不起作用，请关闭 PujaPlayer（在 iPad 或手机上将其划掉），然后再打开。",
-    "importLeftSameFile": "然后再次选择同一个文件：会从中断处继续。",
-    "importLeftSameFolder": "然后再次导入同一个文件或文件夹，并选择合并：会从中断处继续。",
+    "importLeftSameFile": "要继续，请再次选择同一个文件。",
+    "importLeftSameFolder": "要继续，请再次从同一个文件夹恢复。",
     "importLeftWhy": "出错原因：{error}",
     "reopenAppBtn": "重新打开 PujaPlayer",
     "importLeftChooseBtn": "选择文件…",
     "importLeftTitle": "一次导入没有完成",
     "importLeftBody": "“{name}”没有全部导入。请再次选择同一个文件，会从中断处继续。",
     "importLeftDropBtn": "删除已导入的内容（{size}）",
-    "importLeftDropNote": "删除后会释放本设备上的这些空间。文件“{name}”本身不受影响，曲库中已有的内容也不受影响。",
+    "importLeftBodyFolder": "一次从文件夹的恢复没有全部完成。",
+    "importLeftDropNote": "删除只会移除这次导入带来的曲目，并释放它们在本设备上占用的空间。来源文件或文件夹不受影响，曲库中原有的内容以及您之后放入播放列表的曲目也不受影响。",
     "orphanDelAllBtn": "全部删除（{n} 个）",
     "orphanDelAllBody": "将从本设备删除 {n} 个没有任何曲目使用的音频文件（{size}）。此操作无法撤销。现有的曲目和播放列表保持不变。",
     "roomOrphans": "不在曲库中的音频：{n} 个文件，{size}。不包括在上面要释放的内容中。",
     "roomOrphansBtn": "显示",
     "importLeftCarryBtn": "继续",
     "importAlreadyHere": "已在本设备上：{n}。",
-    "importingPictures": "正在复制图片：{done} / {total}",
     "notSavingLostBody": "浏览器关闭了 PujaPlayer 的存储空间，在重新打开 PujaPlayer 之前无法保存任何内容。这并不表示设备已满。{time} 之前保存的内容是安全的；此后所做的更改将会丢失。",
     "restoringKeepOpen": "请保持此窗口打开直到完成——较大的曲库可能需要几分钟。",
     "audioMissingTitle": "无法播放此曲目",
@@ -27001,24 +27001,24 @@ const STRINGS = {
     "restoringTitle": "Đang khôi phục…",
     "importingTitle": "Đang nhập…",
     "restoringAudioProgress": "Đang sao chép âm thanh: {done}/{total}",
-    "importLeftKept": "{done}/{total} bản ghi âm đã vào và được giữ trên thiết bị này. Chúng chưa hiện trong danh sách: các bản nhạc và danh sách phát sẽ hiện khi mọi thứ đã có đủ.",
+    "importLeftKept": "{done}/{total} bản nhạc đã có trong thư viện của bạn. Phần còn lại và các danh sách phát sẽ vào khi bạn tiếp tục.",
     "importLeftStorage": "Trình duyệt đã đóng bộ nhớ của PujaPlayer, điều có thể xảy ra khi nhập nhiều dữ liệu trên iPad cũ. Hãy mở lại PujaPlayer để tiếp tục. Nếu nút này không giúp được, hãy đóng PujaPlayer (trên iPad hoặc điện thoại, vuốt để tắt) rồi mở lại.",
-    "importLeftSameFile": "Sau đó chọn lại đúng tệp đó: việc nhập sẽ tiếp tục từ chỗ đã dừng.",
-    "importLeftSameFolder": "Sau đó nhập lại đúng tệp hoặc thư mục đó và chọn Hợp nhất: việc nhập sẽ tiếp tục từ chỗ đã dừng.",
+    "importLeftSameFile": "Để tiếp tục, hãy chọn lại đúng tệp đó.",
+    "importLeftSameFolder": "Để tiếp tục, hãy khôi phục lại từ đúng thư mục đó.",
     "importLeftWhy": "Lỗi đã xảy ra: {error}",
     "reopenAppBtn": "Mở lại PujaPlayer",
     "importLeftChooseBtn": "Chọn tệp…",
     "importLeftTitle": "Một lần nhập chưa xong",
     "importLeftBody": "“{name}” chưa vào đầy đủ. Hãy chọn lại đúng tệp đó, việc nhập sẽ tiếp tục từ chỗ đã dừng.",
     "importLeftDropBtn": "Xóa những gì đã vào ({size})",
-    "importLeftDropNote": "Xóa sẽ giải phóng dung lượng đó trên thiết bị này. Bản thân tệp “{name}” không bị ảnh hưởng, và những gì đã có trong thư viện cũng vậy.",
+    "importLeftBodyFolder": "Một lần khôi phục từ thư mục chưa vào đầy đủ.",
+    "importLeftDropNote": "Xóa chỉ gỡ các bản nhạc do lần nhập này mang vào và giải phóng dung lượng của chúng trên thiết bị này. Tệp hoặc thư mục nguồn không bị ảnh hưởng, những gì đã có trong thư viện trước đó và những bản nhạc bạn đã đưa vào danh sách phát sau đó cũng vậy.",
     "orphanDelAllBtn": "Xóa cả {n} tệp",
     "orphanDelAllBody": "{n} tệp âm thanh ({size}) mà không bản nhạc nào trong thư viện này dùng sẽ bị xóa khỏi thiết bị này. Không thể hoàn tác. Các bản nhạc và danh sách phát hiện có vẫn giữ nguyên.",
     "roomOrphans": "Âm thanh không có trong thư viện: {n} tệp, {size}. Không nằm trong phần được giải phóng ở trên.",
     "roomOrphansBtn": "Hiển thị",
     "importLeftCarryBtn": "Tiếp tục",
     "importAlreadyHere": "Đã có sẵn: {n}.",
-    "importingPictures": "Đang sao chép hình ảnh: {done}/{total}",
     "notSavingLostBody": "Trình duyệt đã đóng bộ nhớ của PujaPlayer, nên không thể lưu gì cho đến khi PujaPlayer được mở lại. Điều này không có nghĩa là thiết bị đã đầy. Những gì đã lưu trước {time} vẫn an toàn; các thay đổi từ lúc đó sẽ bị mất.",
     "restoringKeepOpen": "Vui lòng để cửa sổ này mở cho đến khi xong — thư viện lớn có thể mất vài phút.",
     "audioMissingTitle": "Không phát được bài này",
@@ -29906,24 +29906,24 @@ const STRINGS = {
     "restoringTitle": "Επαναφορά…",
     "importingTitle": "Εισαγωγή…",
     "restoringAudioProgress": "Αντιγραφή ήχου: {done} από {total}",
-    "importLeftKept": "{done} από {total} ηχογραφήσεις έχουν έρθει και μένουν σε αυτή τη συσκευή. Δεν εμφανίζονται ακόμη: τα κομμάτια και οι λίστες αναπαραγωγής εμφανίζονται όταν έρθουν όλα.",
+    "importLeftKept": "{done} από {total} κομμάτια είναι στη βιβλιοθήκη σας. Τα υπόλοιπα και οι λίστες αναπαραγωγής έρχονται όταν συνεχίσετε.",
     "importLeftStorage": "Ο περιηγητής έκλεισε τον χώρο αποθήκευσης του PujaPlayer, κάτι που μπορεί να συμβεί με μια μεγάλη εισαγωγή σε παλαιότερο iPad. Ανοίξτε ξανά το PujaPlayer για να συνεχίσετε. Αν το κουμπί δεν βοηθήσει, κλείστε το PujaPlayer (σε iPad ή τηλέφωνο, σύρετέ το προς τα πάνω) και ανοίξτε το ξανά.",
-    "importLeftSameFile": "Μετά επιλέξτε ξανά το ίδιο αρχείο: συνεχίζει από εκεί.",
-    "importLeftSameFolder": "Μετά εισαγάγετε ξανά το ίδιο αρχείο ή φάκελο και επιλέξτε Συγχώνευση: συνεχίζει από εκεί.",
+    "importLeftSameFile": "Για να συνεχίσετε, επιλέξτε ξανά το ίδιο αρχείο.",
+    "importLeftSameFolder": "Για να συνεχίσετε, κάντε ξανά επαναφορά από τον ίδιο φάκελο.",
     "importLeftWhy": "Τι πήγε στραβά: {error}",
     "reopenAppBtn": "Άνοιγμα ξανά του PujaPlayer",
     "importLeftChooseBtn": "Επιλογή του αρχείου…",
     "importLeftTitle": "Μια εισαγωγή δεν ολοκληρώθηκε",
     "importLeftBody": "Το «{name}» δεν ήρθε ολόκληρο. Επιλέξτε ξανά το ίδιο αρχείο και συνεχίζει από εκεί.",
     "importLeftDropBtn": "Διαγραφή όσων ήρθαν ({size})",
-    "importLeftDropNote": "Η διαγραφή ελευθερώνει αυτόν τον χώρο στη συσκευή. Το ίδιο το αρχείο «{name}» δεν αλλάζει, ούτε ό,τι υπάρχει ήδη στη βιβλιοθήκη.",
+    "importLeftBodyFolder": "Μια επαναφορά από φάκελο δεν ήρθε ολόκληρη.",
+    "importLeftDropNote": "Η διαγραφή αφαιρεί μόνο τα κομμάτια που έφερε αυτή η εισαγωγή και ελευθερώνει τον χώρο τους στη συσκευή. Το αρχείο ή ο φάκελος προέλευσης δεν αλλάζει, ούτε ό,τι υπήρχε πριν στη βιβλιοθήκη σας, ούτε ένα κομμάτι που βάλατε από τότε σε λίστα αναπαραγωγής.",
     "orphanDelAllBtn": "Διαγραφή και των {n}",
     "orphanDelAllBody": "{n} αρχεία ήχου ({size}) που δεν χρησιμοποιεί κανένα κομμάτι αυτής της βιβλιοθήκης θα διαγραφούν από αυτή τη συσκευή. Δεν μπορεί να αναιρεθεί. Τα κομμάτια και οι λίστες αναπαραγωγής που έχετε μένουν όπως είναι.",
     "roomOrphans": "Ήχος εκτός βιβλιοθήκης: {n} αρχεία, {size}. Δεν περιλαμβάνεται σε όσα ελευθερώνονται παραπάνω.",
     "roomOrphansBtn": "Εμφάνιση",
     "importLeftCarryBtn": "Συνέχεια",
     "importAlreadyHere": "Υπήρχαν ήδη εδώ: {n}.",
-    "importingPictures": "Αντιγραφή εικόνων: {done} από {total}",
     "notSavingLostBody": "Ο περιηγητής έκλεισε τον χώρο αποθήκευσης του PujaPlayer, οπότε τίποτα δεν μπορεί να αποθηκευτεί μέχρι να ανοίξει ξανά το PujaPlayer. Αυτό δεν σημαίνει ότι η συσκευή είναι γεμάτη. Όσα αποθηκεύτηκαν πριν από τις {time} είναι ασφαλή· οι αλλαγές που έγιναν από τότε θα χαθούν.",
     "restoringKeepOpen": "Κρατήστε αυτό το παράθυρο ανοιχτό μέχρι να τελειώσει — μια μεγάλη βιβλιοθήκη μπορεί να πάρει αρκετά λεπτά.",
     "audioMissingTitle": "Αυτό το κομμάτι δεν μπορεί να παίξει",
@@ -32811,24 +32811,24 @@ const STRINGS = {
     "restoringTitle": "Ripristino…",
     "importingTitle": "Importazione…",
     "restoringAudioProgress": "Copia dell'audio: {done} di {total}",
-    "importLeftKept": "{done} registrazioni su {total} sono arrivate e restano su questo dispositivo. Non sono ancora in elenco: le tracce e le playlist compaiono quando è arrivato tutto.",
+    "importLeftKept": "{done} brani su {total} sono nella sua libreria. Il resto e le playlist arrivano quando continua.",
     "importLeftStorage": "Il browser ha chiuso la memoria di PujaPlayer, cosa che può succedere con una grande importazione su un iPad meno recente. Riapra PujaPlayer per continuare. Se il pulsante non basta, chiuda PujaPlayer (su iPad o telefono, scorrendolo via) e lo apra di nuovo.",
-    "importLeftSameFile": "Poi scelga di nuovo lo stesso file: continua da lì.",
-    "importLeftSameFolder": "Poi importi di nuovo lo stesso file o la stessa cartella e scelga Unisci: continua da lì.",
+    "importLeftSameFile": "Per continuare, scelga di nuovo lo stesso file.",
+    "importLeftSameFolder": "Per continuare, ripristini di nuovo dalla stessa cartella.",
     "importLeftWhy": "Che cosa è andato storto: {error}",
     "reopenAppBtn": "Riapri PujaPlayer",
     "importLeftChooseBtn": "Scegli il file…",
     "importLeftTitle": "Un'importazione non è finita",
     "importLeftBody": "“{name}” non è arrivato per intero. Scelga di nuovo lo stesso file e continua da lì.",
     "importLeftDropBtn": "Elimina ciò che è arrivato ({size})",
-    "importLeftDropNote": "L'eliminazione libera quello spazio su questo dispositivo. Il file “{name}” non viene toccato, né ciò che è già nella libreria.",
+    "importLeftBodyFolder": "Un ripristino da una cartella non è arrivato per intero.",
+    "importLeftDropNote": "L'eliminazione toglie solo i brani portati da questa importazione e libera il loro spazio su questo dispositivo. Il file o la cartella da cui provengono non viene toccato, né ciò che era già nella sua libreria, né un brano che ha messo poi in una playlist.",
     "orphanDelAllBtn": "Elimina tutti e {n}",
     "orphanDelAllBody": "{n} file audio ({size}) che nessuna traccia di questa libreria usa verranno eliminati da questo dispositivo. L'operazione non può essere annullata. Le tracce e le playlist presenti restano come sono.",
     "roomOrphans": "Audio non presente in libreria: {n} file, {size}. Non fa parte di ciò che viene liberato qui sopra.",
     "roomOrphansBtn": "Mostrali",
     "importLeftCarryBtn": "Continua",
     "importAlreadyHere": "Già presenti: {n}.",
-    "importingPictures": "Copia delle immagini: {done} di {total}",
     "notSavingLostBody": "Il browser ha chiuso la memoria di PujaPlayer, quindi non si può salvare nulla finché PujaPlayer non viene riaperto. Questo non significa che il dispositivo sia pieno. Ciò che è stato salvato prima delle {time} è al sicuro; le modifiche fatte da allora andranno perse.",
     "restoringKeepOpen": "Tenete aperta questa finestra fino alla fine: una libreria grande può richiedere diversi minuti.",
     "audioMissingTitle": "Impossibile riprodurre questa traccia",
@@ -33655,7 +33655,8 @@ function undoNoteSaved(){
   if(!rows.length && !files.length) return;
   const changes = rows.map(r=> ({key: r.key, kind: r.kind, id: r.id, before: r.l || null, after: r.r || null}));
   const last = undoStack[undoStack.length - 1];
-  if(last && !last.received && !redoStack.length && Date.now() - last.at < UNDO_JOIN_MS){
+  const sameImport = !!importStep && !!last && last.imp === importStep && !last.synced; // a .37p saves as its tracks arrive: one import, one step (2.15.015)
+  if(last && !last.received && !redoStack.length && (sameImport || Date.now() - last.at < UNDO_JOIN_MS)){
     // One step: the first "before" and the latest "after" of each record.
     const byKey = new Map(last.changes.map(c=> [c.key, c]));
     changes.forEach(c=>{ const o = byKey.get(c.key); if(o) o.after = c.after; else { last.changes.push(c); byKey.set(c.key, c); } });
@@ -33668,6 +33669,9 @@ function undoNoteSaved(){
   } else {
     undoStack.push(files.length ? {at: Date.now(), changes, full, files} : {at: Date.now(), changes, full});
     undoPrune();
+  }
+  if(importStep && undoStack.length){
+    undoStack[undoStack.length - 1].imp = importStep;
   }
   undoOldOk = false;
   redoStack = [];
@@ -49910,7 +49914,7 @@ async function measureMissingLoudness(){
      home 3. Until then it also looked again every 30 s). */
 const SCANS_PACE_MS = 2500;
 const scans = {wanted: false, running: false, timer: null, due: 0, onBoard: false};
-function scansFree(){ return document.visibilityState === "visible" && !playingLately() && !standardizeRunning; }
+function scansFree(){ return !importingAudio && document.visibilityState === "visible" && !playingLately() && !standardizeRunning; }
 function scansWaitForPlaying(){
   if(scans.onBoard) return;
   scans.onBoard = true;
@@ -54442,7 +54446,7 @@ const HELP_TOPICS = [
   {
     "id": "reliability",
     "title": "Reliability",
-    "bodyHtml": "\u003cp>PujaPlayer is built to be dependable in the middle of a session: once it's set up, it doesn't need the internet, and your library is kept right there on the computer. This page explains where the library lives, what could erase it, and how to protect it — and suggests two short exercises that prove all of this to yourself before you rely on it at an event.\u003c/p>\n\u003ch3>Where your library lives\u003c/h3>\n\u003cp>Everything you put into PujaPlayer — the audio, playlists, stops and silences, notes, artwork, and every edit — is stored inside the browser, in a database that every browser has built in, called \u003cstrong>IndexedDB\u003c/strong>. It isn't a folder of files you can open; it's tucked away in the browser's own storage, alongside its settings and history.\u003c/p>\n\u003cp>That storage is kept separately for each browser and each website address. Chrome and Safari on the same computer each have their own library; so do the website and a 37-player.html file opened from disk. (See 'Multiple instances'.)\u003c/p>\n\u003cp>Keeping everything inside the browser is what makes PujaPlayer quick and able to work offline. The other side of it is that the library is only as safe as the browser's storage — which is why backups matter.\u003c/p>\n\u003ch3>Working offline\u003c/h3>\n\u003cp>After the first visit, PujaPlayer doesn't need the internet at all. The browser keeps its own copy of the app, and the library is already on the computer, so you can open PujaPlayer and run a whole session with no connection.\u003c/p>\n\u003cp>Only a few things use the internet:\u003c/p>\n\u003cul>\n\u003cli>the very first visit, to load the app;\u003c/li>\n\u003cli>a shared library, to sync;\u003c/li>\n\u003cli>updates. PujaPlayer always opens at once from the copy it keeps, and looks for a newer version on the website meanwhile. When one has arrived, \u003cstrong>Update now\u003c/strong> appears under the version number at the top (on a phone, an \u003cstrong>Update to …\u003c/strong> button); click it to switch now, or leave it and the new version opens the next time PujaPlayer starts. The library stays as it is, but playback stops, so don't update mid-session. Clicking the version number also checks straight away. (On a computer, Ctrl+Shift+R, or Cmd+Shift+R on a Mac, always loads the newest version from the website.) The desktop app updates the same way: it fetches a newer PujaPlayer by itself, checks that it really comes from its author, and offers \u003cstrong>Update now\u003c/strong>; a version that doesn't start properly is put aside, and the one before it opens.\u003c/li>\n\u003c/ul>\n\u003cp>A copy opened from a file (such as the 37-player.html in your backup folder) doesn't need the internet even the first time — only for updates.\u003c/p>\n\u003ch3>If the website has a problem\u003c/h3>\n\u003cp>The copy the browser keeps also protects you from the website itself. Whenever what the website sends can't be trusted, PujaPlayer opens the last version that worked on this device instead: when the website answers with an error (\"Page not found\"), doesn't answer within a few seconds, sends a file that was cut off, or sends a new version that doesn't start properly. In that last case, the new version tries for up to a minute, then PujaPlayer reloads into the previous one and says so, and that broken version isn't tried again; a corrected one is taken as soon as it appears. Your library isn't touched by any of this.\u003c/p>\n\u003ch3>What can erase the library — and what protects it\u003c/h3>\n\u003cul>\n\u003cli>\u003cstrong>Clearing the browser's data.\u003c/strong> \"Clear browsing data\", clearing history with site data included, or cleanup tools such as CleanMyMac or CCleaner erase it on the spot. Nothing inside the browser can prevent that; only a backup protects against it.\u003c/li>\n\u003cli>\u003cstrong>The browser making room.\u003c/strong> When the disk gets very full, a browser may delete a website's storage to free up space — unless that storage has been marked \u003cstrong>persistent\u003c/strong>. PujaPlayer asks for this every time it starts, and installing it as an app makes it much more likely to be granted (see 'Setup'). Firefox may ask you directly — choose \u003cstrong>Allow\u003c/strong>. To check, open Settings (⚙, on 'Edit Playlists' or 'Library') → \u003cstrong>Library info\u003c/strong> → Storage.\u003c/li>\n\u003cli>\u003cstrong>Safari's one-week rule.\u003c/strong> Safari erases a website's storage after seven days of using Safari without visiting that site. Opening PujaPlayer regularly avoids it. So does adding it to the Dock (Safari → File → Add to Dock, macOS Sonoma or later) or to the Home Screen on an iPhone or iPad: opening that app counts as a visit. Note that the Dock or Home Screen app keeps its own separate library.\u003c/li>\n\u003cli>\u003cstrong>Private or incognito windows\u003c/strong> keep nothing once they're closed. Never build a library in one.\u003c/li>\n\u003cli>\u003cstrong>Uninstalling or resetting the browser\u003c/strong>, deleting the browser's user profile, or the computer failing or being lost.\u003c/li>\n\u003c/ul>\n\u003cp>On pujaplayer.com, \u003cstrong>Automatic restore\u003c/strong> (Settings → Backups) adds a safety net for the first three: when PujaPlayer opens empty, it offers to bring each library back from its shared library or says where its backups were. See 'Backing up'.\u003c/p>\n\u003cp>A library \u003cstrong>kept in a folder\u003c/strong> (Chrome and Edge on a computer; see 'Libraries') is out of the browser's reach altogether: none of the above erases it.\u003c/p>\n\u003cp>For everything on that list, the real protection is a \u003cstrong>backup\u003c/strong>. In Chrome, Edge, and other browsers built on the same engine, backups to a folder happen automatically (in Brave, first turn on \"File System Access API\" at brave://flags). In Firefox and Safari, and on phones and tablets, backups are manual. See 'Backing up'.\u003c/p>\n\u003ch3>If the computer freezes or loses power\u003c/h3>\n\u003cp>A crash at the moment PujaPlayer is saving can damage part of the browser's storage. PujaPlayer keeps a spare copy of the library's list of tracks and playlists, a few minutes behind at most, and uses it by itself if the main one can't be read — anything changed in those last few minutes may need doing again.\u003c/p>\n\u003cp>If neither can be read, PujaPlayer says so when it starts, and changes nothing until you choose:\u003c/p>\n\u003cul>\n\u003cli>\u003cstrong>Restore from your backup folder\u003c/strong> (or a backup file). Audio still stored in the browser is kept, and any that the backup doesn't know about — added since it was made — can be added back as tracks afterwards.\u003c/li>\n\u003cli>\u003cstrong>Rebuild the tracks from the audio still stored here.\u003c/strong> The audio is stored separately and usually survives; each track gets its name, artist, album and artwork from the file itself. Playlists can't be rebuilt this way, so backups to your backup folder pause until you've restored from it (or chosen to replace it).\u003c/li>\n\u003c/ul>\n\u003cp>Don't clear the browser's data in this situation — that would erase the audio that's still there.\u003c/p>\n\u003ch3>Damaged files\u003c/h3>\n\u003cp>A stored recording can be damaged without anything showing, until it won't play: Safari has stored some files wrongly in the past (a recording re-tagged on a Mac, or a whole .zip kept in place of each recording taken from it). Settings → \u003cstrong>Library cleanup\u003c/strong> → \u003cstrong>Damaged files\u003c/strong> → \u003cstrong>Check stored files\u003c/strong> reads each one through and lists any that are damaged. Where Safari's mistake left the original inside, \u003cstrong>Repair\u003c/strong> puts it back; otherwise it says so straight away: replace the track's audio with a good copy (\u003cstrong>Find or replace…\u003c/strong>), or delete it and import it again. A damaged file is never sent to a shared library or put into an export.\u003c/p>\n\u003ch3>If storage comes back empty\u003c/h3>\n\u003cp>Now and then a browser that's short of space hands PujaPlayer empty storage instead of the library, without saying so. When that happens to a library that had tracks, PujaPlayer says \u003cstrong>Your library didn't load\u003c/strong>, and writes nothing until you choose: \u003cstrong>Try again\u003c/strong> once there's room, which usually brings everything back, or start empty. Don't import, join or restore in the meantime.\u003c/p>\n\u003cp>A restore that's cut off part-way (a full disk, a crash, closing the window) is different: the library had been emptied to make way for the backup. PujaPlayer then opens it empty and says \u003cstrong>A restore didn't finish\u003c/strong>: restore the backup again. The same goes for getting a shared library again.\u003c/p>\n\u003ch3>If a big import stops part-way\u003c/h3>\n\u003cp>On an older iPad, Safari can close PujaPlayer's storage while a large .37p file is coming in. PujaPlayer then says \u003cstrong>Import stopped\u003c/strong>, and how many recordings are in. Nothing that came in is lost: press \u003cstrong>Reopen PujaPlayer\u003c/strong> (or swipe PujaPlayer away and open it again), choose the same file again, and press \u003cstrong>Carry on\u003c/strong>. It goes quickly over what's there already. It may take a few rounds, and each one gets further.\u003c/p>\n\u003cp>The tracks and playlists are listed only once everything is in, so until then the library looks as if nothing came. If you'd rather not finish, choose \u003cstrong>Delete what came in\u003c/strong>: that frees the space, and leaves the .37p file and everything already in your library as they are.\u003c/p>\n\u003cp>Audio that no track uses, whatever left it there, is listed in Settings → Library cleanup, under \u003cstrong>Audio not in the library\u003c/strong>. There you can listen to it, add it as tracks, or delete it, one at a time or all at once.\u003c/p>\n\u003ch3>Try it: run with no internet\u003c/h3>\n\u003cp>Worth doing once, so there are no surprises at an event:\u003c/p>\n\u003col>\n\u003cli>Make or import a small library — a few tracks and one playlist are plenty.\u003c/li>\n\u003cli>Close PujaPlayer, then open it again while still online. (This makes sure the browser has kept its copy of the app.)\u003c/li>\n\u003cli>Turn off Wi-Fi, and unplug any network cable.\u003c/li>\n\u003cli>Close PujaPlayer, open it again, and play the playlist.\u003c/li>\n\u003c/ol>\n\u003cp>It should open and play exactly as before. Turn Wi-Fi back on when you're done.\u003c/p>\n\u003ch3>Try it: restore from a backup\u003c/h3>\n\u003cp>The surest way to trust a backup is to restore from one. With automatic backups it takes a minute or two:\u003c/p>\n\u003col>\n\u003cli>Check that the button at the top says \u003cstrong>✓ Backed up\u003c/strong>. Anything not yet backed up would be lost.\u003c/li>\n\u003cli>Clear PujaPlayer's data — \u003cstrong>only\u003c/strong> PujaPlayer's, not the whole browser's (see below).\u003c/li>\n\u003cli>Open PujaPlayer again, while online: clearing its data also removes the browser's saved copy of the app, so this one visit needs the internet. It starts as if new, and its setup appears. (Clearing site data also clears Automatic restore's note, so it won't offer anything here.)\u003c/li>\n\u003cli>Answer \u003cstrong>No, just start\u003c/strong>, then in Settings → \u003cstrong>Backups\u003c/strong> choose the same backup folder, and pick \u003cstrong>Restore this backup\u003c/strong>. Everything comes back, and backups carry on as before.\u003c/li>\n\u003c/ol>\n\u003cp>With manual backups (Firefox, Safari), first click \u003cstrong>Back up library\u003c/strong> and keep the downloaded file in a folder of its own. After clearing, use 'Import / Export' → \u003cstrong>Restore backup from folder\u003c/strong> and choose that folder.\u003c/p>\n\u003ch3>Clearing only PujaPlayer's data\u003c/h3>\n\u003cp>The browser's general \"Clear browsing data\" command clears \u003cstrong>every\u003c/strong> website — you'd be signed out of email and lose saved settings everywhere. Instead, clear just PujaPlayer's site, with its page open in an ordinary browser window:\u003c/p>\n\u003cul>\n\u003cli>\u003cstrong>Chrome, Edge, Brave:\u003c/strong> click the icon at the left end of the address bar → \u003cstrong>Site settings\u003c/strong> → \u003cstrong>Delete data\u003c/strong>. (An installed PujaPlayer app shares its data with the website, so this clears both.)\u003c/li>\n\u003cli>\u003cstrong>Firefox:\u003c/strong> click the padlock at the left end of the address bar → \u003cstrong>Clear cookies and site data…\u003c/strong>\u003c/li>\n\u003cli>\u003cstrong>Safari on a Mac:\u003c/strong> Safari → Settings → \u003cstrong>Privacy\u003c/strong> → \u003cstrong>Manage Website Data…\u003c/strong>; search for the site, select it, and click \u003cstrong>Remove\u003c/strong>.\u003c/li>\n\u003cli>\u003cstrong>iPhone or iPad:\u003c/strong> Settings → Safari (on newer versions, Settings → Apps → Safari) → \u003cstrong>Advanced\u003c/strong> → \u003cstrong>Website Data\u003c/strong>; find the site and swipe left to delete it.\u003c/li>\n\u003c/ul>"
+    "bodyHtml": "\u003cp>PujaPlayer is built to be dependable in the middle of a session: once it's set up, it doesn't need the internet, and your library is kept right there on the computer. This page explains where the library lives, what could erase it, and how to protect it — and suggests two short exercises that prove all of this to yourself before you rely on it at an event.\u003c/p>\n\u003ch3>Where your library lives\u003c/h3>\n\u003cp>Everything you put into PujaPlayer — the audio, playlists, stops and silences, notes, artwork, and every edit — is stored inside the browser, in a database that every browser has built in, called \u003cstrong>IndexedDB\u003c/strong>. It isn't a folder of files you can open; it's tucked away in the browser's own storage, alongside its settings and history.\u003c/p>\n\u003cp>That storage is kept separately for each browser and each website address. Chrome and Safari on the same computer each have their own library; so do the website and a 37-player.html file opened from disk. (See 'Multiple instances'.)\u003c/p>\n\u003cp>Keeping everything inside the browser is what makes PujaPlayer quick and able to work offline. The other side of it is that the library is only as safe as the browser's storage — which is why backups matter.\u003c/p>\n\u003ch3>Working offline\u003c/h3>\n\u003cp>After the first visit, PujaPlayer doesn't need the internet at all. The browser keeps its own copy of the app, and the library is already on the computer, so you can open PujaPlayer and run a whole session with no connection.\u003c/p>\n\u003cp>Only a few things use the internet:\u003c/p>\n\u003cul>\n\u003cli>the very first visit, to load the app;\u003c/li>\n\u003cli>a shared library, to sync;\u003c/li>\n\u003cli>updates. PujaPlayer always opens at once from the copy it keeps, and looks for a newer version on the website meanwhile. When one has arrived, \u003cstrong>Update now\u003c/strong> appears under the version number at the top (on a phone, an \u003cstrong>Update to …\u003c/strong> button); click it to switch now, or leave it and the new version opens the next time PujaPlayer starts. The library stays as it is, but playback stops, so don't update mid-session. Clicking the version number also checks straight away. (On a computer, Ctrl+Shift+R, or Cmd+Shift+R on a Mac, always loads the newest version from the website.) The desktop app updates the same way: it fetches a newer PujaPlayer by itself, checks that it really comes from its author, and offers \u003cstrong>Update now\u003c/strong>; a version that doesn't start properly is put aside, and the one before it opens.\u003c/li>\n\u003c/ul>\n\u003cp>A copy opened from a file (such as the 37-player.html in your backup folder) doesn't need the internet even the first time — only for updates.\u003c/p>\n\u003ch3>If the website has a problem\u003c/h3>\n\u003cp>The copy the browser keeps also protects you from the website itself. Whenever what the website sends can't be trusted, PujaPlayer opens the last version that worked on this device instead: when the website answers with an error (\"Page not found\"), doesn't answer within a few seconds, sends a file that was cut off, or sends a new version that doesn't start properly. In that last case, the new version tries for up to a minute, then PujaPlayer reloads into the previous one and says so, and that broken version isn't tried again; a corrected one is taken as soon as it appears. Your library isn't touched by any of this.\u003c/p>\n\u003ch3>What can erase the library — and what protects it\u003c/h3>\n\u003cul>\n\u003cli>\u003cstrong>Clearing the browser's data.\u003c/strong> \"Clear browsing data\", clearing history with site data included, or cleanup tools such as CleanMyMac or CCleaner erase it on the spot. Nothing inside the browser can prevent that; only a backup protects against it.\u003c/li>\n\u003cli>\u003cstrong>The browser making room.\u003c/strong> When the disk gets very full, a browser may delete a website's storage to free up space — unless that storage has been marked \u003cstrong>persistent\u003c/strong>. PujaPlayer asks for this every time it starts, and installing it as an app makes it much more likely to be granted (see 'Setup'). Firefox may ask you directly — choose \u003cstrong>Allow\u003c/strong>. To check, open Settings (⚙, on 'Edit Playlists' or 'Library') → \u003cstrong>Library info\u003c/strong> → Storage.\u003c/li>\n\u003cli>\u003cstrong>Safari's one-week rule.\u003c/strong> Safari erases a website's storage after seven days of using Safari without visiting that site. Opening PujaPlayer regularly avoids it. So does adding it to the Dock (Safari → File → Add to Dock, macOS Sonoma or later) or to the Home Screen on an iPhone or iPad: opening that app counts as a visit. Note that the Dock or Home Screen app keeps its own separate library.\u003c/li>\n\u003cli>\u003cstrong>Private or incognito windows\u003c/strong> keep nothing once they're closed. Never build a library in one.\u003c/li>\n\u003cli>\u003cstrong>Uninstalling or resetting the browser\u003c/strong>, deleting the browser's user profile, or the computer failing or being lost.\u003c/li>\n\u003c/ul>\n\u003cp>On pujaplayer.com, \u003cstrong>Automatic restore\u003c/strong> (Settings → Backups) adds a safety net for the first three: when PujaPlayer opens empty, it offers to bring each library back from its shared library or says where its backups were. See 'Backing up'.\u003c/p>\n\u003cp>A library \u003cstrong>kept in a folder\u003c/strong> (Chrome and Edge on a computer; see 'Libraries') is out of the browser's reach altogether: none of the above erases it.\u003c/p>\n\u003cp>For everything on that list, the real protection is a \u003cstrong>backup\u003c/strong>. In Chrome, Edge, and other browsers built on the same engine, backups to a folder happen automatically (in Brave, first turn on \"File System Access API\" at brave://flags). In Firefox and Safari, and on phones and tablets, backups are manual. See 'Backing up'.\u003c/p>\n\u003ch3>If the computer freezes or loses power\u003c/h3>\n\u003cp>A crash at the moment PujaPlayer is saving can damage part of the browser's storage. PujaPlayer keeps a spare copy of the library's list of tracks and playlists, a few minutes behind at most, and uses it by itself if the main one can't be read — anything changed in those last few minutes may need doing again.\u003c/p>\n\u003cp>If neither can be read, PujaPlayer says so when it starts, and changes nothing until you choose:\u003c/p>\n\u003cul>\n\u003cli>\u003cstrong>Restore from your backup folder\u003c/strong> (or a backup file). Audio still stored in the browser is kept, and any that the backup doesn't know about — added since it was made — can be added back as tracks afterwards.\u003c/li>\n\u003cli>\u003cstrong>Rebuild the tracks from the audio still stored here.\u003c/strong> The audio is stored separately and usually survives; each track gets its name, artist, album and artwork from the file itself. Playlists can't be rebuilt this way, so backups to your backup folder pause until you've restored from it (or chosen to replace it).\u003c/li>\n\u003c/ul>\n\u003cp>Don't clear the browser's data in this situation — that would erase the audio that's still there.\u003c/p>\n\u003ch3>Damaged files\u003c/h3>\n\u003cp>A stored recording can be damaged without anything showing, until it won't play: Safari has stored some files wrongly in the past (a recording re-tagged on a Mac, or a whole .zip kept in place of each recording taken from it). Settings → \u003cstrong>Library cleanup\u003c/strong> → \u003cstrong>Damaged files\u003c/strong> → \u003cstrong>Check stored files\u003c/strong> reads each one through and lists any that are damaged. Where Safari's mistake left the original inside, \u003cstrong>Repair\u003c/strong> puts it back; otherwise it says so straight away: replace the track's audio with a good copy (\u003cstrong>Find or replace…\u003c/strong>), or delete it and import it again. A damaged file is never sent to a shared library or put into an export.\u003c/p>\n\u003ch3>If storage comes back empty\u003c/h3>\n\u003cp>Now and then a browser that's short of space hands PujaPlayer empty storage instead of the library, without saying so. When that happens to a library that had tracks, PujaPlayer says \u003cstrong>Your library didn't load\u003c/strong>, and writes nothing until you choose: \u003cstrong>Try again\u003c/strong> once there's room, which usually brings everything back, or start empty. Don't import, join or restore in the meantime.\u003c/p>\n\u003cp>A restore that's cut off part-way (a full disk, a crash, closing the window) is different: the library had been emptied to make way for the backup. PujaPlayer then opens it empty and says \u003cstrong>A restore didn't finish\u003c/strong>: restore the backup again. The same goes for getting a shared library again.\u003c/p>\n\u003ch3>If a big import stops part-way\u003c/h3>\n\u003cp>Tracks appear in the Library as they arrive, and the playlists come last. On an older iPad, Safari can close PujaPlayer's storage while a large .37p file is coming in. PujaPlayer then says \u003cstrong>Import stopped\u003c/strong>, and how many tracks are in. They stay: press \u003cstrong>Reopen PujaPlayer\u003c/strong> (or swipe PujaPlayer away and open it again), choose the same file again, and press \u003cstrong>Carry on\u003c/strong>. It goes quickly over what's there already. It may take a few rounds, and each one gets further.\u003c/p>\n\u003cp>If you'd rather not finish, choose \u003cstrong>Delete what came in\u003c/strong>. That removes the tracks this import brought and frees their space. The .37p file, what was in your library before, and any track you've put in a playlist since stay as they are.\u003c/p>\n\u003cp>Audio that no track uses, whatever left it there, is listed in Settings → Library cleanup, under \u003cstrong>Audio not in the library\u003c/strong>. There you can listen to it, add it as tracks, or delete it, one at a time or all at once.\u003c/p>\n\u003ch3>Try it: run with no internet\u003c/h3>\n\u003cp>Worth doing once, so there are no surprises at an event:\u003c/p>\n\u003col>\n\u003cli>Make or import a small library — a few tracks and one playlist are plenty.\u003c/li>\n\u003cli>Close PujaPlayer, then open it again while still online. (This makes sure the browser has kept its copy of the app.)\u003c/li>\n\u003cli>Turn off Wi-Fi, and unplug any network cable.\u003c/li>\n\u003cli>Close PujaPlayer, open it again, and play the playlist.\u003c/li>\n\u003c/ol>\n\u003cp>It should open and play exactly as before. Turn Wi-Fi back on when you're done.\u003c/p>\n\u003ch3>Try it: restore from a backup\u003c/h3>\n\u003cp>The surest way to trust a backup is to restore from one. With automatic backups it takes a minute or two:\u003c/p>\n\u003col>\n\u003cli>Check that the button at the top says \u003cstrong>✓ Backed up\u003c/strong>. Anything not yet backed up would be lost.\u003c/li>\n\u003cli>Clear PujaPlayer's data — \u003cstrong>only\u003c/strong> PujaPlayer's, not the whole browser's (see below).\u003c/li>\n\u003cli>Open PujaPlayer again, while online: clearing its data also removes the browser's saved copy of the app, so this one visit needs the internet. It starts as if new, and its setup appears. (Clearing site data also clears Automatic restore's note, so it won't offer anything here.)\u003c/li>\n\u003cli>Answer \u003cstrong>No, just start\u003c/strong>, then in Settings → \u003cstrong>Backups\u003c/strong> choose the same backup folder, and pick \u003cstrong>Restore this backup\u003c/strong>. Everything comes back, and backups carry on as before.\u003c/li>\n\u003c/ol>\n\u003cp>With manual backups (Firefox, Safari), first click \u003cstrong>Back up library\u003c/strong> and keep the downloaded file in a folder of its own. After clearing, use 'Import / Export' → \u003cstrong>Restore backup from folder\u003c/strong> and choose that folder.\u003c/p>\n\u003ch3>Clearing only PujaPlayer's data\u003c/h3>\n\u003cp>The browser's general \"Clear browsing data\" command clears \u003cstrong>every\u003c/strong> website — you'd be signed out of email and lose saved settings everywhere. Instead, clear just PujaPlayer's site, with its page open in an ordinary browser window:\u003c/p>\n\u003cul>\n\u003cli>\u003cstrong>Chrome, Edge, Brave:\u003c/strong> click the icon at the left end of the address bar → \u003cstrong>Site settings\u003c/strong> → \u003cstrong>Delete data\u003c/strong>. (An installed PujaPlayer app shares its data with the website, so this clears both.)\u003c/li>\n\u003cli>\u003cstrong>Firefox:\u003c/strong> click the padlock at the left end of the address bar → \u003cstrong>Clear cookies and site data…\u003c/strong>\u003c/li>\n\u003cli>\u003cstrong>Safari on a Mac:\u003c/strong> Safari → Settings → \u003cstrong>Privacy\u003c/strong> → \u003cstrong>Manage Website Data…\u003c/strong>; search for the site, select it, and click \u003cstrong>Remove\u003c/strong>.\u003c/li>\n\u003cli>\u003cstrong>iPhone or iPad:\u003c/strong> Settings → Safari (on newer versions, Settings → Apps → Safari) → \u003cstrong>Advanced\u003c/strong> → \u003cstrong>Website Data\u003c/strong>; find the site and swipe left to delete it.\u003c/li>\n\u003c/ul>"
   },
   {
     "id": "multiple-instances",
@@ -59114,6 +59118,7 @@ async function maybeFilesNotice(){
   } finally { filesNoticeBusy = false; }
 }
 async function checkBackupState(){
+  if(importingAudio) return; // once, at its end
   maybeFilesNotice();
   const sinceBackup = Date.now() - (backupInfo.lastBackupAt || 0);
   if(Date.now() - lastStandardizeSwapAt < 60000 && sinceBackup < 120000 && libraryNeedsBackup() && autoBackupActive()){
@@ -59949,7 +59954,8 @@ async function storedAudioIds(){
   const notOriginal = (k)=> !(typeof k==="string" && k.startsWith(ORIGINAL_KEY_PREFIX)); // kept originals aren't tracks' audio
   return (await libStore.keys("audio")).filter(notOriginal);
 }
-let importingAudio = null; // the ids a .37p is bringing in now: stored, and listed only at its end (offerNativeImportNow)
+let importingAudio = null; // the ids a .37p is bringing in now (offerNativeImportNow): syncing, backups and the background scans wait for its end
+let importStep = null; // …and the mark its saves' one Undo step carries
 async function orphanAudioIds(){
   const have = new Set(root.library.map(tr=> tr.id)), kept = await undoKeptIds(); // kept aside for Undo (36 hours) aren't orphans
   return (await storedAudioIds()).filter(id=> !have.has(id) && !kept.has(id) && !(importingAudio && importingAudio.has(id)));
@@ -61746,11 +61752,10 @@ async function buildNativeZipBlob(scope, onProgress){
 // image anywhere, which would otherwise leave a track pointing at nothing.
 // artworkMap: {id: {name, getBlob}} — getBlob returns a Promise<Blob> (a
 // zip slice locally, a Range-request download for server libraries).
-async function applyImportedArtwork(incomingLibrary, artworkMap, onStep){
+async function applyImportedArtwork(incomingLibrary, artworkMap){
   const ids = Object.keys(artworkMap);
   for(let i = 0; i < ids.length; i++){
     const id = ids[i], {name, getBlob} = artworkMap[id];
-    if(onStep && (i % 5 === 0 || i === ids.length - 1)) onStep(i + 1, ids.length);
     const raw = await getBlob();
     if(!raw) continue;
     if(await storedAudioMatches(id, raw, "artwork")) continue; // here already, from a try that stopped (2.15.013)
@@ -62069,58 +62074,82 @@ function openSharedSettings(){
    1.8 GB .37p on an old iPad stopped at about 100, 206 and 417 of 419
    recordings, each time because WebKit's storage process ended, and the page
    said nothing: Merge and Replace had no catch. Each try had kept what it
-   stored, unlisted, since the tracks are added once everything is in; so it
-   looked as if nothing had come. Now a stop says what is in and what to do,
-   and a small note in localStorage, this library's own, lets the next start
-   offer to carry on, also when the page itself ended or was swiped away.
-   {name, done, total, at}; only for a file picked, which can be picked
-   again. Which recordings it was bringing is in this library's storage
-   ("importLeft": {ids}), so that what came in can be deleted instead
-   (2.15.014; kr37, 30 Dec 2026: "do the files just live forever in
-   indexedDB taking up space"): only those no track uses. With none of them
-   left here there is nothing to ask, and the note goes. Carrying on is a Merge: what is stored already is passed over
-   (storedAudioMatches). A Replace that stopped had cleared the library
-   first, so there Merge comes to the same. */
+   stored, unlisted, so it looked as if nothing had come. Now a stop says
+   what is in and what to do; tracks are listed as they arrive, each with its
+   picture, and saved as they go, the playlists last (2.15.015; kr37, 30 Dec
+   2026: "I think tracks should appear as they arrive"); and a small note in
+   localStorage, this library's own, lets the next start offer to carry on,
+   also when the page itself ended or was swiped away. {name, done, total,
+   at}; name is "" for a folder, which can't be picked again from here.
+   What it was bringing is in this library's storage ("importLeft": {ids,
+   had}, had being those the library had before), so that what came in can be
+   deleted instead (2.15.014; kr37, 30 Dec 2026: "do the files just live
+   forever in indexedDB taking up space"). With none of it left here there is
+   nothing to ask, and the note goes. Carrying on is a Merge: what is stored
+   already is passed over (storedAudioMatches). A Replace that stopped had
+   cleared the library first, so there Merge comes to the same. */
 const IMPORT_LEFT_KEY = libScoped("37player.importLeft");
 function importLeftRead(){
-  try{ const r = JSON.parse(localStorage.getItem(IMPORT_LEFT_KEY)); return r && r.name && r.done > 0 && r.total ? r : null; }catch(err){ return null; }
+  try{ const r = JSON.parse(localStorage.getItem(IMPORT_LEFT_KEY)); return r && typeof r.name === "string" && r.done > 0 && r.total ? r : null; }catch(err){ return null; }
 }
 function importLeftNote(rec){
   try{ if(rec) localStorage.setItem(IMPORT_LEFT_KEY, JSON.stringify(rec)); else localStorage.removeItem(IMPORT_LEFT_KEY); }catch(err){}
 }
 const IMPORT_LEFT_IDS = "importLeft";
 async function importLeftIds(){
-  try{ const r = await idbGet("state", IMPORT_LEFT_IDS); return (r && r.ids) || []; }catch(err){ return []; }
+  try{ const r = await idbGet("state", IMPORT_LEFT_IDS); return {ids: (r && r.ids) || [], had: (r && r.had) || []}; }catch(err){ return {ids: [], had: []}; }
 }
 // The import is over with: all in, or what came in deleted. An older one
 // that this one had taken the place of (before) has its question back.
 async function importLeftDone(before){
   importLeftNote((before && before.note) || null);
-  try{ if(before && before.note) await idbPut("state", {key: IMPORT_LEFT_IDS, ids: before.ids}); else await idbDelete("state", IMPORT_LEFT_IDS); }catch(err){}
+  try{ if(before && before.note) await idbPut("state", Object.assign({key: IMPORT_LEFT_IDS}, before.ids)); else await idbDelete("state", IMPORT_LEFT_IDS); }catch(err){}
 }
 function importLeftPick(){
   withPin(()=> pickFiles({input: document.getElementById("importFile"), what: "a zip file", log: "import"}));
+}
+// What came in and can go: the tracks the library didn't have before, but
+// for those in a playlist by now, and recordings stored and not yet listed.
+async function importLeftMine(){
+  const {ids, had} = await importLeftIds(), before = new Set(had), unused = new Set(await orphanAudioIds()), used = playlistsUsingTracks();
+  const listed = ids.filter(id=> findLibraryTrack(id));
+  return {total: ids.length, listed: listed.length, tracks: listed.filter(id=> !before.has(id) && !used.has(id)), files: ids.filter(id=> unused.has(id))};
+}
+// They go for good, so the space is free at once: no Undo step (it couldn't
+// bring the recordings back), and they go from the import's own step.
+async function importLeftDelete(){
+  const m = await importLeftMine(), go = new Set(m.tracks.filter(id=> !trackHeldByAPlayer(id)));
+  if(go.size){
+    root.library = root.library.filter(x=> !go.has(x.id));
+    undoStack = undoStack.filter(st=>{ if(st.imp) st.changes = st.changes.filter(c=> !(c.kind === "track" && !c.before && go.has(c.id))); return st.changes.length || (st.files || []).length; });
+    undoRebase(); undoPersist(); updateUndoButtons();
+    refreshCurrentView();
+    await saveState();
+  }
+  await deleteUnusedAudio([...go, ...m.files]);
+  await importLeftDone();
 }
 // At a start (startQuestions).
 async function importLeftAsk(){
   const r = importLeftRead();
   if(!r) return;
-  const unused = new Set(await orphanAudioIds()), ids = await importLeftIds(), mine = ids.filter(id=> unused.has(id));
-  if(!mine.length) return importLeftDone(); // deleted in Library cleanup meanwhile, or all of it in the library
-  const here = new Set(await storedAudioIds()), done = ids.filter(id=> here.has(id)).length, size = fmtBytes(await storedBytes(mine));
-  const c = await askChoice(t("importLeftTitle"), `<p>${escapeHtmlText(t("importLeftBody", {name: r.name}))}</p><p>${escapeHtmlText(t("importLeftKept", {done, total: ids.length}))}</p><p class="settings-note">${escapeHtmlText(t("importLeftDropNote", {name: r.name}))}</p>`,
-    [{label: t("importLeftChooseBtn"), value: "choose", kind: "primary"}, {label: t("notNowBtn"), value: null}, {label: t("importLeftDropBtn", {size}), value: "drop", kind: "danger"}]);
+  const m = await importLeftMine(), mine = [...m.tracks, ...m.files];
+  if(!mine.length) return importLeftDone(); // deleted meanwhile, or all of it in use
+  const size = fmtBytes(await storedBytes(mine)), p = x=> `<p>${escapeHtmlText(x)}</p>`;
+  const c = await askChoice(t("importLeftTitle"), (r.name ? p(t("importLeftBody", {name: r.name})) : p(t("importLeftBodyFolder"))) + p(t("importLeftKept", {done: m.listed, total: m.total})) + (r.name ? "" : p(t("importLeftSameFolder"))) + `<p class="settings-note">${escapeHtmlText(t("importLeftDropNote"))}</p>`,
+    (r.name ? [{label: t("importLeftChooseBtn"), value: "choose", kind: "primary"}] : []).concat([{label: t("notNowBtn"), value: null}, {label: t("importLeftDropBtn", {size}), value: "drop", kind: "danger"}]));
   if(c === "choose") importLeftPick();
-  if(c === "drop"){ await deleteUnusedAudio(mine); await importLeftDone(); }
+  if(c === "drop") await importLeftDelete().catch(err=>{ console.error(err); alert(t("tidyFailed", {error: errText(err)})); });
 }
-// from: the picked file's name, "" for a folder's. Never throws.
-async function importStoppedSay(err, from, done, total){
+// from: the picked file's name, "" for a folder's; done: recordings in;
+// listed: tracks in the library, as last saved. Never throws.
+async function importStoppedSay(err, from, done, listed, total){
   console.error("Import stopped:", err);
   const full = isQuotaError(err), gone = !full && await storageGone(err);
   bgLog("import: stopped with " + done + " of " + total + " recordings in: " + errText(err) + (gone ? " (the browser closed the storage)" : full ? " (device full)" : ""));
   document.getElementById("importFile").value = ""; // the same file chosen again is a change
   const lines = [];
-  if(done) lines.push(t("importLeftKept", {done, total}));
+  if(listed) lines.push(t("importLeftKept", {done: listed, total}));
   lines.push(full ? t("importOutOfSpaceShort") : gone ? t("importLeftStorage") : t("importLeftWhy", {error: errText(err)}));
   if(done) lines.push(t(from ? "importLeftSameFile" : "importLeftSameFolder"));
   const c = await askChoice(t("importStoppedTitle"), lines.map(l=> `<p>${escapeHtmlText(l)}</p>`).join(""),
@@ -62134,8 +62163,8 @@ function offerNativeImportNow(meta, audioMap, artworkMap, onDone, opts){
   onDone = onDone || (()=>{});
   opts = opts || {};
   const audioIds = Object.keys(audioMap), left = importLeftRead();
-  const carrying = !!left && left.name === opts.from && left.total === audioIds.length;
-  let before = null, beforeIds = []; // another file's import that stopped earlier, still to be asked about
+  const carrying = !!left && left.name === (opts.from || "") && left.total === audioIds.length;
+  let before = null, beforeIds = null; // another file's import that stopped earlier, still to be asked about
   const scopeNote = importScopeNote(meta);
   const recovering = !!libraryUnreadable || !!backupInfo.heldAfterRecovery;
   openModal(recovering ? `
@@ -62147,7 +62176,7 @@ function offerNativeImportNow(meta, audioMap, artworkMap, onDone, opts){
     </div>
   ` : carrying ? `
     <h3>${escapeHtmlText(t("importLeftTitle"))}</h3>
-    <p>${escapeHtmlText(t("importLeftKept", {done: left.done, total: left.total}))}</p>
+    <p>${escapeHtmlText(t("importLeftKept", {done: audioIds.filter(id=> findLibraryTrack(id)).length, total: left.total}))}</p>
     <div class="modal-actions" style="flex-direction:column; align-items:stretch; gap:8px;">
       <button class="btn primary full" id="mergeGo">${escapeHtmlText(t("importLeftCarryBtn"))}</button>
       <button class="btn ghost full" data-close>${t("cancel")}</button>
@@ -62168,7 +62197,7 @@ function offerNativeImportNow(meta, audioMap, artworkMap, onDone, opts){
       <button class="btn ghost full" data-close>${t("cancel")}</button>
     </div>
   `);
-  let audioKept = 0, audioIn = 0;
+  let audioKept = 0, audioIn = 0, listedIn = 0;
   // Tracks already here whose details or recording differ in the file, kept
   // as they are here when the person says so (1.4.187, kr37: merging an older
   // .37p put a renamed track's old name back).
@@ -62181,13 +62210,39 @@ function offerNativeImportNow(meta, audioMap, artworkMap, onDone, opts){
   // Copying the audio into the browser's storage is the long part — many
   // minutes for a large library — so it gets a progress dialog of its own,
   // which also keeps the rest of the app out of the way until it's done.
+  // Each track goes into the library as soon as its recording and picture
+  // are here (2.15.015), and the library is saved after the first, then every
+  // 25 tracks or 10 s, or less often where a save takes long (a large library
+  // on an old device), so that saving never takes more than a twentieth of
+  // the time. Not when recovering from a damaged record: that one is written
+  // over only once everything is in.
+  const byId = new Map((meta.library || []).map(x=> [x.id, x]));
+  const listed = ()=> audioIds.filter(id=> findLibraryTrack(id)).length;
+  const came = new Set(); // listed in this go: not merged again at the end, over an edit made meanwhile
+  let saveNext = 0, savedAt = 0, since = 0; // since: tracks listed after the last save
+  // All in and saved: what waited may go on, a shared library's rejoin first.
+  const allIn = ()=>{ importingAudio = importStep = null; };
+  async function listTrack(id){
+    const tr = byId.get(id);
+    if(recovering || !tr || mergeKeep.has(id)) return;
+    if(artworkMap[id]) await applyImportedArtwork([], {[id]: artworkMap[id]});
+    mergeLibrary([tr]); came.add(id);
+    if(artworkMap[id]) findLibraryTrack(id).hasArtwork = true;
+    if(Date.now() < saveNext || (++since < 25 && Date.now() - savedAt < 10000)) return;
+    const t0 = Date.now();
+    await saveState();
+    savedAt = Date.now(); since = 0; saveNext = savedAt + 20 * (savedAt - t0);
+    listedIn = listed();
+    if(appMode === "library") renderLibraryScreen();
+  }
   async function copyAudioWithProgress(){
     const ids = audioIds, t0 = Date.now();
-    if(opts.from){
+    if(!recovering){
       if(left && !carrying) before = {note: left, ids: beforeIds};
-      await idbPut("state", {key: IMPORT_LEFT_IDS, ids});
+      const was = carrying ? new Set(beforeIds.had) : null; // carried on: what the first try found here
+      await idbPut("state", {key: IMPORT_LEFT_IDS, ids, had: ids.filter(id=> was ? was.has(id) : !!findLibraryTrack(id))});
     }
-    const note = ()=>{ if(opts.from && audioIn) importLeftNote({name: opts.from, done: audioIn, total: ids.length, at: Date.now()}); };
+    const note = ()=>{ if(!recovering && audioIn) importLeftNote({name: opts.from || "", done: audioIn, total: ids.length, at: Date.now()}); };
     bgLog("import: " + (opts.from ? "“" + opts.from + "”" : "a library from a folder") + ", " + ids.length + " recordings, " + fmtBytes(ids.reduce((n, id)=> n + (audioMap[id].size || 0), 0)) + (carrying ? ", carried on" : ""));
     openModal(`<h3>${t(opts.backupRestore ? "restoringTitle" : "importingTitle")}</h3><p id="nativeCopyStatus"></p><p class="settings-note" id="nativeCopyHere"></p><p class="settings-note">${t("restoringKeepOpen")}</p>`);
     const status = document.getElementById("nativeCopyStatus"), here = document.getElementById("nativeCopyHere");
@@ -62205,12 +62260,10 @@ function offerNativeImportNow(meta, audioMap, artworkMap, onDone, opts){
         }
         await writeAudio(ids[i]);
         audioIn = i + 1;
+        await listTrack(ids[i]);
       }
-      await applyImportedArtwork([], Object.fromEntries(Object.entries(artworkMap).filter(([id])=> !mergeKeep.has(id))), (done, total)=>{
-        const text = t("importingPictures", {done, total});
-        if(status) status.textContent = text;
-        setActiveOperationProgress(text, null, "restoreAudio");
-      });
+      // Pictures not here yet: of tracks whose recording isn't in the file, and all of them when recovering.
+      await applyImportedArtwork([], Object.fromEntries(Object.entries(artworkMap).filter(([id])=> !mergeKeep.has(id) && (recovering || !audioMap[id]))));
       bgLog("import: " + ids.length + " recordings in after " + Math.round((Date.now() - t0) / 1000) + " s" + (audioKept ? ", " + audioKept + " of them here already" : ""));
     } finally {
       note();
@@ -62220,15 +62273,18 @@ function offerNativeImportNow(meta, audioMap, artworkMap, onDone, opts){
   }
   // Whatever goes wrong from here on is said (importStoppedSay).
   const run = async (steps)=>{
-    if(left && !carrying) beforeIds = await importLeftIds(); // (before a Replace clears them)
-    importingAudio = new Set(audioIds);
+    if(left) beforeIds = await importLeftIds(); // (before a Replace clears them)
+    importingAudio = new Set(audioIds); importStep = uid();
     try{ await steps(); }
     catch(err){
-      importingAudio = null;
+      // What came in since the last save is listed too, if saving works.
+      if(audioIn && !recovering) await Promise.race([saveState().then(()=>{ listedIn = listed(); }, ()=>{}), new Promise(r=> setTimeout(r, 10000))]);
+      importingAudio = importStep = null;
+      refreshCurrentView();
       if(!audioIn && before) await importLeftDone(before); // nothing of this one came in
-      await importStoppedSay(err, opts.from || "", audioIn, audioIds.length);
+      await importStoppedSay(err, opts.from || "", audioIn, listedIn, audioIds.length);
     }
-    finally { importingAudio = null; }
+    finally { importingAudio = importStep = null; scansSoon(); scheduleBackupCheck(); scheduleSharedSync(); } // what waited for it
   };
   document.getElementById("mergeGo").addEventListener("click", ()=> run(async ()=>{
     closeModal();
@@ -62258,10 +62314,10 @@ function offerNativeImportNow(meta, audioMap, artworkMap, onDone, opts){
       if(libraryUnreadable){ libraryUnreadable = null; forceLibraryWrite = true; }
       if(opts.backupRestore && backupInfo.heldAfterRecovery){ backupInfo.heldAfterRecovery = false; await saveBackupInfo(); }
     }
-    // Audio first, then the tracks and playlists that use it.
+    // The tracks as they arrive, then the playlists that use them.
     await copyAudioWithProgress();
     closeModal();
-    mergeLibrary((meta.library || []).filter(x=> !mergeKeep.has(x.id)));
+    mergeLibrary((meta.library || []).filter(x=> !mergeKeep.has(x.id) && !came.has(x.id)));
     recordLastImport((meta.library||[]).map(x=> x.id));
     (meta.tree||[]).forEach(node=> upsertNodeInto(root.tree, node));
     await applyImportedArtwork(meta.library, {});
@@ -62272,7 +62328,8 @@ function offerNativeImportNow(meta, audioMap, artworkMap, onDone, opts){
     if(!root.standardizeTargetRate && meta.standardizeTargetRate) root.standardizeTargetRate = meta.standardizeTargetRate;
     if(!root.formatPolicy && meta.formatPolicy) root.formatPolicy = meta.formatPolicy;
     await saveState();
-    if(opts.from) await importLeftDone(before);
+    allIn();
+    if(!recovering) await importLeftDone(before);
     refreshCurrentView();
     await onDone();
     if(opts.afterRestore) await opts.afterRestore();
@@ -62286,20 +62343,26 @@ function offerNativeImportNow(meta, audioMap, artworkMap, onDone, opts){
       await idbClearAll();
       objectUrlCache = {};
       artworkUrlCache = {}; clearArtworkThumbs();
-      // Audio and artwork first; the tracks and playlists only once they're
-      // all in — so the library never shows tracks whose audio hasn't
-      // arrived yet, and an interrupted restore simply shows nothing new.
+      // Empty from here on, as its storage is; then the tracks as they
+      // arrive, each once its recording is here, and the playlists last.
+      // (recovering: only once everything is in, over the damaged record.)
+      const fresh = (library, tree)=>{ root = { library, tree, settings: root.settings, standardizeTargetRate: meta.standardizeTargetRate||null, formatPolicy: meta.formatPolicy||null }; };
+      const nothingOpen = ()=>{
+        viewedPlaylistId = null; currentItemId = null;
+        openFolders = new Set();
+        editingPlaylistId = null; browsingPlaylistId = null; browsingAlbumKey = null;
+      };
+      if(!recovering){ fresh([], []); nothingOpen(); refreshCurrentView(); }
       await copyAudioWithProgress();
       closeModal();
-      root = { library: meta.library||[], tree: meta.tree||[], settings: root.settings, standardizeTargetRate: meta.standardizeTargetRate||null, formatPolicy: meta.formatPolicy||null };
+      fresh((meta.library||[]).map(x=> (!recovering && findLibraryTrack(x.id)) || x), meta.tree||[]); // in the file's order
       migrateLegacyItemKinds(root.tree);
       await applyImportedArtwork(meta.library, {});
       await saveState();
-      if(opts.from) await importLeftDone(before);
+      allIn();
+    if(!recovering) await importLeftDone(before);
       stopPlayback();
-      viewedPlaylistId = null; currentItemId = null;
-      openFolders = new Set();
-      editingPlaylistId = null; browsingPlaylistId = null; browsingAlbumKey = null;
+      nothingOpen();
       refreshCurrentView();
       onDone();
       if(opts.afterRestore) await opts.afterRestore();
@@ -68424,6 +68487,7 @@ async function runSharedSync(opts){
   if(sharedDeviceUnconfirmed()){ if(opts.force) askSharedDeviceCopy(); renderSharedStatusInto(); return; }
   if(opts.force){ sharedDriveFullAt = 0; sharedHalted = false; sharedTooBig.clear(); sharedTooBigNames.clear(); sharedStoreBackoff = 0; sharedFetchErrorsSaid.clear(); sharedReceiveBrisk(); sharedDiskLookAgain(true); try{ localStorage.removeItem(DOWNLOAD_CRASHED_KEY); }catch(err){} }
   if(sharedHalted) return;
+  if(importingAudio) return; // a .37p is coming in, saved as it goes: sent whole, by the round set up at its end (offerNativeImportNow)
   // The review screen is comparing; nothing may change under it.
   if(sharedReviewState){ sharedSyncPutOff(); return; }
   if(sharedSyncRunning){ sharedSyncAgain = true; return; }

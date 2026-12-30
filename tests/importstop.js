@@ -5,6 +5,9 @@
 // storage, so window.__lose makes every IndexedDB transaction fail as
 // WebKit's do then; a reload brings it back. (The real thing was tried in
 // WebKitGTK, its storage process killed: 2.15.013's entry.)
+//  - tracks are listed as they arrive (2.15.015), saved as they go, the
+//    playlists last; the whole import is one step for Undo; no sync round,
+//    scan or backup starts on half of it;
 //  - storage lost at the 12th of 23 recordings: the dialog says how many are
 //    in, that the browser closed the storage, and Reopen PujaPlayer; the
 //    background log has where it stopped and why;
@@ -88,27 +91,48 @@ function library(file, n, more){
   const listed = p=> p.evaluate(()=>{ const r = window.__dbg.getRoot(); return {tracks: r.library.filter(t=> /^imp/.test(t.id)).length, art: r.library.filter(t=> /^imp/.test(t.id) && t.hasArtwork).length, playlist: JSON.stringify(r.tree).includes('All of it')}; });
   const log = p=> p.evaluate(()=> window.__bglog());
 
-  // 1. The storage lost at the 12th.
+  // 0. As they arrive: each write of a recording held 60 ms, saved each time.
   let p = await open();
+  await p.evaluate(()=>{ const real = Date.now, put = IDBObjectStore.prototype.put; let ahead = 0; Date.now = ()=> real() + ahead; IDBObjectStore.prototype.put = function(...a){ if(this.name === 'audio') ahead += 11000; return put.apply(this, a); }; });
+  const seen = await p.evaluate(()=>{ window.__seen = []; window.__see = setInterval(()=>{ const r = window.__dbg.getRoot(), n = r.library.filter(t=> /^imp/.test(t.id)).length; const l = window.__seen[window.__seen.length - 1]; if(!l || l.n !== n) window.__seen.push({n, pl: JSON.stringify(r.tree).includes('All of it'), rows: document.body.innerText.includes('Prayer 0')}); }, 5); window.__dbg.setMode('library'); return true; });
+  const undo0 = await p.evaluate(()=> window.__undo.stacks().undo);
+  await pick(p, big); await press(p, 'mergeGo');
+  for(let i = 0; i < 100 && !(await p.evaluate(()=> JSON.stringify(window.__dbg.getRoot().tree).includes('All of it'))); i++) await sleep(100);
+  await sleep(1500);
+  const steps = await p.evaluate(()=>{ clearInterval(window.__see); return window.__seen; });
+  ok(steps.filter(x=> x.n > 0 && x.n < N && !x.pl).length >= 3, 'tracks are listed as they arrive, the playlist not yet (' + steps.map(x=> x.n).join(' ') + ')');
+  ok(steps.some(x=> x.n < N && x.rows), 'the Library shows them while the rest comes in');
+  let whole = await listed(p);
+  ok(whole.tracks === N && whole.art === N && whole.playlist, 'then all of it, with the playlist (' + JSON.stringify(whole) + ')');
+  const undo1 = await p.evaluate(()=> window.__undo.stacks());
+  ok(undo1.undo === undo0 + 1, 'one step for Undo (' + undo1.labels.slice(-2).join(' / ') + ')');
+  await p.evaluate(()=> window.__undo.undo()); await sleep(1500);
+  whole = await listed(p);
+  ok(whole.tracks === 0 && !whole.playlist, 'which takes all of it out again (' + JSON.stringify(whole) + ')');
+  await p.close();
+
+  // 1. The storage lost at the 12th.
+  p = await open();
   await p.evaluate(()=>{ window.__lose = {after: 12}; });
   await pick(p, big); await press(p, 'mergeGo');
   let m = await until(p, /Import stopped/);
-  ok(/Import stopped/.test(m) && /11 of 23 recordings are in/.test(m) && /aren't listed yet/.test(m), 'the storage lost at the 12th: it says how many are in, and why they aren\'t listed (' + one(m) + ')');
-  ok(/closed PujaPlayer's storage/.test(m) && /swipe it away/.test(m) && /same file again/.test(m) && /Reopen PujaPlayer/.test(m) && !/full/.test(m), 'what happened, and what to do; nothing about a full device');
+  ok(/Import stopped/.test(m) && /\d+ of 23 tracks are in your library/.test(m) && /the playlists, come in when you carry on/.test(m), 'the storage lost at the 12th: it says how many are in (' + one(m) + ')');
+  ok(/closed PujaPlayer's storage/.test(m) && /swipe it away/.test(m) && /To carry on, choose the same file again/.test(m) && /Reopen PujaPlayer/.test(m) && !/full/.test(m), 'what happened, and what to do; nothing about a full device');
   let l = await log(p);
   ok(l.some(x=> /import: “big\.37p”, 23 recordings, .*MB/.test(x)) && l.some(x=> /import: stopped with 11 of 23 recordings in: a copy came out 0 bytes instead of 7511530 \(the browser closed the storage\)/.test(x)), 'the background log has where it stopped and why (' + l.slice(-1) + ')');
   ok((await left(p)).done === 11, 'and the note for the next start has the 11');
   await Promise.all([p.waitForNavigation({waitUntil: 'networkidle0'}), clickText(p, '.modal button', '^Reopen PujaPlayer$')]);
   m = await until(p, /didn't finish/);
-  ok(/“big\.37p” didn't come in completely/.test(m) && /11 of 23/.test(m) && /Delete what came in \([\d.]+ .B\)/.test(m), 'reopened, it offers to carry on, or to delete it and how much that frees (' + one(m) + ')');
-  ok((await listed(p)).tracks === 0, 'nothing listed yet');
+  ok(/“big\.37p” didn't come in completely/.test(m) && /\d+ of 23 tracks/.test(m) && /Delete what came in \([\d.]+ .B\)/.test(m), 'reopened, it offers to carry on, or to delete it and how much that frees (' + one(m) + ')');
+  let some = await listed(p);
+  ok(some.tracks > 0 && some.tracks <= 11 && !some.playlist, 'what was saved is in the library, without the playlist (' + JSON.stringify(some) + ')');
   await clickText(p, '.modal button', '^Not now$'); await sleep(300);
   m = await again(p);
   ok(/didn't come in completely/.test(m), 'Not now: asked again at the next start');
   const [chooser] = await Promise.all([p.waitForFileChooser({timeout: 5000}), clickText(p, '.modal button', '^Choose the file')]);
   await chooser.accept([big]);
   m = await until(p, /Carry on/);
-  ok(/11 of 23/.test(m) && !/Replace/.test(m), 'the same file chosen: Carry on, with no Merge or Replace to choose (' + one(m) + ')');
+  ok(/\d+ of 23 tracks/.test(m) && !/Replace/.test(m), 'the same file chosen: Carry on, with no Merge or Replace to choose (' + one(m) + ')');
   await press(p, 'mergeGo');
   for(let i = 0; i < 60 && (await listed(p)).tracks < N; i++) await sleep(200);
   await sleep(600);
@@ -126,7 +150,7 @@ function library(file, n, more){
   await p.evaluate(()=>{ window.__lose = {once: 8}; });
   await pick(p, big); await press(p, 'mergeGo');
   m = await until(p, /Import stopped/);
-  ok(/7 of 23/.test(m) && /DataError: The write was refused/.test(m) && /Choose the file/.test(m) && !/Reopen/.test(m), 'another failure is named, with the file to choose (' + one(m) + ')');
+  ok(/7 of 23 tracks/.test(m) && /DataError: The write was refused/.test(m) && /Choose the file/.test(m) && !/Reopen/.test(m), 'another failure is named, with the file to choose (' + one(m) + ')');
   const [ch2] = await Promise.all([p.waitForFileChooser({timeout: 5000}), clickText(p, '.modal button', '^Choose the file')]);
   await p.evaluate(()=>{ window.__lose = null; });
   await ch2.accept([big]); await until(p, /Carry on/); await press(p, 'mergeGo');
@@ -139,7 +163,7 @@ function library(file, n, more){
   await p.evaluate(()=>{ window.__lose = {after: 15}; });
   await pick(p, backup); await press(p, 'replaceGo');
   m = await until(p, /Import stopped/);
-  ok(/14 of 23/.test(m), 'a restore that stops says the same (' + one(m) + ')');
+  ok(/\d+ of 23 tracks/.test(m), 'a restore that stops says the same (' + one(m) + ')');
   m = await again(p);
   ok(/“backup\.37p” didn't come in completely/.test(m) && !/library is empty/.test(m), 'the next start asks to carry on, in place of "A restore didn\'t finish"');
   await clickText(p, '.modal button', '^Not now$'); await sleep(1000);
@@ -164,7 +188,7 @@ function library(file, n, more){
   for(let i = 0; i < 60 && (await listed(p)).tracks < 5; i++) await sleep(200);
   await sleep(500);
   m = await again(p);
-  ok((await listed(p)).tracks === 5 && /“big\.37p” didn't come in completely/.test(m) && /8 of 23/.test(m), 'that one all in, the first is still asked about (' + one(m) + ')');
+  ok((await listed(p)).tracks === 5 && /“big\.37p” didn't come in completely/.test(m) && /5 of 23 tracks/.test(m), 'that one all in, the first is still asked about (' + one(m) + ')');
   let f = await files(p);
   ok(f.audio.filter(k=> /^imp/.test(k)).length === 8 && f.audio.includes('stray1'), 'on the device: its 8, 5 of them now tracks, and one stray file (' + f.audio.length + ')');
   await clickText(p, '.modal button', '^Delete what came in'); await sleep(1500);
@@ -180,6 +204,20 @@ function library(file, n, more){
   for(let i = 0; i < 60 && !(await p.$('#orphanDelAll')); i++) await sleep(200);
   await p.click('#orphanDelAll'); await until(p, /no track in this library uses/); await clickText(p, '.modal button', '^Delete all'); await sleep(1500);
   ok(!/didn't finish/.test(await again(p)) && await left(p) === null, 'deleted in Library cleanup instead: not asked either');
+
+  // Tracks already listed go too, but for one in a playlist by now.
+  await p.close(); p = await open();
+  await p.evaluate(()=>{ const real = Date.now, put = IDBObjectStore.prototype.put; let ahead = 0; Date.now = ()=> real() + ahead; IDBObjectStore.prototype.put = function(...a){ if(this.name === 'audio') ahead += 11000; return put.apply(this, a); }; window.__lose = {once: 10}; });
+  await pick(p, big); await press(p, 'mergeGo'); await until(p, /Import stopped/); await clickText(p, '.modal button', '^Not now$'); await sleep(400);
+  await p.evaluate(async()=>{ window.__dbg.getRoot().tree.push({id: 'mine', kind: 'playlist', name: 'Mine', order: 9, items: [{id: 'm1', kind: 'track', refId: 'imp002', order: 0}]}); await window.__dbg.saveState(); }); await sleep(1500);
+  m = await again(p);
+  ok(/9 of 23 tracks/.test(m), 'nine listed when it stopped, all saved (' + one(m) + ')');
+  await clickText(p, '.modal button', '^Delete what came in'); await sleep(2000);
+  f = await files(p); some = await p.evaluate(()=> window.__dbg.getRoot().library.map(t=> t.id).filter(x=> /^imp/.test(x)));
+  ok(some.join() === 'imp002' && f.audio.filter(k=> /^imp/.test(k)).join() === 'imp002' && f.artwork.filter(k=> /^imp/.test(k)).join() === 'imp002', 'Delete what came in takes the listed tracks and their files, but not the one in a playlist (' + some + ' / ' + f.audio + ')');
+  const labels = await p.evaluate(()=> window.__undo.stacks().labels);
+  ok(labels.some(x=> /^1 track added/.test(x)) && !labels.some(x=> /tracks (added|deleted)|track deleted/.test(x)), 'and Undo\'s step has only that one left (' + labels.join(' / ') + ')');
+  ok(!/didn't finish/.test(await again(p)), 'nor a question');
 
   // 5. Not saving, the storage lost.
   await p.evaluate(()=>{ window.__loseNow = true; window.__dbg.getRoot().library.push({id: 'x1', name: 'New', duration: 1, peaks: [0]}); return window.__dbg.saveState().catch(()=>{}); });

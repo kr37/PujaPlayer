@@ -151,7 +151,8 @@ A change here can reach these; read the other file's part first.
 - **Not run:** in a window that has heard of a newer 37 Player in another
   (`newerVersionElsewhere`: it asks to be reloaded); on an install not
   confirmed as this device (`sharedDeviceUnconfirmed`); after the save
-  brake; while Review changes or any dialog is open (`sharedSyncPutOff`:
+  brake; while a .37p comes in (`importingAudio`); while Review changes or any
+  dialog is open (`sharedSyncPutOff`:
   set up again 1.5 s after both are closed, by the notice board); with `?nosync` in the address (that
   session only).
 - **What a round does** (`sharedSyncOnce`): notes the files still to come

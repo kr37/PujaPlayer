@@ -3,6 +3,9 @@
 // shared library or combine?" (using it would have emptied this device), and
 // restoring a backup on a device joined to it restores straight in and stays
 // joined, instead of "This library is shared… leave, then restore".
+//   A .37p coming into a joined library, saved track by track (2.15.015):
+// no version is sent with half of it, even with its dialog out of the way;
+// at its end all of it goes in one.
 //   node emptyshared.js CODE1 CODE2
 const puppeteer = require('puppeteer-core'); const sleep = ms=>new Promise(r=>setTimeout(r,ms));
 const CODE1 = process.argv[2], CODE2 = process.argv[3], URL_SYNC = 'http://127.0.0.1:8870/sync.php', APP = 'http://localhost:8861/37-player.html';
@@ -81,6 +84,24 @@ async function open(b, name){
   // ---- Not empty any more: restoring asks first, as before
   await B.evaluate((m)=>{ window.__share.offer(m); }, meta); await sleep(800);
   ok(/This library is shared/.test(await modal(B)), 'once the shared library has something in it, restoring asks first, as before');
+
+  // ---- A .37p of 8 tracks into A, a second and a half each, its dialog put away
+  await waitIdle(A); r = await remote(CODE1); const v0 = r.version;
+  await A.evaluate(()=>{
+    const lib = [], audio = {}, art = {};
+    for(let i = 0; i < 8; i++){ const id = 'sent' + i; lib.push({id, name: 'Sent ' + i, artist: 'A', album: 'B', duration: 1, peaks: Array(720).fill(0.4), filename: id + '.mp3', fileSize: 3000 + i});
+      audio[id] = new Blob([new Uint8Array(3000 + i)], {type: 'audio/mpeg'}); art[id] = {name: id + '.jpg', getBlob: async()=>{ await new Promise(r=> setTimeout(r, 1500)); return new Blob([new Uint8Array(500 + i)]); }}; }
+    const put = IDBObjectStore.prototype.put, real = Date.now; let ahead = 0; // (saved after every track)
+    IDBObjectStore.prototype.put = function(...a){ if(this.name === 'audio') ahead += 11000; return put.apply(this, a); }; Date.now = ()=> real() + ahead;
+    window.__share.bring({format: 'temple-sound-library', version: 1, scope: 'playlist', library: lib, tree: [{id: 'sentpl', kind: 'playlist', name: 'Sent list', order: 3, items: lib.map((t, i)=>({id: 'se' + i, kind: 'track', refId: t.id, order: i}))}]}, audio, art);
+  });
+  await sleep(600); await A.evaluate(()=> document.getElementById('mergeGo').click()); await sleep(500);
+  await A.evaluate(()=> document.getElementById('modalBackdrop').classList.remove('show'));
+  const early = [];
+  for(let k = 0; k < 20; k++){ await sleep(500); const n = await A.evaluate(()=> window.__dbg.getRoot().library.filter(t=> /^sent/.test(t.id)).length); if(n < 8) early.push([n, (await remote(CODE1)).version]); }
+  ok(early.some(x=> x[0] >= 5) && early.every(x=> x[1] === v0), 'while a .37p comes in, nothing of it is sent (' + early.map(x=> x[0] + ':v' + x[1]).join(' ') + ')');
+  for(let k = 0; k < 60; k++){ r = await remote(CODE1); if(r.version > v0) break; await sleep(500); }
+  ok(r.version === v0 + 1 && r.doc.tracks.filter(t=> /^sent/.test(t.id)).length === 8 && playlists(r.doc).some(n=> /Sent list/.test(n)), 'at its end all of it goes, in one version (v' + v0 + ' → v' + r.version + ', ' + r.doc.tracks.length + ' tracks)');
 
   console.log(fails ? fails + ' FAILED' : 'ALL OK'); await b.close();
 })();
