@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.15.017">
+<meta name="app-version" content="2.15.018">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">PujaPlayer</title>
@@ -40358,6 +40358,10 @@ async function rewriteChunkTags(blob, meta, kind){
   L.chunks.forEach((c, i)=>{
     if(replaced.has(i)){ const r = replaced.get(i); if(r) body.push(r); return; }
     body.push(blob.slice(c.start, c.dataStart + c.size + (c.size & 1)));
+    // A chunk of odd length is followed by a byte of padding. A file that
+    // leaves it out at its end needs it now, or what's added after it is
+    // read a byte off (a 24-bit mono WAV cut by the Splitter, 2.15.018).
+    if((c.size & 1) && c.dataStart + c.size >= blob.size) body.push(new Uint8Array(1));
   });
   body.push(...appended);
   if(L.end < blob.size) body.push(blob.slice(L.end)); // anything after the last chunk stays as it was
@@ -43654,9 +43658,39 @@ async function mp3WalkCuts(blob, start, end, grid){
   for(; k < grid.length; k++) out[k] = {at: end, seconds: total, before: recent.slice(-2)};
   return {cuts: out, total, sr, channels: ch};
 }
+// ---- A piece's details in its file (2.15.018)
+// A piece's file has none of its own: the cut leaves the original's behind.
+// They're written as it's made, before it's stored and before its track is
+// in the library, so the file is right from the start, is written once, and
+// goes to a shared library once. (Until then the library alone had them, and
+// a piece taken from the library's folder into iTunes came without its name.)
+// Returns the piece with its details in it, or null where they can't be: a
+// kind with no writer, or a writer that failed. The piece is good either
+// way; the library has its details, and exports and the next edit write them.
+async function splitTagPiece(piece, kind, meta){
+  if(!meta || !TAG_WRITABLE_KINDS.has(kind)) return null;
+  try{ return await writeTagsForKind(kind, piece, meta, null); }
+  catch(err){ bgLog("“" + (meta.name || "?") + "”, a split's piece: its details couldn't be written into its file: " + errText(err)); return null; }
+}
+// The same for a piece cut by copying bytes: p's header and tail become what
+// comes before and after the sound once the details are in (an MP3's go in
+// front, a WAV's at the end), so the sound itself is still copied from the
+// source, never read whole.
+async function splitTagAround(src, p, kind, type, meta){
+  const parts = [p.header, src.slice(p.from, p.to), p.tail || new Uint8Array(0)];
+  const plain = isDiskBlob(src) ? new JoinedBlob(parts, type) : new Blob(parts, {type});
+  const done = await splitTagPiece(plain, kind, meta);
+  if(!done) return false;
+  const at = (kind === "mp3" ? done.size - plain.size : 0) + p.header.length; // where the sound begins in it
+  const header = new Uint8Array(await done.slice(0, at).arrayBuffer());
+  p.tail = new Uint8Array(await done.slice(at + (p.to - p.from)).arrayBuffer());
+  p.header = header;
+  return true;
+}
 // Pieces of a WAV or MP3 by copying bytes. segs: [{a, b, fadeIn, fadeOut}]
-// (seconds as heard). Each kept piece is stored under ids[i]. Returns
-// [{blob, dur, ext, sampleRate, channels}] or null (a file this can't read).
+// (seconds as heard). Each kept piece is stored under ids[i], with its
+// details in it. Returns [{blob, dur, ext, sampleRate, channels, tagged}] or
+// null (a file this can't read).
 async function splitByBytes(blob, kind, segs, ids, step, created){
   let plan, sampleRate, channels, ext, type;
   if(kind === "wav"){
@@ -43719,9 +43753,10 @@ async function splitByBytes(blob, kind, segs, ids, step, created){
   for(let i = 0; i < segs.length; i++){
     await step(t("splitStepSavingOf", {n: i + 1, total: segs.length}));
     const p = plan[i];
+    const tagged = await splitTagAround(blob, p, kind, type, segs[i].meta);
     created.push(ids[i]);
     const stored = await storeAudioFromRange(ids[i], p.header, blob, p.from, p.to, type, p.tail);
-    made.push({blob: stored, dur: p.dur, ext, sampleRate, channels});
+    made.push({blob: stored, dur: p.dur, ext, sampleRate, channels, tagged});
   }
   return made;
 }
@@ -43778,13 +43813,14 @@ async function splitViaConverter(sourceTrack, blob, fmt, segs, ids, mode, step, 
         const last = (res.log || []).filter(l=> /error|invalid|unsupported|not/i.test(l)).slice(-1)[0];
         throw new Error(last ? last.trim().slice(0, 160) : "the converter couldn't make a piece");
       }
-      const piece = new Blob([res.out], {type: mime});
+      const plain = new Blob([res.out], {type: mime});
       res = null;
+      const tagged = await splitTagPiece(plain, (await sniffAudioFormat(plain, outName)).kind, s.meta), piece = tagged || plain;
       created.push(ids[i]);
       await idbPut("audio", {id: ids[i], blob: new File([piece], "piece" + outExt, {type: mime, lastModified: Date.now()})});
       let native = null;
       try{ native = await readNativeAudioParams(piece); }catch(err){}
-      made.push({blob: piece, dur: s.last ? Math.max(0.01, (sourceTrack.duration || s.b) - s.a) : len, ext: outExt,
+      made.push({blob: piece, tagged: !!tagged, dur: s.last ? Math.max(0.01, (sourceTrack.duration || s.b) - s.a) : len, ext: outExt,
         sampleRate: (native && native.sampleRate) || info.rate || sourceTrack.sampleRate, channels: (native && native.channels) || info.channels || sourceTrack.channels});
     }
     return made;
@@ -43815,10 +43851,10 @@ async function splitByDecoding(sourceTrack, blob, segs, ids, step, created){
       if(s.fadeOut) for(let j = 0; j < n; j++) d[to - 1 - j] *= fadeCurve(j / n);
     }
     const wav = await buildWavBytesFromAudioBuffer(buf, from, to);
-    const piece = new Blob([wav], {type: "audio/wav"});
+    const plain = new Blob([wav], {type: "audio/wav"}), tagged = await splitTagPiece(plain, "wav", s.meta), piece = tagged || plain;
     created.push(ids[i]);
     await idbPut("audio", {id: ids[i], blob: piece});
-    made.push({blob: piece, dur: (to - from) / rate, ext: ".wav", sampleRate: rate, channels: buf.numberOfChannels});
+    made.push({blob: piece, tagged: !!tagged, dur: (to - from) / rate, ext: ".wav", sampleRate: rate, channels: buf.numberOfChannels});
   }
   return made;
 }
@@ -43856,6 +43892,12 @@ async function splitTrackInto(sourceTrack, cuts, pieces, opts){
   if(!rec || !rec.blob) throw new Error("Source audio not found");
   const blob = rec.blob;
   const fmt = await sniffAudioFormat(blob, sourceTrack.filename);
+  let artworkBlob = null;
+  if(sourceTrack.hasArtwork){ const artRec = await idbGet("artwork", sourceTrack.id); artworkBlob = artRec && artRec.blob; }
+  const art = artworkBlob ? new Uint8Array(await artworkBlob.arrayBuffer()) : null;
+  // What each piece's track and its file say (splitTagPiece).
+  for(const s of segs) s.meta = {name: s.fields.name || sourceTrack.name, artist: s.fields.artist || "", album: s.fields.album || "", trackNo: s.fields.trackNo != null ? s.fields.trackNo : null,
+    artworkBytes: art, artworkMime: art ? artworkBlob.type || sniffImageMime(art) : null, trackTotal: ""};
   const convert = trackMatchesPolicy(sourceTrack);
   const conv = opts.noConverter ? null : await converterStored();
   const ids = segs.map(()=> uid()), created = [];
@@ -43877,20 +43919,20 @@ async function splitTrackInto(sourceTrack, cuts, pieces, opts){
     for(const id of created) await idbDelete("audio", id).catch(()=>{});
     throw err;
   }
-  let artworkBlob = null;
-  if(sourceTrack.hasArtwork){ const artRec = await idbGet("artwork", sourceTrack.id); artworkBlob = artRec && artRec.blob; }
   const baseFilename = (sourceTrack.filename || "track").replace(/\.[^.]+$/, "");
   const now = Date.now(), tracks = [];
   try{
     for(let i = 0; i < segs.length; i++){
-      const s = segs[i], m = made[i], id = ids[i], f = s.fields;
+      const s = segs[i], m = made[i], id = ids[i];
       let peaks = opts.fine ? peaksFromFine(opts.fine, s.a, s.b) : null;
       if(!peaks || isStandInPeaks(peaks)){ try{ peaks = (await analyzeAudio(m.blob)).peaks; }catch(err){ peaks = slicePeaks(sourceTrack.peaks, dur ? s.a / dur : 0, dur ? s.b / dur : 1); } }
       if(artworkBlob) await idbPut("artwork", {id, blob: artworkBlob});
-      const track = {id, name: f.name || sourceTrack.name, artist: f.artist || "", album: f.album || "", trackNo: f.trackNo != null ? f.trackNo : null,
+      const track = {id, name: s.meta.name, artist: s.meta.artist, album: s.meta.album, trackNo: s.meta.trackNo,
         duration: m.dur, peaks, hasArtwork: !!artworkBlob, filename: baseFilename + " - part " + (i + 1) + m.ext, fileSize: m.blob.size, fileModified: now,
         sampleRate: m.sampleRate, channels: m.channels, standardizeAttempts: 0};
-      track.fileTags = librarySnapshot({}, null); // the file has no tags of its own: the library's are the ones (see effectiveTagMeta)
+      // In step with its file, or, where they couldn't be written, a file with
+      // none of its own: the library's are the ones (see effectiveTagMeta).
+      track.fileTags = m.tagged ? librarySnapshot(track, art ? art.length : null) : librarySnapshot({}, null);
       // The original's loudness and volume: the pieces sound as it did.
       if(sourceTrack.loudness && sourceTrack.loudness.i != null) track.loudness = syncClone(sourceTrack.loudness);
       if(Number(sourceTrack.volumeDb)) track.volumeDb = sourceTrack.volumeDb;

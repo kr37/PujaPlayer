@@ -121,6 +121,7 @@ logs            testing
 bkcheck         backups            nofirefox     # Playwright's file chooser in Firefox: a file chosen arrives as nothing chosen (real Firefox imports fine, kr37 18 Dec)
 split           import-and-files
 splitter        import-and-files
+splittags       import-and-files
 dbl             sync
 hist            history-and-undo
 rollback        history-and-undo

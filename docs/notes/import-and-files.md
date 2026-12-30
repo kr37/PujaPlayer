@@ -320,10 +320,8 @@ A change here can reach these; read the other file's part first.
   - **In WebKit's browser storage,** `putRewrittenAudio` reads the new file
     into one piece before storing it, reads it back, and puts the old one
     back if it's wrong (platforms.md). [1.x · 1.4.016]
-  - **No repair of M4As damaged by the writer before 1.1.089** since
-    2.9.047: every such file had been repaired, and only 37 Player's own
-    writer of September 2026 made them (kr37, 11 Dec 2026: "Every file that
-    was damaged by that has been fixed"). [2.9 · 2.9.047]
+  - **M4As damaged by the writer before 1.1.089** aren't repaired any more:
+    all were (kr37, 11 Dec 2026). [2.9 · 2.9.047]
   - The new file is a new revision: a shared library gets it again.
 
 ### What a track's file is
@@ -734,8 +732,13 @@ the track playable here).
   (`mp3PlaybackOffset`, about 25 ms).
 - **Each piece** copies the original's `loudness` and `volumeDb`; its
   waveform comes from the detailed one (`peaksFromFine`) or the original's
-  (`slicePeaks`); its `fileTags` is empty, so the library's details are the
-  ones. [1.x · 1.4.079, 1.4.086, 1.4.127]
+  (`slicePeaks`). [1.x · 1.4.079, 1.4.086, 1.4.127]
+- **Its details are in its file from the start** (2.15.018): name, artist,
+  album, number and picture, written as the piece is made (`splitTagPiece`;
+  `splitTagAround` for one cut by copying bytes, still never read whole),
+  before it's stored, so a shared library gets it once. If they can't be written the piece is
+  kept with `fileTags` empty: the next edit or an export writes them.
+  [2.15 · 2.15.018]
 
 ### Stitch
 
@@ -892,12 +895,9 @@ happens by itself. [1.x · 1.4.194; 2.0-2.4 · 2.2.010]
   ones he expects to delete). [2.5 · 2.5.053, 2.5.054]
 - **Import's pickers log what happened** (kr37, 29 Nov 2026: "being able
   to log it is a help"). Putting the Files picker in the page was left
-  then, as a guard against something never seen [2.6-2.7 · 2.7.039]; it
-  was seen on 2 Dec (three reports from kr37's MacBook during a catch-up),
-  and every picker is in the page since 2.8.015, with sending and
-  receiving waiting while one is open (kr37, 2 Dec: "The page should be
-  responsive to the user, and background processes of syncing should
-  behave themselves"). [2.8 · 2.8.015]
+  then [2.6-2.7 · 2.7.039]; what it guards against was seen on 2 Dec, and
+  every picker is in the page since 2.8.015, with sending and receiving
+  waiting while one is open (kr37's rule). [2.8 · 2.8.015]
 - **The looking-through has Stop and goes to the status bar** (kr37, 12
   Nov 2026). Not done (he wasn't sure it helps): Escape offering to go on
   with the files looked through so far. [2.0-2.4 · 2.2.037]
@@ -907,9 +907,8 @@ happens by itself. [1.x · 1.4.194; 2.0-2.4 · 2.2.010]
   [2.6-2.7 · 2.6.000]
 - **Waveforms in their own record** (kr37, 18 Nov 2026, his option A, for
   the list's size: 22 MB with 2,803 tracks, written at every save).
-  Reading them after the screen is drawn was measured and closed: 0.0 s
-  on the Mac mini. [2.5 · 2.5.044; 2.5 · 19 Nov, "The Mac mini's start-up,
-  measured"]
+  Reading them after the screen is drawn gains nothing. [2.5 · 2.5.044;
+  2.5 · 19 Nov, "The Mac mini's start-up, measured"]
 
 ## Agreed, not built
 
@@ -955,7 +954,7 @@ converted: a test that needs one kept sets `when: 'untouched'`.
 - Check library: chksteps, checkwave, chkart, nativerate, sizecheck,
   chkincomplete (a track read again that still lacks a detail goes on its
   own line, not among the fixed), lengths (the tenth step).
-- Stitch: stitch. The Splitter: split, splitter, splreplay, mp3crc (needs `lame`).
+- Stitch: stitch. The Splitter: split, splitter, splittags (the pieces' files, by ffprobe), splreplay, mp3crc (needs `lame`).
 - Export: exportfile, silencemp3; big files: diskblob, bigfile.
 - names (no top-level name declared twice: 2.5.037's `sameBytes` once
   replaced the tag writers' own).

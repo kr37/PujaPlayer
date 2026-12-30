@@ -5,6 +5,7 @@
 // parts' lengths and sizes, the WAV samples carry on exactly
 // across the cut, both parts play (decode), and on WebKit's path (pieces
 // stored on their own, then checked) the same, with no pieces left behind.
+// (What the pieces' files say of themselves: splittags.js.)
 const puppeteer = require('puppeteer-core');
 const fs = require('fs'), path = require('path');
 const sleep = ms=>new Promise(r=>setTimeout(r,ms));
@@ -63,11 +64,13 @@ async function run(b, webkit){
     const blobOf = id=> window.__dmg.get(id);
     const ctx = new OfflineAudioContext(2, 1, 44100);
     const dec = async id=> ctx.decodeAudioData(await (await blobOf(id)).arrayBuffer());
+    // A piece's sound ends before its details (2.15.018), which come after it.
+    const END1 = 44 + 7 * 44100 * 4;
     const w1 = await blobOf(w.track1.id), w2 = await blobOf(w.track2.id);
     const F15 = Math.round(44100 * 0.005); // the fade's length
-    const s1 = new DataView(await w1.slice(w1.size - 4 * (F15 + 1), w1.size - 4 * F15).arrayBuffer()).getInt16(0, true);
+    const s1 = new DataView(await w1.slice(END1 - 4 * (F15 + 1), END1 - 4 * F15).arrayBuffer()).getInt16(0, true);
     const s2 = new DataView(await w2.slice(44 + 4 * F15, 48 + 4 * F15).arrayBuffer()).getInt16(0, true);
-    const e1 = new DataView(await w1.slice(w1.size - 4).arrayBuffer()).getInt16(0, true);
+    const e1 = new DataView(await w1.slice(END1 - 4, END1).arrayBuffer()).getInt16(0, true);
     const e2 = new DataView(await w2.slice(44, 48).arrayBuffer()).getInt16(0, true);
     const cut = 7 * 44100;
     // The tones: the biggest jump between neighbouring samples, and the
@@ -87,13 +90,14 @@ async function run(b, webkit){
     const d = {w1: (await dec(w.track1.id)).duration, w2: (await dec(w.track2.id)).duration, m1: (await dec(m.track1.id)).duration, m2: (await dec(m.track2.id)).duration};
     const mp3Src = await blobOf(mp3.id);
     const srcMax = Math.max((await blobOf(wav.id)).size, (await blobOf(mp3.id)).size);
-    return {during, srcMax, d, tone, e1, e2, w1size: w1.size, w2size: w2.size, s1, s2, expect1: ((cut - 1) % 20000) - 10000, expect2: (cut % 20000) - 10000,
+    const dataLen = async b=> new DataView(await b.slice(40, 44).arrayBuffer()).getUint32(0, true);
+    return {w1data: await dataLen(w1), w2data: await dataLen(w2), during, srcMax, d, tone, e1, e2, w1size: w1.size, w2size: w2.size, s1, s2, expect1: ((cut - 1) % 20000) - 10000, expect2: (cut % 20000) - 10000,
       tracks: {w1: w.track1.duration, w2: w.track2.duration, m1: m.track1.duration, m2: m.track2.duration, mp3: mp3.duration},
       msizes: (await blobOf(m.track1.id)).size + (await blobOf(m.track2.id)).size, mp3size: mp3Src.size, peaks: w.track1.peaks.length, leftover: keys.length};
   });
   ok(res.during < res.srcMax * 0.75, tag + 'the source is never decoded whole (largest decode ' + res.during + ' bytes)');
   ok(Math.abs(res.tracks.w1 - 7) < 1e-6 && Math.abs(res.tracks.w2 - 13) < 1e-6, tag + 'WAV parts are 7 s and 13 s');
-  ok(res.w1size === 44 + 7 * 44100 * 4 && res.w2size === 44 + 13 * 44100 * 4, tag + 'with a 44-byte header and exactly their samples');
+  ok(res.w1data === 7 * 44100 * 4 && res.w2data === 13 * 44100 * 4 && [res.w1size - 44 - res.w1data, res.w2size - 44 - res.w2data].every(n=> n > 0 && n < 200), tag + 'with a 44-byte header, exactly their samples, and their name after them');
   ok(res.s1 === ((7 * 44100 - Math.round(44100 * 0.005) - 1) % 20000) - 10000 && res.s2 === ((7 * 44100 + Math.round(44100 * 0.005)) % 20000) - 10000, tag + 'outside the fade, the samples are exactly the source\'s');
   ok(Math.abs(res.e1) <= 2 && Math.abs(res.e2) <= 2, tag + 'at the cut itself, the WAV fades to silence (' + res.e1 + ', ' + res.e2 + ')');
   for(const k of ['w1', 'w2', 'm1', 'm2']){
@@ -103,7 +107,7 @@ async function run(b, webkit){
   ok(Math.abs(res.d.w1 - 7) < 0.01 && Math.abs(res.d.w2 - 13) < 0.01, tag + 'both WAV parts decode to their lengths');
   ok(Math.abs(res.tracks.m1 - 50) < 0.05 && Math.abs(res.tracks.m1 + res.tracks.m2 - res.tracks.mp3) < 0.2, tag + 'MP3 cut at a frame by 50 s: ' + res.tracks.m1.toFixed(3) + ' + ' + res.tracks.m2.toFixed(3) + ' of ' + res.tracks.mp3.toFixed(3));
   ok(Math.abs(res.d.m1 - res.tracks.m1) < 0.1 && Math.abs(res.d.m2 - res.tracks.m2) < 0.1, tag + 'both MP3 parts decode to about their lengths (' + res.d.m1.toFixed(2) + ', ' + res.d.m2.toFixed(2) + ')');
-  ok(res.msizes <= res.mp3size && res.mp3size - res.msizes < 64 * 1024, tag + 'the MP3 parts are the file\'s frames (without its tag)');
+  ok(Math.abs(res.mp3size - res.msizes) < 64 * 1024, tag + 'the MP3 parts are the file\'s frames, each with a tag of its own (' + (res.msizes - res.mp3size) + ' bytes more)');
   ok(res.peaks === 720 || res.peaks > 100, tag + 'each part has a waveform from the source');
   ok(res.leftover === 0, tag + 'no pieces left behind');
   // A full device: the alert says so (1.4.083), and nothing is added.

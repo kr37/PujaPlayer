@@ -177,6 +177,9 @@ window.__splitter = {open: openSplitter, state: ()=> spl, close: closeSplitter, 
   fineOf: async (id)=>{ const tr = findLibraryTrack(id); return splitFineAnalysis(tr, (await idbGet("audio", id)).blob, null, ()=> false); },
   quiet: splitFindQuiet, offset: async (id)=> mp3PlaybackOffset((await idbGet("audio", id)).blob), ensure: ensureConverter,
   cursor: (s)=> splitSetCursor(s), editItem: openEditItem, find: findNode};
+// every recording stored, as it's stored, and a tag writer that fails (splittags.js)
+window.__storePutWatch = (say)=>{ const st = libStore, orig = st.put, own = Object.prototype.hasOwnProperty.call(st, "put"); st.put = function(store, rec){ if(store === "audio") say(rec); return orig.apply(this, arguments); }; return ()=>{ if(own) st.put = orig; else delete st.put; }; };
+{ const real = writeTagsForKind; window.__failTags = (on)=>{ writeTagsForKind = on ? async ()=>{ throw new Error("a test's failure"); } : real; }; }
 // still sending audio (switchsend.js)
 window.__fakeSending = ()=>{ sharedUploading = true; sharedStatus.transfer = {kind: "up", done: 0, total: 1}; };
 window.__openWith = (files)=> openWithFiles(files);

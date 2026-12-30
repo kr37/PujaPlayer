@@ -31,15 +31,13 @@ when it finishes, and brings the rest up to date.
   desktop/STORE-LISTING.md. Left: kr37's answers there, a try on a real
   device, page 2.15.017 on `main`, then the upload. Google Play is another
   conversation's.
-- **In progress:** the Splitter's pieces get their details inside their
-  files from the start (30 Dec, on `dev`; touches `splitTrackInto` and what
-  it calls, and the WAV tag writer).
 - **In progress:** Duplicates starts with the best package chosen (#9; 30 Dec,
   branch `duplicates`; touches the Duplicates page, `dupCombine` and what
   it calls, and its strings).
 - **Released:** #93, page 2.15.010, 28 Dec, on pujaplayer.com and in the
   installed apps. Before it: #92, 2.14.039.
-- **On `dev`, not yet on `main`:** 2.15.017, the privacy page's words;
+- **On `dev`, not yet on `main`:** 2.15.018, a split's pieces have their
+  details in their files; 2.15.017, the privacy page's words;
   2.15.016, loudness on in every new
   library, joined ones too; 2.15.013 to .015, a .37p's tracks appear
   as they arrive, and an import that stops says so, carries on, or is
@@ -97,6 +95,10 @@ Agreed work. kr37 orders and numbers these.
   an evening still syncs (its log has rounds all through).
   [2.13 · 23 Dec, "The Wi-Fi share: the audit of the connection"]
 
+- To try, 2.15.018, the Windows app on the test channel: split a track, then
+  Show in Explorer on a piece, and drag it into iTunes: its name, artist,
+  album, number and picture come with it. An MP3 first; iTunes may show
+  nothing for a WAV. [2.15 · 2.15.018]
 - To try, pCloud in the apps (it works on every kind of device he has,
   28 Dec): PujaPlayer unlinked in the pCloud account (does signing in again
   give the same folder?), Deny on pCloud's page (it shows again after the
