@@ -76,7 +76,9 @@ A change here can reach these; read the other file's part first.
   when so. Greyed while Settings,
   Help, History, Review changes or Find duplicates is open
   (`updateUndoButtons`). Find duplicates keeps its own Undo button
-  (`dupUndo`). [1.x · 1.4.084, 1.4.097]
+  (`dupUndo`); once it's closed, ↶ undoes what was done there, since it
+  deletes as Library does (`dupRemoveTracks`, 2.16.001).
+  [1.x · 1.4.084, 1.4.097]
 - **A step is made after every save** (`doSaveState` → `undoNoteSaved`):
   the library is compared with a starting point (`undoBase`, from
   `undoDoc`: the tree, and tracks without their audio and artwork details,
@@ -93,7 +95,8 @@ A change here can reach these; read the other file's part first.
   without its waveform: `undoFullTrack`), and its recording, kept
   original, artwork and waveform stay where they are with a mark,
   `undotrash:<time>:<id>` with `kept: true` (`undoTrashPut`, from
-  `deleteLibraryTracks` and from a sync's removals). Undo takes the mark
+  `deleteLibraryTracks`, Duplicates and a sync's removals; a new way of
+  deleting tracks must do the same, never `idbDelete`). Undo takes the mark
   (`undoTrashTake`) and the track is whole again; with no mark, in a
   shared library, its recording and artwork are fetched again. After 36
   hours (`UNDO_TRASH_MS`) `undoTrashPurge` removes the files unless the
@@ -102,9 +105,9 @@ A change here can reach these; read the other file's part first.
   that added it, undone) is kept in that step the same way as it goes
   (`undoApply`, 2.12.025), so the other direction brings it back with
   its playlist entry. [1.x · 1.4.084; 2.8 · 2.8.004]
-- **Replaced recordings and artwork are steps** (2.5.012). The three places
+- **Replaced recordings and artwork are steps** (2.5.012). The places
   a person does it (`commitEditFields` in Edit track details, Edit several
-  tracks, Replace audio file) call `undoKeepFile` first: the file goes
+  tracks, Replace audio file, a picture taken in Duplicates) call `undoKeepFile` first: the file goes
   aside as `undotrash:<time>:<id>:<kind><token>` with the details that
   describe it (`UNDO_FILE_AUDIO`, or `hasArtwork`), and the next save's
   step carries it (`step.files`) even if nothing else changed. Undo and

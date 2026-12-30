@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.16.000">
+<meta name="app-version" content="2.16.001">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">PujaPlayer</title>
@@ -34148,15 +34148,17 @@ async function undoApply(step, dir){
   let keptFiles = 0;
   for(const f of (step.files || [])){ if(!(await undoFileSwap(f))) keptFiles++; }
   for(const id of removed) await undoTrashPut(id, objs.get(id));
-  const cfg = sharedConfig();
-  for(const id of restored){
-    if(await undoTrashTake(id)) continue;
-    const tr = findLibraryTrack(id);
-    if(cfg && tr){ const pending = await sharedLoadPending(); pending.audio[id] = sharedRev(tr.audioRev); if(tr.hasArtwork) pending.art[id] = sharedRev(tr.artRev); await sharedSavePending(); }
-  }
+  for(const id of restored) await undoFilesBack(id);
   await saveState();
   refreshCurrentView();
   return kept + keptFiles;
+}
+// The recording and artwork of a track just put back in the library: from
+// what was kept, or, in a shared library, fetched again.
+async function undoFilesBack(id){
+  if(await undoTrashTake(id)) return;
+  const tr = findLibraryTrack(id);
+  if(sharedConfig() && tr){ const pending = await sharedLoadPending(); pending.audio[id] = sharedRev(tr.audioRev); if(tr.hasArtwork) pending.art[id] = sharedRev(tr.artRev); await sharedSavePending(); }
 }
 /* Audio and artwork a person replaces (2.5.012; kr37, 14 Nov 2026:
    closer to what people expect of Undo). Undo's comparison leaves a track's
@@ -58847,22 +58849,18 @@ async function dupDeleteAlbum(album, tracks){
     const undo = {keeperBefore: null, keeperArt: null, removed: [], refs: [], apartBefore: []};
     (function walk(nodes){ nodes.forEach(n=>{
       if(n.kind === "playlist"){
-        n.items.forEach(it=>{ if(it.kind === "track" && target.has(it.refId)){ undo.refs.push([it, it.refId]); it.refId = target.get(it.refId).id; } });
+        n.items.forEach(it=>{ if(it.kind === "track" && target.has(it.refId)){ undo.refs.push([it.id, it.refId]); it.refId = target.get(it.refId).id; } });
         const gone = n.items.filter(it=> it.kind === "track" && ids.has(it.refId));
-        if(gone.length){ undo.dropped = undo.dropped || []; gone.forEach(it=> undo.dropped.push([n, it])); n.items = n.items.filter(it=> !gone.includes(it)); }
+        if(gone.length){ undo.dropped = undo.dropped || []; gone.forEach(it=> undo.dropped.push([n.id, it])); n.items = n.items.filter(it=> !gone.includes(it)); }
       } else walk(n.children || []);
     }); })(root.tree);
-    for(const tr of tracks) undo.removed.push({track: tr, audio: await idbGet("audio", tr.id), art: tr.hasArtwork ? await idbGet("artwork", tr.id) : null});
-    root.library = root.library.filter(x=> !ids.has(x.id));
-    for(const tr of tracks){ await idbDelete("audio", tr.id); await idbDelete("artwork", tr.id); }
-    const a = document.getElementById("dupAudio");
-    if(a && ids.has(a.dataset.id)){ a.pause(); a.removeAttribute("src"); delete a.dataset.id; }
-    reconcilePlaybackAfterTreeChange();
+    await dupRemoveTracks(root.library.filter(x=> ids.has(x.id)), undo);
     await saveState();
     s.undo = undo;
     s.message = t("dupAlbumDeleted", {album: album || t("noAlbumSet"), n: tracks.length});
     if(s.albumKeys && s.albumKeys.has(album) && s.albumKeys.size === 1){ s.albumKeys = null; s.mode = "everywhere"; }
     s.explicitKeep = new Set();
+    if(dupState !== s) return; // closed meanwhile
     dupRefreshGroups();
     renderDuplicatesPage();
     dupDrawPlayer();
@@ -58940,14 +58938,30 @@ function dupDrawPlayer(){
     ctx.fillRect(i * barW, mid - barH / 2, Math.max(1, barW - 0.6), barH);
   });
 }
+// Copies deleted here go as Library's Delete has them go: their files stay
+// where they are, marked for 36 hours (undoTrashPut), so the page's own Undo
+// and, once it's closed, the toolbar's both bring them back whole (2.16.001;
+// until then the files were erased at once, and the toolbar's Undo brought
+// back a track with no recording). The page's Undo holds ids, not records:
+// a sync can put new ones in the library's place while the page is open.
+async function dupRemoveTracks(tracks, undo){
+  const ids = new Set(tracks.map(tr=> tr.id));
+  undo.removed = tracks;
+  root.library = root.library.filter(x=> !ids.has(x.id));
+  const a = document.getElementById("dupAudio");
+  if(a && ids.has(a.dataset.id)){ a.pause(); a.removeAttribute("src"); delete a.dataset.id; }
+  reconcilePlaybackAfterTreeChange();
+  for(const tr of tracks) await undoTrashPut(tr.id, tr);
+}
 async function dupApply(group){
   const s = dupState;
+  group = group.map(tr=> findLibraryTrack(tr.id)).filter(Boolean); // as the library has them now
   const marks = s.marks;
   const keeps = group.filter(tr=> marks[tr.id] === "keep");
   const deletes = group.filter(tr=> marks[tr.id] === "delete");
   const ignores = group.filter(tr=> marks[tr.id] === "ignore");
   const main = keeps.find(tr=> tr.id === s.mainId) || keeps[0];
-  const undo = {keeperBefore: main ? {...main} : null, keeperArt: null, removed: [], refs: [], apartBefore: group.map(tr=> [tr, tr.notDuplicateOf ? tr.notDuplicateOf.slice() : null])};
+  const undo = {keeperBefore: main ? {...main} : null, keeperArt: null, removed: [], refs: [], apartBefore: group.map(tr=> [tr.id, tr.notDuplicateOf ? tr.notDuplicateOf.slice() : null])};
   let tagsChanged = false;
   const deleteIds = new Set(deletes.map(tr=> tr.id));
   if(main){
@@ -58958,6 +58972,8 @@ async function dupApply(group){
         const art = await idbGet("artwork", donor.id);
         if(!art || !art.blob) continue;
         if(main.hasArtwork) undo.keeperArt = await idbGet("artwork", main.id);
+        await undoKeepFile(main, "art"); // for the toolbar's Undo
+        undo.tookArt = true;
         await idbPut("artwork", {id: main.id, blob: art.blob});
         main.hasArtwork = true;
         if(artworkUrlCache[main.id]){ URL.revokeObjectURL(artworkUrlCache[main.id]); delete artworkUrlCache[main.id]; }
@@ -58966,7 +58982,7 @@ async function dupApply(group){
     }
     // Playlist entries that used a deleted copy now use the main one.
     (function walk(nodes){ nodes.forEach(n=>{
-      if(n.kind === "playlist") n.items.forEach(it=>{ if(it.kind === "track" && deleteIds.has(it.refId)){ undo.refs.push([it, it.refId]); it.refId = main.id; } });
+      if(n.kind === "playlist") n.items.forEach(it=>{ if(it.kind === "track" && deleteIds.has(it.refId)){ undo.refs.push([it.id, it.refId]); it.refId = main.id; } });
       else walk(n.children || []);
     }); })(root.tree);
   } else if(deletes.length){
@@ -58975,7 +58991,7 @@ async function dupApply(group){
     (function walk(nodes){ nodes.forEach(n=>{
       if(n.kind === "playlist"){
         const gone = n.items.filter(it=> it.kind === "track" && deleteIds.has(it.refId));
-        if(gone.length){ undo.dropped = undo.dropped || []; gone.forEach(it=> undo.dropped.push([n, it])); n.items = n.items.filter(it=> !gone.includes(it)); }
+        if(gone.length){ undo.dropped = undo.dropped || []; gone.forEach(it=> undo.dropped.push([n.id, it])); n.items = n.items.filter(it=> !gone.includes(it)); }
       } else walk(n.children || []);
     }); })(root.tree);
   }
@@ -58985,19 +59001,13 @@ async function dupApply(group){
   const survivors = keeps.concat(ignores);
   ignores.forEach(tr=> setApart(tr, survivors));
   keeps.forEach(tr=> setApart(tr, keeps.length > 1 ? survivors : ignores));
-  for(const tr of deletes) undo.removed.push({track: tr, audio: await idbGet("audio", tr.id), art: tr.hasArtwork ? await idbGet("artwork", tr.id) : null});
-  root.library = root.library.filter(x=> !deleteIds.has(x.id));
-  for(const tr of deletes){ await idbDelete("audio", tr.id); await idbDelete("artwork", tr.id); }
-  if(deletes.length){
-    const a = document.getElementById("dupAudio");
-    if(a && deleteIds.has(a.dataset.id)){ a.pause(); a.removeAttribute("src"); delete a.dataset.id; }
-  }
-  reconcilePlaybackAfterTreeChange();
+  await dupRemoveTracks(deletes, undo);
   await saveState();
   if(tagsChanged && main) rewriteFileTagsIfPossible(main.id);
   s.undo = undo;
   s.message = t("dupDoneApply", {k: keeps.length, d: deletes.length, i: ignores.length});
   s.explicitKeep = new Set();
+  if(dupState !== s) return; // closed meanwhile
   dupRefreshGroups();
   renderDuplicatesPage();
   dupDrawPlayer();
@@ -59005,18 +59015,22 @@ async function dupApply(group){
 async function dupUndo(){
   const s = dupState, u = s && s.undo;
   if(!u) return;
-  for(const r of u.removed){
-    if(r.audio) await idbPut("audio", r.audio);
-    if(r.art) await idbPut("artwork", r.art);
-    root.library.push(r.track);
-  }
-  u.refs.forEach(([it, refId])=> it.refId = refId);
-  (u.dropped || []).forEach(([pl, it])=>{ if(!pl.items.includes(it)) pl.items.push(it); });
-  (u.dropped || []).forEach(([pl])=> pl.items.sort((a,b)=> a.order - b.order));
-  u.apartBefore.forEach(([tr, before])=>{ if(before) tr.notDuplicateOf = before; else delete tr.notDuplicateOf; });
+  s.undo = null; // a second press finds nothing left to do
+  u.removed.forEach(tr=>{ if(!findLibraryTrack(tr.id)) root.library.push(tr); });
+  const refs = new Map(u.refs);
+  (function walk(nodes){ nodes.forEach(n=>{ if(n.kind === "playlist") n.items.forEach(it=>{ if(refs.has(it.id)) it.refId = refs.get(it.id); }); else walk(n.children || []); }); })(root.tree);
+  (u.dropped || []).forEach(([id, it])=>{
+    const pl = (findNode(id) || {}).node;
+    if(!pl || pl.items.some(x=> x.id === it.id)) return;
+    pl.items.push(it);
+    pl.items.sort((a,b)=> a.order - b.order);
+  });
+  for(const tr of u.removed) await undoFilesBack(tr.id);
+  u.apartBefore.forEach(([id, before])=>{ const tr = findLibraryTrack(id); if(!tr) return; if(before) tr.notDuplicateOf = before; else delete tr.notDuplicateOf; });
   const keeper = u.keeperBefore && findLibraryTrack(u.keeperBefore.id);
   if(keeper){
     const changed = ["name","artist","album","trackNo","hasArtwork"].some(f=> keeper[f] !== u.keeperBefore[f]);
+    if(u.tookArt) await undoKeepFile(keeper, "art");
     if(u.keeperArt) await idbPut("artwork", u.keeperArt);
     else if(!u.keeperBefore.hasArtwork && keeper.hasArtwork) await idbDelete("artwork", keeper.id);
     const nd = keeper.notDuplicateOf;
@@ -59026,7 +59040,8 @@ async function dupUndo(){
     if(changed) rewriteFileTagsIfPossible(keeper.id);
   }
   await saveState();
-  s.undo = null; s.message = "";
+  s.message = "";
+  if(dupState !== s) return; // closed meanwhile
   dupRefreshGroups();
   renderDuplicatesPage();
 }

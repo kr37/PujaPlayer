@@ -276,6 +276,7 @@ rowmenu         screens            chrome        # a mouse's hover from Blink's 
 cleanrow        import-and-files
 orphanrow       import-and-files
 dupbest         import-and-files
+dupundo         history-and-undo import-and-files
 diskfree        sync
 tabletouch      screens            chrome        # touch gestures
 fmtpage         screens
