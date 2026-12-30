@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.15.026">
+<meta name="app-version" content="2.15.027">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">PujaPlayer</title>
@@ -43810,7 +43810,7 @@ async function mp3WalkCuts(blob, start, end, grid){
   for(; k < grid.length; k++) out[k] = {at: end, seconds: total, before: recent.slice(-2)};
   return {cuts: out, total, sr, channels: ch};
 }
-// ---- A piece's details in its file (2.15.018)
+// ---- A piece's details in its file (2.15.018; a stitched track's too, 2.15.027)
 // A piece's file has none of its own: the cut leaves the original's behind.
 // They're written as it's made, before it's stored and before its track is
 // in the library, so the file is right from the start, is written once, and
@@ -43819,10 +43819,10 @@ async function mp3WalkCuts(blob, start, end, grid){
 // Returns the piece with its details in it, or null where they can't be: a
 // kind with no writer, or a writer that failed. The piece is good either
 // way; the library has its details, and exports and the next edit write them.
-async function splitTagPiece(piece, kind, meta){
+async function detailsIntoNew(piece, kind, meta){
   if(!meta || !TAG_WRITABLE_KINDS.has(kind)) return null;
   try{ return await writeTagsForKind(kind, piece, meta, null); }
-  catch(err){ bgLog("“" + (meta.name || "?") + "”, a split's piece: its details couldn't be written into its file: " + errText(err)); return null; }
+  catch(err){ bgLog("“" + (meta.name || "?") + "”, just made by Split or Stitch: its details couldn't be written into its file: " + errText(err)); return null; }
 }
 // The same for a piece cut by copying bytes: p's header and tail become what
 // comes before and after the sound once the details are in (an MP3's go in
@@ -43831,7 +43831,7 @@ async function splitTagPiece(piece, kind, meta){
 async function splitTagAround(src, p, kind, type, meta){
   const parts = [p.header, src.slice(p.from, p.to), p.tail || new Uint8Array(0)];
   const plain = isDiskBlob(src) ? new JoinedBlob(parts, type) : new Blob(parts, {type});
-  const done = await splitTagPiece(plain, kind, meta);
+  const done = await detailsIntoNew(plain, kind, meta);
   if(!done) return false;
   const at = (kind === "mp3" ? done.size - plain.size : 0) + p.header.length; // where the sound begins in it
   const header = new Uint8Array(await done.slice(0, at).arrayBuffer());
@@ -43967,7 +43967,7 @@ async function splitViaConverter(sourceTrack, blob, fmt, segs, ids, mode, step, 
       }
       const plain = new Blob([res.out], {type: mime});
       res = null;
-      const tagged = await splitTagPiece(plain, (await sniffAudioFormat(plain, outName)).kind, s.meta), piece = tagged || plain;
+      const tagged = await detailsIntoNew(plain, (await sniffAudioFormat(plain, outName)).kind, s.meta), piece = tagged || plain;
       created.push(ids[i]);
       await idbPut("audio", {id: ids[i], blob: new File([piece], "piece" + outExt, {type: mime, lastModified: Date.now()})});
       let native = null;
@@ -44003,7 +44003,7 @@ async function splitByDecoding(sourceTrack, blob, segs, ids, step, created){
       if(s.fadeOut) for(let j = 0; j < n; j++) d[to - 1 - j] *= fadeCurve(j / n);
     }
     const wav = await buildWavBytesFromAudioBuffer(buf, from, to);
-    const plain = new Blob([wav], {type: "audio/wav"}), tagged = await splitTagPiece(plain, "wav", s.meta), piece = tagged || plain;
+    const plain = new Blob([wav], {type: "audio/wav"}), tagged = await detailsIntoNew(plain, "wav", s.meta), piece = tagged || plain;
     created.push(ids[i]);
     await idbPut("audio", {id: ids[i], blob: piece});
     made.push({blob: piece, tagged: !!tagged, dur: (to - from) / rate, ext: ".wav", sampleRate: rate, channels: buf.numberOfChannels});
@@ -44047,7 +44047,7 @@ async function splitTrackInto(sourceTrack, cuts, pieces, opts){
   let artworkBlob = null;
   if(sourceTrack.hasArtwork){ const artRec = await idbGet("artwork", sourceTrack.id); artworkBlob = artRec && artRec.blob; }
   const art = artworkBlob ? new Uint8Array(await artworkBlob.arrayBuffer()) : null;
-  // What each piece's track and its file say (splitTagPiece).
+  // What each piece's track and its file say (detailsIntoNew).
   for(const s of segs) s.meta = {name: s.fields.name || sourceTrack.name, artist: s.fields.artist || "", album: s.fields.album || "", trackNo: s.fields.trackNo != null ? s.fields.trackNo : null,
     artworkBytes: art, artworkMime: art ? artworkBlob.type || sniffImageMime(art) : null, trackTotal: ""};
   const convert = trackMatchesPolicy(sourceTrack);
@@ -44287,19 +44287,23 @@ async function stitchTracks(job){
     catch(err){ if(isQuotaError(err)) throw err; console.warn("The converter couldn't stitch these; decoding them instead:", err); }
   }
   if(!made) made = await stitchByDecoding(parts);
-  const id = uid();
+  const id = uid(), f = job.fields;
   let art = null;
   for(const tr of tracks) if(tr.hasArtwork && !art){ const r = await idbGet("artwork", tr.id); art = r && r.blob; }
+  // Its details go into the file before it's stored, as a split's pieces' do (detailsIntoNew).
+  const artBytes = art ? new Uint8Array(await art.arrayBuffer()) : null;
+  const tagged = await detailsIntoNew(made.blob, (await sniffAudioFormat(made.blob, "stitched" + made.ext)).kind,
+    {name: f.name || "", artist: f.artist || "", album: f.album || "", trackNo: f.trackNo != null ? f.trackNo : null, artworkBytes: artBytes, artworkMime: artBytes ? art.type || sniffImageMime(artBytes) : null, trackTotal: ""});
+  if(tagged) made.blob = tagged;
   await idbPut("audio", {id, blob: new File([made.blob], "stitched" + made.ext, {type: made.blob.type, lastModified: Date.now()})});
   let put = false;
   try{
     if(art) await idbPut("artwork", {id, blob: art});
     let peaks = null;
     try{ const a = await analyzeAudio(made.blob); peaks = a && a.peaks; }catch(err){}
-    const f = job.fields;
     const track = {id, name: f.name, artist: f.artist, album: f.album, trackNo: f.trackNo, duration: made.duration, peaks: peaks || slicePeaks(null, 0, 1), hasArtwork: !!art,
       filename: sanitizeSegment(f.name) + made.ext, fileSize: made.blob.size, fileModified: Date.now(), sampleRate: made.rate, channels: made.channels, standardizeAttempts: 0};
-    track.fileTags = librarySnapshot({}, null); // the file has no tags of its own (as a split's pieces)
+    track.fileTags = tagged ? librarySnapshot(track, artBytes ? artBytes.length : null) : librarySnapshot({}, null); // (as a split's pieces)
     if(levels.volumeDb) track.volumeDb = levels.volumeDb;
     if(tracks.every(tr=> tr.bell)) track.bell = 1; // a double gong is a bell
     root.library.push(track);

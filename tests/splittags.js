@@ -109,7 +109,7 @@ function check(label, r, ext, codec, albumTag){
       const bad = await split(p, 'm.mp3', {tag: 'x'});
       await p.evaluate(()=> window.__failTags(false));
       ok(bad.added === 2 && bad.pieces.every(x=> x.size > 50000 && x.fileTags && x.fileTags.name === null), 'a writer that fails: both pieces are there, marked as having no details of their own');
-      ok(/a split's piece: its details couldn't be written/.test(await p.evaluate(()=> window.__bglog().join('\n'))), 'and the background log says so');
+      ok(/just made by Split or Stitch: its details couldn't be written/.test(await p.evaluate(()=> window.__bglog().join('\n'))), 'and the background log says so');
       const again = await p.evaluate(async id=>{ const done = await window.__disk.rewriteFileTagsIfPossible(id); const u = new Uint8Array(await (await window.__disk.idbGet('audio', id)).blob.arrayBuffer()); let s = ''; for(let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return {done, b64: btoa(s)}; }, bad.pieces[0].id);
       fs.writeFileSync(T('again.mp3'), Buffer.from(again.b64, 'base64'));
       ok(again.done && probe(T('again.mp3')).tags.title === 'Refuge – Ōṃ', 'the next edit writes them');

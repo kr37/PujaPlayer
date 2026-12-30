@@ -735,7 +735,7 @@ the track playable here).
   waveform comes from the detailed one (`peaksFromFine`) or the original's
   (`slicePeaks`). [1.x · 1.4.079, 1.4.086, 1.4.127]
 - **Its details are in its file from the start** (2.15.018): name, artist,
-  album, number and picture, written as the piece is made (`splitTagPiece`;
+  album, number and picture, written as the piece is made (`detailsIntoNew`;
   `splitTagAround` for one cut by copying bytes, still never read whole),
   before it's stored, so a shared library gets it once. If they can't be,
   `fileTags` stays empty and the next edit or an export writes them.
@@ -748,7 +748,8 @@ new track (`stitchTracks`): MP3s of one rate by their frames, copied, with
 a Xing header (`stitchMp3`); else the converter; else a WAV. A silence is
 that much silence. The parts keep their levels beside each other
 (`stitchLevels`: only turned down); the artwork is the first track's that
-has any. One save, so one Undo. [2.14 · 2.14.019]
+has any. Its details are in its file from the start, as a piece's are
+(2.15.027). One save, so one Undo. [2.14 · 2.14.019]
 
 ### Export
 
@@ -952,8 +953,7 @@ converted: a test that needs one kept sets `when: 'untouched'`.
 - Damaged files: damaged, dbl, zipwebkit.
 - Library cleanup: miss, missreplace, dup, table.
 - Check library: chksteps, chkdetails, checkwave, chkart, nativerate, sizecheck,
-  chkincomplete (a track read again that still lacks a detail goes on its
-  own line, not among the fixed), lengths (the tenth step).
+  chkincomplete, lengths (the tenth step).
 - Stitch: stitch. The Splitter: split, splitter, splittags (the pieces' files, by ffprobe), splreplay, mp3crc (needs `lame`).
 - Export: exportfile, silencemp3; big files: diskblob, bigfile.
 - names (no top-level name declared twice: 2.5.037's `sameBytes` once
