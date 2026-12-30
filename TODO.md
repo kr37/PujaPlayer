@@ -31,6 +31,9 @@ when it finishes, and brings the rest up to date.
   desktop/STORE-LISTING.md. Left: kr37's answers there, a try on a real
   device, page 2.15.012 on `main`, then the upload. Google Play is another
   conversation's.
+- **In progress:** a .37p's tracks listed as they arrive (kr37, 30 Dec: "I
+  think tracks should appear as they arrive"). On `dev`, 2.15.015; touches
+  `offerNativeImportNow`, `undoNoteSaved`, `runSharedSync`.
 - **Released:** #93, page 2.15.010, 28 Dec, on pujaplayer.com and in the
   installed apps. Before it: #92, 2.14.039.
 - **On `dev`, not yet on `main`:** 2.15.013 and .014, a .37p import that
