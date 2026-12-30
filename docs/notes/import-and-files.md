@@ -595,7 +595,7 @@ Settings → Library cleanup, in order:
 
 - **Check library** (`checkLibrary`, "a fixer meant to grow as 37 Player
   changes"; new checks go at its end, in `CHECK_LIBRARY_STEPS`). Its box
-  in Library cleanup lists the ten steps, each line beginning with its
+  in Library cleanup lists the eleven steps, each line beginning with its
   switch, then its name, when it last ran on this device and
   "(recommended)" (`renderCheckLibrarySteps`); the recommended ones start
   switched on, a person's own choice lasts while the page is open
@@ -614,8 +614,7 @@ Settings → Library cleanup, in order:
   stand-in or failed loudness never replacing a real one, and counted as
   fixed only when what it was picked for is there; one still without a
   length, sample rate or loudness is counted on its own line
-  (`chkIncomplete`, 2.9.041; a WebM with no sample rate had been "fixed"
-  at every run, kr37's M6, 10 Dec); (4) what each
+  (`chkIncomplete`, 2.9.041); (4) what each
   track's file is, for tracks without a record (`recordTrackKind`); (5)
   what this device can play, tried again, and the tracks it can't, with
   Convert them now; (6) the size check (below); (7) a track marked with
@@ -626,9 +625,7 @@ Settings → Library cleanup, in order:
   it (2.8.027); (8) each track's sample rate read from the start of its
   file, once on each device (`rescanNativeSampleRates`; tracks added before
   1.2.018 had the sound card's; the header reader, `readNativeAudioParams`,
-  knows MP3, WAV, AIFF, FLAC, Ogg, M4A, and since 2.9.041 WebM and plain
-  AAC: a reading a piece at a time, as in the desktop app, takes the rate
-  from the header only, since the pieces are decoded at a fixed rate), and
+  knows MP3, WAV, AIFF, FLAC, Ogg, M4A, WebM and plain AAC), and
   conversion attempts an old browser's
   missing AAC encoder used up given back; (9) artwork over 300 KB made
   smaller as an import now makes it, saved under a new version (so a
@@ -637,12 +634,14 @@ Settings → Library cleanup, in order:
   recording's own (`recordingOwnLength`, reading the whole of an MP3
   without a header to trust), only those that disagree read again
   (`recheckStoredAudio`), and the summary names them with their lengths
-  before and after (2.12.019; recommended until it has run once here).
-  Until 2.9.040 a background scan
-  did (8), 40 at a time, reading each file whole in the desktop app; kr37,
-  10 Dec: the old tracks' fixes belong in Check library, "likely, there is
-  nobody in the world with that now". Otherwise it never touches names, artists, albums, artwork
-  or track numbers. The status names the stage, starting with which of
+  before and after (2.12.019; recommended until it has run once here);
+  (11) details the library has and a track's file lacks, or an edit never
+  written, written into it (`detailsLacking`, `writeLackingDetails`,
+  2.15.020); a value that only differs is left. In a shared library, where
+  each file written is sent again whole, it counts them and the summary's
+  button does it (`writeDetailsNow`). Recommended only in a library kept as
+  files (`detailsBehind`). The library's own names, artists, albums and
+  track numbers are never touched. The status names the stage, starting with which of
   the chosen steps it is, "3 of 5 – " (2.9.042, kr37; `STAGES` counts the
   chosen ones since 2.9.078), the track and the task;
   Stop works; a summary at the end, with tracks still without a waveform
@@ -951,7 +950,7 @@ converted: a test that needs one kept sets `when: 'untouched'`.
   recording's own, with a decoder made to double it).
 - Damaged files: damaged, dbl, zipwebkit.
 - Library cleanup: miss, missreplace, dup, table.
-- Check library: chksteps, checkwave, chkart, nativerate, sizecheck,
+- Check library: chksteps, chkdetails, checkwave, chkart, nativerate, sizecheck,
   chkincomplete (a track read again that still lacks a detail goes on its
   own line, not among the fixed), lengths (the tenth step).
 - Stitch: stitch. The Splitter: split, splitter, splittags (the pieces' files, by ffprobe), splreplay, mp3crc (needs `lame`).

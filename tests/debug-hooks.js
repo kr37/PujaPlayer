@@ -186,7 +186,7 @@ window.__openWith = (files)=> openWithFiles(files);
 // automatic restore (restore.js)
 window.__ar = {send: ()=> autoRestoreSend(), on: ()=> autoRestoreOn(), entry: ()=> autoRestoreEntry(), backupInfo: ()=> backupInfo};
 window.__ops = {set: (text, key)=> setActiveOperationProgress(text, null, key), stop: (text, fn)=> setActiveOperationProgress(text, fn), clear: (key)=> clearActiveOperation(key)};
-window.__check = {run: ()=> checkLibrary(), runSteps: (ks)=> checkLibrary(new Set(ks)), recommended: async()=> [...(await checkLibraryRecommended())], standIn: (p)=> isStandInPeaks(p)};
+window.__check = {run: ()=> checkLibrary(), runSteps: (ks)=> checkLibrary(new Set(ks)), runBut: (k)=> checkLibrary(new Set(CHECK_LIBRARY_STEPS.filter(x=> x !== k))), recommended: async()=> [...(await checkLibraryRecommended())], standIn: (p)=> isStandInPeaks(p), lacking: detailsLacking, art: libraryArtworkFor}; // (lacking: chkdetails.js)
 // A recording's own length (2.12.019, lengths.js)
 window.__len = {own: (b, o)=> recordingOwnLength(b, o), disagree: (a, b)=> lengthsDisagree(a, b), measure: (b)=> measureAudio(b), lengthFor: (el, id)=> lengthFor(el, id), playing: ()=> playingLength(), el: ()=> audioEl};
 // added to the MP3 one above (pk2.js calls __pieces itself; replacing it broke pk2 from 1.4.108)

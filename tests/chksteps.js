@@ -40,7 +40,7 @@ const openCleanup = async p=>{ await p.evaluate(()=>{ window.__dbg.setMode('edit
 
   await openCleanup(p);
   let r = await rows(p);
-  ok(r.length === 10 && r.every(x=> x.first && x.name), 'ten steps (2.12.019 added the lengths), each line beginning with its switch: ' + r.map(x=> x.step).join(','));
+  ok(r.length === 11 && r.every(x=> x.first && x.name), 'eleven steps (2.12.019 added the lengths, 2.15.020 the details), each line beginning with its switch: ' + r.map(x=> x.step).join(','));
   ok(r.every(x=> /not yet run on this device/.test(x.when)), 'none run yet on this device');
   const rec = Object.fromEntries(r.map(x=> [x.step, x.rec]));
   ok(rec.dates && rec.files && rec.playable && rec.sizes && rec.bigart, 'recommended: a track without a date, and what has never run: ' + r.filter(x=> x.rec).map(x=> x.step).join(','));
@@ -74,14 +74,14 @@ const openCleanup = async p=>{ await p.evaluate(()=>{ window.__dbg.setMode('edit
   await p.evaluate(async()=>{ await window.__idbPut('state', {key: 'checkLibrary', value: {at: Date.UTC(2026, 10, 20, 12), version: 1}}); });
   await openCleanup(p);
   r = await rows(p);
-  ok(r.every(x=> /^last run /.test(x.when)) && !r.find(x=> x.step === 'files').rec, 'an old record counts for every step, so files is no longer recommended');
+  ok(r.every(x=> x.step === 'details' ? /not yet/.test(x.when) : /^last run /.test(x.when)) && !r.find(x=> x.step === 'files').rec, 'an old record counts for every step but the details, which it never had, so files is no longer recommended');
 
   // Called with nothing (as the tests do), every step runs.
   await p.evaluate(()=>{ window.__stages = []; });
   await p.evaluate(()=>{ window.__check.run(); });
   txt = ''; for(let k = 0; k < 60 && !/Library checked/.test(txt); k++){ await sleep(300); txt = await modal(p); }
   const all = await p.evaluate(async()=> (await window.__idbGet('state', 'checkLibrary')).value);
-  ok(Object.keys(all.runs).length === 10 && (await p.evaluate(()=> [...new Set(window.__stages)])).some(s=> / of 10 –/.test(s)), 'checkLibrary() with nothing runs all ten');
+  ok(Object.keys(all.runs).length === 11 && (await p.evaluate(()=> [...new Set(window.__stages)])).some(s=> / of 11 –/.test(s)), 'checkLibrary() with nothing runs all eleven');
   console.log(fails ? fails + ' FAILED' : 'ALL OK');
   await b.close();
 })().catch(e=>{ console.log('ERR', e); process.exit(1); });

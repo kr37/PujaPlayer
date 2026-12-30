@@ -31,12 +31,10 @@ when it finishes, and brings the rest up to date.
   desktop/STORE-LISTING.md. Left: kr37's answers there, a try on a real
   device, page 2.15.017 on `main`, then the upload. Google Play is another
   conversation's.
-- **In progress:** Check library gets an eleventh step, writing the details
-  a track's file lacks into it (30 Dec, on `dev`; touches `checkLibrary` and
-  `rewriteFileTagsIfPossible`).
 - **Released:** #93, page 2.15.010, 28 Dec, on pujaplayer.com and in the
   installed apps. Before it: #92, 2.14.039.
-- **On `dev`, not yet on `main`:** 2.15.019, Duplicates begins with the best
+- **On `dev`, not yet on `main`:** 2.15.020, Check library writes details
+  into the files that lack them; 2.15.019, Duplicates begins with the best
   package chosen (it was #9); 2.15.018, a split's pieces have their
   details in their files; 2.15.017, the privacy page's words;
   2.15.016, loudness on in every new
@@ -83,7 +81,7 @@ Agreed work. kr37 orders and numbers these.
 
 (Not numbered yet.) **Drag tracks out of Library to the computer** (kr37, 30 Dec 2026): into Finder, Explorer, Music.app or iTunes, as the real file. Today `addTrackDragOut` works only where the engine is Chrome's (Chrome and Edge on a Mac or Windows, and the Windows app), one track at a time, into a file manager; not in the Mac app (WebKit has no "DownloadURL") nor on Linux, and never tried into iTunes or Music. The Mac app needs the shell to start the drag with the file. Library's rows first: they have nowhere else to be dragged; Edit Playlists' already drag into playlists. [docs/notes/desktop-app.md, "Dragging a track out"]
 
-(Not numbered yet.) **Are the details inside the files, always?** (kr37, 30 Dec 2026: "with the aim to keep the files that people could pull from Explorer always up to date, but checking what the implications of that are, since we avoided that for certain circumstances"). Known places where a file's own details aren't the library's: a recording used in place; over 256 MB in the apps' folders and in WebKit's browser storage (`BIG_REWRITE_BYTES`); one edited while in the player when PujaPlayer closes first (`retagWaiting` is in memory only); a stitched track (`stitchTracks`, written with none, as the Splitter's pieces were); kinds with no writer (raw AAC). Look for others. With it, desktop/PLAN-details-alone.md: every rewrite is sent whole to a shared library. [docs/notes/import-and-files.md, "Tags"]
+(Not numbered yet.) **Are the details inside the files, always?** (kr37, 30 Dec 2026: "with the aim to keep the files that people could pull from Explorer always up to date, but checking what the implications of that are, since we avoided that for certain circumstances"). Known places where a file's own details aren't the library's: a recording used in place; over 256 MB in the apps' folders and in WebKit's browser storage (`BIG_REWRITE_BYTES`); one edited while in the player when PujaPlayer closes first (`retagWaiting` is in memory only); a stitched track (`stitchTracks`, written with none, as the Splitter's pieces were); kinds with no writer (raw AAC). Look for others. For files that lack details already there is Check library's eleventh step (2.15.020), run by hand. With it, desktop/PLAN-details-alone.md: every rewrite is sent whole to a shared library. [docs/notes/import-and-files.md, "Tags"]
 
 
 ## For kr37: to do, to try, to decide
@@ -94,6 +92,10 @@ Agreed work. kr37 orders and numbers these.
   an evening still syncs (its log has rounds all through).
   [2.13 · 23 Dec, "The Wi-Fi share: the audit of the connection"]
 
+- To try, 2.15.020: Check library's last check alone, on a library of one's
+  own kept as files, then on a shared one (it counts, says how much would be
+  sent, and waits for its button). To decide: whether that asking is right.
+  [2.15 · 2.15.020]
 - To try, 2.15.018, the Windows app on the test channel: split a track, then
   Show in Explorer on a piece, and drag it into iTunes: its name, artist,
   album, number and picture come with it. An MP3 first; iTunes may show

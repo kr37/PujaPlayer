@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.15.019">
+<meta name="app-version" content="2.15.020">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">PujaPlayer</title>
@@ -9482,6 +9482,14 @@ const STRINGS = {
     "chkStepLengths": "Checking the library: each track's length, against its recording, {done} of {total}…",
     "chkLengthsFixed": "Tracks whose length wasn't their recording's, read again and corrected: {n}. Their waveforms now keep pace with the sound.",
     "chkLengthsLeft": "Tracks whose length still doesn't match their recording after reading them again: {n}.",
+    "chkNameDetails": "Details the tracks' own files lack (name, artist, album, number, artwork), written into them",
+    "chkStepDetails": "Checking the library: the details in each track's file, {done} of {total}…",
+    "chkStepDetailsWrite": "Writing the details into the tracks' files, {done} of {total}: {name}",
+    "chkDetailsWritten": "Files given the details they lacked: {n}. Other players and Finder or Explorer now see them too.",
+    "chkDetailsLater": "Files that get their details once their track has left the player: {n}.",
+    "chkDetailsLeft": "Files that lack details and were left as they are: {n}. They're used in place, very big, of a kind that can't hold details, or couldn't be written.",
+    "chkDetailsAsk": "Files that lack details the library has: {n} ({size}). In a shared library, writing them in makes new versions of these recordings: they're sent whole to the shared library, and from there to every device. It only needs doing on one device.",
+    "chkDetailsBtn": "Write the details in",
     "chkCantPlayHere": "Tracks of a kind this device can't play ({kinds}): {n}. They're marked here as unplayable; converting makes them play everywhere.",
     "endedTitle": "PujaPlayer closed unexpectedly",
     "endedAt": "It closed at {time} while it was on screen, without being closed or put away.",
@@ -12395,6 +12403,14 @@ const STRINGS = {
     "chkStepLengths": "Revisando la biblioteca: la duración de cada pista, comparada con su grabación, {done} de {total}…",
     "chkLengthsFixed": "Pistas cuya duración no era la de su grabación, leídas de nuevo y corregidas: {n}. Sus formas de onda ahora siguen el ritmo del sonido.",
     "chkLengthsLeft": "Pistas cuya duración sigue sin coincidir con su grabación después de leerlas de nuevo: {n}.",
+    "chkNameDetails": "Datos que faltan en los propios archivos de las pistas (nombre, artista, álbum, número, carátula), escritos en ellos",
+    "chkStepDetails": "Revisando la biblioteca: los datos en el archivo de cada pista, {done} de {total}…",
+    "chkStepDetailsWrite": "Escribiendo los datos en los archivos de las pistas, {done} de {total}: {name}",
+    "chkDetailsWritten": "Archivos que han recibido los datos que les faltaban: {n}. Ahora también los ven otros reproductores y Finder o el Explorador.",
+    "chkDetailsLater": "Archivos que recibirán sus datos cuando su pista haya salido del reproductor: {n}.",
+    "chkDetailsLeft": "Archivos a los que les faltan datos y que se han dejado como están: {n}. Se usan en su sitio, son muy grandes, son de un tipo que no puede contener datos o no se pudieron escribir.",
+    "chkDetailsAsk": "Archivos a los que les faltan datos que la biblioteca tiene: {n} ({size}). En una biblioteca compartida, escribirlos crea versiones nuevas de estas grabaciones: se envían enteras a la biblioteca compartida y, desde allí, a todos los dispositivos. Basta con hacerlo en un dispositivo.",
+    "chkDetailsBtn": "Escribir los datos",
     "chkCantPlayHere": "Pistas de un tipo que este dispositivo no puede reproducir ({kinds}): {n}. Aquí aparecen como no reproducibles; convertirlas hace que suenen en todas partes.",
     "endedTitle": "PujaPlayer se cerró de forma inesperada",
     "endedAt": "Se cerró a las {time} mientras estaba en pantalla, sin que nadie lo cerrara ni lo dejara.",
@@ -15308,6 +15324,14 @@ const STRINGS = {
     "chkStepLengths": "Vérification de la bibliothèque : la durée de chaque piste, comparée à son enregistrement, {done} sur {total}…",
     "chkLengthsFixed": "Pistes dont la durée n'était pas celle de leur enregistrement, relues et corrigées : {n}. Leurs formes d'onde suivent maintenant le son.",
     "chkLengthsLeft": "Pistes dont la durée ne correspond toujours pas à leur enregistrement après une nouvelle lecture : {n}.",
+    "chkNameDetails": "Informations absentes des fichiers des pistes (nom, artiste, album, numéro, pochette), écrites dedans",
+    "chkStepDetails": "Vérification de la bibliothèque : les informations dans le fichier de chaque piste, {done} sur {total}…",
+    "chkStepDetailsWrite": "Écriture des informations dans les fichiers des pistes, {done} sur {total} : {name}",
+    "chkDetailsWritten": "Fichiers ayant reçu les informations qui leur manquaient : {n}. Les autres lecteurs et le Finder ou l'Explorateur les voient maintenant aussi.",
+    "chkDetailsLater": "Fichiers qui recevront leurs informations quand leur piste aura quitté le lecteur : {n}.",
+    "chkDetailsLeft": "Fichiers auxquels il manque des informations et laissés tels quels : {n}. Ils sont utilisés sur place, très gros, d'un type qui ne peut pas contenir d'informations, ou n'ont pas pu être écrits.",
+    "chkDetailsAsk": "Fichiers auxquels il manque des informations que la bibliothèque possède : {n} ({size}). Dans une bibliothèque partagée, les écrire crée de nouvelles versions de ces enregistrements : ils sont envoyés en entier à la bibliothèque partagée, puis de là à tous les appareils. Il suffit de le faire sur un seul appareil.",
+    "chkDetailsBtn": "Écrire les informations",
     "chkCantPlayHere": "Pistes d'un type que cet appareil ne peut pas lire ({kinds}) : {n}. Elles sont marquées ici comme illisibles ; les convertir les rend lisibles partout.",
     "endedTitle": "PujaPlayer s'est fermé de façon inattendue",
     "endedAt": "Il s'est fermé à {time} alors qu'il était à l'écran, sans avoir été fermé ni mis de côté.",
@@ -18221,6 +18245,14 @@ const STRINGS = {
     "chkStepLengths": "Verificando a biblioteca: a duração de cada faixa, comparada com a sua gravação, {done} de {total}…",
     "chkLengthsFixed": "Faixas cuja duração não era a da sua gravação, lidas de novo e corrigidas: {n}. As suas formas de onda agora acompanham o som.",
     "chkLengthsLeft": "Faixas cuja duração ainda não corresponde à sua gravação depois de lidas de novo: {n}.",
+    "chkNameDetails": "Dados em falta nos próprios ficheiros das faixas (nome, artista, álbum, número, capa), escritos neles",
+    "chkStepDetails": "Verificando a biblioteca: os dados no ficheiro de cada faixa, {done} de {total}…",
+    "chkStepDetailsWrite": "A escrever os dados nos ficheiros das faixas, {done} de {total}: {name}",
+    "chkDetailsWritten": "Ficheiros que receberam os dados que lhes faltavam: {n}. Outros leitores e o Finder ou o Explorador também já os veem.",
+    "chkDetailsLater": "Ficheiros que recebem os seus dados quando a faixa sair do leitor: {n}.",
+    "chkDetailsLeft": "Ficheiros a que faltam dados e que ficaram como estão: {n}. São usados no lugar, muito grandes, de um tipo que não pode conter dados, ou não puderam ser escritos.",
+    "chkDetailsAsk": "Ficheiros a que faltam dados que a biblioteca tem: {n} ({size}). Numa biblioteca partilhada, escrevê-los cria novas versões destas gravações: são enviadas inteiras para a biblioteca partilhada e, daí, para todos os dispositivos. Basta fazê-lo num dispositivo.",
+    "chkDetailsBtn": "Escrever os dados",
     "chkCantPlayHere": "Faixas de um tipo que este dispositivo não consegue tocar ({kinds}): {n}. Aparecem aqui como não reproduzíveis; convertê-las faz com que toquem em todo o lado.",
     "endedTitle": "O PujaPlayer fechou inesperadamente",
     "endedAt": "Fechou às {time} enquanto estava no ecrã, sem ter sido fechado nem posto de lado.",
@@ -21134,6 +21166,14 @@ const STRINGS = {
     "chkStepLengths": "Bibliothek wird geprüft: die Länge jedes Titels, mit seiner Aufnahme verglichen, {done} von {total}…",
     "chkLengthsFixed": "Titel, deren Länge nicht die ihrer Aufnahme war, erneut gelesen und korrigiert: {n}. Ihre Wellenformen halten jetzt mit dem Klang Schritt.",
     "chkLengthsLeft": "Titel, deren Länge auch nach erneutem Lesen nicht zu ihrer Aufnahme passt: {n}.",
+    "chkNameDetails": "Angaben, die in den Dateien der Titel fehlen (Name, Interpret, Album, Nummer, Cover), hineingeschrieben",
+    "chkStepDetails": "Bibliothek wird geprüft: die Angaben in der Datei jedes Titels, {done} von {total}…",
+    "chkStepDetailsWrite": "Angaben werden in die Dateien der Titel geschrieben, {done} von {total}: {name}",
+    "chkDetailsWritten": "Dateien, die ihre fehlenden Angaben bekommen haben: {n}. Andere Player und Finder oder Explorer sehen sie jetzt auch.",
+    "chkDetailsLater": "Dateien, die ihre Angaben bekommen, sobald ihr Titel nicht mehr im Player ist: {n}.",
+    "chkDetailsLeft": "Dateien, denen Angaben fehlen und die unverändert blieben: {n}. Sie werden an ihrem Ort verwendet, sind sehr groß, von einer Art, die keine Angaben aufnehmen kann, oder ließen sich nicht schreiben.",
+    "chkDetailsAsk": "Dateien, denen Angaben fehlen, die die Bibliothek hat: {n} ({size}). In einer geteilten Bibliothek entstehen durch das Schreiben neue Versionen dieser Aufnahmen: Sie werden ganz an die geteilte Bibliothek gesendet und von dort an jedes Gerät. Es genügt, das auf einem Gerät zu tun.",
+    "chkDetailsBtn": "Angaben hineinschreiben",
     "chkCantPlayHere": "Titel einer Art, die dieses Gerät nicht abspielen kann ({kinds}): {n}. Sie sind hier als nicht abspielbar markiert; umgewandelt spielen sie überall.",
     "endedTitle": "PujaPlayer wurde unerwartet beendet",
     "endedAt": "Er wurde um {time} beendet, während er auf dem Bildschirm war, ohne geschlossen oder weggelegt zu werden.",
@@ -24047,6 +24087,14 @@ const STRINGS = {
     "chkStepLengths": "正在检查资料库：核对每首曲目的时长与其录音，第 {done} 个，共 {total} 个…",
     "chkLengthsFixed": "时长与录音不符的曲目，已重新读取并更正：{n}。它们的波形现在与声音同步。",
     "chkLengthsLeft": "重新读取后时长仍与录音不符的曲目：{n}。",
+    "chkNameDetails": "把曲目文件本身缺少的信息（名称、艺人、专辑、编号、封面）写入文件",
+    "chkStepDetails": "正在检查资料库：每首曲目文件中的信息，第 {done} 个，共 {total} 个…",
+    "chkStepDetailsWrite": "正在把信息写入曲目文件，第 {done} 个，共 {total} 个：{name}",
+    "chkDetailsWritten": "已补上所缺信息的文件：{n}。其他播放器以及访达或文件资源管理器现在也能看到这些信息。",
+    "chkDetailsLater": "等曲目离开播放器后再写入信息的文件：{n}。",
+    "chkDetailsLeft": "缺少信息但保持原样的文件：{n}。它们是就地使用的、非常大的、属于无法存放信息的类型，或无法写入。",
+    "chkDetailsAsk": "缺少资料库中已有信息的文件：{n}（{size}）。在共享资料库中，写入信息会产生这些录音的新版本：它们会完整发送到共享资料库，再从那里发送到每台设备。只需在一台设备上进行。",
+    "chkDetailsBtn": "写入信息",
     "chkCantPlayHere": "此设备无法播放的类型的曲目（{kinds}）：{n}。它们在这里被标为无法播放；转换后到处都能播放。",
     "endedTitle": "PujaPlayer 意外关闭",
     "endedAt": "它在 {time} 显示在屏幕上时关闭了，并没有被关闭或切到后台。",
@@ -26960,6 +27008,14 @@ const STRINGS = {
     "chkStepLengths": "Đang kiểm tra thư viện: so độ dài của mỗi bản nhạc với bản ghi của nó, {done} trên {total}…",
     "chkLengthsFixed": "Bản nhạc có độ dài khác với bản ghi của nó, đã đọc lại và sửa: {n}. Dạng sóng của chúng nay đi khớp với âm thanh.",
     "chkLengthsLeft": "Bản nhạc vẫn có độ dài không khớp với bản ghi sau khi đọc lại: {n}.",
+    "chkNameDetails": "Thông tin còn thiếu trong chính tệp của các bản nhạc (tên, nghệ sĩ, album, số thứ tự, ảnh bìa), được ghi vào tệp",
+    "chkStepDetails": "Đang kiểm tra thư viện: thông tin trong tệp của mỗi bản nhạc, {done} trên {total}…",
+    "chkStepDetailsWrite": "Đang ghi thông tin vào tệp của các bản nhạc, {done} trên {total}: {name}",
+    "chkDetailsWritten": "Số tệp đã được ghi thông tin còn thiếu: {n}. Các trình phát khác và Finder hoặc Explorer giờ cũng thấy được.",
+    "chkDetailsLater": "Số tệp sẽ được ghi thông tin khi bản nhạc rời khỏi trình phát: {n}.",
+    "chkDetailsLeft": "Số tệp thiếu thông tin và được giữ nguyên: {n}. Chúng được dùng tại chỗ, rất lớn, thuộc loại không chứa được thông tin, hoặc không ghi được.",
+    "chkDetailsAsk": "Số tệp thiếu thông tin mà thư viện có: {n} ({size}). Trong thư viện dùng chung, ghi thông tin vào sẽ tạo phiên bản mới của các bản ghi này: chúng được gửi trọn vẹn lên thư viện dùng chung, rồi từ đó đến mọi thiết bị. Chỉ cần làm trên một thiết bị.",
+    "chkDetailsBtn": "Ghi thông tin vào tệp",
     "chkCantPlayHere": "Bài thuộc loại thiết bị này không phát được ({kinds}): {n}. Ở đây chúng được đánh dấu là không phát được; chuyển đổi sẽ phát được ở mọi nơi.",
     "endedTitle": "PujaPlayer đã đóng bất ngờ",
     "endedAt": "Nó đã đóng lúc {time} khi đang hiện trên màn hình, mà không ai đóng hay chuyển nó đi.",
@@ -29873,6 +29929,14 @@ const STRINGS = {
     "chkStepLengths": "Έλεγχος της βιβλιοθήκης: η διάρκεια κάθε κομματιού, σε σύγκριση με την ηχογράφησή του, {done} από {total}…",
     "chkLengthsFixed": "Κομμάτια των οποίων η διάρκεια δεν ήταν της ηχογράφησής τους, διαβασμένα ξανά και διορθωμένα: {n}. Οι κυματομορφές τους συμβαδίζουν πλέον με τον ήχο.",
     "chkLengthsLeft": "Κομμάτια των οποίων η διάρκεια εξακολουθεί να μην ταιριάζει με την ηχογράφησή τους μετά από νέα ανάγνωση: {n}.",
+    "chkNameDetails": "Στοιχεία που λείπουν από τα ίδια τα αρχεία των κομματιών (όνομα, καλλιτέχνης, άλμπουμ, αριθμός, εξώφυλλο), γραμμένα μέσα τους",
+    "chkStepDetails": "Έλεγχος της βιβλιοθήκης: τα στοιχεία στο αρχείο κάθε κομματιού, {done} από {total}…",
+    "chkStepDetailsWrite": "Εγγραφή των στοιχείων στα αρχεία των κομματιών, {done} από {total}: {name}",
+    "chkDetailsWritten": "Αρχεία που πήραν τα στοιχεία που τους έλειπαν: {n}. Τώρα τα βλέπουν και άλλα προγράμματα αναπαραγωγής, καθώς και το Finder ή η Εξερεύνηση.",
+    "chkDetailsLater": "Αρχεία που θα πάρουν τα στοιχεία τους μόλις το κομμάτι τους φύγει από την αναπαραγωγή: {n}.",
+    "chkDetailsLeft": "Αρχεία από τα οποία λείπουν στοιχεία και έμειναν όπως ήταν: {n}. Χρησιμοποιούνται στη θέση τους, είναι πολύ μεγάλα, είναι τύπου που δεν μπορεί να περιέχει στοιχεία ή δεν ήταν δυνατή η εγγραφή τους.",
+    "chkDetailsAsk": "Αρχεία από τα οποία λείπουν στοιχεία που έχει η βιβλιοθήκη: {n} ({size}). Σε κοινόχρηστη βιβλιοθήκη, η εγγραφή τους δημιουργεί νέες εκδόσεις αυτών των ηχογραφήσεων: στέλνονται ολόκληρες στην κοινόχρηστη βιβλιοθήκη και από εκεί σε κάθε συσκευή. Αρκεί να γίνει σε μία συσκευή.",
+    "chkDetailsBtn": "Εγγραφή των στοιχείων",
     "chkCantPlayHere": "Κομμάτια ενός είδους που αυτή η συσκευή δεν παίζει ({kinds}): {n}. Εδώ σημειώνονται ως μη αναπαραγώγιμα· η μετατροπή τα κάνει να παίζουν παντού.",
     "endedTitle": "Το PujaPlayer έκλεισε απροσδόκητα",
     "endedAt": "Έκλεισε στις {time} ενώ ήταν στην οθόνη, χωρίς να το κλείσει ή να το βάλει κανείς στην άκρη.",
@@ -32786,6 +32850,14 @@ const STRINGS = {
     "chkStepLengths": "Controllo della libreria: la durata di ogni brano, confrontata con la sua registrazione, {done} di {total}…",
     "chkLengthsFixed": "Brani la cui durata non era quella della loro registrazione, riletti e corretti: {n}. Le loro forme d'onda ora seguono il suono.",
     "chkLengthsLeft": "Brani la cui durata ancora non corrisponde alla loro registrazione dopo una nuova lettura: {n}.",
+    "chkNameDetails": "Dati che mancano nei file stessi dei brani (nome, artista, album, numero, copertina), scritti al loro interno",
+    "chkStepDetails": "Controllo della libreria: i dati nel file di ogni brano, {done} di {total}…",
+    "chkStepDetailsWrite": "Scrittura dei dati nei file dei brani, {done} di {total}: {name}",
+    "chkDetailsWritten": "File che hanno ricevuto i dati che mancavano: {n}. Ora li vedono anche altri lettori e il Finder o Esplora file.",
+    "chkDetailsLater": "File che riceveranno i loro dati quando il brano avrà lasciato il lettore: {n}.",
+    "chkDetailsLeft": "File a cui mancano dei dati e lasciati come sono: {n}. Sono usati sul posto, molto grandi, di un tipo che non può contenere dati, oppure non è stato possibile scriverli.",
+    "chkDetailsAsk": "File a cui mancano dati che la libreria ha: {n} ({size}). In una libreria condivisa, scriverli crea nuove versioni di queste registrazioni: vengono inviate per intero alla libreria condivisa e da lì a ogni dispositivo. Basta farlo su un solo dispositivo.",
+    "chkDetailsBtn": "Scrivi i dati",
     "chkCantPlayHere": "Tracce di un tipo che questo dispositivo non riproduce ({kinds}): {n}. Qui sono segnate come non riproducibili; convertirle le fa suonare ovunque.",
     "endedTitle": "PujaPlayer si è chiuso in modo imprevisto",
     "endedAt": "Si è chiuso alle {time} mentre era sullo schermo, senza essere chiuso né messo da parte.",
@@ -41418,7 +41490,9 @@ function retagWhenFreeSoon(){
   }, RETAG_LATER_MS);
 }
 audioEl.addEventListener("ended", retagWhenFreeSoon);
-async function rewriteFileTagsIfPossible(libraryId){
+// opts.noSave: the caller saves the library (writeLackingDetails, many in a row).
+async function rewriteFileTagsIfPossible(libraryId, opts){
+  const save = ()=> opts && opts.noSave ? null : saveState();
   try{
     const track = findLibraryTrack(libraryId);
     if(!track) return false;
@@ -41454,7 +41528,7 @@ async function rewriteFileTagsIfPossible(libraryId){
     const {blob: newBlob, written, same, snapshot} = await blobWithCurrentTags(track, blob, {onDisk: isDiskBlob(blob), skipIfSame: true});
     if(same){
       // Its file says this already (2.9.019): no new revision, nothing sent.
-      if(JSON.stringify(track.fileTags || null) !== JSON.stringify(snapshot)){ track.fileTags = snapshot; await saveState(); }
+      if(JSON.stringify(track.fileTags || null) !== JSON.stringify(snapshot)){ track.fileTags = snapshot; await save(); }
       bgLog("“" + (track.name || "?") + "”: its file already has these details; not written again");
       return false;
     }
@@ -41462,7 +41536,7 @@ async function rewriteFileTagsIfPossible(libraryId){
     await putRewrittenAudio(libraryId, newBlob, blob); // a new rev: see audioChangedSinceBackup
     track.fileTags = snapshot;
     track.fileSize = newBlob.size; // new tags usually change the size
-    await saveState();
+    await save();
     // The Library's Size and Bit rate go by it, and this comes after the
     // dialog's own redraw (kr37, 12 Dec 2026: artwork removed on a Center's
     // iPad, the Table's bit rate unchanged).
@@ -54556,7 +54630,7 @@ const HELP_TOPICS = [
   {
     "id": "cool-stuff",
     "title": "Cool stuff",
-    "bodyHtml": "\u003ch3>Safety\u003c/h3>\n\u003cul>\n\u003cli>\u003cstrong>No editing on 'Playing'\u003c/strong> — the 'Playing' tab never lets you change a playlist, so an operator who's unsure or unpracticed can't accidentally break anything just by using it.\u003c/li>\n\u003cli>\u003cstrong>PIN lockout\u003c/strong> — set a PIN in Settings and both 'Edit Playlists' and 'Library' will ask for it before they open, if you want to keep them out of reach.\u003c/li>\n\u003cli>\u003cstrong>Undo and redo\u003c/strong> — on 'Edit Playlists' and 'Library', ↶ and ↷ beside Settings (or Ctrl/⌘-Z) take back and redo your last changes, even after reopening PujaPlayer; History (Settings → Undo history) goes further: a shared library can be rolled back to any version from the last 30 days, or one playlist or track brought back as it was. See 'History and Undo'.\u003c/li>\n\u003cli>\u003cstrong>10-minute revert\u003c/strong> — leave 'Edit Playlists' or 'Library' untouched for 10 minutes and the app quietly switches the display back to 'Playing' on its own — it doesn't start any playback, just brings that tab back to the front — so whoever finds it next isn't looking at an editing screen they didn't expect. An import still checking its files keeps it waiting, and an import's \u003cstrong>Review before importing\u003c/strong> isn't lost: it waits in the status bar and comes back the next time you open 'Library' or 'Edit Playlists'.\u003c/li>\n\u003c/ul>\n\u003ch3>Handy features\u003c/h3>\n\u003cul>\n\u003cli>\u003cstrong>Look ahead without losing your place\u003c/strong> — while something is playing, clicking another playlist opens it over the playing one, which stays live underneath with its waveform in view. Pick a track, see its waveform, and click in it to choose where to start; then the play button (or Enter, from the top of the track) switches to it. Click its title to make it the active playlist, ready at its first track without playing (you're asked first if something is playing), or double-click the title to start it straight away. Escape, ✕, or a click outside closes it with nothing changed.\u003c/li>\n\u003cli>\u003cstrong>Waveform seekbar\u003c/strong> — the waveform on the 'Playing' screen shows the shape of the verses and silences in the track, so you can click straight to the right spot when you need to.\u003c/li>\n\u003cli>\u003cstrong>Even loudness\u003c/strong> — recordings from different sources can be much louder or softer than each other. \u003cstrong>Even out loudness\u003c/strong>, in the bar along the top of 'Playing', evens them out as they play: \u003cstrong>By album\u003c/strong> (recommended: an album, meaning its name and its artist, moves as a whole, so its own quiet and loud parts stay as recorded), \u003cstrong>Off\u003c/strong>, or \u003cstrong>By track\u003c/strong>. Any single track can be turned up or down in its details (✎). \u003cstrong>Loudness\u003c/strong>, beside \u003cstrong>Wrap\u003c/strong> and \u003cstrong>Album\u003c/strong> in the same bar, shows how much each track is turned up or down, in whole decibels, and a track's own setting always shows in bold, for example \"+3 \u003cstrong>−2\u003c/strong>\". Evening out (and turning a track up yourself) can go past a quiet track's loudest moment, which helps on small speakers; its loudest moments then start to distort, and the track's details say by how much, so you can turn it down a touch. Every player in the app follows the same levels, and the files themselves are never changed. To see each track's measured loudness, turn on \u003cstrong>Loudness\u003c/strong> in the bar along the top of 'Library'; Browse's Albums then show what By album does to each album.\u003c/li>\n\u003cli>\u003cstrong>Stop\u003c/strong> — put a Stop wherever you need one in a playlist and give it a name, like \"Stop for meditation.\" Playback pauses there and waits for a click to continue — no more prayers starting up while someone's teaching.\u003c/li>\n\u003cli>\u003cstrong>Browse's bars\u003c/strong> — in 'Library' → Browse, each column has a heading and its own bar: Artists and Albums have \u003cstrong>Edit\u003c/strong> and \u003cstrong>Delete\u003c/strong> for those selected (select several albums and Edit gives them one name, merging them; the same for artists), and Tracks has the count and length of what's selected, Undo, Redo, \u003cstrong>Make playlist\u003c/strong> (of the selected tracks, or of every track of the selected albums or artists), Edit, Split, Delete, and \u003cstrong>Player\u003c/strong> and \u003cstrong>Loudness\u003c/strong>. To select several artists, albums or Table rows, drag the mouse over them, or use Shift or Ctrl (⌘ on a Mac) and click. The bar along the top chooses what's shown: Browse or Table, search, Show, and Duplicates. The Library's player is one line along the bottom of the page, in Browse and Table alike: ⏮ ▶ ⏭, the album and the track's name, the time, and the waveform to click to a spot (on a narrow screen the waveform takes a second line); \u003cstrong>Player\u003c/strong> shows or hides it.\u003c/li>\n\u003cli>\u003cstrong>Library as a table\u003c/strong> — on the 'Library' tab, \u003cstrong>Table\u003c/strong> (beside \u003cstrong>Browse\u003c/strong>) shows every track in one list with details the browser leaves out: loudness, how many playlists use it, and (under \u003cstrong>Columns\u003c/strong>) type, size, bit rate, sample rate and channels, and, in a shared library, whether its audio is on this device. Click any heading to sort by it (again to reverse): Size, largest first, finds the giant files; \u003cstrong>Changed\u003c/strong>, newest first, finds what was just split, converted or renamed. The search box and \u003cstrong>Show\u003c/strong> above filter it (in Browse too): \u003cstrong>Last import\u003c/strong>, \u003cstrong>Missing artist, album or artwork\u003c/strong>, \u003cstrong>Can't be played\u003c/strong>, \u003cstrong>Missing audio\u003c/strong>, \u003cstrong>Damaged files\u003c/strong>, \u003cstrong>Kept originals\u003c/strong> (each track's current file beside the original it was converted from: under the name in Browse; in Table, what changed shows as c: over o:), and in a shared library \u003cstrong>Not on this device\u003c/strong>, each with its count; Library cleanup's lists have \u003cstrong>Show in Table\u003c/strong> to get there. In the bar below, \u003cstrong>Columns\u003c/strong> chooses what shows, \u003cstrong>Wrap\u003c/strong> shows long names in full, \u003cstrong>Waveforms\u003c/strong> puts each track's waveform behind its name, and \u003cstrong>Fit\u003c/strong>, \u003cstrong>Scroll\u003c/strong> or \u003cstrong>Full\u003c/strong> chooses how wide the columns are. Select tracks that can't be played and \u003cstrong>Convert\u003c/strong> appears beside the count of what's selected; a track's details (✎) offer it too. Selecting, ✎, Delete, Enter, Space and Export work as they do in Browse. On a narrow screen, swipe the table sideways; the name stays in view. It remembers the view, the sort and the columns on this device.\u003c/li>\n\u003cli>\u003cstrong>Splitting a recording\u003c/strong> — no need for Audacity. Open a track's details (✎) and choose \u003cstrong>Split…\u003c/strong>, \u003cstrong>Split track…\u003c/strong> in its ⋯ menu in 'Library', or \u003cstrong>Split\u003c/strong> in the bar along the top of 'Library' or 'Edit Playlists'. The splitter shows the whole track, and below it a close-up with a detailed waveform. The close-up draws each moment's loudest point faintly and its average level solid inside it, so even a heavily compressed song, whose peaks fill the height, shows its shape. Click to put the cursor where a cut should go, then move it a few milliseconds at a time with the arrow keys or the −10 ms / +10 ms buttons, so a cut can sit just before a breath; \u003cstrong>Up to here\u003c/strong> and \u003cstrong>From here\u003c/strong> play the two seconds either side of the cursor, at half speed if you like, or two or three times faster to find your place. \u003cstrong>Mark here\u003c/strong> (or \u003ckbd>M\u003c/kbd>) cuts there; add as many marks as you need, and drag one to move it. Each piece has its own colour, on both waveforms and in the list below, is kept or left out, and has its own name, track number, artist and album. Marks dropped while listening go to the quietest moment nearby (\u003cstrong>Find the quiet\u003c/strong> does the same for a mark you've selected). Opened from a playlist in 'Edit Playlists', it asks at the end whether that entry should become the pieces; other playlists keep the original, which always stays in the library, and one Undo takes the whole split back. The pieces keep the original's loudness and volume, so they sound as it did, and each gets a waveform of its own. Nothing is encoded again unless your File conversion settings would have converted the original: WAV and MP3 are cut where they stand, at any length, even on a phone or iPad (with a 5 ms fade at a WAV's cut, and the one MP3 frame either side of the cut silenced, so it can't click); other formats are cut by the converter without re-encoding their sound; and a file the settings would convert (a WAV under \"Make big files smaller\", say) becomes pieces in the preferred format straight away.\u003c/li>\n\u003cli>\u003cstrong>Stitching tracks together\u003c/strong> — the opposite of splitting. In 'Edit Playlists', select tracks that follow each other, with any silences between them, and choose \u003cstrong>Stitch\u003c/strong> in the bar along the top. They become one new track, in their place in the playlist or only in your library; the originals stay. MP3s that are alike are joined without being re-encoded.\u003c/li>\n\u003cli>\u003cstrong>Bells\u003c/strong> — \u003cstrong>Bell\u003c/strong>, beside Silence and Stop in 'Edit Playlists', puts a bell in the playlist. One comes with PujaPlayer, and you can add your own, from a file or from a track in your library. A bell stays soft when loudness is evened out. \u003cstrong>Volume\u003c/strong> in the same dialog makes a bell louder or softer everywhere it's used.\u003c/li>\n\u003cli>\u003cstrong>Center or Personal\u003c/strong> — the first setting in Settings → All settings, and a menu on the bar on 'Playing', says what this device is for. \u003cstrong>Center\u003c/strong>, as every device begins, is for a Center's pujas: after a call or an alarm, playing carries on by itself. \u003cstrong>Personal\u003c/strong> is for listening by yourself: a Speed menu appears on the bar on 'Playing', for teachings, and each playlist keeps its own speed; you can leave a teaching halfway, play something else, and go on later from where you were; and after another app has used the sound (a voice message, a call), PujaPlayer waits for you to press play. Only for this device.\u003c/li>\n\u003cli>\u003cstrong>Library cleanup\u003c/strong> — \u003cstrong>Duplicates\u003c/strong>, in the bar along the top of the 'Library' tab, goes through copies of the same recording one group at a time (the kind left by importing the same CDs more than once), with each copy's artwork and details side by side, the albums they come from below, and a player to compare them. It starts with a copy chosen to keep, one whose audio is on this device, and fills in what that copy lacks, such as its artwork or artist, from the others; a copy with no audio here says so. Change any of it: mark each copy Keep, Delete or Ignore, and choose what to take from a copy before it goes. Playlists that used a deleted copy switch to the one you keep. Settings → Library cleanup starts with \u003cstrong>Check library\u003c/strong>, which looks at every track as an import would today and fixes what it can (it never changes names, artists, albums, artwork or track numbers). Each of its checks has a switch, says when it last ran on this device, and is marked \u003cstrong>(recommended)\u003c/strong> when it's worth running now; those start switched on, and the button runs the ones switched on. Library cleanup also lists tracks whose audio is missing and tracks that can't be played. \u003cstrong>Convert\u003c/strong> turns a format a browser can't play (Windows Media Audio, Apple Lossless, compressed AIFF) into an MP3 that plays everywhere, keeping the track in its playlists; \u003cstrong>Check again\u003c/strong> looks at each stored file afresh and repairs what it can (an AIFF an older version left at 0:00 comes back as WAV); nothing is removed without your say.\u003c/li>\n\u003cli>\u003cstrong>Tags that stay with the files\u003c/strong> — change a track's name, artist, album, track number or artwork, and the audio file itself is updated to match, so an exported copy or another music player shows the same thing. The audio is never re-encoded for this, and every other tag the file holds (year, genre, comments, lyrics…) is kept. Works for MP3, M4A, FLAC, Opus, Ogg, WAV and AIFF, and for WebM without artwork. When Standardize makes a file smaller, it copies all of the original's tags onto the new file. Portable exports also put a cover.jpg in each album folder. Importing a folder works the other way: its picture (cover.jpg, folder.jpg and the like, or the folder's only picture, or one in the folder above it) goes to any track that has none of its own, and into the track's file too.\u003c/li>\n\u003cli>\u003cstrong>Printable playlists\u003c/strong> — in 'Edit Playlists', the print button on a playlist (or on a folder, for every playlist in it) makes a page for planning a session with the teacher: each prayer's title and length in large type, and at every stop the time played so far, with the time still to come on the line after it. Print it, or save it as a PDF from the print dialog.\u003c/li>\n\u003cli>\u003cstrong>Side-by-side playlist editing\u003c/strong> — the 'Edit Playlists' screen's two-pane layout makes it easy to build a playlist while browsing your library right alongside it. Drag a whole album, or another playlist, from the right-hand list into the playlist to add everything in it, in order, wherever you drop it. With no playlist open in the middle, dropping there makes a new one and asks its name. The magnifier at the top of a list filters it as you type, showing everything inside a folder that matches; in the left-hand list, click what you were looking for and the filter clears, leaving you at that spot in the whole list. \u003cstrong>Select all\u003c/strong> at the top of the right-hand list selects everything it shows. An album name used by different artists is listed once for each, with the artist under it.\u003c/li>\n\u003cli>\u003cstrong>Folder lines\u003c/strong> — in the playlist lists, an open folder's contents hang from a thin line down from the folder, and an open folder inside it has its own, so it's always clear what belongs where.\u003c/li>\n\u003cli>\u003cstrong>Copy between libraries\u003c/strong> — 'Import / Export' → \u003cstrong>Copy to another library\u003c/strong> copies tracks, playlists or folders into another library on this device. See 'Libraries'.\u003c/li>\n\u003cli>\u003cstrong>Export\u003c/strong> — two different formats, depending on what you need. One is a .zip meant purely for re-importing into PujaPlayer. The other unpacks into a plain folder structure any other player can use (volume adjustments and evening out stay behind in PujaPlayer — they aren't written into the files as ReplayGain tags):\u003c/li>\n\u003c/ul>\n\u003cpre style=\"background:var(--bg-panel); padding:12px 14px; border-radius:8px; overflow-x:auto; font-size:13px; line-height:1.6;\">\u003ccode>music/artist/album/files\nplaylists/(your own folder structure)/playlist.m3u8\n\u003c/code>\u003c/pre>"
+    "bodyHtml": "\u003ch3>Safety\u003c/h3>\n\u003cul>\n\u003cli>\u003cstrong>No editing on 'Playing'\u003c/strong> — the 'Playing' tab never lets you change a playlist, so an operator who's unsure or unpracticed can't accidentally break anything just by using it.\u003c/li>\n\u003cli>\u003cstrong>PIN lockout\u003c/strong> — set a PIN in Settings and both 'Edit Playlists' and 'Library' will ask for it before they open, if you want to keep them out of reach.\u003c/li>\n\u003cli>\u003cstrong>Undo and redo\u003c/strong> — on 'Edit Playlists' and 'Library', ↶ and ↷ beside Settings (or Ctrl/⌘-Z) take back and redo your last changes, even after reopening PujaPlayer; History (Settings → Undo history) goes further: a shared library can be rolled back to any version from the last 30 days, or one playlist or track brought back as it was. See 'History and Undo'.\u003c/li>\n\u003cli>\u003cstrong>10-minute revert\u003c/strong> — leave 'Edit Playlists' or 'Library' untouched for 10 minutes and the app quietly switches the display back to 'Playing' on its own — it doesn't start any playback, just brings that tab back to the front — so whoever finds it next isn't looking at an editing screen they didn't expect. An import still checking its files keeps it waiting, and an import's \u003cstrong>Review before importing\u003c/strong> isn't lost: it waits in the status bar and comes back the next time you open 'Library' or 'Edit Playlists'.\u003c/li>\n\u003c/ul>\n\u003ch3>Handy features\u003c/h3>\n\u003cul>\n\u003cli>\u003cstrong>Look ahead without losing your place\u003c/strong> — while something is playing, clicking another playlist opens it over the playing one, which stays live underneath with its waveform in view. Pick a track, see its waveform, and click in it to choose where to start; then the play button (or Enter, from the top of the track) switches to it. Click its title to make it the active playlist, ready at its first track without playing (you're asked first if something is playing), or double-click the title to start it straight away. Escape, ✕, or a click outside closes it with nothing changed.\u003c/li>\n\u003cli>\u003cstrong>Waveform seekbar\u003c/strong> — the waveform on the 'Playing' screen shows the shape of the verses and silences in the track, so you can click straight to the right spot when you need to.\u003c/li>\n\u003cli>\u003cstrong>Even loudness\u003c/strong> — recordings from different sources can be much louder or softer than each other. \u003cstrong>Even out loudness\u003c/strong>, in the bar along the top of 'Playing', evens them out as they play: \u003cstrong>By album\u003c/strong> (recommended: an album, meaning its name and its artist, moves as a whole, so its own quiet and loud parts stay as recorded), \u003cstrong>Off\u003c/strong>, or \u003cstrong>By track\u003c/strong>. Any single track can be turned up or down in its details (✎). \u003cstrong>Loudness\u003c/strong>, beside \u003cstrong>Wrap\u003c/strong> and \u003cstrong>Album\u003c/strong> in the same bar, shows how much each track is turned up or down, in whole decibels, and a track's own setting always shows in bold, for example \"+3 \u003cstrong>−2\u003c/strong>\". Evening out (and turning a track up yourself) can go past a quiet track's loudest moment, which helps on small speakers; its loudest moments then start to distort, and the track's details say by how much, so you can turn it down a touch. Every player in the app follows the same levels, and the files themselves are never changed. To see each track's measured loudness, turn on \u003cstrong>Loudness\u003c/strong> in the bar along the top of 'Library'; Browse's Albums then show what By album does to each album.\u003c/li>\n\u003cli>\u003cstrong>Stop\u003c/strong> — put a Stop wherever you need one in a playlist and give it a name, like \"Stop for meditation.\" Playback pauses there and waits for a click to continue — no more prayers starting up while someone's teaching.\u003c/li>\n\u003cli>\u003cstrong>Browse's bars\u003c/strong> — in 'Library' → Browse, each column has a heading and its own bar: Artists and Albums have \u003cstrong>Edit\u003c/strong> and \u003cstrong>Delete\u003c/strong> for those selected (select several albums and Edit gives them one name, merging them; the same for artists), and Tracks has the count and length of what's selected, Undo, Redo, \u003cstrong>Make playlist\u003c/strong> (of the selected tracks, or of every track of the selected albums or artists), Edit, Split, Delete, and \u003cstrong>Player\u003c/strong> and \u003cstrong>Loudness\u003c/strong>. To select several artists, albums or Table rows, drag the mouse over them, or use Shift or Ctrl (⌘ on a Mac) and click. The bar along the top chooses what's shown: Browse or Table, search, Show, and Duplicates. The Library's player is one line along the bottom of the page, in Browse and Table alike: ⏮ ▶ ⏭, the album and the track's name, the time, and the waveform to click to a spot (on a narrow screen the waveform takes a second line); \u003cstrong>Player\u003c/strong> shows or hides it.\u003c/li>\n\u003cli>\u003cstrong>Library as a table\u003c/strong> — on the 'Library' tab, \u003cstrong>Table\u003c/strong> (beside \u003cstrong>Browse\u003c/strong>) shows every track in one list with details the browser leaves out: loudness, how many playlists use it, and (under \u003cstrong>Columns\u003c/strong>) type, size, bit rate, sample rate and channels, and, in a shared library, whether its audio is on this device. Click any heading to sort by it (again to reverse): Size, largest first, finds the giant files; \u003cstrong>Changed\u003c/strong>, newest first, finds what was just split, converted or renamed. The search box and \u003cstrong>Show\u003c/strong> above filter it (in Browse too): \u003cstrong>Last import\u003c/strong>, \u003cstrong>Missing artist, album or artwork\u003c/strong>, \u003cstrong>Can't be played\u003c/strong>, \u003cstrong>Missing audio\u003c/strong>, \u003cstrong>Damaged files\u003c/strong>, \u003cstrong>Kept originals\u003c/strong> (each track's current file beside the original it was converted from: under the name in Browse; in Table, what changed shows as c: over o:), and in a shared library \u003cstrong>Not on this device\u003c/strong>, each with its count; Library cleanup's lists have \u003cstrong>Show in Table\u003c/strong> to get there. In the bar below, \u003cstrong>Columns\u003c/strong> chooses what shows, \u003cstrong>Wrap\u003c/strong> shows long names in full, \u003cstrong>Waveforms\u003c/strong> puts each track's waveform behind its name, and \u003cstrong>Fit\u003c/strong>, \u003cstrong>Scroll\u003c/strong> or \u003cstrong>Full\u003c/strong> chooses how wide the columns are. Select tracks that can't be played and \u003cstrong>Convert\u003c/strong> appears beside the count of what's selected; a track's details (✎) offer it too. Selecting, ✎, Delete, Enter, Space and Export work as they do in Browse. On a narrow screen, swipe the table sideways; the name stays in view. It remembers the view, the sort and the columns on this device.\u003c/li>\n\u003cli>\u003cstrong>Splitting a recording\u003c/strong> — no need for Audacity. Open a track's details (✎) and choose \u003cstrong>Split…\u003c/strong>, \u003cstrong>Split track…\u003c/strong> in its ⋯ menu in 'Library', or \u003cstrong>Split\u003c/strong> in the bar along the top of 'Library' or 'Edit Playlists'. The splitter shows the whole track, and below it a close-up with a detailed waveform. The close-up draws each moment's loudest point faintly and its average level solid inside it, so even a heavily compressed song, whose peaks fill the height, shows its shape. Click to put the cursor where a cut should go, then move it a few milliseconds at a time with the arrow keys or the −10 ms / +10 ms buttons, so a cut can sit just before a breath; \u003cstrong>Up to here\u003c/strong> and \u003cstrong>From here\u003c/strong> play the two seconds either side of the cursor, at half speed if you like, or two or three times faster to find your place. \u003cstrong>Mark here\u003c/strong> (or \u003ckbd>M\u003c/kbd>) cuts there; add as many marks as you need, and drag one to move it. Each piece has its own colour, on both waveforms and in the list below, is kept or left out, and has its own name, track number, artist and album. Marks dropped while listening go to the quietest moment nearby (\u003cstrong>Find the quiet\u003c/strong> does the same for a mark you've selected). Opened from a playlist in 'Edit Playlists', it asks at the end whether that entry should become the pieces; other playlists keep the original, which always stays in the library, and one Undo takes the whole split back. The pieces keep the original's loudness and volume, so they sound as it did, and each gets a waveform of its own. Nothing is encoded again unless your File conversion settings would have converted the original: WAV and MP3 are cut where they stand, at any length, even on a phone or iPad (with a 5 ms fade at a WAV's cut, and the one MP3 frame either side of the cut silenced, so it can't click); other formats are cut by the converter without re-encoding their sound; and a file the settings would convert (a WAV under \"Make big files smaller\", say) becomes pieces in the preferred format straight away.\u003c/li>\n\u003cli>\u003cstrong>Stitching tracks together\u003c/strong> — the opposite of splitting. In 'Edit Playlists', select tracks that follow each other, with any silences between them, and choose \u003cstrong>Stitch\u003c/strong> in the bar along the top. They become one new track, in their place in the playlist or only in your library; the originals stay. MP3s that are alike are joined without being re-encoded.\u003c/li>\n\u003cli>\u003cstrong>Bells\u003c/strong> — \u003cstrong>Bell\u003c/strong>, beside Silence and Stop in 'Edit Playlists', puts a bell in the playlist. One comes with PujaPlayer, and you can add your own, from a file or from a track in your library. A bell stays soft when loudness is evened out. \u003cstrong>Volume\u003c/strong> in the same dialog makes a bell louder or softer everywhere it's used.\u003c/li>\n\u003cli>\u003cstrong>Center or Personal\u003c/strong> — the first setting in Settings → All settings, and a menu on the bar on 'Playing', says what this device is for. \u003cstrong>Center\u003c/strong>, as every device begins, is for a Center's pujas: after a call or an alarm, playing carries on by itself. \u003cstrong>Personal\u003c/strong> is for listening by yourself: a Speed menu appears on the bar on 'Playing', for teachings, and each playlist keeps its own speed; you can leave a teaching halfway, play something else, and go on later from where you were; and after another app has used the sound (a voice message, a call), PujaPlayer waits for you to press play. Only for this device.\u003c/li>\n\u003cli>\u003cstrong>Library cleanup\u003c/strong> — \u003cstrong>Duplicates\u003c/strong>, in the bar along the top of the 'Library' tab, goes through copies of the same recording one group at a time (the kind left by importing the same CDs more than once), with each copy's artwork and details side by side, the albums they come from below, and a player to compare them. It starts with a copy chosen to keep, one whose audio is on this device, and fills in what that copy lacks, such as its artwork or artist, from the others; a copy with no audio here says so. Change any of it: mark each copy Keep, Delete or Ignore, and choose what to take from a copy before it goes. Playlists that used a deleted copy switch to the one you keep. Settings → Library cleanup starts with \u003cstrong>Check library\u003c/strong>, which looks at every track as an import would today and fixes what it can (it never changes names, artists, albums, artwork or track numbers). Each of its checks has a switch, says when it last ran on this device, and is marked \u003cstrong>(recommended)\u003c/strong> when it's worth running now; those start switched on, and the button runs the ones switched on. Library cleanup also lists tracks whose audio is missing and tracks that can't be played. \u003cstrong>Convert\u003c/strong> turns a format a browser can't play (Windows Media Audio, Apple Lossless, compressed AIFF) into an MP3 that plays everywhere, keeping the track in its playlists; \u003cstrong>Check again\u003c/strong> looks at each stored file afresh and repairs what it can (an AIFF an older version left at 0:00 comes back as WAV); nothing is removed without your say.\u003c/li>\n\u003cli>\u003cstrong>Tags that stay with the files\u003c/strong> — change a track's name, artist, album, track number or artwork, and the audio file itself is updated to match, so an exported copy or another music player shows the same thing. The audio is never re-encoded for this, and every other tag the file holds (year, genre, comments, lyrics…) is kept. Works for MP3, M4A, FLAC, Opus, Ogg, WAV and AIFF, and for WebM without artwork. For files that never had their details inside them (imported without any, or pieces of a recording split before late December 2026), Settings → Library cleanup → \u003cstrong>Check library\u003c/strong> has a check that writes them in. When Standardize makes a file smaller, it copies all of the original's tags onto the new file. Portable exports also put a cover.jpg in each album folder. Importing a folder works the other way: its picture (cover.jpg, folder.jpg and the like, or the folder's only picture, or one in the folder above it) goes to any track that has none of its own, and into the track's file too.\u003c/li>\n\u003cli>\u003cstrong>Printable playlists\u003c/strong> — in 'Edit Playlists', the print button on a playlist (or on a folder, for every playlist in it) makes a page for planning a session with the teacher: each prayer's title and length in large type, and at every stop the time played so far, with the time still to come on the line after it. Print it, or save it as a PDF from the print dialog.\u003c/li>\n\u003cli>\u003cstrong>Side-by-side playlist editing\u003c/strong> — the 'Edit Playlists' screen's two-pane layout makes it easy to build a playlist while browsing your library right alongside it. Drag a whole album, or another playlist, from the right-hand list into the playlist to add everything in it, in order, wherever you drop it. With no playlist open in the middle, dropping there makes a new one and asks its name. The magnifier at the top of a list filters it as you type, showing everything inside a folder that matches; in the left-hand list, click what you were looking for and the filter clears, leaving you at that spot in the whole list. \u003cstrong>Select all\u003c/strong> at the top of the right-hand list selects everything it shows. An album name used by different artists is listed once for each, with the artist under it.\u003c/li>\n\u003cli>\u003cstrong>Folder lines\u003c/strong> — in the playlist lists, an open folder's contents hang from a thin line down from the folder, and an open folder inside it has its own, so it's always clear what belongs where.\u003c/li>\n\u003cli>\u003cstrong>Copy between libraries\u003c/strong> — 'Import / Export' → \u003cstrong>Copy to another library\u003c/strong> copies tracks, playlists or folders into another library on this device. See 'Libraries'.\u003c/li>\n\u003cli>\u003cstrong>Export\u003c/strong> — two different formats, depending on what you need. One is a .zip meant purely for re-importing into PujaPlayer. The other unpacks into a plain folder structure any other player can use (volume adjustments and evening out stay behind in PujaPlayer — they aren't written into the files as ReplayGain tags):\u003c/li>\n\u003c/ul>\n\u003cpre style=\"background:var(--bg-panel); padding:12px 14px; border-radius:8px; overflow-x:auto; font-size:13px; line-height:1.6;\">\u003ccode>music/artist/album/files\nplaylists/(your own folder structure)/playlist.m3u8\n\u003c/code>\u003c/pre>"
   },
   {
     "id": "runs-in-a-browser",
@@ -56552,6 +56626,9 @@ async function whyNoWaveform(blob, a){
 //      before 1.2.018 had the sound card's), and conversion attempts used
 //      up by an old browser's missing AAC encoder are given back (2.9.040;
 //      a background scan until then).
+//   11. a track's file that lacks a detail the library has (its name,
+//      artist, album, number or picture), or was never given one changed
+//      here, has the library's written into it (detailsLacking, 2.15.020).
 // Add new checks at the end, in CHECK_LIBRARY_STEPS (with a name and a
 // recommendation in checkLibraryRecommended): the status starts with which
 // of the chosen checks is under way, "3 of 5 – " (2.9.042; since 2.9.078
@@ -56567,18 +56644,18 @@ let checkLibraryRunning = false;
 // to decide which checks, and give info on when the check was last completed
 // and whether we recommend doing the check"). Each one's last run on this
 // device is kept in the library's state record "checkLibrary"
-// ({version: 2, runs: {step: when}, ua, left}); a record of version 1 had
+// ({version: 2, runs: {step: when}, ua, left, detailsLeft}); a record of version 1 had
 // only when the whole check last ran ({at}), which counts for every step.
-const CHECK_LIBRARY_STEPS = ["dates", "files", "reread", "kinds", "playable", "sizes", "artwork", "rates", "bigart", "lengths"];
-const CHECK_LIBRARY_NAMES = {dates: "chkNameDates", files: "chkNameFiles", reread: "chkNameReread", kinds: "chkNameKinds", playable: "chkNamePlayable", sizes: "chkNameSizes", artwork: "chkNameArtwork", rates: "chkNameRates", bigart: "chkNameBigArt", lengths: "chkNameLengths"};
+const CHECK_LIBRARY_STEPS = ["dates", "files", "reread", "kinds", "playable", "sizes", "artwork", "rates", "bigart", "lengths", "details"];
+const CHECK_LIBRARY_NAMES = {dates: "chkNameDates", files: "chkNameFiles", reread: "chkNameReread", kinds: "chkNameKinds", playable: "chkNamePlayable", sizes: "chkNameSizes", artwork: "chkNameArtwork", rates: "chkNameRates", bigart: "chkNameBigArt", lengths: "chkNameLengths", details: "chkNameDetails"};
 async function checkLibraryRecord(){
   let v = null;
   try{ const r = await idbGet("state", "checkLibrary"); v = r && r.value || null; }catch(err){}
-  if(!v) return {runs: {}, ua: "", left: []};
-  if(v.version >= 2) return {runs: v.runs || {}, ua: v.ua || "", left: v.left || []};
+  if(!v) return {runs: {}, ua: "", left: [], detailsLeft: []};
+  if(v.version >= 2) return {runs: v.runs || {}, ua: v.ua || "", left: v.left || [], detailsLeft: v.detailsLeft || []};
   const runs = {};
-  if(v.at) CHECK_LIBRARY_STEPS.forEach(k=>{ runs[k] = v.at; });
-  return {runs, ua: "", left: []};
+  if(v.at) CHECK_LIBRARY_STEPS.forEach(k=>{ if(k !== "details") runs[k] = v.at; }); // (a step it never had: 2.15.020)
+  return {runs, ua: "", left: [], detailsLeft: []};
 }
 // The tracks each step would look at (the same filters the steps use), for
 // the step and for its recommendation.
@@ -56616,6 +56693,14 @@ async function checkLibraryRecommended(rec){
   if(never("rates")) want.add("rates");
   if(never("bigart")) want.add("bigart");
   if(never("lengths")) want.add("lengths"); // (it reads every recording to know)
+  // Only where people can see the files: a library kept as files. Then until
+  // it has run once here, and while the library knows of files not in step
+  // with it (a track's fileTags: the Splitter's pieces before 2.15.018, say),
+  // less those the last run had to leave.
+  if(libStore instanceof FolderLibraryStore && !libraryReadOnlyWhy()){
+    const dl = new Set(rec.detailsLeft || []);
+    if(never("details") || root.library.some(tr=> !dl.has(tr.id) && !chkSkipTrack(tr) && detailsBehind(tr))) want.add("details");
+  }
   try{
     const pend = sharedConfig() ? await sharedLoadPending() : {audio: {}, art: {}};
     const listed = root.library.filter(tr=> tr.hasArtwork && pend.audio[tr.id] === undefined && !(pend.art && pend.art[tr.id] !== undefined) && !chkSkipTrack(tr));
@@ -56656,6 +56741,83 @@ async function shrinkLibraryArtwork(out, onStep, saving){
   }
   if(out.artShrunk) await saving();
 }
+// ---- Details the files lack (2.15.020; kr37, 30 Dec 2026: "add a Check
+// Library step that would write details into tracks that don't have them").
+// A person can take a track's file straight from the library's folder, into
+// iTunes say, and it should say what it is. Some never did: a file imported
+// without tags, the Splitter's pieces before 2.15.018, a stitched track, one
+// edited while it was in the player when PujaPlayer closed.
+// The library's own record says so for some (fileTags, what the file held
+// when the two were last in step), with no file read:
+function detailsBehind(tr){
+  const f = tr.fileTags; if(!f) return false;
+  const norm = v=> (v == null || v === "") ? null : v;
+  return ["name", "artist", "album", "trackNo"].some(k=> norm(f[k]) !== norm(tr[k])) || !!(tr.hasArtwork && !f.art && tr.fileType !== "webm"); // (a WebM can't hold a picture)
+}
+// What the file itself says: false when it has every detail the library
+// has; "lacks" when writing would put some in; "left" when it lacks some and
+// is one that's left as it is (rewriteFileTagsIfPossible's own rules). A
+// value the file has and the library's differs from counts only where the
+// library knows it was changed here and never written: anything else is
+// left, since each file written is a new revision, sent whole to a shared
+// library. Only the details are read, never the sound (an Ogg's reader reads
+// it all, so a very big one is left).
+async function detailsLacking(tr, blob){
+  const fmt = await sniffAudioFormat(blob, tr.filename), big = blob.size > BIG_REWRITE_BYTES;
+  if(!TAG_WRITABLE_KINDS.has(fmt.kind) || (fmt.kind === "ogg" && big)) return "left";
+  const typed = isDiskBlob(blob) ? blob.slice(0, blob.size, fmt.mime) : blob;
+  const set = await readTagSet(typed, fmt.kind);
+  // (A WebM has no place for a picture, so it isn't lacking one: it would be
+  // written again at every run.)
+  if(fmt.kind === "webm" && tr.hasArtwork) tr = Object.assign({}, tr, {hasArtwork: false}, tr.fileTags ? {fileTags: Object.assign({}, tr.fileTags, {art: null})} : {});
+  const art = await libraryArtworkFor(tr);
+  const as = tr.fileTags ? tr : Object.assign({}, tr, {fileTags: librarySnapshot(tr, art ? art.bytes.length : null)});
+  const {meta} = await effectiveTagMeta(as, set, fmt.kind);
+  if(tagMetaInFile(meta, set)) return false;
+  const inIdb = libStore instanceof IdbLibraryStore;
+  return (isDiskBlob(blob) && (blob.inPlace || big)) || (WEBKIT_ENGINE && inIdb && big) ? "left" : "lacks";
+}
+// Writes them, one file at a time, the library saved every 25 and at the
+// end, a Stop included (onStep throws it). A track in the player gets its
+// own once it has left it (retagWaiting).
+async function writeLackingDetails(ids, onStep){
+  const did = {written: 0, later: 0, failed: []};
+  try{
+    for(let i = 0; i < ids.length; i++){
+      const tr = findLibraryTrack(ids[i]); if(!tr) continue;
+      onStep(i, ids.length, tr.name || tr.filename || "");
+      if(await rewriteFileTagsIfPossible(ids[i], {noSave: true})) did.written++;
+      else if(retagWaiting.has(ids[i])) did.later++;
+      else did.failed.push(ids[i]);
+      if(did.written && did.written % 25 === 0) await saveState();
+    }
+  }finally{ if(did.written) await saveState(); }
+  bgLog("Check library: details written into " + did.written + " files" + (did.later ? ", " + did.later + " once out of the player" : "") + (did.failed.length ? ", " + did.failed.length + " couldn't be" : ""));
+  return did;
+}
+// In a shared library the step only looks, and its summary offers this: the
+// dialog goes, the status bar says how far, with Stop, then what was done.
+async function writeDetailsNow(ids){
+  if(checkLibraryRunning) return;
+  checkLibraryRunning = true;
+  let stopped = false, did = null;
+  const stop = ()=>{ stopped = true; };
+  try{
+    did = await writeLackingDetails(ids, (i, n, name)=>{ if(stopped) throw {stopped: true}; setActiveOperationProgress(t("chkStepDetailsWrite", {done: i + 1, total: n, name}), stop); });
+    const rec = await checkLibraryRecord();
+    await idbPut("state", {key: "checkLibrary", value: Object.assign({version: 2}, rec, {detailsLeft: (rec.detailsLeft || []).concat(did.failed)})}).catch(()=>{});
+  }catch(err){ if(!(err && err.stopped)) console.warn("Writing details into files:", err); }
+  finally{ clearActiveOperation(stop); checkLibraryRunning = false; }
+  refreshCurrentView();
+  if(settingsPageOpen() && settingsSection === "cleanup") await renderSettingsSection();
+  if(!did) return;
+  const lines = [];
+  if(did.written) lines.push(t("chkDetailsWritten", {n: did.written}));
+  if(did.later) lines.push(t("chkDetailsLater", {n: did.later}));
+  if(did.failed.length) lines.push(t("chkDetailsLeft", {n: did.failed.length}));
+  if(!lines.length) lines.push(t("chkNothing"));
+  whenNoModal(()=> openModal(`<h3>${escapeHtmlText(t("chkDoneTitle"))}</h3>${lines.map(l=> `<p>${escapeHtmlText(l)}</p>`).join("")}<div class="modal-actions"><button class="btn primary" data-close>${t("ok")}</button></div>`));
+}
 // Settings → Library cleanup's Check library box (2.9.078): one line for
 // each step, beginning with its switch, then its name, when it last ran on
 // this device, and "(recommended)". The recommended ones are switched on to
@@ -56695,13 +56857,13 @@ async function checkLibrary(chosen){
   const STAGES = CHECK_LIBRARY_STEPS.filter(want).length; let stage = 0;
   const step = (text)=>{ if(stopped) throw {stopped: true}; setActiveOperationProgress((stage ? t("chkStageOf", {n: stage, total: STAGES}) : "") + text, stop); };
   const saving = async ()=>{ step(t("chkStepSaving")); await saveState(); };
-  const out = {dated: 0, damaged: 0, fixed: 0, left: 0, noWave: 0, noWaveList: [], incomplete: 0, typed: 0, mistyped: 0, cantHere: 0, cantHereKinds: [], cantHereIds: [], sized: 0, artFound: 0, artNone: 0, artChanged: 0, artShrunk: 0, artBefore: 0, artAfter: 0, lengthList: [], lengthLeft: 0};
+  const out = {dated: 0, damaged: 0, fixed: 0, left: 0, noWave: 0, noWaveList: [], incomplete: 0, typed: 0, mistyped: 0, cantHere: 0, cantHereKinds: [], cantHereIds: [], sized: 0, artFound: 0, artNone: 0, artChanged: 0, artShrunk: 0, artBefore: 0, artAfter: 0, lengthList: [], lengthLeft: 0, detWritten: 0, detLater: 0, detLeft: 0, detAsk: [], detAskBytes: 0};
   // Each step's run noted as it ends, so a Stop keeps those that finished.
   const rec = await checkLibraryRecord();
   const ran = async (k, extra)=>{
     rec.runs[k] = Date.now();
     Object.assign(rec, extra || {});
-    await idbPut("state", {key: "checkLibrary", value: {version: 2, runs: rec.runs, ua: rec.ua, left: rec.left}}).catch(()=>{});
+    await idbPut("state", {key: "checkLibrary", value: {version: 2, runs: rec.runs, ua: rec.ua, left: rec.left, detailsLeft: rec.detailsLeft}}).catch(()=>{});
   };
   const begin = k=>{ if(!want(k)) return false; stage++; return true; };
   try{
@@ -56846,6 +57008,30 @@ async function checkLibrary(chosen){
       }
       await ran("lengths");
     }
+    // 11. Details the tracks' own files lack (2.15.020): looked for in every
+    // file here, then written in. In a shared library every file written is
+    // sent again whole, and received whole by every device, so there it's
+    // only counted, and the summary's button does it.
+    if(begin("details") && !libraryReadOnlyWhy()){
+      const ids = root.library.filter(tr=> !chkSkipTrack(tr) && pend.audio[tr.id] === undefined && !convertQueue.includes(tr.id)).map(tr=> tr.id);
+      const lacks = [], left = []; let bytes = 0;
+      for(let i = 0; i < ids.length; i++){
+        step(t("chkStepDetails", {done: i + 1, total: ids.length}));
+        try{
+          const rec = await idbGet("audio", ids[i]), tr = findLibraryTrack(ids[i]);
+          if(!tr || !rec || !rec.blob || !rec.blob.size) continue;
+          const how = await detailsLacking(tr, rec.blob);
+          if(how === "lacks"){ lacks.push(tr.id); bytes += rec.blob.size; } else if(how) left.push(tr.id);
+        }catch(err){ console.warn("Couldn't read the details in a track's file:", ids[i], err); }
+      }
+      if(sharedConfig()){ out.detAsk = lacks; out.detAskBytes = bytes; }
+      else if(lacks.length){
+        const did = await writeLackingDetails(lacks, (i, n, name)=> step(t("chkStepDetailsWrite", {done: i + 1, total: n, name})));
+        out.detWritten = did.written; out.detLater = did.later; left.push(...did.failed);
+      }
+      out.detLeft = left.length;
+      await ran("details", {detailsLeft: left});
+    }
   }catch(err){
     if(err && err.stopped){ if(settingsPageOpen() && settingsSection === "cleanup") renderSettingsSection(); return; } // Stop: no summary
     console.warn("Check library:", err);
@@ -56870,6 +57056,10 @@ async function checkLibrary(chosen){
   if(out.artShrunk) lines.push(t("chkArtShrunk", {n: out.artShrunk, before: fmtBytes(out.artBefore), after: fmtBytes(out.artAfter)}));
   if(out.lengthList.length) lines.push(t("chkLengthsFixed", {n: out.lengthList.length}));
   if(out.lengthLeft) lines.push(t("chkLengthsLeft", {n: out.lengthLeft}));
+  if(out.detWritten) lines.push(t("chkDetailsWritten", {n: out.detWritten}));
+  if(out.detLater) lines.push(t("chkDetailsLater", {n: out.detLater}));
+  if(out.detAsk.length) lines.push(t("chkDetailsAsk", {n: out.detAsk.length, size: fmtBytes(out.detAskBytes)}));
+  if(out.detLeft) lines.push(t("chkDetailsLeft", {n: out.detLeft}));
   if(!lines.length) lines.push(t("chkNothing"));
   // The tracks whose length was corrected, by name, before and after.
   const lenFixed = out.lengthList.map(x=> ({...x, tr: findLibraryTrack(x.id)})).filter(x=> x.tr);
@@ -56881,7 +57071,9 @@ async function checkLibrary(chosen){
   // The tracks of a kind this device can't play: converted from here, as from a playlist's banner.
   const hereConv = (out.cantHereIds || []).filter(id=> trackCanBeConverted(findLibraryTrack(id)) && !convertQueue.includes(id));
   whenNoModal(()=>{
-    openModal(`<h3>${escapeHtmlText(t("chkDoneTitle"))}</h3>${lines.map(l=> `<p>${escapeHtmlText(l)}</p>`).join("")}${lenHtml}${nwHtml}<div class="modal-actions">${hereConv.length ? `<button class="btn" id="chkConvertHere">${escapeHtmlText(t(hereConv.length === 1 ? "convertItNowBtn" : "convertThemNowBtn"))}</button>` : ""}${nw.length ? `<button class="btn" id="chkShowNoWave">${escapeHtmlText(t("chkShowInLibrary"))}</button>` : ""}<button class="btn primary" data-close>${t("ok")}</button></div>`);
+    openModal(`<h3>${escapeHtmlText(t("chkDoneTitle"))}</h3>${lines.map(l=> `<p>${escapeHtmlText(l)}</p>`).join("")}${lenHtml}${nwHtml}<div class="modal-actions">${hereConv.length ? `<button class="btn" id="chkConvertHere">${escapeHtmlText(t(hereConv.length === 1 ? "convertItNowBtn" : "convertThemNowBtn"))}</button>` : ""}${nw.length ? `<button class="btn" id="chkShowNoWave">${escapeHtmlText(t("chkShowInLibrary"))}</button>` : ""}${out.detAsk.length ? `<button class="btn" id="chkDetailsGo">${escapeHtmlText(t("chkDetailsBtn"))}</button>` : ""}<button class="btn primary" data-close>${t("ok")}</button></div>`);
+    const dg = document.getElementById("chkDetailsGo");
+    if(dg) dg.addEventListener("click", ()=>{ closeModal(); writeDetailsNow(out.detAsk); });
     const b = document.getElementById("chkShowNoWave");
     if(b) b.addEventListener("click", ()=>{ closeModal(); if(settingsPageOpen()) closeSettingsPage(); showTracksInLibrary(nw.map(x=> x.id)); });
     const cv = document.getElementById("chkConvertHere");
