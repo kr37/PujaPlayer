@@ -34,6 +34,8 @@ when it finishes, and brings the rest up to date.
 - **In progress:** tracks dragged out of Library to the computer (30 Dec; the
   page on `dev`, the shell on `desktop`; touches Library's rows,
   `addTrackDragOut`, a new shell command).
+- **In progress:** what Duplicates deletes is kept for ↶ (30 Dec, straight on
+  `dev`; touches `dupApply`, `dupDeleteAlbum`, `dupUndo`, `undoApply`).
 - **Released:** #93, page 2.15.010, 28 Dec, on pujaplayer.com and in the
   installed apps. Before it: #92, 2.14.039.
 - **On `dev`, not yet on `main`:** 2.15.028, an edit to tracks used in place
