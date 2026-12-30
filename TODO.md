@@ -31,11 +31,10 @@ when it finishes, and brings the rest up to date.
   desktop/STORE-LISTING.md. Left: kr37's answers there, a try on a real
   device, page 2.15.017 on `main`, then the upload. Google Play is another
   conversation's.
-- **In progress:** Duplicates' choice goes by the format too (30 Dec, straight
-  on `dev` as 2.15.021; touches `dupBestFirst` and the cards).
 - **Released:** #93, page 2.15.010, 28 Dec, on pujaplayer.com and in the
   installed apps. Before it: #92, 2.14.039.
-- **On `dev`, not yet on `main`:** 2.15.022, Use in place in
+- **On `dev`, not yet on `main`:** 2.15.023, Duplicates goes by
+  the format too; 2.15.022, Use in place in
   the Android app; 2.15.021, files chosen on Android 7 known by their content; 2.15.020, Check library writes details
   into the files that lack them; 2.15.019, Duplicates begins with the best
   package chosen (it was #9); 2.15.018, a split's pieces have their
@@ -114,7 +113,7 @@ Agreed work. kr37 orders and numbers these.
   Delete what came in. Its log now says how much each try got through. [2.15 · 2.15.013]
 - To try, 2.15.019: Duplicates, with a copy that has no audio on the
   device: the one with audio is kept, and takes what it lacks from the
-  others. [2.15 · 2.15.019]
+  others; and with copies in different formats. [2.15 · 2.15.019, 2.15.023]
 - To try, 2.15.011 on the test site: three devices take one offering from
   the real Google, and what their logs say of the waits. [2.15 · 2.15.011]
 - To try, a phone or the iPad app: a track whose recording isn't there yet

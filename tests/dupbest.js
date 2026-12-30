@@ -16,7 +16,7 @@ const modal = p=> p.evaluate(()=> document.getElementById('modalBackdrop')?.clas
 const setLibrary = (p, tracks, used)=> p.evaluate(async (tracks, used, b64)=>{
   const r = window.__dbg.getRoot(), bytes = Uint8Array.from(atob(b64), c=> c.charCodeAt(0));
   if(document.getElementById('dupPage')) window.__dup.close();
-  r.library = tracks.map(x=> ({id: x.id, name: x.name, artist: x.artist || '', album: x.album || '', trackNo: x.no == null ? null : x.no, duration: x.dur, peaks: [0.5, 0.4], hasArtwork: !!(x.art || x.saysArt), filename: x.id + '.mp3', fileSize: bytes.length, loudness: {i: -18, p: -1}}));
+  r.library = tracks.map(x=> ({id: x.id, name: x.name, artist: x.artist || '', album: x.album || '', trackNo: x.no == null ? null : x.no, duration: x.dur, sampleRate: x.rate, channels: x.ch, fileTags: x.tagArt ? {art: x.tagArt} : undefined, peaks: [0.5, 0.4], hasArtwork: !!(x.art || x.saysArt), filename: x.id + '.' + (x.ext || 'mp3'), fileSize: x.kbps ? x.kbps * 125 * x.dur + (x.tagArt || 0) : bytes.length, loudness: {i: -18, p: -1}}));
   r.tree = [{id: 'plD', kind: 'playlist', name: 'Puja', order: 0, items: (used || []).map((id, i)=> ({id: 'it' + i, kind: 'track', refId: id, order: i}))}];
   await window.__dbg.saveState();
   for(const x of tracks){
@@ -112,7 +112,35 @@ const refs = p=> p.evaluate(()=> window.__dbg.getRoot().tree[0].items.map(i=> i.
   ok(/Delete the album “Empty”/.test(m) && !/nothing to play/.test(m), 'deleting the empty one doesn\'t');
   await clickText(p, '.modal button', '^Cancel$'); await sleep(300);
 
-  // 6. In a shared library, one on its way comes before one with nothing
+  // 6. Different formats (2.15.023): which of these is kept, the others having the artwork and all the use
+  const pick = async (what, policy, ...files)=>{
+    await p.evaluate(pol=>{ const r = window.__dbg.getRoot(); if(pol) r.formatPolicy = pol; else delete r.formatPolicy; }, policy);
+    await setLibrary(p, files.map((f, i)=> ({id: 'g' + i, name: 'Format', album: 'G', dur: 240, audio: true, rate: 44100, ch: 2, art: i ? 'red' : null, ...f})), ['g1', 'g1', 'g1', 'g1']);
+    const s = await open(p); ok(s.main === 'g0', what + ' (' + s.main + ')'); return s;
+  };
+  const mp3 = (kbps, more)=> ({ext: 'mp3', kbps, ...more}), m4a = (kbps, more)=> ({ext: 'm4a', kbps, ...more}), wav = more=> ({ext: 'wav', kbps: 1411, ...more});
+  const s6 = await pick('an MP3 at 192 over a WAV, and it takes the artwork', null, mp3(192), wav());
+  ok(s6.takes.artwork === 'g1', 'the artwork comes from the WAV');
+  await p.screenshot({path: 'shots/dupbest-3.png'});
+  ok(await p.evaluate(()=> [...document.querySelectorAll('.dup-format')].map(e=> e.textContent).sort().join('|')) === 'MP3 192k · 44.1 kHz · stereo|WAV · 44.1 kHz · stereo', 'the cards say each file\'s format');
+  await pick('192 over 320, alike otherwise', null, mp3(192), mp3(320));
+  await pick('320 at 44.1 kHz over 192 at 48', null, mp3(320), mp3(192, {rate: 48000}));
+  await pick('the sample rate counts before the channels', null, mp3(192, {ch: 1}), mp3(192, {rate: 48000}));
+  await pick('stereo over mono', null, mp3(192), mp3(96, {ch: 1}));
+  await pick('a mono MP3 at 96 is a good one: over a WAV', null, mp3(96, {ch: 1}), wav());
+  await pick('an MP3 over an M4A', null, mp3(192), m4a(192));
+  await pick('an M4A at 256 over a WAV', null, m4a(256), wav());
+  await pick('a WAV over a poor MP3', null, wav(), mp3(96));
+  await pick('the better of two poor ones', null, m4a(128), mp3(64));
+  await pick('a poor MP3 over an Ogg', null, mp3(128), {ext: 'ogg', kbps: 192});
+  await pick('Apple Lossless counts as lossless: under a good MP3', null, mp3(320), m4a(800));
+  await pick('a big picture inside the file isn\'t its bitrate', null, mp3(192, {tagArt: 3000000}), mp3(256));
+  await pick('Best for Apple: an M4A over an MP3', {preset: 'apple'}, m4a(192), mp3(192));
+  await pick('Don\'t touch my files: the WAV', {when: 'untouched'}, wav(), mp3(192));
+  await pick('having audio here still comes first', null, wav(), mp3(192, {audio: false}));
+  await p.evaluate(()=>{ delete window.__dbg.getRoot().formatPolicy; });
+
+  // 7. In a shared library, one on its way comes before one with nothing
   await setLibrary(p, [{id: 'f1', name: 'Lamrim', album: 'L', dur: 600, art: 'red', no: 2, artist: 'K'}, {id: 'f2', name: 'Lamrim', album: 'L', dur: 600, audio: true}], ['f1']);
   p.evaluate((c, u)=> window.__dbg3.join(u, c, 'Laptop'), CODE, URL_SYNC).catch(()=>{});
   for(let i = 0; i < 60; i++){ await sleep(300); if(/shared/i.test(await modal(p))) await p.evaluate(()=>{ const r = document.querySelector('.modal'); if(r && r.querySelector('#askGo')){ window.__radio && window.__radio('^Combine'); } }); const st = await p.evaluate(()=> window.__dbg3.status()); if(st.version >= 1 && st.state !== 'syncing' && !st.transfer) break; }

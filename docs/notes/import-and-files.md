@@ -3,7 +3,7 @@
 How recordings come into 37 Player and what happens to them as files:
 import, tags, what a track's file is, File conversion and the converter,
 waveforms and loudness as they're measured, damaged files, Library cleanup
-and Check library, Replace file, the Splitter, export. Written 30 Nov 2026, kept true since. The words in brackets say where the full entry is:
+and Check library, Replace file, the Splitter, export. The words in brackets say where the full entry is:
 a file in docs/history/ and the version or date to search for; "as-of" is
 docs/history/as-of-2026-11-30.md, which has what NOTES.md said about files
 until this file was written ("Import, files and conversion").
@@ -651,18 +651,19 @@ Settings → Library cleanup, in order:
   `sharedTrackMissing`): missing with nothing on its way; waiting to
   download; waiting for “X” to send them, one group per device. Remove all
   for the first and last only. Removing one takes only its row away, and
-  Remove all its group, so the rest stays where it was (kr37, 16 Dec 2026:
-  "disconcerting to have them all disappear"). So do Tracks that can't
+  Remove all its group, so the rest stays where it was (kr37, 16 Dec 2026). So do Tracks that can't
   be played, and a Delete in Audio not in the library (`renderOrphanList`).
   [2.5 · 2.5.053; 2.9 · 2.9.073; 2.12 · 2.12.028; 2.14 · 2.14.008]
 - **Damaged files** (above). **Duplicates** (`findDuplicateGroups`,
   `openDuplicatesPage`; also on the Library page): two tracks of one album
-  with different track numbers are never one group. It opens with the best
-  package chosen (2.15.019): kept is a copy that plays here, then one on its
-  way (`dupAudioRank`), then the most details and use (`dupBestFirst`); what
+  with different track numbers are never one group. The best package is
+  chosen to begin with: kept is a copy that plays here, then one on its
+  way (`dupAudioRank`), then the nearest to the preferred format
+  (`dupFormatRank`, 2.15.023: a good MP3 or M4A, lossless, a poor one, the
+  rest; type, sample rate, channels, bitrate), then details and use; what
   it lacks comes from the copies to be deleted (`dupFillTakes`), a number
-  only from its own album. A copy with no audio here says so, and keeping
-  one while deleting one with audio asks first (`dupConfirmNoAudio`).
+  only from its own album. Keeping a copy with no audio here while deleting
+  one that has it asks first (`dupConfirmNoAudio`).
 - **Convert to the preferred format** (above). **Tracks that can't be
   played**, with Convert and Check again (`recheckStoredAudio` with
   today's decoders). **Converter** (on this device or not, its size) and
@@ -828,8 +829,7 @@ happens by itself. [1.x · 1.4.194; 2.0-2.4 · 2.2.010]
   the default since 1.3.054. [2.5 · 2.5.060 (6), (7)]
 - **Stereo and 44.1 kHz for a re-encoded file** (1.3.055): at a constant
   bitrate stereo costs nothing, and alike tracks suit a gapless player
-  later. Gapless playing itself isn't wanted for now: sessions have
-  silences and stops between items. [1.x · 1.3.048, "Gapless"]
+  later (not wanted now: sessions have silences between items). [1.x · 1.3.048, "Gapless"]
 - **Apple Lossless converted where it's imported** (kr37, 13 Nov 2026):
   it plays in WebKit but not in Chrome, Edge or the Windows app. Weighed:
   every receiving device converting it (the same file converted on several
