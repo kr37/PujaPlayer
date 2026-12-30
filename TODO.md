@@ -201,7 +201,10 @@ Agreed work. kr37 orders and numbers these.
   everywhere. kr37, 9 Dec: "syncing whole audio tracks for a few bytes of
   meta change seems wasteful too. I'm not sure what's best." The plan,
   with questions at its end: desktop/PLAN-details-alone.md. Nothing of
-  it is built, and its four questions are open (looked at 25 Dec).
+  it is built. Read again 30 Dec, now that the apps write a recording of
+  any size (2.15.026: 1 GB for a title): Claude recommends building it,
+  with an answer to each of the four questions, in the plan; kr37 hasn't
+  said.
 - To decide: whether the old name ever changes on people's disks and
   Drives ("37 Player's own files", "37 Player – …"; recommended: no). kr37's
   own idea for the first was "Database". [2.11.006]
