@@ -31,9 +31,8 @@ when it finishes, and brings the rest up to date.
   desktop/STORE-LISTING.md. Left: kr37's answers there, a try on a real
   device, page 2.15.017 on `main`, then the upload. Google Play is another
   conversation's.
-- **In progress:** Duplicates starts with the best package chosen (#9; 30 Dec,
-  branch `duplicates`; touches the Duplicates page, `dupCombine` and what
-  it calls, and its strings).
+- **Built, for kr37 to try:** Duplicates starts with the best package chosen
+  (it was #9; 2.15.019, branch `duplicates`, not on `dev` yet).
 - **Released:** #93, page 2.15.010, 28 Dec, on pujaplayer.com and in the
   installed apps. Before it: #92, 2.14.039.
 - **On `dev`, not yet on `main`:** 2.15.018, a split's pieces have their
@@ -73,8 +72,6 @@ Agreed work. kr37 orders and numbers these.
   [2.9 · 2.9.055; docs/notes/screens.md, "Redraws"]
 
 #1. **The App Store and Google Play** (kr37, 22 Dec): the iPhone and iPad app and the Android app, both built from `desktop` and on kr37's devices; the features that needed shell changes are in (shell 2.15). Store copies always follow Released, with no "Version to follow" (kr37, 29 Dec; shell 2.15.2). Next, kr37's: the Play account and its 14-day closed test (12+ testers), the App Store record, the export-compliance answer (the iOS app uses Apple's own encryption since shell 2.15.2), the listing's texts (desktop/STORE-LISTING.md), release signing, Play's certificate in assetlinks.json. [desktop/PLAN-stores.md]
-
-#9. On Duplicates, try to put together the best package for the user to decide on. If one track has no audio on this device, use a different track's audio, but if somehow the track without audio is the only one with an image, then Take from this copy: Artwork. If another track is the only one with an artist, use that one's artist. And in any event, give some note for any track that doesn't have audio (or maybe we even should have a dialog warning?
 
 (Not numbered yet.) **Offerings over local Wi-Fi ("Nearby"), what's left** (built and released, #84 and #93): "What it holds…" on its rows (the picker, as on a cloud offering's); giving while another library is open, a bigger job that would make a followed one much more often reachable (kr37 met it 28 Dec; his to decide, "not this moment"). [desktop/PLAN-nearby.md, "Step 2, as built", "Decided"]
 
