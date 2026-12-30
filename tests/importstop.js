@@ -14,7 +14,11 @@
 //  - another failure (one write refused) names it and offers the file;
 //  - Restore exactly cut off: the same question, not "A restore didn't
 //    finish", and carrying on brings all of it;
-//  - Don't ask again; another file isn't taken for it;
+//  - another file isn't taken for it, and once that one is in, the first is
+//    asked about again;
+//  - Delete what came in (2.15.014): that import's recordings and pictures,
+//    never a track's or another leftover; then nothing is asked. Deleted in
+//    Library cleanup instead, nothing is asked either;
 //  - Not saving, with the storage lost: says that, not "a full device".
 //   node importstop.js      (needs only the page server)
 const puppeteer = require('puppeteer-core');
@@ -96,7 +100,7 @@ function library(file, n, more){
   ok((await left(p)).done === 11, 'and the note for the next start has the 11');
   await Promise.all([p.waitForNavigation({waitUntil: 'networkidle0'}), clickText(p, '.modal button', '^Reopen PujaPlayer$')]);
   m = await until(p, /didn't finish/);
-  ok(/“big\.37p” didn't come in completely/.test(m) && /11 of 23/.test(m) && /Audio not in the library/.test(m), 'reopened, it offers to carry on (' + one(m) + ')');
+  ok(/“big\.37p” didn't come in completely/.test(m) && /11 of 23/.test(m) && /Delete what came in \([\d.]+ .B\)/.test(m), 'reopened, it offers to carry on, or to delete it and how much that frees (' + one(m) + ')');
   ok((await listed(p)).tracks === 0, 'nothing listed yet');
   await clickText(p, '.modal button', '^Not now$'); await sleep(300);
   m = await again(p);
@@ -147,16 +151,35 @@ function library(file, n, more){
   r = await listed(p); ok(r.tracks === N && r.playlist, 'all of it is back: ' + JSON.stringify(r));
   await p.close();
 
-  // 4. Another file isn't taken for it; Don't ask again.
+  // 4. Another file isn't taken for it; what came in deleted.
+  const files = p=> p.evaluate(()=> new Promise(res=>{ const q = indexedDB.open('temple-sound-library'); q.onsuccess = ()=>{ const tx = q.result.transaction(['audio', 'artwork', 'state']), out = {}; for(const st of ['audio', 'artwork', 'state']){ const r = tx.objectStore(st).getAllKeys(); r.onsuccess = ()=>{ out[st] = r.result.filter(k=> /^(imp|stray)/.test(k)); }; } tx.oncomplete = ()=>{ q.result.close(); res(out); }; }; }));
   p = await open();
-  await p.evaluate(()=>{ window.__lose = {after: 6}; });
+  await p.evaluate(()=> window.__dmg.put('stray1', new Blob([new Uint8Array(5000)], {type: 'audio/mpeg'})));
+  await p.evaluate(()=>{ window.__lose = {after: 9}; });
   await pick(p, big); await press(p, 'mergeGo'); await until(p, /Import stopped/);
   await again(p); await clickText(p, '.modal button', '^Not now$'); await sleep(500);
-  m = await pick(p, other);
+  m = await pick(p, other); // the first 5 of the same tracks, as a library of its own
   ok(/Merge into current/.test(m) && !/Carry on/.test(m), 'another file gets the ordinary choice');
-  await p.evaluate(()=> document.querySelector('.modal [data-close]').click()); await sleep(300);
-  await again(p); await clickText(p, '.modal button', '^Don\'t ask again$'); await sleep(300);
-  ok(await left(p) === null && !/didn't finish/.test(await again(p)), 'Don\'t ask again: not asked any more');
+  await press(p, 'mergeGo');
+  for(let i = 0; i < 60 && (await listed(p)).tracks < 5; i++) await sleep(200);
+  await sleep(500);
+  m = await again(p);
+  ok((await listed(p)).tracks === 5 && /“big\.37p” didn't come in completely/.test(m) && /8 of 23/.test(m), 'that one all in, the first is still asked about (' + one(m) + ')');
+  let f = await files(p);
+  ok(f.audio.filter(k=> /^imp/.test(k)).length === 8 && f.audio.includes('stray1'), 'on the device: its 8, 5 of them now tracks, and one stray file (' + f.audio.length + ')');
+  await clickText(p, '.modal button', '^Delete what came in'); await sleep(1500);
+  f = await files(p);
+  ok(f.audio.filter(k=> /^imp/.test(k)).join() === 'imp000,imp001,imp002,imp003,imp004' && f.audio.includes('stray1') && !f.state.includes('importLeft'), 'Delete what came in: the 3 no track uses, never a track\'s, nor the stray (' + f.audio + ')');
+  ok(f.artwork.filter(k=> /^imp/.test(k)).length === 5, 'the tracks\' pictures stay');
+  ok(await left(p) === null && !/didn't finish/.test(await again(p)), 'and nothing is asked any more');
+  // Deleted from Library cleanup instead: nothing left to ask about.
+  await p.evaluate(()=>{ window.__lose = {after: 12}; window.__puts = 0; });
+  await pick(p, big); await press(p, 'mergeGo'); await until(p, /Keep this library|Import stopped/); await clickText(p, '.modal button', '^Keep this library'); await until(p, /Import stopped/);
+  await again(p); await clickText(p, '.modal button', '^Not now$'); await sleep(300);
+  await p.evaluate(()=>{ window.__dbg.setMode('editing'); window.__dbg4.settings(); window.__dbg4.section('cleanup'); });
+  for(let i = 0; i < 60 && !(await p.$('#orphanDelAll')); i++) await sleep(200);
+  await p.click('#orphanDelAll'); await until(p, /no track in this library uses/); await clickText(p, '.modal button', '^Delete all'); await sleep(1500);
+  ok(!/didn't finish/.test(await again(p)) && await left(p) === null, 'deleted in Library cleanup instead: not asked either');
 
   // 5. Not saving, the storage lost.
   await p.evaluate(()=>{ window.__loseNow = true; window.__dbg.getRoot().library.push({id: 'x1', name: 'New', duration: 1, peaks: [0]}); return window.__dbg.saveState().catch(()=>{}); });

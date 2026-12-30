@@ -65,7 +65,9 @@ A restore that's cut off part-way (a full disk, a crash, closing the window) is 
 
 On an older iPad, Safari can close PujaPlayer's storage while a large .37p file is coming in. PujaPlayer then says **Import stopped**, and how many recordings are in. Nothing that came in is lost: press **Reopen PujaPlayer** (or swipe PujaPlayer away and open it again), choose the same file again, and press **Carry on**. It goes quickly over what's there already. It may take a few rounds, and each one gets further.
 
-The tracks and playlists are listed only once everything is in, so until then the library looks as if nothing came. If you'd rather not finish, choose **Don't ask again**; what came in can be deleted in Settings → Library cleanup, under **Audio not in the library**.
+The tracks and playlists are listed only once everything is in, so until then the library looks as if nothing came. If you'd rather not finish, choose **Delete what came in**: that frees the space, and leaves the .37p file and everything already in your library as they are.
+
+Audio that no track uses, whatever left it there, is listed in Settings → Library cleanup, under **Audio not in the library**. There you can listen to it, add it as tracks, or delete it, one at a time or all at once.
 
 ### Try it: run with no internet
 

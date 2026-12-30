@@ -122,7 +122,10 @@ A change here can reach these; read the other file's part first.
   one keeps its files until then. The steps that needed the files go, and
   all before them (`roomStepsLeft`): History walks back through the steps
   and can't have a gap. In a folder the files go at once (`delNow`), not
-  after the waiting list's day. [2.14 · 2.14.022]
+  after the waiting list's day. Recordings no track uses in the open
+  library aren't freed there, since they may be wanted back as tracks: a
+  line says how many and how big, with Show them, to Library cleanup's
+  Audio not in the library (2.15.014). [2.14 · 2.14.022]
 - **Undoing** (`undoApply`, which runs `undoPlan`): only records still as
   the step left them are put back; one changed since (on another device,
   say) stays. A track a playlist still uses is kept. The tree is rebuilt

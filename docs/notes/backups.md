@@ -326,13 +326,20 @@ that fits:
   localStorage (`IMPORT_LEFT_KEY`: the file's name, how many of how many)
   is kept as it goes, so the next start asks to carry on
   (`importLeftAsk`), also after a page that ended or was swiped away: in
-  place of "A restore didn't finish". The same file chosen again offers
+  place of "A restore didn't finish". The question's other answer is
+  **Delete what came in** (kr37, 30 Dec 2026: "do the files just live
+  forever in indexedDB taking up space"): the recordings that import was
+  bringing (their ids in the state record "importLeft") that no track
+  uses, with their pictures (`deleteUnusedAudio`), and the size that
+  frees. There is no "Don't ask again": it left them there unsaid. With
+  none left (deleted in Library cleanup), nothing is asked; another
+  import meanwhile doesn't lose the question (`importLeftDone`). The same file chosen again offers
   only **Carry on**, a Merge that passes over recordings and pictures
   stored already (`storedAudioMatches`); after a Replace, which had
   cleared the library, that comes to the same. A backup from a folder
   can't be offered again (no file to pick): its dialog says to choose
-  Merge. When it was restored into an empty shared library, that library
-  is joined again by hand. [2.15 · 2.15.013]
+  Merge, and what it left goes in Library cleanup. When it was restored into an empty shared library, that library
+  is joined again by hand. [2.15 · 2.15.013, 2.15.014]
 - **On a joined device** a whole restore offers **Get the current shared
   library** first, or leaves; joined to an empty shared library, it
   restores between leaving and joining again (sync.md). [1.x · 1.4.004,
