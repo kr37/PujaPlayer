@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.15.024">
+<meta name="app-version" content="2.15.025">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">PujaPlayer</title>
@@ -1069,7 +1069,7 @@
   .dup-loud{ font-variant-numeric:tabular-nums; }
   .dup-soft{ color:var(--amber); font-weight:600; }
   .dup-warn{ font-size:12.5px; }
-  .dup-play{ position:absolute; top:17px; right:17px; padding:4px 10px; background:rgba(0,0,0,0.5); color:#fff; border:none; }
+  .dup-card .dup-play{ position:absolute; top:16px; right:16px; width:32px; height:32px; border-radius:9px; box-shadow:0 1px 5px rgba(0,0,0,0.35); } /* a shadow: it lies on any artwork */
   .dup-seg{ display:flex; margin-top:8px; border:1px solid var(--line); border-radius:7px; overflow:hidden; }
   .dup-seg button{ flex:1 1 0; min-width:0; font-size:12px; padding:5px 3px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; background:transparent; color:var(--text); border:none; border-left:1px solid var(--line); cursor:pointer; }
   .dup-seg button:first-child{ border-left:none; }
@@ -1973,11 +1973,11 @@
   .transport-inline .tbtn-play-sm{ width:42px; height:42px; border-radius:11px; box-shadow:0 2px 7px rgba(0,0,0,0.16); }
   /* The same brown Play in the overlay of another playlist on Playing and in
      the splitter (its transport and each piece's), so every Play reads alike. */
-  .transport-inline .tbtn-play-sm, .ed-preview-bar .tbtn-play-sm, .plov-play.tbtn-play-sm, .sp-transport .tbtn-play-sm, .sp-pieces .tbtn-play-sm{ background:var(--active-bg); color:#fff; }
+  .transport-inline .tbtn-play-sm, .ed-preview-bar .tbtn-play-sm, .plov-play.tbtn-play-sm, .sp-transport .tbtn-play-sm, .sp-pieces .tbtn-play-sm, #dupPage .tbtn-play-sm{ background:var(--active-bg); color:#fff; }
   .ed-preview-bar .tbtn-play-sm, .plov-play.tbtn-play-sm, .sp-transport .tbtn-play-sm{ border-radius:11px; box-shadow:0 2px 7px rgba(0,0,0,0.16); }
   .plov-play.tbtn-play-sm{ width:42px; height:42px; }
   .sp-pieces .tbtn-play-sm{ border-radius:8px; box-shadow:0 1px 4px rgba(0,0,0,0.14); }
-  .transport-inline .tbtn-play-sm:hover:not(:disabled), .ed-preview-bar .tbtn-play-sm:hover:not(:disabled), .plov-play.tbtn-play-sm:hover:not(:disabled), .sp-transport .tbtn-play-sm:hover:not(:disabled), .sp-pieces .tbtn-play-sm:hover:not(:disabled){ background:var(--active-bg-hover); }
+  .transport-inline .tbtn-play-sm:hover:not(:disabled), .ed-preview-bar .tbtn-play-sm:hover:not(:disabled), .plov-play.tbtn-play-sm:hover:not(:disabled), .sp-transport .tbtn-play-sm:hover:not(:disabled), .sp-pieces .tbtn-play-sm:hover:not(:disabled), #dupPage .tbtn-play-sm:hover:not(:disabled){ background:var(--active-bg-hover); }
   .lib-preview-transport-row .tbtn-sm{ width:30px; height:30px; font-size:18px; border-radius:8px; }
   .lib-preview-transport-row .tbtn-play-sm{ width:36px; height:36px; border-radius:9px; }
 
@@ -58316,7 +58316,7 @@ function renderDuplicatesPage(){
     card.innerHTML = `
       <div class="dup-art"><span class="dup-noart">${esc(t("dupNoArtwork"))}</span></div>
       <div class="dup-badge">${esc(badge)}</div>
-      <button class="btn ghost dup-play" title="${esc(t("startPlaybackTooltip"))}">▶</button>
+      <button class="tbtn-play-sm dup-play" title="${esc(t("playPause"))}">▶</button>
       <div class="dup-name"></div>
       <div class="dup-line dup-artist"></div>
       <div class="dup-line dup-album"></div>
@@ -58370,6 +58370,7 @@ function renderDuplicatesPage(){
     });
     card.querySelectorAll(".dup-seg button").forEach(b=> b.addEventListener("click", ()=>{ dupSetMark(tr.id, b.dataset.mark); renderDuplicatesPage(); }));
     card.querySelector(".dup-play").addEventListener("click", ()=> dupPlay(tr.id));
+    card.dataset.id = tr.id;
     const takes = card.querySelector(".dup-takes");
     if(mark === "delete" && main){
       const offered = fields.filter(([f])=> f === "artwork" ? dupArtHere(tr) : (tr[f] != null && tr[f] !== "" && tr[f] !== main[f]));
@@ -58388,6 +58389,7 @@ function renderDuplicatesPage(){
     cards.appendChild(card);
   });
   dupRenderAlbums(g);
+  dupPlayGlyphs();
   scroll.scrollTop = keepTop;
   // The group is drawn at once, then its files are looked at (a moment);
   // drawn again only if something is missing, with the choice made afresh
@@ -58574,13 +58576,17 @@ async function dupMeasureNow(tracks){
 async function dupPlay(id){
   const a = document.getElementById("dupAudio");
   if(!a) return;
+  const ask = ++dupPlayAsk;
   if(a.dataset.id === id){ if(a.paused) a.play().catch(()=>{}); else a.pause(); return; }
   const rec = await idbGet("audio", id);
+  if(ask !== dupPlayAsk) return;
   if(!rec || !rec.blob){ showAudioMissing(id); return; }
+  const url = await audioObjectUrl(rec.blob, trackFileName(id)), src = await playerSourceFor(id, url);
+  if(ask !== dupPlayAsk || !a.isConnected){ URL.revokeObjectURL(url); return; }
   if(a.dataset.url) URL.revokeObjectURL(a.dataset.url);
-  a.dataset.url = await audioObjectUrl(rec.blob, trackFileName(id));
+  a.dataset.url = url;
   a.dataset.id = id;
-  loadPlayerSource(a, id, await playerSourceFor(id, a.dataset.url));
+  loadPlayerSource(a, id, src);
   applyLevel(a, id, true);
   a.play().catch(()=>{});
   const tr = findLibraryTrack(id);
@@ -58589,6 +58595,12 @@ async function dupPlay(id){
   document.getElementById("dupPlayBtn").disabled = false;
   document.querySelectorAll("#dupAlbums .dup-album-row").forEach(r=> r.classList.toggle("playing", r.dataset.id === id));
 }
+// Each card's own play button: a pause on the one that's playing (2.15.025).
+function dupPlayGlyphs(){
+  const a = document.getElementById("dupAudio");
+  document.querySelectorAll("#dupCards .dup-card").forEach(c=> setPlayGlyph(c.querySelector(".dup-play"), !!a && !a.paused && a.dataset.id === c.dataset.id));
+}
+let dupPlayAsk = 0; // of several pressed while one loads, the last plays
 function dupDrawPlayer(){
   const a = document.getElementById("dupAudio"), canvas = document.getElementById("dupWave");
   if(!a || !canvas) return;
@@ -58596,7 +58608,7 @@ function dupDrawPlayer(){
   document.getElementById("dupPlayTime").textContent = a.dataset.id ? fmtTime(a.currentTime) + " / " + fmtTime(a.duration || 0) : "-:-- / -:--";
   const lbl = document.getElementById("dupPlayLabel");
   if(lbl && !a.dataset.id) lbl.textContent = t("dupPlayerHint");
-  document.querySelectorAll("#dupPage .dup-play").forEach(b=> b.textContent = "▶");
+  dupPlayGlyphs();
   const w = Math.max(50, Math.round(canvas.clientWidth * (window.devicePixelRatio || 1))), h = Math.max(20, Math.round(canvas.clientHeight * (window.devicePixelRatio || 1)));
   if(canvas.width !== w) canvas.width = w;
   if(canvas.height !== h) canvas.height = h;

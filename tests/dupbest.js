@@ -140,7 +140,29 @@ const refs = p=> p.evaluate(()=> window.__dbg.getRoot().tree[0].items.map(i=> i.
   await pick('having audio here still comes first', null, wav(), mp3(192, {audio: false}));
   await p.evaluate(()=>{ delete window.__dbg.getRoot().formatPolicy; });
 
-  // 7. In a shared library, one on its way comes before one with nothing
+  // 7. Each card's own Play/Pause (2.15.025)
+  await setLibrary(p, [{id: 'h1', name: 'Listen', album: 'A', dur: 60, audio: true}, {id: 'h2', name: 'Listen', album: 'B', dur: 60, audio: true, art: 'white'}], ['h1']);
+  s = await open(p);
+  const glyphs = ()=> p.evaluate(()=> [...document.querySelectorAll('#dupCards .dup-play')].map(x=> x.classList.contains('is-pause') ? 'pause' : 'play').join());
+  const sound = ()=> p.evaluate(()=>{ const a = document.getElementById('dupAudio'); return (a.paused ? 'paused ' : 'playing ') + (a.dataset.id || ''); });
+  const [x1, x2] = s.ids; const before = s.main;
+  ok(await glyphs() === 'play,play', 'nothing plays: both say play');
+  await p.screenshot({path: 'shots/dupbest-4.png'});
+  await card(p, 0, '.dup-play'); await sleep(700);
+  ok(await sound() === 'playing ' + x1 && await glyphs() === 'pause,play', 'pressed: it plays, and its button is a pause');
+  await p.screenshot({path: 'shots/dupbest-5.png'});
+  await card(p, 1, '.dup-play'); await sleep(700);
+  ok(await sound() === 'playing ' + x2 && await glyphs() === 'play,pause', 'the other takes over');
+  await card(p, 0, '[data-mark="keep"]'); await card(p, 1, '[data-mark="keep"]'); await sleep(200);
+  ok(await glyphs() === 'play,pause', 'the cards drawn again still say which one plays');
+  await card(p, 1, '.dup-play'); await sleep(300);
+  ok(await sound() === 'paused ' + x2 && await glyphs() === 'play,play', 'pressed again: paused');
+  ok((await now(p)).main === before, 'playing a copy doesn\'t choose it');
+  await p.evaluate(()=>{ const b = document.querySelectorAll('#dupCards .dup-play'); b[0].click(); b[1].click(); b[0].click(); }); await sleep(900);
+  ok(await sound() === 'playing ' + x1, 'of several pressed quickly, the last plays');
+  await p.evaluate(()=> document.getElementById('dupAudio').pause());
+
+  // 8. In a shared library, one on its way comes before one with nothing
   await setLibrary(p, [{id: 'f1', name: 'Lamrim', album: 'L', dur: 600, art: 'red', no: 2, artist: 'K'}, {id: 'f2', name: 'Lamrim', album: 'L', dur: 600, audio: true}], ['f1']);
   p.evaluate((c, u)=> window.__dbg3.join(u, c, 'Laptop'), CODE, URL_SYNC).catch(()=>{});
   for(let i = 0; i < 60; i++){ await sleep(300); if(/shared/i.test(await modal(p))) await p.evaluate(()=>{ const r = document.querySelector('.modal'); if(r && r.querySelector('#askGo')){ window.__radio && window.__radio('^Combine'); } }); const st = await p.evaluate(()=> window.__dbg3.status()); if(st.version >= 1 && st.state !== 'syncing' && !st.transfer) break; }
