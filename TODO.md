@@ -53,7 +53,8 @@ when it finishes, and brings the rest up to date.
   gently. It waits for kr37's try at the real Google ("For kr37", below).
 - **Builds** (Releases page): 127m (page 2.15.010, shell 2.15.1) follows
   `main` and is on the public home page since 28 Dec; kr37, 29 Dec: "127m
-  works on all devices". The test site offers 126d, the same shell. The
+  works on all devices". The test site offers 132d (shell
+  2.16.0). The
   shell's log is docs/history/shell.md on `desktop`.
 - **Branches not merged:** `wifitest`, `driveshare` (test pages), `chat`
   and `ffmpeg-nosimd` (old); nothing waits on them. Wholly merged, so they
@@ -101,7 +102,7 @@ Agreed work. kr37 orders and numbers these.
 - To try, 2.15.024: Check library's last check alone, on a library of one's
   own kept as files, then on a shared one (the files it writes are sent, and
   the other devices receive them). [2.15 · 2.15.020, 2.15.024]
-- To try, 2.16.000 with shell 2.16.0, never tried on a Mac or Windows: Library →
+- To try, 2.16.000, build 132d (shell 2.16.0), never tried on a Mac or Windows: Library →
   Browse, drag a track, then several selected, into Finder and Music (Mac),
   Explorer and iTunes (Windows), once while something plays (it mustn't
   stop); one dropped back on PujaPlayer (nothing comes in). [2.16 · 2.16.000]
