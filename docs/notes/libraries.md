@@ -533,10 +533,9 @@ Chrome and Edge folder libraries, the desktop app's, and OPFS in tests.
   is taken (`placeTrashEmptied`) or looked through (`placeLeftInFolder`),
   and `placeIntoLibrary`'s `filesOnly` says so; Settings shows no Look for
   new files for such a folder, kept only while a recording that failed to
-  copy points into it. Videos among them are offered for their sound and
-  never moved, as from a folder. kr37, 18 Dec 2026: no Use in
-  place for files (a second kind of folder used in place), and dropped
-  files are always copied in. [2.11 · 2.11.000]
+  copy points into it. Videos among them: as from a folder. kr37, 18 Dec
+  2026: no Use in place for files, and dropped files are always copied in.
+  [2.11 · 2.11.000]
 - **On Android** (2.15.022) a folder can be used in place or copied, with
   no Move (no Trash there). **On iOS** it's copied with no question: the
   app may read a folder from Files only while it runs. [2.15 · 2.15.022]
@@ -555,8 +554,7 @@ Chrome and Edge folder libraries, the desktop app's, and OPFS in tests.
   library's own files, never the folder (2.9.076): each
   reference made the library's own file (the shell copies it into
   `music/`), read back at its size, and with Move the original taken away
-  (below). One that fails stays in place; the folder is forgotten
-  only when none is left. A conversion reading one of the folder's files
+  (below). One that fails stays in place; the folder is forgotten when none is left. A conversion reading one of the folder's files
   is waited for before the folder is forgotten (`convertReadingId`, held
   until its result and kept original are stored; `converterFree` on the
   notice board), and before Move deletes that file; an original kept meanwhile, itself a
@@ -579,19 +577,15 @@ Chrome and Edge folder libraries, the desktop app's, and OPFS in tests.
   through the shell's `fs_trash`, which takes a folder only when it holds
   nothing more (`only_empty`) and never deletes: where there's no Trash (a
   network drive) the file stays and is counted.
-  A file stored as the library's own at once, with no reference to copy (an
-  AIFF comes in as a WAV made from it), has its original taken afterwards
-  (`placeNoteTaken`, `placeTrashTaken`, 2.10.004). The review says it
+  A file stored as the library's own at once (an AIFF, made a WAV) has its
+  original taken afterwards (`placeNoteTaken`, `placeTrashTaken`). The review says it
   before ("With Move, …", `reviewMoveTrash`); nothing is asked after; what
-  went, how much space until the Trash is emptied, what stayed for want of
-  a Trash, and whatever else is still in the folder (a kind of file it
-  doesn't take, `placeLeftInFolder`; videos counted apart, since their
-  sound is offered next, 2.10.007) join the import's summary
+  went, what stayed, and what else is still in the folder
+  (`placeLeftInFolder`; videos counted apart) join the import's summary
   (`placeTrashReport`, `importDoneAdd`).
   A library's own folder inside the folder chosen isn't looked in
   (`placeListFiles`). **An older shell** (no `trash_files`) deletes the
-  originals and asks about the folders, as 2.9.079 did
-  (`fs_remove_if_empty`, `offerRemoveEmptiedFolders`).
+  originals and asks about the folders (`offerRemoveEmptiedFolders`).
 - **A folder used in place that can't be reached, in a shared library**
   (2.9.080): its tracks' recordings are in the shared library too. At the
   start, once `tidyPlaces` has found it unreachable, 37 Player asks once
@@ -604,6 +598,11 @@ Chrome and Edge folder libraries, the desktop app's, and OPFS in tests.
   `sharedPending` and arrive as the library's own recordings in place of
   the references; the folder keeps its `seen` list, so if the drive comes
   back Look for new files doesn't bring them in twice.
+- **After an edit to tracks used in place** (2.15.028, kr37, 30 Dec 2026)
+  a dialog says their files haven't changed (`inPlaceAfterEdit`,
+  `inPlaceAsk`), and offers to Copy or Move just those tracks into the
+  library, brought up to date (`inPlaceOwn`); an original in the player, or
+  used by another track, isn't taken. [2.15 · 2.15.028]
 - **The folders** are the library's state record `places` (root, its path,
   when added, and every file it gave the library and the track it became:
   `placeRemember`, `placeKnownPaths`). Settings → Library lists them
@@ -976,7 +975,7 @@ IndexedDB themselves.
 - The desktop app's libraries: desktoplibs (the question, found again,
   the wipe test, copies, the first library forgotten), denied, libtrash,
   copied, relink.
-- Use in place: inplace, stuckpause, movetrash (Move to the Trash),
+- Use in place: inplace, inplaceedit, stuckpause, movetrash (Move to the Trash),
   moveempty (an older shell's questions), placefetch (a folder gone, in a
   shared library).
 - A full device and empty storage: full, fullowned, quota, notloaded,

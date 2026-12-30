@@ -707,7 +707,8 @@ A change here can reach these; read the other file's part first.
   conversions left unfinished (no minute's wait), the spare copy, the
   scans, the device's settings to the app, Drive's account note, an
   offering's recordings still to come (2.11.038), the
-  folders used in place tidied, the library's files tidied, and the newer
+  folders used in place tidied, details waiting for their files
+  (`retagAtStart`), the library's files tidied, and the newer
   app last, not before 90 s (`notBefore`; kr37 likes that it "doesn't just
   pop in your face the first instant"). **Each job has its own wait**
   (`wait`, from 10 s for the quick ones to 3 minutes for the files tidy;

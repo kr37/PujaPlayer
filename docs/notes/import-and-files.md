@@ -298,8 +298,8 @@ A change here can reach these; read the other file's part first.
     the main player (playing, or paused partway) or made ready ahead
     while still next (`trackInThePlayer`) keeps its file. Its details are saved at once;
     the file is written a few seconds after another item starts or the
-    track ends (`retagWaiting`, `retagWhenFreeSoon`). In memory only: if
-    37 Player closes first, the next edit or an export writes it. In
+    track ends (`retagWaiting`, `retagWhenFreeSoon`). If
+    PujaPlayer closes first, the next start does (`retagAtStart`, 2.15.028). In
     WebKit's browser storage, replacing the file took the player's copy
     with it and the track ended early (report 2026-12-07-035308). The
     previews and other windows aren't counted. [2.9 · 2.9.004]

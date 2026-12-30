@@ -402,6 +402,7 @@ window.__dlogs = {
 };
 // a track's details (mp3turnup.js: an iPad's "can't be turned down" note)
 window.__editTrack = (id)=> openEditLibraryTrack(findLibraryTrack(id));
+window.__bulkEdit = (ids)=> openBulkEditLibraryTracks(ids); window.__renameAlbum = (from)=> renameArtistOrAlbumAcrossTracks("album", from, root.library.filter(x=> x.album === from)); window.__retagWaiting = ()=> [...retagWaiting]; // inplaceedit.js, retagplaying.js
 
 // A new device starts with Playing's Auto-hide on (2.9.062); tests start with
 // it off, so nothing folds under a long test, unless they ask (railhide.js).

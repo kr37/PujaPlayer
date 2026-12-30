@@ -103,5 +103,23 @@ const settle = async p=>{ for(const x of ['^English$','^Start a library on this 
   await p.evaluate(()=> window.__play('eA'));
   for(let i=0; i<40; i++){ await sleep(250); if(await p.evaluate(()=> !window.__aud().paused && window.__aud().t > 0.3)) break; }
   ok(await p.evaluate(()=> !window.__aud().paused && !window.__aud().err), 'and plays again from its new file');
+
+  // Closed while a file still waits (2.15.028): written after the next start.
+  // The tone is the current track again then, so it waits on; the starter's is written.
+  await p.evaluate(async()=>{ const r = window.__dbg.getRoot(); const pl = r.tree.find(n=> n.id === 'plR'); if(!pl.items.some(it=> it.id === 'eB')) pl.items.push({id: 'eB', kind: 'track', refId: window.__dbg.getRoot().library.find(t=> /starter/i.test(t.filename || '')).id, order: 1}); await window.__dbg.saveState(); }).catch(()=>{});
+  await p.evaluate(()=> window.__play('eA'));
+  for(let i=0; i<40; i++){ await sleep(250); if(await p.evaluate(id=> window.__nextReady() === id && !window.__aud().paused, ids.c)) break; }
+  ok(await rename(ids.a, 'Tone at close') === false && await rename(ids.c, 'Starter at close') === false, 'both renamed while in the player: they wait');
+  await p.evaluate(()=> document.getElementById('audioEl').pause()); await sleep(500);
+  const kept = await p.evaluate(async()=> (await window.__idbGet('state', 'retagWaiting')).value);
+  ok(kept.length === 2, 'and are noted in the library (' + kept.length + ')');
+  await p.evaluateOnNewDocument(()=>{ window.__startJobsMs = 500; });
+  await p.reload({waitUntil: 'domcontentloaded'});
+  for(let i=0; i<80; i++){ await sleep(250); if(await title(ids.c).catch(()=> '') === 'Starter at close') break; }
+  ok(await title(ids.c) === 'Starter at close', 'closed and opened again: the file that waited is written after the start');
+  await sleep(500);
+  const st = await p.evaluate(async()=> ({w: window.__retagWaiting(), kept: (await window.__idbGet('state', 'retagWaiting')).value, cur: window.__st().cur}));
+  ok(st.cur !== 'eA' ? await title(ids.a) === 'Tone at close' && !st.kept.length : JSON.stringify(st.w) === JSON.stringify([ids.a]) && JSON.stringify(st.kept) === JSON.stringify([ids.a]), 'the one that is the current track again waits on, still noted (' + JSON.stringify(st) + ')');
+  ok((await p.evaluate(()=> window.__bglog())).some(l=> /details waiting since last time: \d files? written/.test(l)), 'the log says so');
   console.log(fails ? fails + ' FAILED' : 'ALL OK'); await b.close();
 })();

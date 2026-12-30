@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.15.027">
+<meta name="app-version" content="2.15.028">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">PujaPlayer</title>
@@ -5358,6 +5358,101 @@ async function placeKnownPaths(f){
 // it is, and the summary says so. An older shell deletes the originals and
 // asks about the folders, as before.
 function desktopCanTrashFiles(){ return STORAGE_KIND === "desktop" && !!(desktopShell && desktopShell.trash_files); }
+// One recording used in place made the library's own: copied by the shell,
+// read back and checked; its size. The original isn't touched here.
+async function placeCopyOne(key){
+  const rec = await idbGet("audio", key);
+  if(!rec || !rec.blob) throw new Error("can't be read now");
+  const own = rec.blob.slice(0, rec.blob.size, rec.blob.type);
+  own.inPlace = false; own.name = rec.blob.name; own.lastModified = rec.blob.lastModified;
+  await libStore.put("audio", Object.assign({}, rec, {blob: own}));
+  const back = await idbGet("audio", key);
+  if(!back || !back.blob || back.blob.inPlace || back.blob.size !== rec.blob.size) throw new Error("the copy didn't arrive whole");
+  if(objectUrlCache[key]){ try{ URL.revokeObjectURL(objectUrlCache[key]); }catch(err){} delete objectUrlCache[key]; }
+  return rec.blob.size || 0;
+}
+/* ---- An edit to tracks used in place (2.15.028; kr37, 30 Dec 2026) ----
+   PujaPlayer never changes those files, so an edit shows in PujaPlayer and
+   nowhere else. kr37 asked for a dialog that says so, once the edit is
+   saved, with a way out: leave them, or Copy or Move them into the library
+   and bring them up to date. Only the tracks just edited, not their folder
+   (Settings → Library does that). His three buttons are radio buttons here
+   (weighty choices are), with the first chosen, so OK alone leaves them.
+   Said for the edits a person makes in a dialog: Edit track details, Edit
+   several, Rename or merge an artist or album. */
+let inPlaceSaid = false; // "Don't show this again until this window is closed"
+const editMarkOf = tr=> JSON.stringify([tr.name || "", tr.artist || "", tr.album || "", tr.trackNo == null ? null : tr.trackNo]);
+function editMarks(tracks){ return new Map(tracks.map(tr=> [tr.id, editMarkOf(tr)])); } // before an edit, to tell after which it changed
+async function inPlaceAfterEdit(before, artToo){
+  if(inPlaceSaid || STORAGE_KIND !== "desktop" || !libStore || !libStore.placeRefs) return;
+  const changed = [...before.keys()].filter(id=>{ const tr = findLibraryTrack(id); return tr && (artToo || editMarkOf(tr) !== before.get(id)); });
+  if(!changed.length) return;
+  const refs = await libStore.placeRefs(), ids = changed.filter(id=> refs.has(id));
+  if(ids.length) showWhenFree(t("inPlaceEditTitle"), ()=> inPlaceAsk(ids, changed.length));
+}
+async function inPlaceAsk(ids, total){
+  const mode = t("placeModePlaceBtn"), esc = escapeHtmlText, n = ids.length;
+  const path = (await desktopRoots())[desktopRootOf(LIBRARY_ID)] || "";
+  const canMove = desktopCanTrashFiles() && !window.__p37NativeAudio; // (Android has no Trash; an older shell would delete them)
+  const move = trashWord("placeModeMove");
+  const opts = [["leave", t("inPlaceLeave"), ""], ["copy", t("inPlaceCopy"), t("inPlaceCopyDesc", {path})]].concat(canMove ? [["move", t("inPlaceMove"), move.charAt(0).toUpperCase() + move.slice(1)]] : []);
+  openModal(`<h3>${esc(t("inPlaceEditTitle"))}</h3>
+    <p>${esc(n < total ? t("inPlaceEditSome", {n, total, mode}) : n === 1 ? t("inPlaceEditOne", {mode}) : t("inPlaceEditAll", {n, mode}))}</p>
+    <p>${esc(t("inPlaceEditWhy"))}</p>
+    <div class="ask-radios" id="inPlaceRadios">${opts.map(([v, label, desc], i)=> `<label class="export-format"><input type="radio" name="inPlace" value="${v}" ${i ? "" : "checked"}> <span><strong>${esc(label)}</strong>${desc ? `<br><span class="export-format-desc">${esc(desc)}</span>` : ""}</span></label>`).join("")}</div>
+    <label class="export-format" style="margin-top:10px;"><input type="checkbox" id="inPlaceDontSay"> <span>${esc(t("inPlaceDontSay"))}</span></label>
+    <div class="modal-actions"><button class="btn primary" type="button" id="inPlaceGo">${esc(t("ok"))}</button></div>`, "wide");
+  document.getElementById("inPlaceGo").addEventListener("click", ()=>{
+    const v = document.querySelector('input[name="inPlace"]:checked').value;
+    if(document.getElementById("inPlaceDontSay").checked) inPlaceSaid = true;
+    closeModal();
+    if(v !== "leave") inPlaceOwn(ids, v === "move").catch(err=> alert(errText(err)));
+  });
+}
+// The tracks edited made the library's own, their details then written into
+// the copies as any edit's are. With move, each original goes to the Trash
+// once its copy is checked, but never one in the player: it may be playing
+// from that very file, so it stays where it was, and is counted.
+async function inPlaceOwn(ids, move){
+  const refs = new Map(await libStore.placeRefs()), list = await placeFolders();
+  // The folder remembers what it gave the library, so Look for new files doesn't bring these in again.
+  for(const f of list) if(ids.some(id=> (refs.get(id) || {}).root === f.root)) await placeRemember(f);
+  await savePlaceFolders(list);
+  // How many tracks use each file (a duplicated track's is the same one): it goes only when none does.
+  const uses = new Map(), fileOf = x=> x.root + "/" + x.at;
+  for(const x of refs.values()) uses.set(fileOf(x), (uses.get(fileOf(x)) || 0) + 1);
+  let done = 0, failed = 0, kept = 0;
+  const left = new Set(); // files one of these tracks no longer uses and another still does
+  try{
+    for(const [i, id] of ids.entries()){
+      const r = refs.get(id); if(!r || !findLibraryTrack(id)) continue;
+      while(move && convertReadingId === id) await boardUntil(["converterFree"], "a move into the library, for a conversion to end");
+      setActiveOperationProgress(t(move ? "placeMoving" : "placeCopying", {done: workingOn(i, ids.length), total: ids.length}), null, "inPlaceOwn");
+      try{ await placeCopyOne(id); done++; uses.set(fileOf(r), uses.get(fileOf(r)) - 1); }
+      catch(err){ failed++; console.warn("Into the library:", id, err); continue; }
+      if(move){
+        left.delete(fileOf(r));
+        if(uses.get(fileOf(r)) > 0) left.add(fileOf(r));
+        else if(trackInThePlayer(id)) kept++;
+        else try{ await desktopInvokeMoving("fs_trash", {root: r.root, path: r.at}); }catch(err){ kept++; console.warn("Into the library: the original stays", r.at, err); }
+      }
+      await rewriteFileTagsIfPossible(id, {noSave: true});
+    }
+    kept += left.size;
+  }finally{
+    await saveState();
+    clearActiveOperation("inPlaceOwn");
+  }
+  bgLog("edited tracks used in place, " + (move ? "moved" : "copied") + " into the library: " + done + ", " + failed + " failed" + (kept ? ", " + kept + " originals left where they were" : ""));
+  syncPlaylistFiles().catch(()=>{});
+  refreshCurrentView();
+  const lines = [];
+  if(done) lines.push(t("inPlaceDone", {n: done}));
+  if(!failed && !kept){ if(done) showToast(lines[0]); return; }
+  if(kept) lines.push(t("inPlaceKept", {n: kept}));
+  if(failed) lines.push(t("inPlaceFailed", {n: failed}));
+  whenNoModal(()=> askChoice(t(move ? "placeModeMoveBtn" : "placeModeCopyBtn"), lines.map(l=> `<p>${escapeHtmlText(l)}</p>`).join(""), [{label: t("ok"), value: null, kind: "primary"}]));
+}
 // label: the folder's path as the import had it (a Move that brought in
 // nothing new never put the folder on the list, so the list can't say it).
 // taken: the import's files by path (placeNoteTaken), for any stored as the
@@ -5389,21 +5484,14 @@ async function placeIntoLibrary(rootId, move, dupes, label, taken, filesOnly){
     while(move && convertReadingId === key) await boardUntil(["converterFree"], "a move into the library, for a conversion to end");
     setActiveOperationProgress(t(move ? "placeMoving" : "placeCopying", {done: workingOn(done + failed, refs.length), total: refs.length}), null, "placeCopy");
     try{
-      const rec = await idbGet("audio", key);
-      if(!rec || !rec.blob) throw new Error("can't be read now");
-      const own = rec.blob.slice(0, rec.blob.size, rec.blob.type);
-      own.inPlace = false; own.name = rec.blob.name; own.lastModified = rec.blob.lastModified;
-      await libStore.put("audio", Object.assign({}, rec, {blob: own}));
-      const back = await idbGet("audio", key);
-      if(!back || !back.blob || back.blob.inPlace || back.blob.size !== rec.blob.size) throw new Error("the copy didn't arrive whole");
-      if(objectUrlCache[key]){ try{ URL.revokeObjectURL(objectUrlCache[key]); }catch(err){} delete objectUrlCache[key]; }
+      const size = await placeCopyOne(key);
       if(trashing){
         // Copied and checked: the track is the library's own now, whatever
         // becomes of the original.
         done++;
         gone.tried.add(r.at);
         try{
-          if(await desktopInvokeMoving("fs_trash", {root: rootId, path: r.at})){ gone.originals++; gone.bytes += rec.blob.size || 0; }
+          if(await desktopInvokeMoving("fs_trash", {root: rootId, path: r.at})){ gone.originals++; gone.bytes += size; }
           movedPaths.push(r.at);
         }catch(err){ gone.kept++; console.warn("Into the library: the original stays", r.at, err); }
         continue;
@@ -7209,6 +7297,19 @@ const STRINGS = {
     "placeEmptyRemoveBtn": "Remove it",
     "placeEmptyKeepBtn": "Keep it",
     "placeDeleteNote": "Recordings used in place stay in their folder: the library only forgets them.",
+    "inPlaceEditTitle": "The files themselves haven't changed",
+    "inPlaceEditOne": "This file was imported as “{mode}”, and PujaPlayer never edits those.",
+    "inPlaceEditAll": "These {n} files were imported as “{mode}”, and PujaPlayer never edits those.",
+    "inPlaceEditSome": "{n} of these {total} files were imported as “{mode}”, and PujaPlayer never edits those.",
+    "inPlaceEditWhy": "The changes you've just made are kept in PujaPlayer's own library. In PujaPlayer it looks as if the files have changed, but opened outside PujaPlayer they're just as they were.",
+    "inPlaceLeave": "Leave the files as they are",
+    "inPlaceCopy": "Copy into the library, and bring up to date",
+    "inPlaceCopyDesc": "The library's own files, with your changes in them, go into {path}. The originals stay as they are.",
+    "inPlaceMove": "Move into the library, and bring up to date",
+    "inPlaceDontSay": "Don't show this again until this window is closed",
+    "inPlaceDone": "Now the library's own files, with your changes in them: {n}.",
+    "inPlaceKept": "Originals left where they were (in the player now, used by another track, or on a drive with no Trash): {n}.",
+    "inPlaceFailed": "Couldn't be copied, so still used where they are: {n}.",
     "folderLibRemovedToast": "The browser's copy was removed",
     "folderLibOpenTitle": "Open the library's folder",
     "folderLibPermBody": "This library is kept in the folder “{name}”. The browser needs your permission to open it.",
@@ -10145,6 +10246,19 @@ const STRINGS = {
     "placeEmptyRemoveBtn": "Quitarla",
     "placeEmptyKeepBtn": "Dejarla",
     "placeDeleteNote": "Las grabaciones usadas en su sitio se quedan en su carpeta: la biblioteca solo las olvida.",
+    "inPlaceEditTitle": "Los archivos en sí no han cambiado",
+    "inPlaceEditOne": "Este archivo se importó como «{mode}», y PujaPlayer nunca modifica esos archivos.",
+    "inPlaceEditAll": "Estos {n} archivos se importaron como «{mode}», y PujaPlayer nunca modifica esos archivos.",
+    "inPlaceEditSome": "{n} de estos {total} archivos se importaron como «{mode}», y PujaPlayer nunca modifica esos archivos.",
+    "inPlaceEditWhy": "Los cambios que acabas de hacer se guardan en la propia biblioteca de PujaPlayer. En PujaPlayer parece que los archivos han cambiado, pero abiertos fuera de PujaPlayer están tal como estaban.",
+    "inPlaceLeave": "Dejar los archivos como están",
+    "inPlaceCopy": "Copiar a la biblioteca y ponerlos al día",
+    "inPlaceCopyDesc": "Los archivos propios de la biblioteca, con tus cambios, van a {path}. Los originales se quedan como están.",
+    "inPlaceMove": "Mover a la biblioteca y ponerlos al día",
+    "inPlaceDontSay": "No volver a mostrar esto hasta que se cierre esta ventana",
+    "inPlaceDone": "Ahora son archivos propios de la biblioteca, con tus cambios: {n}.",
+    "inPlaceKept": "Originales dejados donde estaban (en el reproductor ahora, usados por otra pista o en una unidad sin Papelera): {n}.",
+    "inPlaceFailed": "No se pudieron copiar, así que se siguen usando donde están: {n}.",
     "folderLibRemovedToast": "Se quitó la copia del navegador",
     "folderLibOpenTitle": "Abrir la carpeta de la biblioteca",
     "folderLibPermBody": "Esta biblioteca está guardada en la carpeta “{name}”. El navegador necesita su permiso para abrirla.",
@@ -13064,6 +13178,19 @@ const STRINGS = {
     "placeEmptyRemoveBtn": "Le supprimer",
     "placeEmptyKeepBtn": "Le garder",
     "placeDeleteNote": "Les enregistrements utilisés sur place restent dans leur dossier : la bibliothèque les oublie seulement.",
+    "inPlaceEditTitle": "Les fichiers eux-mêmes n'ont pas changé",
+    "inPlaceEditOne": "Ce fichier a été importé avec « {mode} », et PujaPlayer ne modifie jamais ces fichiers.",
+    "inPlaceEditAll": "Ces {n} fichiers ont été importés avec « {mode} », et PujaPlayer ne modifie jamais ces fichiers.",
+    "inPlaceEditSome": "{n} de ces {total} fichiers ont été importés avec « {mode} », et PujaPlayer ne modifie jamais ces fichiers.",
+    "inPlaceEditWhy": "Les modifications que vous venez de faire sont conservées dans la bibliothèque de PujaPlayer. Dans PujaPlayer, les fichiers semblent avoir changé, mais ouverts en dehors de PujaPlayer, ils sont tels qu'ils étaient.",
+    "inPlaceLeave": "Laisser les fichiers tels quels",
+    "inPlaceCopy": "Copier dans la bibliothèque et mettre à jour",
+    "inPlaceCopyDesc": "Les fichiers propres à la bibliothèque, avec vos modifications, vont dans {path}. Les originaux restent tels quels.",
+    "inPlaceMove": "Déplacer dans la bibliothèque et mettre à jour",
+    "inPlaceDontSay": "Ne plus afficher ceci jusqu'à la fermeture de cette fenêtre",
+    "inPlaceDone": "Désormais des fichiers propres à la bibliothèque, avec vos modifications : {n}.",
+    "inPlaceKept": "Originaux laissés en place (dans le lecteur en ce moment, utilisés par une autre piste, ou sur un disque sans Corbeille) : {n}.",
+    "inPlaceFailed": "N'ont pas pu être copiés, donc toujours utilisés sur place : {n}.",
     "folderLibRemovedToast": "La copie du navigateur a été supprimée",
     "folderLibOpenTitle": "Ouvrir le dossier de la bibliothèque",
     "folderLibPermBody": "Cette bibliothèque est conservée dans le dossier « {name} ». Le navigateur a besoin de votre permission pour l'ouvrir.",
@@ -15983,6 +16110,19 @@ const STRINGS = {
     "placeEmptyRemoveBtn": "Removê-la",
     "placeEmptyKeepBtn": "Mantê-la",
     "placeDeleteNote": "As gravações usadas no lugar ficam na sua pasta: a biblioteca apenas as esquece.",
+    "inPlaceEditTitle": "Os ficheiros em si não mudaram",
+    "inPlaceEditOne": "Este ficheiro foi importado como “{mode}”, e o PujaPlayer nunca altera esses ficheiros.",
+    "inPlaceEditAll": "Estes {n} ficheiros foram importados como “{mode}”, e o PujaPlayer nunca altera esses ficheiros.",
+    "inPlaceEditSome": "{n} destes {total} ficheiros foram importados como “{mode}”, e o PujaPlayer nunca altera esses ficheiros.",
+    "inPlaceEditWhy": "As alterações que acabou de fazer ficam na própria biblioteca do PujaPlayer. No PujaPlayer parece que os ficheiros mudaram, mas abertos fora dele estão tal como estavam.",
+    "inPlaceLeave": "Deixar os ficheiros como estão",
+    "inPlaceCopy": "Copiar para a biblioteca e atualizar",
+    "inPlaceCopyDesc": "Os ficheiros próprios da biblioteca, com as suas alterações, vão para {path}. Os originais ficam como estão.",
+    "inPlaceMove": "Mover para a biblioteca e atualizar",
+    "inPlaceDontSay": "Não mostrar isto de novo até esta janela ser fechada",
+    "inPlaceDone": "Agora são ficheiros próprios da biblioteca, com as suas alterações: {n}.",
+    "inPlaceKept": "Originais deixados onde estavam (no leitor agora, usados por outra faixa, ou numa unidade sem Lixo): {n}.",
+    "inPlaceFailed": "Não puderam ser copiados, por isso continuam a ser usados onde estão: {n}.",
     "folderLibRemovedToast": "A cópia do navegador foi removida",
     "folderLibOpenTitle": "Abrir a pasta da biblioteca",
     "folderLibPermBody": "Esta biblioteca está guardada na pasta “{name}”. O navegador precisa da sua permissão para abri-la.",
@@ -18902,6 +19042,19 @@ const STRINGS = {
     "placeEmptyRemoveBtn": "Entfernen",
     "placeEmptyKeepBtn": "Behalten",
     "placeDeleteNote": "Am Ort verwendete Aufnahmen bleiben in ihrem Ordner: Die Bibliothek vergisst sie nur.",
+    "inPlaceEditTitle": "Die Dateien selbst haben sich nicht geändert",
+    "inPlaceEditOne": "Diese Datei wurde mit „{mode}“ importiert, und solche Dateien ändert PujaPlayer nie.",
+    "inPlaceEditAll": "Diese {n} Dateien wurden mit „{mode}“ importiert, und solche Dateien ändert PujaPlayer nie.",
+    "inPlaceEditSome": "{n} dieser {total} Dateien wurden mit „{mode}“ importiert, und solche Dateien ändert PujaPlayer nie.",
+    "inPlaceEditWhy": "Ihre Änderungen werden in PujaPlayers eigener Bibliothek aufbewahrt. In PujaPlayer sieht es aus, als hätten sich die Dateien geändert, aber außerhalb von PujaPlayer geöffnet sind sie wie zuvor.",
+    "inPlaceLeave": "Die Dateien lassen, wie sie sind",
+    "inPlaceCopy": "In die Bibliothek kopieren und aktualisieren",
+    "inPlaceCopyDesc": "Die eigenen Dateien der Bibliothek, mit Ihren Änderungen, kommen nach {path}. Die Originale bleiben, wie sie sind.",
+    "inPlaceMove": "In die Bibliothek verschieben und aktualisieren",
+    "inPlaceDontSay": "Nicht mehr anzeigen, bis dieses Fenster geschlossen wird",
+    "inPlaceDone": "Jetzt eigene Dateien der Bibliothek, mit Ihren Änderungen: {n}.",
+    "inPlaceKept": "Originale, die an ihrem Ort blieben (gerade im Player, von einem anderen Titel verwendet oder auf einem Laufwerk ohne Papierkorb): {n}.",
+    "inPlaceFailed": "Konnten nicht kopiert werden und werden weiter an ihrem Ort verwendet: {n}.",
     "folderLibRemovedToast": "Die Kopie im Browser wurde entfernt",
     "folderLibOpenTitle": "Den Ordner der Bibliothek öffnen",
     "folderLibPermBody": "Diese Bibliothek ist im Ordner „{name}“ gespeichert. Der Browser braucht Ihre Erlaubnis, um ihn zu öffnen.",
@@ -21821,6 +21974,19 @@ const STRINGS = {
     "placeEmptyRemoveBtn": "删除",
     "placeEmptyKeepBtn": "保留",
     "placeDeleteNote": "原地使用的录音留在它们的文件夹中：曲库只是忘记它们。",
+    "inPlaceEditTitle": "文件本身没有改变",
+    "inPlaceEditOne": "此文件是以“{mode}”方式导入的，PujaPlayer 从不修改这类文件。",
+    "inPlaceEditAll": "这 {n} 个文件是以“{mode}”方式导入的，PujaPlayer 从不修改这类文件。",
+    "inPlaceEditSome": "这 {total} 个文件中有 {n} 个是以“{mode}”方式导入的，PujaPlayer 从不修改这类文件。",
+    "inPlaceEditWhy": "你刚才所做的更改保存在 PujaPlayer 自己的曲库中。在 PujaPlayer 里看起来文件已经改变，但在 PujaPlayer 之外打开时，它们仍和以前一样。",
+    "inPlaceLeave": "让文件保持原样",
+    "inPlaceCopy": "复制到曲库并更新",
+    "inPlaceCopyDesc": "曲库自己的文件（含你的更改）会放入 {path}。原文件保持不变。",
+    "inPlaceMove": "移入曲库并更新",
+    "inPlaceDontSay": "在关闭此窗口之前不再显示",
+    "inPlaceDone": "现在已是曲库自己的文件，并含有你的更改：{n}。",
+    "inPlaceKept": "留在原处的原文件（正在播放器中、被另一首曲目使用，或所在磁盘没有废纸篓）：{n}。",
+    "inPlaceFailed": "无法复制，因此仍在原处使用：{n}。",
     "folderLibRemovedToast": "已删除浏览器中的副本",
     "folderLibOpenTitle": "打开曲库的文件夹",
     "folderLibPermBody": "这个曲库保存在文件夹“{name}”中。浏览器需要您的许可才能打开它。",
@@ -24740,6 +24906,19 @@ const STRINGS = {
     "placeEmptyRemoveBtn": "Xoá",
     "placeEmptyKeepBtn": "Giữ lại",
     "placeDeleteNote": "Bản ghi dùng tại chỗ vẫn ở trong thư mục của chúng: thư viện chỉ quên chúng đi.",
+    "inPlaceEditTitle": "Bản thân các tệp không thay đổi",
+    "inPlaceEditOne": "Tệp này được nhập theo cách “{mode}”, và PujaPlayer không bao giờ sửa những tệp đó.",
+    "inPlaceEditAll": "{n} tệp này được nhập theo cách “{mode}”, và PujaPlayer không bao giờ sửa những tệp đó.",
+    "inPlaceEditSome": "{n} trong số {total} tệp này được nhập theo cách “{mode}”, và PujaPlayer không bao giờ sửa những tệp đó.",
+    "inPlaceEditWhy": "Những thay đổi bạn vừa thực hiện được giữ trong thư viện riêng của PujaPlayer. Trong PujaPlayer, các tệp trông như đã thay đổi, nhưng khi mở bên ngoài PujaPlayer, chúng vẫn như trước.",
+    "inPlaceLeave": "Để nguyên các tệp",
+    "inPlaceCopy": "Sao chép vào thư viện và cập nhật",
+    "inPlaceCopyDesc": "Các tệp riêng của thư viện, có những thay đổi của bạn, được đặt vào {path}. Bản gốc vẫn giữ nguyên.",
+    "inPlaceMove": "Chuyển vào thư viện và cập nhật",
+    "inPlaceDontSay": "Không hiện lại cho đến khi đóng cửa sổ này",
+    "inPlaceDone": "Giờ là tệp riêng của thư viện, có những thay đổi của bạn: {n}.",
+    "inPlaceKept": "Bản gốc để nguyên chỗ cũ (đang ở trong trình phát, được bản nhạc khác dùng, hoặc trên ổ không có Thùng rác): {n}.",
+    "inPlaceFailed": "Không sao chép được nên vẫn dùng tại chỗ: {n}.",
     "folderLibRemovedToast": "Đã xóa bản sao trong trình duyệt",
     "folderLibOpenTitle": "Mở thư mục của thư viện",
     "folderLibPermBody": "Thư viện này được lưu trong thư mục “{name}”. Trình duyệt cần bạn cho phép để mở nó.",
@@ -27659,6 +27838,19 @@ const STRINGS = {
     "placeEmptyRemoveBtn": "Αφαίρεση",
     "placeEmptyKeepBtn": "Διατήρηση",
     "placeDeleteNote": "Οι ηχογραφήσεις στη θέση τους μένουν στον φάκελό τους: η βιβλιοθήκη απλώς τις ξεχνά.",
+    "inPlaceEditTitle": "Τα ίδια τα αρχεία δεν άλλαξαν",
+    "inPlaceEditOne": "Αυτό το αρχείο εισήχθη με «{mode}» και το PujaPlayer δεν τροποποιεί ποτέ τέτοια αρχεία.",
+    "inPlaceEditAll": "Αυτά τα {n} αρχεία εισήχθησαν με «{mode}» και το PujaPlayer δεν τροποποιεί ποτέ τέτοια αρχεία.",
+    "inPlaceEditSome": "{n} από αυτά τα {total} αρχεία εισήχθησαν με «{mode}» και το PujaPlayer δεν τροποποιεί ποτέ τέτοια αρχεία.",
+    "inPlaceEditWhy": "Οι αλλαγές που μόλις κάνατε διατηρούνται στη βιβλιοθήκη του ίδιου του PujaPlayer. Μέσα στο PujaPlayer τα αρχεία φαίνονται αλλαγμένα, αλλά αν ανοιχτούν εκτός PujaPlayer είναι όπως ήταν.",
+    "inPlaceLeave": "Να μείνουν τα αρχεία όπως είναι",
+    "inPlaceCopy": "Αντιγραφή στη βιβλιοθήκη και ενημέρωση",
+    "inPlaceCopyDesc": "Τα αρχεία της ίδιας της βιβλιοθήκης, με τις αλλαγές σας, μπαίνουν στο {path}. Τα πρωτότυπα μένουν όπως είναι.",
+    "inPlaceMove": "Μεταφορά στη βιβλιοθήκη και ενημέρωση",
+    "inPlaceDontSay": "Να μην εμφανιστεί ξανά μέχρι να κλείσει αυτό το παράθυρο",
+    "inPlaceDone": "Τώρα είναι αρχεία της ίδιας της βιβλιοθήκης, με τις αλλαγές σας: {n}.",
+    "inPlaceKept": "Πρωτότυπα που έμειναν στη θέση τους (βρίσκονται τώρα στην αναπαραγωγή, τα χρησιμοποιεί άλλο κομμάτι ή είναι σε δίσκο χωρίς Κάδο): {n}.",
+    "inPlaceFailed": "Δεν ήταν δυνατή η αντιγραφή τους, οπότε χρησιμοποιούνται ακόμη στη θέση τους: {n}.",
     "folderLibRemovedToast": "Το αντίγραφο του προγράμματος περιήγησης αφαιρέθηκε",
     "folderLibOpenTitle": "Άνοιγμα του φακέλου της βιβλιοθήκης",
     "folderLibPermBody": "Αυτή η βιβλιοθήκη φυλάσσεται στον φάκελο «{name}». Το πρόγραμμα περιήγησης χρειάζεται την άδειά σας για να τον ανοίξει.",
@@ -30578,6 +30770,19 @@ const STRINGS = {
     "placeEmptyRemoveBtn": "Rimuovila",
     "placeEmptyKeepBtn": "Tienila",
     "placeDeleteNote": "Le registrazioni usate sul posto restano nella loro cartella: la libreria le dimentica soltanto.",
+    "inPlaceEditTitle": "I file in sé non sono cambiati",
+    "inPlaceEditOne": "Questo file è stato importato con “{mode}”, e PujaPlayer non modifica mai questi file.",
+    "inPlaceEditAll": "Questi {n} file sono stati importati con “{mode}”, e PujaPlayer non modifica mai questi file.",
+    "inPlaceEditSome": "{n} di questi {total} file sono stati importati con “{mode}”, e PujaPlayer non modifica mai questi file.",
+    "inPlaceEditWhy": "Le modifiche appena fatte sono conservate nella libreria di PujaPlayer. In PujaPlayer sembra che i file siano cambiati, ma aperti fuori da PujaPlayer sono come prima.",
+    "inPlaceLeave": "Lasciare i file come sono",
+    "inPlaceCopy": "Copia nella libreria e aggiorna",
+    "inPlaceCopyDesc": "I file propri della libreria, con le tue modifiche, vanno in {path}. Gli originali restano come sono.",
+    "inPlaceMove": "Sposta nella libreria e aggiorna",
+    "inPlaceDontSay": "Non mostrare più finché questa finestra non viene chiusa",
+    "inPlaceDone": "Ora sono file propri della libreria, con le tue modifiche: {n}.",
+    "inPlaceKept": "Originali lasciati dov'erano (nel lettore in questo momento, usati da un altro brano, o su un'unità senza Cestino): {n}.",
+    "inPlaceFailed": "Non è stato possibile copiarli, quindi sono ancora usati sul posto: {n}.",
     "folderLibRemovedToast": "La copia nel browser è stata rimossa",
     "folderLibOpenTitle": "Apri la cartella della libreria",
     "folderLibPermBody": "Questa libreria è conservata nella cartella “{name}”. Il browser ha bisogno del tuo permesso per aprirla.",
@@ -37912,12 +38117,14 @@ function mergeLibraryGroups(field, groups){
   go.addEventListener("click", ()=>{
     const v = inp.value.trim(); if(!v) return;
     closeModal();
+    const before = editMarks(tracks);
     tracks.forEach(x=> x[field] = v);
     if(isAlbum){ libSelectedAlbums.clear(); libSelectedAlbums.add(v); libAlbumAnchor.value = v; }
     else { libSelectedArtists.clear(); libSelectedArtists.add(v); libArtistAnchor.value = v; libSelectedAlbums.clear(); }
     saveState();
     renderLibraryScreen();
     tracks.forEach(x=> rewriteFileTagsIfPossible(x.id));
+    inPlaceAfterEdit(before);
   });
 }
 
@@ -41459,10 +41666,12 @@ const DETAILS_ROOM_LEFT = 500 * 1048576; // what a big recording's rewrite leave
    since Play goes on from the same copy) and the one made ready ahead,
    the details are saved at once as always and only the file waits. It's
    written a few seconds after another item starts, or after the track
-   ends. In memory only (kr37: no task at the start): if 37 Player closes
-   first, the file keeps its old details until the track's next edit or
-   an export, which write every field that differs from `fileTags`, as
-   for a recording too big to rewrite. A shared library has the new
+   ends. If PujaPlayer closes first, it's written after the next start
+   (2.15.028; kr37, 30 Dec 2026: the files someone may take from the
+   library's folder kept up to date): the tracks waiting are the library's
+   state record "retagWaiting", written as each is added or done, and the
+   start's list goes over it (retagAtStart). Until then this was in memory
+   only (kr37, 6 Dec: no task at the start). A shared library has the new
    details and the new picture (a file of its own) meanwhile, and the
    recording's new revision is made only when its file is written, so
    nothing is waited for. The previews (Library, Edit Playlists) and other
@@ -41470,6 +41679,18 @@ const DETAILS_ROOM_LEFT = 500 * 1048576; // what a big recording's rewrite leave
 const RETAG_LATER_MS = window.__retagLaterMs != null ? window.__retagLaterMs : 8000;
 const retagWaiting = new Set();
 let retagTimer = null;
+const RETAG_WAITING_KEY = "retagWaiting";
+function retagWaitingKeep(){ return libStore.put("state", {key: RETAG_WAITING_KEY, value: [...retagWaiting]}).catch(err=> console.warn("Which tracks' files wait for their details:", err)); }
+// The start's: files whose details were still waiting when PujaPlayer last
+// closed. One in the player again (the last session's current track, paused
+// partway) goes on waiting; one whose file has them already isn't written.
+async function retagAtStart(){
+  let ids = [];
+  try{ const r = await idbGet("state", RETAG_WAITING_KEY); ids = r && Array.isArray(r.value) ? r.value : []; }catch(err){}
+  let n = 0;
+  for(const id of ids) if(!retagWaiting.has(id) && findLibraryTrack(id) && await rewriteFileTagsIfPossible(id)) n++;
+  if(ids.length){ await retagWaitingKeep(); bgLog("details waiting since last time: " + n + " files written" + (retagWaiting.size ? ", " + retagWaiting.size + " in the player, waiting on" : "")); }
+}
 function trackInThePlayer(id){
   const ctx = findPlayingContext();
   if(ctx && ctx.item && ctx.item.kind === "track" && ctx.item.refId === id && !audioEl.ended) return true;
@@ -41486,7 +41707,8 @@ function retagWhenFreeSoon(){
       if(trackInThePlayer(id)) continue;
       retagWaiting.delete(id);
       const name = (findLibraryTrack(id) || {}).name;
-      if(name != null) rewriteFileTagsIfPossible(id).then(done=>{ if(done) bgLog("“" + name + "”: its new details were written into its file, now it has left the player"); });
+      if(name == null) retagWaitingKeep();
+      else rewriteFileTagsIfPossible(id).finally(retagWaitingKeep).then(done=>{ if(done) bgLog("“" + name + "”: its new details were written into its file, now it has left the player"); });
     }
   }, RETAG_LATER_MS);
 }
@@ -41498,8 +41720,11 @@ async function rewriteFileTagsIfPossible(libraryId, opts){
     const track = findLibraryTrack(libraryId);
     if(!track) return false;
     if(trackInThePlayer(libraryId)){
-      if(!retagWaiting.has(libraryId)) bgLog("“" + (track.name || "?") + "”: its new details go into its file once it has left the player");
-      retagWaiting.add(libraryId);
+      if(!retagWaiting.has(libraryId)){
+        bgLog("“" + (track.name || "?") + "”: its new details go into its file once it has left the player");
+        retagWaiting.add(libraryId);
+        retagWaitingKeep();
+      }
       return false;
     }
     const rec = await idbGet("audio", libraryId);
@@ -49188,11 +49413,13 @@ async function openEditLibraryTrack(track, ctx){
   updateArtworkActionButtons(!!initialArtworkUrl);
 
   document.getElementById("editSaveGo").addEventListener("click", ()=>{
+    const before = editMarks([track]), artToo = stagedArtwork !== undefined;
     const rest = commitEditFields();
     closeModal(); refreshCurrentView();
     afterDialog("bgSaving", "bgSaveFailed", async ()=>{
       await rest();
       rewriteFileTagsIfPossible(track.id); // background — the library metadata is already saved either way
+      inPlaceAfterEdit(before, artToo);
     });
   });
   // A format this browser can't play: say so here, with Convert (1.4.070).
@@ -51532,10 +51759,12 @@ function renderLibraryScreen(){
 
 function renameArtistOrAlbumAcrossTracks(field, oldValue, tracks){
   promptRename(oldValue, (newValue)=>{
+    const before = editMarks(tracks);
     tracks.forEach(t=> t[field] = newValue);
     saveState();
     renderLibraryScreen();
     tracks.forEach(t=> rewriteFileTagsIfPossible(t.id)); // keep each file's own tag consistent with the correction
+    inPlaceAfterEdit(before);
   }, field==="artist" ? t("renameArtistDialogTitle") : t("renameAlbumDialogTitle"));
 }
 
@@ -51815,7 +52044,7 @@ function openBulkEditLibraryTracks(trackIds){
     // The details at once, the pictures shown at once (the thumbnail cache);
     // writing the pictures and the save follow in afterDialog (2.5.031: the
     // list used to wait for every track's picture to be written).
-    const art = bulkStagedArtwork;
+    const art = bulkStagedArtwork, before = editMarks(tracks);
     const artUrl = art ? URL.createObjectURL(art) : null;
     for(const [i, tr] of tracks.entries()){
       if(artistVal) tr.artist = artistVal;
@@ -51839,6 +52068,7 @@ function openBulkEditLibraryTracks(trackIds){
       await saveState();
       refreshCurrentView();
       tracks.forEach(tr=> rewriteFileTagsIfPossible(tr.id));
+      inPlaceAfterEdit(before, art !== undefined);
     });
   };
   document.getElementById("bulkEditGo").addEventListener("click", goHandler);
@@ -79375,6 +79605,7 @@ function startJobsList(){
     {name: "Drive's account note", wait: 10000, run: ()=> driveNoteAccount()},
     {name: "an offering's recordings still to come", wait: 10000, run: ()=>{ if(offeringPendingCount()) offeringDownloadSoon(); }}, // starts them, and returns
     {name: "the folders used in place tidied", wait: 60000, run: async ()=>{ if(STORAGE_KIND === "desktop"){ await tidyPlaces(); placeAskFetchGone().catch(err=> console.warn("A folder used in place, gone:", err)); } }}, // (the question takes its turn: not waited for)
+    {name: "details waiting since last time", wait: 60000, run: ()=> retagAtStart()},
     {name: "the library's files tidied", wait: 180000, run: ()=>{ if(libStore.tidyAtStart) return libStore.tidyAtStart(); }},
     // Not before 90 s: it ends in a question.
     {name: "the check for a newer app", notBefore: window.__shellUpdateDelay || SHELL_UPDATE_AFTER_MS, wait: 30000, run: ()=>{ if(desktopShellUpdates()) return shellUpdateAtStart(); }}
