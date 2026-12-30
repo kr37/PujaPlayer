@@ -782,8 +782,8 @@ one with a PIN is asked for it first (`askOtherLibraryPin`, 2.11.022).
 - **"Your library is ordinary files (this is good!)"** (`maybeFilesNotice`,
   2.2.022): once per library, a folder chosen in a browser that has
   tracks and isn't shared is told where it is and that there's no second
-  copy. Not in the apps (`filesNoticeWanted`; kr37, 25 Dec 2026:
-  "installed apps don't need to show the dialog"). [2.14 · 2.14.002]
+  copy. Not in the apps (`filesNoticeWanted`; kr37, 25 Dec 2026).
+  [2.14 · 2.14.002]
 - **Library cleanup's "Audio not in the library"** says the files are
   "stored with this library" (2.6.010), not "in this browser".
 
