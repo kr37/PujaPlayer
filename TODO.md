@@ -20,7 +20,7 @@ kr37 types anything here, in any form. The next session files it below and
 says where it went.
 
 
-## Right now (29 Dec 2026)
+## Right now (30 Dec 2026)
 
 Kept current, not added to. A conversation that starts work puts its line
 under "In progress" and pushes it to `dev` at once; it takes the line out
@@ -31,6 +31,9 @@ when it finishes, and brings the rest up to date.
   desktop/STORE-LISTING.md. Left: kr37's answers there, a try on a real
   device, page 2.15.017 on `main`, then the upload. Google Play is another
   conversation's.
+- **In progress:** the Splitter's pieces get their details inside their
+  files from the start (30 Dec, on `dev`; touches `splitTrackInto` and what
+  it calls, and the WAV tag writer).
 - **Released:** #93, page 2.15.010, 28 Dec, on pujaplayer.com and in the
   installed apps. Before it: #92, 2.14.039.
 - **On `dev`, not yet on `main`:** 2.15.017, the privacy page's words;
@@ -77,6 +80,10 @@ Agreed work. kr37 orders and numbers these.
 (Not numbered yet.) **Assess the changes since the audits of Nov-Dec** (kr37, 26 Dec 2026: another conversation, soon) against NOTES.md's stability questions. Start with question 3: the iPad app's player came after them, and a question to it with no limit stopped the seekbar for good (2.14.021). Its other calls (`iosNativeCmd`) and `desktopInvoke`'s have none still; perhaps a test that finds such waits. [2.14 · 2.14.021]
 
 (Not numbered yet.) **Free up space, what's left** (kr37, 17 and 26 Dec 2026; Undo's kept files done in 2.14.022): converted tracks' kept originals and audio not in the library on the same page (both are on Library cleanup now); in a folder library, the files already on the waiting list (`FILES_GRACE_MS`). [docs/notes/history-and-undo.md]
+
+(Not numbered yet.) **Drag tracks out of Library to the computer** (kr37, 30 Dec 2026): into Finder, Explorer, Music.app or iTunes, as the real file. Today `addTrackDragOut` works only where the engine is Chrome's (Chrome and Edge on a Mac or Windows, and the Windows app), one track at a time, into a file manager; not in the Mac app (WebKit has no "DownloadURL") nor on Linux, and never tried into iTunes or Music. The Mac app needs the shell to start the drag with the file. Library's rows first: they have nowhere else to be dragged; Edit Playlists' already drag into playlists. [docs/notes/desktop-app.md, "Dragging a track out"]
+
+(Not numbered yet.) **Are the details inside the files, always?** (kr37, 30 Dec 2026: "with the aim to keep the files that people could pull from Explorer always up to date, but checking what the implications of that are, since we avoided that for certain circumstances"). Known places where a file's own details aren't the library's: a recording used in place; over 256 MB in the apps' folders and in WebKit's browser storage (`BIG_REWRITE_BYTES`); one edited while in the player when PujaPlayer closes first (`retagWaiting` is in memory only); a stitched track (`stitchTracks`, written with none, as the Splitter's pieces were); kinds with no writer (raw AAC). Look for others. With it, desktop/PLAN-details-alone.md: every rewrite is sent whole to a shared library. [docs/notes/import-and-files.md, "Tags"]
 
 
 ## For kr37: to do, to try, to decide
