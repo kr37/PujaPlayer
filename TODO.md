@@ -110,10 +110,6 @@ Agreed work. kr37 orders and numbers these.
 - To try, 2.15.024: Check library's last check alone, on a library of one's
   own kept as files, then on a shared one (the files it writes are sent, and
   the other devices receive them). [2.15 · 2.15.020, 2.15.024]
-- Dragging out of Library to Finder and Explorer works, and Copy by finger on
-  the Surface, an artist pasted into Explorer (kr37, 30 Dec, build 133d).
-  Into Music.app nothing drops on his Mac, from Finder either: Music's own
-  fault. Still to try: iTunes on Windows. [2.17 · 2.17.000]
 - To try, 2.15.028, an app: edit a track used in place, then OK, Copy and
   Move in turn. And edit the track that's playing, close PujaPlayer, open it:
   half a minute later its file has the edit, unless it's the current track
