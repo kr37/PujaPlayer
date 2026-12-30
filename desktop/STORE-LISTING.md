@@ -20,24 +20,31 @@ special features for pujas and retreats. Free, with no ads."
   (Apple already searches the name's and subtitle's words)
 - **Promotional text** (170): Music player for meditation centers - excellent playlist editing, and special features for pujas and retreats. Free, with no ads.
 
-**Description** (4000):
+**Description** (4000), kr37's own version of 30 Dec 2026. Suggested to kr37,
+not yet answered: "Imports and exports to Music.app" would be read on an
+iPhone as its Music app, which PujaPlayer can't reach; instead "Bring in music
+and playlists exported from Music on a Mac, and export them to take back."
 
 > PujaPlayer is a music player for meditation centers, with excellent playlist editing and special features for pujas and retreats. It plays your own recordings, in the order you set. It was made for the person at the back of the meditation room who needs the next track to be the right one.
 >
 > EXCELLENT PLAYLIST EDITING
+> • Side-by-side interface.
+> • A lossless track splitter is built in.
 > • Drag tracks, whole albums or other playlists into place.
+> • Add any length silences, stops, and bells on the fly.
 > • Keep playlists in folders, and duplicate one to make the next.
-> • Undo and redo your changes.
+> • Extensive undo and redo capability.
 >
 > FOR PUJAS AND RETREATS
+> • A waveform seekbar lets you see and move around silences in the middle of a track
 > • Put a stop between tracks, and the playlist waits there until you press play.
-> • Put in a silence of any length, for a meditation or a pause.
 > • See the whole session at a glance, with what's playing and what comes next.
 > • A track that can't be played is never skipped: PujaPlayer waits and tells you why.
 > • Playing goes on with the screen locked, with controls on the lock screen.
 >
 > YOUR OWN RECORDINGS
 > • Import files or whole folders from the Files app. Your library works without the internet.
+> • Imports and exports to Music.app.
 > • A waveform for every track, so you can go straight to the right place.
 > • Edit names, artists, albums and artwork.
 > • Even out loud and quiet recordings.
