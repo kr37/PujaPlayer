@@ -31,6 +31,9 @@ when it finishes, and brings the rest up to date.
   desktop/STORE-LISTING.md. Left: kr37's answers there, a try on a real
   device, page 2.15.012 on `main`, then the upload. Google Play is another
   conversation's.
+- **In progress:** what a stopped .37p import left behind (kr37, 30 Dec):
+  delete it from the question, Delete all in Audio not in the library, a
+  line in Free up space. On `dev`, 2.15.014.
 - **Released:** #93, page 2.15.010, 28 Dec, on pujaplayer.com and in the
   installed apps. Before it: #92, 2.14.039.
 - **On `dev`, not yet on `main`:** 2.15.013, a .37p import that stops says
