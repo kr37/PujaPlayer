@@ -194,7 +194,7 @@
     if(cmd === 'p37_google_signin'){ if(!window.__fakeSignIn) throw new Error('unknown command'); return window.__fakeSignIn(args.url); }
     if(cmd === 'fs_remove' && args.root === 'outbox' && window.__fakeSaveOut){ delete (window.__fakeOutbox || {})[args.path]; return null; }
     switch(cmd){
-      case 'p37_shell_info': return {version: '2.0.000', bridge: 2, show_file: !!window.__fakeShellShowFile, pcloud: !!window.__fakePcloud, channel_switch: window.__fakeShellChannel || undefined, links: !!window.__fakeShellLinks, pages: !!window.__fakeShellPages, device: true, updates: !!window.__fakeShellUpdates, zoom: !!window.__fakeShellZoom, zoom_min: window.__fakeShellZoomMin || undefined, disk_free: window.__fakeDiskFree != null, trash: window.__fakeShellTrash !== false, trash_files: window.__fakeShellTrashFiles !== false, files_choose: window.__fakeShellFilesChoose !== false, watch: true, append_range: !window.__fakeNoAppendRange, typed_path: !!window.__fakeShellTypedPath, opened: !!window.__fakeShellOpened, slow_route: !!window.__fakeShellSlowRoute, bytes_http: window.__fakeBytesHttp ? 'http://127.0.0.1:1/f4ke' : null, save_out: !!window.__fakeSaveOut, busy: !!window.__fakeBusy, close_seen: !!window.__fakeShellCloseSeen, silence: !!window.__fakeShellSilence, append_at: !!window.__fakeShellAppendAt, page_progress: !!window.__fakeShellPageProgress, update_progress: !!window.__fakeShellUpdateProgress, system: window.__fakeShellSystem || undefined, mp3_gain: !!window.__fakeShellMp3Gain, files_http: window.__fakeFilesHttp || null, offering: !!window.__fakeShellOffering, spare: window.__fakeShellSpare || undefined};
+      case 'p37_shell_info': return {version: '2.0.000', bridge: 2, show_file: !!window.__fakeShellShowFile, drag_out: !!window.__fakeShellDragOut, pcloud: !!window.__fakePcloud, channel_switch: window.__fakeShellChannel || undefined, links: !!window.__fakeShellLinks, pages: !!window.__fakeShellPages, device: true, updates: !!window.__fakeShellUpdates, zoom: !!window.__fakeShellZoom, zoom_min: window.__fakeShellZoomMin || undefined, disk_free: window.__fakeDiskFree != null, trash: window.__fakeShellTrash !== false, trash_files: window.__fakeShellTrashFiles !== false, files_choose: window.__fakeShellFilesChoose !== false, watch: true, append_range: !window.__fakeNoAppendRange, typed_path: !!window.__fakeShellTypedPath, opened: !!window.__fakeShellOpened, slow_route: !!window.__fakeShellSlowRoute, bytes_http: window.__fakeBytesHttp ? 'http://127.0.0.1:1/f4ke' : null, save_out: !!window.__fakeSaveOut, busy: !!window.__fakeBusy, close_seen: !!window.__fakeShellCloseSeen, silence: !!window.__fakeShellSilence, append_at: !!window.__fakeShellAppendAt, page_progress: !!window.__fakeShellPageProgress, update_progress: !!window.__fakeShellUpdateProgress, system: window.__fakeShellSystem || undefined, mp3_gain: !!window.__fakeShellMp3Gain, files_http: window.__fakeFilesHttp || null, offering: !!window.__fakeShellOffering, spare: window.__fakeShellSpare || undefined};
       case 'p37_links_take': { if(!window.__fakeShellLinks) throw new Error('unknown command'); const w = linksWaiting; linksWaiting = []; return w; }
       case 'p37_opened_take': { if(!window.__fakeShellOpened) throw new Error('unknown command'); await openedAtStart; const w = openedWaiting; openedWaiting = []; return w; }
       // The Size setting, by the shell (2.4.000): what it was asked for is kept for the test.
@@ -286,6 +286,18 @@
       // One file shown in Finder or Explorer (files.rs fs_show, shell 2.15.0;
       // p37_shell_info's show_file when window.__fakeShellShowFile is set):
       // what was shown is kept in window.__fakeShown.
+      // Recordings dragged out as files (dragout.rs fs_drag_out, shell 2.16.0;
+      // p37_shell_info's drag_out when window.__fakeShellDragOut is set): what
+      // was asked is kept in __fakeDragged, and the drag lasts until the test
+      // calls __fakeDragEnd(taken). Files that aren't there are left out.
+      case 'fs_drag_out': {
+        const there = []; let why = 'no files';
+        for(const f of args.files){ const st = await statOf(f.root, f.path); if(st && st.kind === 'file') there.push(f.root + '/' + f.path); else why = "the file isn't there"; }
+        if(!there.length) throw why;
+        if(window.__fakeDragLetGo) throw 'let go';
+        (window.__fakeDragged = window.__fakeDragged || []).push(there);
+        return new Promise(r=>{ window.__fakeDragEnd = taken=> r({taken, files: there.length}); });
+      }
       case 'fs_show': { const st = await statOf(args.root, args.path); if(!st) throw new Error("the file isn't there"); if(st.kind === 'directory') throw new Error('not a file'); (window.__fakeShown = window.__fakeShown || []).push(args.root + '/' + args.path); return null; }
       case 'fs_root_show': { const r = await readRoots(); if(!(args.id in r)) throw new Error('no folder called ' + args.id + ' on the list'); if(window.__fakeShellShowFails) throw new Error('no app here can show a folder'); window.__fakeShellShown = r[args.id]; return null; }
       // files.rs places_to_restore: the library's own record names its folders.

@@ -31,14 +31,12 @@ when it finishes, and brings the rest up to date.
   desktop/STORE-LISTING.md. Left: kr37's answers there, a try on a real
   device, page 2.15.017 on `main`, then the upload. Google Play is another
   conversation's.
-- **In progress:** tracks dragged out of Library to the computer (30 Dec; the
-  page on `dev`, the shell on `desktop`; touches Library's rows,
-  `addTrackDragOut`, a new shell command).
 - **In progress:** what Duplicates deletes is kept for ↶ (30 Dec, straight on
   `dev`; touches `dupApply`, `dupDeleteAlbum`, `dupUndo`, `undoApply`).
 - **Released:** #93, page 2.15.010, 28 Dec, on pujaplayer.com and in the
   installed apps. Before it: #92, 2.14.039.
-- **On `dev`, not yet on `main`:** 2.15.028, an edit to tracks used in place
+- **On `dev`, not yet on `main`:** 2.16.000, tracks dragged out of Library as
+  files (needs shell 2.16.0); 2.15.028, an edit to tracks used in place
   says so and offers Copy or Move, and details that waited for the player are
   written after a close; 2.15.027, a stitched track has its
   details in its file; 2.15.026, in the apps big recordings'
@@ -90,8 +88,6 @@ Agreed work. kr37 orders and numbers these.
 
 (Not numbered yet.) **Free up space, what's left** (kr37, 17 and 26 Dec 2026; Undo's kept files done in 2.14.022): converted tracks' kept originals and audio not in the library on the same page (both are on Library cleanup now); in a folder library, the files already on the waiting list (`FILES_GRACE_MS`). [docs/notes/history-and-undo.md]
 
-(Not numbered yet.) **Drag tracks out of Library to the computer** (kr37, 30 Dec 2026): into Finder, Explorer, Music.app or iTunes, as the real file. Today `addTrackDragOut` works only where the engine is Chrome's (Chrome and Edge on a Mac or Windows, and the Windows app), one track at a time, into a file manager; not in the Mac app (WebKit has no "DownloadURL") nor on Linux, and never tried into iTunes or Music. The Mac app needs the shell to start the drag with the file. Library's rows first: they have nowhere else to be dragged; Edit Playlists' already drag into playlists. [docs/notes/desktop-app.md, "Dragging a track out"]
-
 (Not numbered yet.) **Are the details inside the files, always?** (kr37, 30 Dec 2026: "with the aim to keep the files that people could pull from Explorer always up to date, but checking what the implications of that are, since we avoided that for certain circumstances"). Known places where a file's own details aren't the library's: a recording used in place (an edit to one says so and offers Copy or Move, 2.15.028); over 256 MB in WebKit's browser storage (`BIG_REWRITE_BYTES`; in the apps only an Ogg or a WebM, since 2.15.026); kinds with no writer (raw AAC). Look for others. For files that lack details already there is Check library's eleventh step (2.15.020), run by hand. With it, desktop/PLAN-details-alone.md: every rewrite is sent whole to a shared library. [docs/notes/import-and-files.md, "Tags"]
 
 
@@ -106,6 +102,10 @@ Agreed work. kr37 orders and numbers these.
 - To try, 2.15.024: Check library's last check alone, on a library of one's
   own kept as files, then on a shared one (the files it writes are sent, and
   the other devices receive them). [2.15 · 2.15.020, 2.15.024]
+- To try, 2.16.000 with shell 2.16.0, never tried on a Mac or Windows: Library →
+  Browse, drag a track, then several selected, into Finder and Music (Mac),
+  Explorer and iTunes (Windows), once while something plays (it mustn't
+  stop); one dropped back on PujaPlayer (nothing comes in). [2.16 · 2.16.000]
 - To try, 2.15.028, an app: edit a track used in place, then OK, Copy and
   Move in turn. And edit the track that's playing, close PujaPlayer, open it:
   half a minute later its file has the edit, unless it's the current track

@@ -530,7 +530,8 @@ A change here can reach these; read the other file's part first.
 - **Make playlist** (Browse's Tracks bar, `libMakePlaylist`): the selected
   tracks, or all of the selected albums' or artists'. [2.13.027]
 - **The mouse dragged over** Artists, Albums or Table selects
-  (`setupMouseDragSelect`). [2.13.033]
+  (`setupMouseDragSelect`). [2.13.033] Browse's tracks are dragged out as
+  files instead (desktop-app.md, "Tracks dragged out").
 - **Search** redraws when typing pauses. [2.0-2.4 · 2.2.035]
 - **Show → Kept originals** puts the current and original file under each
   name in Browse, and "c: …" over "o: …" in Table where they differ.

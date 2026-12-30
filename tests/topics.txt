@@ -101,6 +101,7 @@ dialogq         screens
 desktoplibs     desktop-app
 inplace         libraries          quick
 inplaceedit     libraries
+dragout         desktop-app
 switchplaying   libraries
 silencemp3      import-and-files
 libdel          libraries
