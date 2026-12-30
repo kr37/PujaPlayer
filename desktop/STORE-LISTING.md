@@ -101,7 +101,7 @@ read 29 Dec 2026: 1320 × 2868 or 1290 × 2796 for the largest iPhone, 2064 ×
 transparency; up to ten each).
 
 **Taken 30 Dec 2026** in the Simulator, with the store build (shell 2.15.3,
-page 2.15.012) and the demo library, for kr37 to approve: iPhone 18 Pro Max,
+page 2.15.012) and the demo library, approved by kr37 that day: iPhone 18 Pro Max,
 1320 × 2868, four; iPad Pro 13-inch, 2752 × 2064, five. Playing with a stop
 ahead, a silence counting, Edit Playlists, the Library, and on the iPad the
 dark colors. They replace the set of 29 Dec, which showed bowls and bells.
