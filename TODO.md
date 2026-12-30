@@ -34,6 +34,9 @@ when it finishes, and brings the rest up to date.
 - **In progress:** the Splitter's pieces get their details inside their
   files from the start (30 Dec, on `dev`; touches `splitTrackInto` and what
   it calls, and the WAV tag writer).
+- **In progress:** Duplicates starts with the best package chosen (#9; 30 Dec,
+  branch `duplicates`; touches the Duplicates page, `dupCombine` and what
+  it calls, and its strings).
 - **Released:** #93, page 2.15.010, 28 Dec, on pujaplayer.com and in the
   installed apps. Before it: #92, 2.14.039.
 - **On `dev`, not yet on `main`:** 2.15.017, the privacy page's words;
