@@ -83,7 +83,7 @@ webview2-com = "0.39"
 # the version already in the build (Cargo.lock), with one more feature.
 windows-sys = { version = "0.61", features = ["Win32_Storage_FileSystem"] }
 # Recordings dragged out as files (dragout.rs, shell 2.16.0): the version webview2-com uses.
-windows = { version = "0.62", features = ["Win32_Foundation", "Win32_System_Com", "Win32_System_Ole", "Win32_System_SystemServices", "Win32_UI_Input_KeyboardAndMouse", "Win32_UI_Shell", "Win32_UI_Shell_Common", "Win32_UI_WindowsAndMessaging"] }
+windows = { version = "0.62", features = ["Win32_Foundation", "Win32_System_Com", "Win32_System_DataExchange", "Win32_System_Memory", "Win32_System_Ole", "Win32_System_SystemServices", "Win32_UI_Input_KeyboardAndMouse", "Win32_UI_Shell", "Win32_UI_Shell_Common", "Win32_UI_WindowsAndMessaging"] }
 
 # WebKitGTK's web-process-terminated (shell 2.7.14): the same version wry uses.
 [target.'cfg(target_os = "linux")'.dependencies]
