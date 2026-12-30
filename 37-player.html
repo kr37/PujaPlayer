@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.15.015">
+<meta name="app-version" content="2.15.016">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">PujaPlayer</title>
@@ -6702,7 +6702,11 @@ function idbPruneAllExcept(keepIds){
 */
 // A fresh install starts with More contrast on and the second-largest text
 // size (easier to read across a shrine room); saved settings always win.
-let root = { library: [], tree: [], settings: { pin: "", theme: "light", uiScale: 1, moreContrast: true, showAlbumColumn: true, showTrackWaveforms: true }, session: {}, standardizeTargetRate: null };
+// What a new library starts with. Even out loudness is on, By album, from the
+// start however the library came to be: made here, joined, restored, followed
+// (2.15.016, kr37). It is each device's own: a shared library doesn't carry it.
+// A library already here keeps what it has saved, no choice at all included.
+let root = { library: [], tree: [], settings: { pin: "", theme: "light", uiScale: 1, moreContrast: true, showAlbumColumn: true, showTrackWaveforms: true, levelMode: "album", levelKind: "album" }, session: {}, standardizeTargetRate: null };
 
 /* ===================== i18n ===================== */
 const STRINGS = {
@@ -37420,6 +37424,7 @@ function playingUseControl(){
   face.append(select); label.append(face);
   return label;
 }
+function levelPickersShow(){ ["playingLevelMode", "levelModeSelect"].forEach(k=>{ const el = document.getElementById(k); if(el && el._update) el._update(); }); }
 function playingLevelControl(id, noCaption){
   const label = document.createElement("label");
   label.className = "playing-level";
@@ -37449,7 +37454,7 @@ function playingLevelControl(id, noCaption){
   select.addEventListener("change", ()=>{
     setLevelMode(select.value);
     // Its twin (Playing's bar, or Settings → Playback) shows the same.
-    ["playingLevelMode", "levelModeSelect"].forEach(k=>{ const el = document.getElementById(k); if(el && el._update) el._update(); });
+    levelPickersShow();
     const saved = document.getElementById("levelSaved");
     if(saved && select.id === "levelModeSelect") settingsSaved(saved);
   });
@@ -60580,10 +60585,10 @@ async function firstRunDone(){
   // library on the same device (2.2.029, kr37).
   backupInfo.glow = readLibraryList().list.length > 1 ? [] : ["play", "import", "display"];
   backupInfo.glowSince = Date.now();
-  // Even out loudness: By album from the start (2.2.029, kr37), for a
-  // new install or library that hasn't chosen. Not in a shared library, whose
-  // own setting comes with it.
-  if(root.settings && root.settings.levelMode === undefined && !sharedConfig()){ root.settings.levelMode = "album"; root.settings.levelKind = "album"; await saveState(); }
+  // Even out loudness: a new library has it on already (root's first value);
+  // this is for one first opened by an earlier page (an app's installer can
+  // bring one) whose first run ends on this one, joined or not.
+  if(root.settings && root.settings.levelMode === undefined){ root.settings.levelMode = "album"; root.settings.levelKind = "album"; levelPickersShow(); await saveState(); }
   await finishSetup();
   applyFirstGlow();
 }

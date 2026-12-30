@@ -33,7 +33,8 @@ when it finishes, and brings the rest up to date.
   conversation's.
 - **Released:** #93, page 2.15.010, 28 Dec, on pujaplayer.com and in the
   installed apps. Before it: #92, 2.14.039.
-- **On `dev`, not yet on `main`:** 2.15.013 to .015, a .37p's tracks appear
+- **On `dev`, not yet on `main`:** 2.15.016, loudness on in every new
+  library, joined ones too; 2.15.013 to .015, a .37p's tracks appear
   as they arrive, and an import that stops says so, carries on, or is
   cleared away; 2.15.012, the privacy and support pages
   for the stores; and 2.15.011, Google's files asked for

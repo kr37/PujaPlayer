@@ -419,7 +419,7 @@ name only, or the last file's name, with the date) whenever that changes
   the display button (on ☰ and their rows in its menu, since 2.9.063) until
   each is clicked, and for 24 hours at most
   (`applyFirstGlow`, `glowSince`), only for a device's first
-  library; Even out loudness starts By album unless the library is shared
+  library. Even out loudness is By album already, in every new library
   (playback.md). [1.x · 1.4.092; 2.0-2.4 · 2.2.029]
 - **Try it out** (`startTrial`): quiet for two days or until the fifth
   import (`trialQuiet`, `TRIAL_MS`, `TRIAL_IMPORTS`; amber button, no daily

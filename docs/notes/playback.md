@@ -568,8 +568,14 @@ one), so a shared library is sent only its own.
 - **By album is the default** (kr37, 6 Nov 2026): most sound-desk people
   don't know replay gain; Tharpa's albums differ in level, but within an
   album the levels suit each other, and playlists mix albums. Since
-  2.2.005 a dropdown with "By album (recommended)" first.
-  [1.x · 6 Nov, "steer people to Loudness By album"; 2.0-2.4 · 2.2.005]
+  2.2.005 a dropdown with "By album (recommended)" first. Every new library
+  starts with it on, joined, restored and followed ones too (`root`'s first
+  value, 2.15.016; kr37, 30 Dec 2026: "It really should always be on when
+  installing"). The setting is each device's own for that library: a shared
+  library doesn't carry it. One already here keeps what it has saved; no
+  choice saved plays as Off.
+  [1.x · 6 Nov, "steer people to Loudness By album"; 2.0-2.4 · 2.2.005;
+  2.15 · 2.15.016]
 - **No cap at the peak.** kr37: loud enough on small speakers, with a
   warning, beats too quiet (1.4.098). And on 29 Nov 2026: "Some tracks
   have a few wildly louder moments - metal water bottle banged into the
