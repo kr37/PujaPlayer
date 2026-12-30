@@ -54,8 +54,8 @@ when it finishes, and brings the rest up to date.
   gently. It waits for kr37's try at the real Google ("For kr37", below).
 - **Builds** (Releases page): 127m (page 2.15.010, shell 2.15.1) follows
   `main` and is on the public home page since 28 Dec; kr37, 29 Dec: "127m
-  works on all devices". The test site offers 132d (shell
-  2.16.0). The
+  works on all devices". The test site offers 133d (shell
+  2.17.0). The
   shell's log is docs/history/shell.md on `desktop`.
 - **Branches not merged:** `wifitest`, `driveshare` (test pages), `chat`
   and `ffmpeg-nosimd` (old); nothing waits on them. Wholly merged, so they
@@ -104,7 +104,7 @@ Agreed work. kr37 orders and numbers these.
   own kept as files, then on a shared one (the files it writes are sent, and
   the other devices receive them). [2.15 · 2.15.020, 2.15.024]
 - Dragging a track out with a mouse works on kr37's Mac and Surface, into
-  Explorer while playing too (30 Dec). To try, 2.17.000 with shell 2.17.0: on
+  Explorer while playing too (30 Dec). To try, 2.17.000, build 133d: on
   the Surface by finger, Copy over Artists, Albums or Tracks, then paste in
   Explorer; on both, a selected artist dragged into a folder (artist / album /
   track), and dropped into Music or iTunes. [2.17 · 2.17.000]
