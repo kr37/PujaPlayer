@@ -960,17 +960,23 @@ class BusyService : Service() {
         return
       }
       if (running) { notifyNow(ctx); return }
-      try { ctx.startForegroundService(Intent(ctx, BusyService::class.java)) }
+      // (Android 7 has neither this call nor notification channels, and a missing
+      // call is an Error, which the catches here let through: the app stopped.)
+      val i = Intent(ctx, BusyService::class.java)
+      try { if (Build.VERSION.SDK_INT >= 26) ctx.startForegroundService(i) else ctx.startService(i) }
       catch (e: Exception) { android.util.Log.i("p37", "busy: not started ($e)") }
     }
 
     private fun build(ctx: Context): Notification {
       val nm = ctx.getSystemService(NotificationManager::class.java)
-      if (nm.getNotificationChannel(CHANNEL) == null)
+      if (Build.VERSION.SDK_INT >= 26 && nm.getNotificationChannel(CHANNEL) == null)
         nm.createNotificationChannel(NotificationChannel(CHANNEL, "Importing and other work", NotificationManager.IMPORTANCE_LOW))
       val open = ctx.packageManager.getLaunchIntentForPackage(ctx.packageName)
       val pi = open?.let { PendingIntent.getActivity(ctx, 0, it, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT) }
-      return Notification.Builder(ctx, CHANNEL)
+      @Suppress("DEPRECATION")
+      val b = if (Build.VERSION.SDK_INT >= 26) Notification.Builder(ctx, CHANNEL)
+        else Notification.Builder(ctx).setPriority(Notification.PRIORITY_LOW)
+      return b
         .setSmallIcon(R.drawable.ic_p37_notify) // one colour: Android draws only its shape
         .setContentTitle("PujaPlayer")
         .setContentText(text ?: "")

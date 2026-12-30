@@ -606,3 +606,14 @@ Topics: desktop-app
 - **Tried** in debug builds of 2.15.1 (the tablet) and 2.15.3 (kr37's new Pixel 6a, Android 17), each with this change: both open and play; the tablet went on playing with the screen off (15 seconds), and the Pixel kept its libraries and was in sync. Not tried on the tablet: imports, shared libraries. Not tried anywhere: a release build.
 - **32-bit:** that tablet takes only 32-bit apps, and `android-run.sh` builds 64-bit ones. This one was made with `npx tauri android build --debug --apk --target armv7`, in the script's environment.
 - **The version:** 2.15.4 in tauri.conf.json and the iOS project's Info.plist.
+
+### Shell 2.15.5 · 30 Dec 2026 · Android 7: importing a folder no longer stops the app
+Topics: desktop-app, import-and-files
+
+- **Asked:** kr37, 30 Dec, of the Samsung tablet (SM-T350, Android 7.1.1): "I'm unable to import a folder on the Samsung tablet 'PujaPlayer has stopped.'"
+- **What was wrong:** the notification shown while the page is busy (`BusyService`, NativeAudioPlugin.kt) used `startForegroundService` and notification channels, which came with Android 8. A missing call is an Error, not an Exception, so the catches around it let it through.
+- **Now:** Android 7 has `startService` and a notification without a channel. From Android 8 nothing changes.
+- **Any others:** Android's lint (NewApi, InlinedApi) over the app, Tauri and its plugins found these five calls only, and none after. It can't see into libraries, such as Jackson (2.15.4).
+- **Tried** on the tablet: a folder of 19 recordings imported whole, used in place (page 2.15.021's trial), with the busy notification shown; and on kr37's Pixel 6a (Android 17) a folder of 17. Debug builds, both.
+- **Files chosen one by one** there were refused too, which is the page's: 2.15.020.
+- **The version:** 2.15.5 in tauri.conf.json and the iOS project's Info.plist.
