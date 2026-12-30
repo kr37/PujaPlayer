@@ -102,10 +102,13 @@ Agreed work. kr37 orders and numbers these.
 - To try, 2.15.024: Check library's last check alone, on a library of one's
   own kept as files, then on a shared one (the files it writes are sent, and
   the other devices receive them). [2.15 · 2.15.020, 2.15.024]
-- To try, 2.16.000, build 132d (shell 2.16.0), never tried on a Mac or Windows: Library →
-  Browse, drag a track, then several selected, into Finder and Music (Mac),
-  Explorer and iTunes (Windows), once while something plays (it mustn't
-  stop); one dropped back on PujaPlayer (nothing comes in). [2.16 · 2.16.000]
+- Dragging out of Library (2.16.000, build 132d) works with a mouse on kr37's
+  Mac and Surface (30 Dec). Still to try: once while something plays (it
+  mustn't stop); dropped back on PujaPlayer (nothing comes in). **Not with a
+  finger** (kr37 asked, 30 Dec): `fs_drag_out` begins only with a mouse button
+  down, Windows' drag follows only the mouse, and holding a row is how touch
+  selects (`setupTouchEditing`). For him to decide: Copy files, in a track's ⋯,
+  to paste in Explorer, in place of a finger's drag. [2.16 · 2.16.000]
 - To try, 2.15.028, an app: edit a track used in place, then OK, Copy and
   Move in turn. And edit the track that's playing, close PujaPlayer, open it:
   half a minute later its file has the edit, unless it's the current track
