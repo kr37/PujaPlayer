@@ -31,11 +31,13 @@ when it finishes, and brings the rest up to date.
   desktop/STORE-LISTING.md. Left: kr37's answers there, a try on a real
   device, page 2.15.017 on `main`, then the upload. Google Play is another
   conversation's.
-- **Built, for kr37 to try:** Duplicates starts with the best package chosen
-  (it was #9; 2.15.019, branch `duplicates`, not on `dev` yet).
+- **In progress:** Check library gets an eleventh step, writing the details
+  a track's file lacks into it (30 Dec, on `dev`; touches `checkLibrary` and
+  `rewriteFileTagsIfPossible`).
 - **Released:** #93, page 2.15.010, 28 Dec, on pujaplayer.com and in the
   installed apps. Before it: #92, 2.14.039.
-- **On `dev`, not yet on `main`:** 2.15.018, a split's pieces have their
+- **On `dev`, not yet on `main`:** 2.15.019, Duplicates begins with the best
+  package chosen (it was #9); 2.15.018, a split's pieces have their
   details in their files; 2.15.017, the privacy page's words;
   2.15.016, loudness on in every new
   library, joined ones too; 2.15.013 to .015, a .37p's tracks appear
@@ -105,6 +107,9 @@ Agreed work. kr37 orders and numbers these.
 - To try, 2.15.015, the old iPad (Safari 16.6): the big .37p again, into a
   new library. If it stops: the dialog, Reopen PujaPlayer, Carry on, or
   Delete what came in. Its log now says how much each try got through. [2.15 · 2.15.013]
+- To try, 2.15.019: Duplicates, with a copy that has no audio on the
+  device: the one with audio is kept, and takes what it lacks from the
+  others. [2.15 · 2.15.019]
 - To try, 2.15.011 on the test site: three devices take one offering from
   the real Google, and what their logs say of the waits. [2.15 · 2.15.011]
 - To try, a phone or the iPad app: a track whose recording isn't there yet
