@@ -86,6 +86,7 @@ stopimport      import-and-files
 quota           libraries
 full            libraries
 notloaded       libraries
+importstop      import-and-files
 interrupted     backups
 dlcrash         sync
 pieces          sync

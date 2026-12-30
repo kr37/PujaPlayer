@@ -317,6 +317,22 @@ that fits:
   before the choice, declining it hid Merge (kr37, 18 Dec 2026). [2.11.007]
   Merging asks about tracks whose details or recording differ: **Keep this
   library's** (suggested) or **Take the file's**. [1.x · 1.4.187]
+- **One that stops part-way** (2.15.013; the same for any .37p imported):
+  whatever goes wrong in Merge or Replace is said (`importStoppedSay`):
+  how many recordings are in, why, and what to do. Recordings go in
+  first, and tracks and playlists are added once all of it is here, so
+  what's in isn't listed until then (kr37, 29 Dec 2026: "It's odd that the
+  files are secret but taking up space"); the dialogs say so. A note in
+  localStorage (`IMPORT_LEFT_KEY`: the file's name, how many of how many)
+  is kept as it goes, so the next start asks to carry on
+  (`importLeftAsk`), also after a page that ended or was swiped away: in
+  place of "A restore didn't finish". The same file chosen again offers
+  only **Carry on**, a Merge that passes over recordings and pictures
+  stored already (`storedAudioMatches`); after a Replace, which had
+  cleared the library, that comes to the same. A backup from a folder
+  can't be offered again (no file to pick): its dialog says to choose
+  Merge. When it was restored into an empty shared library, that library
+  is joined again by hand. [2.15 · 2.15.013]
 - **On a joined device** a whole restore offers **Get the current shared
   library** first, or leaves; joined to an empty shared library, it
   restores between leaving and joining again (sync.md). [1.x · 1.4.004,
@@ -686,7 +702,7 @@ Run the ones for what you changed (tests/README.md).
   joined device), welcome (the Heads-up, the quick job, Sync isn't
   finishing).
 - Restoring: emptyshared, restore (automatic restore, its own `php -S`),
-  interrupted, notloaded.
+  interrupted, importstop, notloaded.
 - The first run: setup (Try it out / Install, the guide, the trial's end,
   a tab becoming the app), carry (an iPhone's choices into its Home
   Screen app, manifest.php), moved.

@@ -61,6 +61,12 @@ Now and then a browser that's short of space hands PujaPlayer empty storage inst
 
 A restore that's cut off part-way (a full disk, a crash, closing the window) is different: the library had been emptied to make way for the backup. PujaPlayer then opens it empty and says **A restore didn't finish**: restore the backup again. The same goes for getting a shared library again.
 
+### If a big import stops part-way
+
+On an older iPad, Safari can close PujaPlayer's storage while a large .37p file is coming in. PujaPlayer then says **Import stopped**, and how many recordings are in. Nothing that came in is lost: press **Reopen PujaPlayer** (or swipe PujaPlayer away and open it again), choose the same file again, and press **Carry on**. It goes quickly over what's there already. It may take a few rounds, and each one gets further.
+
+The tracks and playlists are listed only once everything is in, so until then the library looks as if nothing came. If you'd rather not finish, choose **Don't ask again**; what came in can be deleted in Settings → Library cleanup, under **Audio not in the library**.
+
 ### Try it: run with no internet
 
 Worth doing once, so there are no surprises at an event:

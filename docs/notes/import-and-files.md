@@ -129,8 +129,8 @@ A change here can reach these; read the other file's part first.
   they're copied into the library. Dragged files keep the order the file
   manager gave; picked ones go by track number. [2.0-2.4 · 2.0.004]
 - **A .37p or .zip, or a folder, that 37 Player made:** it works out
-  whether it's a native archive (a backup or Native export, merged as
-  backups.md says) or a portable export, whose silence and stop files
+  whether it's a native archive (a backup or Native export, merged, or
+  carried on, as backups.md says) or a portable export, whose silence and stop files
   become silences and stops again.
 - **The desktop app's Choose a folder…:** Use in place, Copy or Move
   (libraries.md). Only that import can be in place. Its **Choose audio

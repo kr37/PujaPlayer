@@ -31,13 +31,10 @@ when it finishes, and brings the rest up to date.
   desktop/STORE-LISTING.md. Left: kr37's answers there, a try on a real
   device, page 2.15.012 on `main`, then the upload. Google Play is another
   conversation's.
-- **In progress:** a big .37p import on an older iPad (reports
-  2026-12-30-052620-61428f, -052757-303cd3, -064709-653692): gentler on
-  Safari's storage process, says when it stopped, and carries on. On `dev`;
-  touches `offerNativeImportNow`, `webkitOwnBytes`, the "not saving" dialog.
 - **Released:** #93, page 2.15.010, 28 Dec, on pujaplayer.com and in the
   installed apps. Before it: #92, 2.14.039.
-- **On `dev`, not yet on `main`:** 2.15.012, the privacy and support pages
+- **On `dev`, not yet on `main`:** 2.15.013, a .37p import that stops says
+  so and carries on; 2.15.012, the privacy and support pages
   for the stores; and 2.15.011, Google's files asked for
   gently. It waits for kr37's try at the real Google ("For kr37", below).
 - **Builds** (Releases page): 127m (page 2.15.010, shell 2.15.1) follows
@@ -93,6 +90,12 @@ Agreed work. kr37 orders and numbers these.
   unlink), a VPN. [desktop/PLAN-pcloud.md]
 - To try: "Version to follow"'s restart on the Mac, and its closing on the
   iPad and Android (Windows works both ways, 28 Dec). [2.15 · 2.15.004]
+- To try, 2.15.013, the old iPad (Safari 16.6): the big .37p again, into a
+  new library. If it stops: the dialog, Reopen PujaPlayer, Carry on. Its
+  log now says how much each try got through. [2.15 · 2.15.013]
+- To decide (kr37, 29 Dec: "It's odd that the files are secret"): should a
+  .37p's tracks be listed as their recordings arrive, the playlists last?
+  Today everything is listed at the end. [2.15 · 2.15.013]
 - To try, 2.15.011 on the test site: three devices take one offering from
   the real Google, and what their logs say of the waits. [2.15 · 2.15.011]
 - To try, a phone or the iPad app: a track whose recording isn't there yet
@@ -173,6 +176,12 @@ Agreed work. kr37 orders and numbers these.
   version (`setupEnvironment` names only the phone and tablet apps; still
   so on 28 Dec, report 2026-12-29-054015-9ae0a1). kr37 sent one titled
   "version?" to learn his Mac app's, report 2026-12-27-160032-e9eec3.
+- A Home Screen app from an iPad's Safari 16.6 is offered the name "37
+  Player" (kr37, report 2026-12-30-052620-61428f). Likely the manifest
+  built into the page, which still has it. [platforms.md]
+- The first run on a phone or tablet asks "Do you use Google Drive?"; it
+  should ask about a shared library (kr37, report 2026-12-30-051806-18c355;
+  `sgSafeStep` and its two buttons, nine languages).
 - Help 128 says Undo keeps "the last 30" changes; it keeps 36 hours of
   them, however many. [docs/notes/history-and-undo.md]
 - **Still 37-player.html** in the repository and in a backup folder

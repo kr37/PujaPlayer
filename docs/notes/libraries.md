@@ -734,12 +734,13 @@ one with a PIN is asked for it first (`askOtherLibraryPin`, 2.11.022).
   revision. [1.x · 1.4.060]
 - **Knowing it's full:** `isQuotaError` knows the usual wordings, and an
   aborted transaction with no reason (Safari on a full iPad: `settleTx`
-  marks it `noReason`). `storage.estimate()` can't warn ahead: Safari
-  reported a 32.4 GB quota on a full disk. [1.x · 1.4.060, 1.4.061]
+  marks it `noReason`). `storage.estimate()` can't: Safari said 32.4 GB
+  on a full disk. [1.x · 1.4.060, 1.4.061] WebKit's storage closed
+  under the page isn't (`isStorageLostError`, platforms.md).
 - **The dialog stays until it's closed** (2.5.044): "Saving works again",
-  or "Still not saving". With files from the shared library still to come
-  (`sharedStillToComeHere`), it says the device is probably full of 37
-  Player's own doing and offers **What's on this device…** beside freeing
+  or "Still not saving". With shared files still to come
+  (`sharedStillToComeHere`), it says 37 Player probably filled the device
+  and offers **What's on this device…** beside freeing
   space; Settings says the same (`storeFull`). [2.5 · 2.5.044]
 - **Exports and backups** try a save first, and ask before building a file
   on a full device (`exportScope`). Receiving waits 2, 4, 8 … 30 minutes

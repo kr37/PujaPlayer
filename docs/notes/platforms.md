@@ -228,6 +228,20 @@ Safari on a Mac, iPads and iPhones, the Mac app; WebKitGTK too.
   export, a repair) are as they were: TODO.md. Not yet tried on an iPad,
   which received 637 MB on 11 Dec.
   [2.13 · 23 Dec, "The Wi-Fi share: the audit of the connection"; 2.13.005]
+- **Its storage process can end under the page** (reports
+  2026-12-15-221450-6e74ca and 2026-12-30-052620-61428f, -064709-653692: an
+  old iPad, Safari 16.6, storing hundreds of MB). WebKit's Networking
+  process holds IndexedDB, localStorage and every Blob's bytes. When it
+  goes, a copy being made comes out 0 bytes ("The object can not be found
+  here" in WebKit 2.52), and every read and write after says "Connection
+  to Indexed Database server lost" until the page is opened again; what
+  was stored is safe. Not a full device: `isStorageLostError`, and
+  `storageGone` asks the storage itself. A reload is enough
+  (`reopenApp`). Why it ends there isn't known. Copies piling up in it
+  was the guess; in WebKitGTK 2.52 a 2 GB import kept it level at 60 to
+  80 MB, pauses or a worker made no difference, and on 15 Dec it ended
+  during receiving, far slower than an import. So nothing was slowed
+  down. Killing that process reproduces all of it. [2.15 · 2.15.013]
 - **WebKit suspends a page whose window can't be seen** (macOS 27.3, the
   Mac's own log, 23 Dec): covered, minimised or behind a sleeping
   display, WebKit calls it "Background" and four minutes later suspends
@@ -777,7 +791,7 @@ Run the ones for what you changed (tests/README.md).
 - WebKit's storage: webkitstore, zipwebkit, convbytes, dbl (pretending
   WebKit with `window.__p37WebKit`).
 - A full device and storage that comes back empty: full, quota,
-  notloaded, interrupted.
+  notloaded, interrupted, importstop.
 - Received files and crashes: pieces, dlcrash, crash.
 - Long recordings: long, wav, m4apieces, morepieces, convpieces,
   desktopmem, bigfile.
