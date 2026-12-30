@@ -106,6 +106,10 @@ page 2.15.012) and the demo library, approved by kr37 that day: iPhone 18 Pro Ma
 ahead, a silence counting, Edit Playlists, the Library, and on the iPad the
 dark colors. They replace the set of 29 Dec, which showed bowls and bells.
 
+App Store Connect's first iPhone box ("medium display", 6.1" or 6.3") refused
+1320 × 2868 on 30 Dec: it takes 1206 × 2622 or 1179 × 2556. The four were
+resized to 1206 × 2622.
+
 The demo library is kr37's (30 Dec): a "Retreat day" of Sessions 1 to 4, with
 the names of Buddhist prayers and made-up music, ours, with no bowls or bells.
 
