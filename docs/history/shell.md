@@ -617,3 +617,17 @@ Topics: desktop-app, import-and-files
 - **Tried** on the tablet: a folder of 19 recordings imported whole, used in place (page 2.15.021's trial), with the busy notification shown; and on kr37's Pixel 6a (Android 17) a folder of 17. Debug builds, both.
 - **Files chosen one by one** there were refused too, which is the page's: 2.15.020.
 - **The version:** 2.15.5 in tauri.conf.json and the iOS project's Info.plist.
+
+### Shell 2.16.0 · 30 Dec 2026 · Recordings dragged out of the window as files
+Topics: desktop-app, screens
+- **Asked:** kr37, 30 Dec: "Add drag-to-the-OS capability from Library", so a track can be dragged into Finder, Explorer, Music.app or iTunes. The page's side is 2.16.000, on `dev`.
+- **`fs_drag_out`** (dragout.rs): takes roots and paths, checks each as a read is (`files::file_to_show`), leaves out those that aren't there, begins the system's own drag, and answers when it's over: whether the files were taken, and how many went. One at a time. If the button was let go while the page was asking, it says "let go" and nothing begins. `p37_shell_info` has `drag_out`.
+- **A copy only,** on every system: no drop can move a file out of a library, and the Trash does nothing with one.
+- **Mac:** an AppKit dragging session of file addresses, from the window's view, with Finder's picture for the kind. It needs a mouse event of the window's to start from; one is made for where the pointer is.
+- **Windows:** the shell's own data object for the files, which is what Explorer drags, and SHDoDragDrop. That runs a loop of its own on the main thread until the button is let go. Begun inside tao's handling of an event it would hold back every other event, recordings being served among them; so a timer of no length begins it, from the message loop itself.
+- **Linux:** a GTK drag of text/uri-list, the names percent-encoded.
+- **Not the `drag` crate,** which does the same three things: it ends the program on a surprise (this app aborts on a panic), and doesn't encode names on Linux. Its Mac half was the pattern for ours.
+- **New direct dependencies,** all in the program already through others: `windows` 0.62, `gtk` 0.18, `objc2` and `objc2-foundation`.
+- **The version:** 2.16.0 in tauri.conf.json and the iOS project's Info.plist.
+- **Stability:** 3 (the wait is as long as the drag, on no thread; the page doesn't depend on it); 1 and 6 (Windows' loop, above); no step here can panic.
+- **Tests:** `cargo test`, 131, two of them new (`a_names_spaces_and_letters_are_encoded`; an end told once, and a lost one counted as nowhere). **Tried in the Linux app itself,** on a virtual screen with a small library: one track, then two selected, dropped on another program's window, which got the right files (names with "Ōṃ #1 50%"), offered as a copy only; dropped back on PujaPlayer, nothing came in; let go over nothing; and again after each. **Not tried:** the Mac's and Windows' halves, written on Linux and compiled only by their builds; a drag while something plays.
