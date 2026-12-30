@@ -12,18 +12,16 @@ special features for pujas and retreats. Free, with no ads."
 
 - **Name** (30): PujaPlayer
 - **Subtitle** (30): Music player & playlist maker (kr37's own, 29 Dec 2026)
-- **Category:** Music. **Price:** free. **Copyright:** kr37's to give.
+- **Category:** Music. **Price:** free. **Copyright:** given by kr37, 30 Dec 2026.
 - **Support URL:** https://pujaplayer.com/support.html
 - **Marketing URL:** https://pujaplayer.com/
 - **Privacy policy URL:** https://pujaplayer.com/privacy.html
-- **Keywords** (100): `puja,retreat,meditation,center,chanting,prayers,mantra,editor,audio,offline,waveform,buddhist,temple`
+- **Keywords** (100): `waveform,seekbar,playlist,folders,retreat,meditation,prayers,mantra,audio,offline,buddhist,temple` (kr37's own, 30 Dec 2026; suggested: `puja,center` in place of `playlist`, which the subtitle has)
   (Apple already searches the name's and subtitle's words)
 - **Promotional text** (170): Music player for meditation centers - excellent playlist editing, and special features for pujas and retreats. Free, with no ads.
 
-**Description** (4000), kr37's own version of 30 Dec 2026. Suggested to kr37,
-not yet answered: "Imports and exports to Music.app" would be read on an
-iPhone as its Music app, which PujaPlayer can't reach; instead "Bring in music
-and playlists exported from Music on a Mac, and export them to take back."
+**Description** (4000), kr37's own version of 30 Dec 2026. The line
+on Music says "on a Mac" because an iPhone's Music app can't be reached.
 
 > PujaPlayer is a music player for meditation centers, with excellent playlist editing and special features for pujas and retreats. It plays your own recordings, in the order you set. It was made for the person at the back of the meditation room who needs the next track to be the right one.
 >
@@ -44,7 +42,7 @@ and playlists exported from Music on a Mac, and export them to take back."
 >
 > YOUR OWN RECORDINGS
 > • Import files or whole folders from the Files app. Your library works without the internet.
-> • Imports and exports to Music.app.
+> • Bring in music and playlists exported from Music on a Mac, and export them to take back.
 > • A waveform for every track, so you can go straight to the right place.
 > • Edit names, artists, albums and artwork.
 > • Even out loud and quiet recordings.
