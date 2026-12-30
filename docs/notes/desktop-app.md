@@ -89,7 +89,7 @@ A change here can reach these; read the other file's part first.
   window, the menu, closing, the command list, p37lib), files.rs (roots,
   the file commands, serving recordings, silences), fileserver.rs (Linux's
   local server), pages.rs (page updates), updates.rs (the app's own),
-  device.rs, watch.rs, closing.rs, oauth.rs, mp3gain.rs, dragout.rs. `desktop/copy-app.mjs`
+  device.rs, watch.rs, closing.rs, oauth.rs, mp3gain.rs, dragout.rs, outgoing.rs. `desktop/copy-app.mjs`
   puts the page, help.json, the converter (ffmpeg.wasm, no SIMD) and the
   starter track into dist/; on the app's address the page takes them from
   beside itself (`servedBesideApp`).
@@ -484,9 +484,8 @@ A change here can reach these; read the other file's part first.
   2.4 (zoom), 2.5 (Linux's server), 2.6 (Open with), 2.7 (the audit's
   calls), 2.8 (MP3s turned as served), 2.9 (printing the window), 2.10
   (Move's files to the Trash, `fs_trash`), 2.11 (Choose audio files… by
-  path, `fs_files_choose`), 2.12 (offerings read by the shell,
-  `p37_offering_read`), 2.13 (the Wi-Fi share's two), 2.15 (pCloud), 2.16 (`fs_drag_out`,
-  an optional flag). A shell
+  path, `fs_files_choose`), 2.12 (offerings),
+  2.13 (the Wi-Fi share), 2.15 (pCloud), 2.16 (files dragged out), 2.17 (copied). A shell
   change the page doesn't call
   on moves only the third number. [2.0-2.4 · 2.3.000, "The minor version follows the shell"]
 - **The bridge** is what the shell can do that a page may need; 2 since
@@ -675,12 +674,14 @@ A change here can reach these; read the other file's part first.
   `alert()` did nothing in the app. Its `confirm()` returns a
   Promise: the page doesn't use `confirm()` (screens.md).
   [shell · 2.9.1; 2.9 · 2.9.001; report 2026-12-06-042753-82e043]
-- **Tracks dragged out** of Library → Browse go as files (`shellDragOut`,
-  the shell's `fs_drag_out`, dragout.rs): the shell begins the system's
-  drag, a copy only, with the selected tracks' files where they lie
-  (`trackFileAt`). Until it's over the page takes no drop (`dragOutOn`), or
-  its own files would be imported. Older shells:
-  one track's p37lib address, for Explorer (`addTrackDragOut`). [2.16 · 2.16.000; shell · 2.16.0]
+- **Dragged out of Library, or copied** (`shellDragOut`, `shellCopyFiles`;
+  `fs_drag_out`, `fs_clip_files`, dragout.rs): the system's own drag (a copy
+  only) or clipboard, with the files themselves (`trackFileAt`).
+  Artists, albums, and tracks of the same name go in artist /
+  album folders (`outFiles`), made of links or clones and kept a day
+  (outgoing.rs). The page takes no drop until the drag is over
+  (`dragOutOn`), nor its own files pasted (`pastedIsOurs`).
+  [2.16 · 2.16.000; 2.17 · 2.17.000]
 
 ### What differs on each system
 

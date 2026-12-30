@@ -33,7 +33,8 @@ when it finishes, and brings the rest up to date.
   conversation's.
 - **Released:** #93, page 2.15.010, 28 Dec, on pujaplayer.com and in the
   installed apps. Before it: #92, 2.14.039.
-- **On `dev`, not yet on `main`:** 2.16.001, what Duplicates deletes is
+- **On `dev`, not yet on `main`:** 2.17.000, artists and albums
+  dragged out too, and Copy, for a finger (needs shell 2.17.0); 2.16.001, what Duplicates deletes is
   kept for ↶; 2.16.000, tracks dragged out of Library as
   files (needs shell 2.16.0); 2.15.028, an edit to tracks used in place
   says so and offers Copy or Move, and details that waited for the player are
@@ -102,13 +103,11 @@ Agreed work. kr37 orders and numbers these.
 - To try, 2.15.024: Check library's last check alone, on a library of one's
   own kept as files, then on a shared one (the files it writes are sent, and
   the other devices receive them). [2.15 · 2.15.020, 2.15.024]
-- Dragging out of Library (2.16.000, build 132d) works with a mouse on kr37's
-  Mac and Surface (30 Dec). Still to try: once while something plays (it
-  mustn't stop); dropped back on PujaPlayer (nothing comes in). **Not with a
-  finger** (kr37 asked, 30 Dec): `fs_drag_out` begins only with a mouse button
-  down, Windows' drag follows only the mouse, and holding a row is how touch
-  selects (`setupTouchEditing`). For him to decide: Copy files, in a track's ⋯,
-  to paste in Explorer, in place of a finger's drag. [2.16 · 2.16.000]
+- Dragging a track out with a mouse works on kr37's Mac and Surface, into
+  Explorer while playing too (30 Dec). To try, 2.17.000 with shell 2.17.0: on
+  the Surface by finger, Copy over Artists, Albums or Tracks, then paste in
+  Explorer; on both, a selected artist dragged into a folder (artist / album /
+  track), and dropped into Music or iTunes. [2.17 · 2.17.000]
 - To try, 2.15.028, an app: edit a track used in place, then OK, Copy and
   Move in turn. And edit the track that's playing, close PujaPlayer, open it:
   half a minute later its file has the edit, unless it's the current track

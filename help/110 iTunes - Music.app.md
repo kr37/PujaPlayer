@@ -35,7 +35,10 @@ To take a library from PujaPlayer into Music.app or iTunes, use 'Import / Export
 
 Every track keeps its name, artist, album, track number and artwork, since PujaPlayer writes those into the files themselves.
 
-**A few tracks:** with the app for Mac, Windows or Linux, drag them from the Tracks column in 'Library' → Browse straight into Music.app or iTunes, or into a folder in Finder or Explorer. To take several, select them first, then drag one of them. The recordings themselves are copied; the ones in PujaPlayer stay where they are. 
+**A few tracks, albums or artists:** with the app for Mac, Windows or Linux, drag them from 'Library' straight into Music.app or iTunes, or into a folder in Finder or Explorer. An artist, an album or a row of the Table has to be selected before it can be dragged out; to take several, select them, then drag one of them. Or select them and click **Copy** above the list, then paste them into a folder: on a Windows touch screen that's the way, since a finger can't drag them out.
+
+Artists and albums come out in folders, artist / album / tracks. Tracks come out as files alone, unless two of them have the same name; then they're in their folders too. The recordings themselves are copied; the ones in PujaPlayer stay where they are.
+
 For Music.app or iTunes to keep a copy of its own, one of its settings has to be on. Without it, it plays PujaPlayer's own file, and loses it if you delete or rename the track in PujaPlayer.
 
 - **Music.app:** Music → Settings… → Files → **Copy files to Media folder when adding to library**.
