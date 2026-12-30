@@ -119,11 +119,17 @@ const runStep = async p=>{ await p.evaluate(()=>{ window.__check.runSteps(['deta
   const how = await p.evaluate(async()=>{ const r = await window.__disk.idbGet('audio', 'piece'), tr = window.__dbg.getRoot().library.find(t=> t.id === 'piece'); const own = await window.__check.lacking(tr, r.blob), c = r.blob.slice(0, r.blob.size, r.blob.type); c.inPlace = true; return {disk: r.blob instanceof window.__disk.DiskBlob, own, place: await window.__check.lacking(tr, c)}; });
   ok(how.disk && how.own === 'lacks' && how.place === 'left', '[desktop] a file of the library\'s own is one to write, the same used in place is left');
   ok((await p.evaluate(()=> window.__check.recommended())).includes('details'), '[desktop] the step is recommended');
+  // With an app from before 2.5.3, which can't copy the sound on the disk, the big one is left.
+  await p.evaluate(()=>{ window.__disk.shell().append_range = false; });
   await watch(p); x = await runStep(p);
-  ok(/given the details they lacked: 2\b/.test(x) && /left as they are: 1\b/.test(x), '[desktop] two written, the very big one left');
+  ok(/given the details they lacked: 2\b/.test(x) && /left as they are: 1\b/.test(x), '[desktop] two written, the very big one left by an older app');
   const g = await tagsOf(p, 'piece', 'mp3');
   ok(g.tags.title === 'Refuge piece' && g.art, '[desktop] a piece from an older split now says what it is');
   ok(!(await p.evaluate(()=> window.__check.recommended())).includes('details'), '[desktop] and the step isn\'t recommended any more, the big one notwithstanding');
+  await closeModal(p); await p.evaluate(()=>{ window.__disk.shell().append_range = true; });
+  x = await runStep(p);
+  const bg = await tagsOf(p, 'big', 'mp3');
+  ok(/given the details they lacked: 1\b/.test(x) && !/left as they are/.test(x) && bg.tags.title === 'Refuge big' && Math.abs(bg.dur - 200) < 1, '[desktop] by an app that can, the big one is written too (2.15.026; ' + JSON.stringify(bg.tags) + ', ' + bg.dur.toFixed(1) + ' s)');
   await closeModal(p); await p.close();
 
   // ---- A shared library: written there too, and the other device gets the files

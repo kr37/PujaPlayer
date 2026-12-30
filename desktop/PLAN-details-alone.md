@@ -36,7 +36,7 @@ nothing big is sent for a few bytes of details.
   revision is sent whole and received whole by every device. A title
   edit on a 129 MB teaching is 129 MB up from the editing device and
   129 MB down to each of the others. A big recording in Safari's storage
-  (over 256 MB) and a desktop file over 500 MB aren't rewritten at all
+  (over 256 MB) isn't rewritten at all (nor, until 2.15.026, one in the apps)
   (1.4.187), so for those only the details travel already.
 - When two devices edit the same track at once, each makes its own
   revision; one wins and the other is downloaded again (2.9.018 and

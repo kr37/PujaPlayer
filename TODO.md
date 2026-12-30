@@ -31,12 +31,10 @@ when it finishes, and brings the rest up to date.
   desktop/STORE-LISTING.md. Left: kr37's answers there, a try on a real
   device, page 2.15.017 on `main`, then the upload. Google Play is another
   conversation's.
-- **In progress:** big recordings get their details written in, in the apps
-  (30 Dec, straight on `dev` as 2.15.026; touches
-  `rewriteFileTagsIfPossible`, `blobWithCurrentTags`).
 - **Released:** #93, page 2.15.010, 28 Dec, on pujaplayer.com and in the
   installed apps. Before it: #92, 2.14.039.
-- **On `dev`, not yet on `main`:** 2.15.023 and .025, Duplicates goes by
+- **On `dev`, not yet on `main`:** 2.15.026, in the apps big recordings'
+  files get their details too; 2.15.023 and .025, Duplicates goes by
   the format too, and Play/Pause on its cards; 2.15.022, Use in place in
   the Android app; 2.15.021, files chosen on Android 7 known by their content; 2.15.020 and .024, Check library writes details
   into the files that lack them; 2.15.019, Duplicates begins with the best
@@ -86,7 +84,7 @@ Agreed work. kr37 orders and numbers these.
 
 (Not numbered yet.) **Drag tracks out of Library to the computer** (kr37, 30 Dec 2026): into Finder, Explorer, Music.app or iTunes, as the real file. Today `addTrackDragOut` works only where the engine is Chrome's (Chrome and Edge on a Mac or Windows, and the Windows app), one track at a time, into a file manager; not in the Mac app (WebKit has no "DownloadURL") nor on Linux, and never tried into iTunes or Music. The Mac app needs the shell to start the drag with the file. Library's rows first: they have nowhere else to be dragged; Edit Playlists' already drag into playlists. [docs/notes/desktop-app.md, "Dragging a track out"]
 
-(Not numbered yet.) **Are the details inside the files, always?** (kr37, 30 Dec 2026: "with the aim to keep the files that people could pull from Explorer always up to date, but checking what the implications of that are, since we avoided that for certain circumstances"). Known places where a file's own details aren't the library's: a recording used in place; over 256 MB in the apps' folders and in WebKit's browser storage (`BIG_REWRITE_BYTES`); one edited while in the player when PujaPlayer closes first (`retagWaiting` is in memory only); a stitched track (`stitchTracks`, written with none, as the Splitter's pieces were); kinds with no writer (raw AAC). Look for others. For files that lack details already there is Check library's eleventh step (2.15.020), run by hand. With it, desktop/PLAN-details-alone.md: every rewrite is sent whole to a shared library. [docs/notes/import-and-files.md, "Tags"]
+(Not numbered yet.) **Are the details inside the files, always?** (kr37, 30 Dec 2026: "with the aim to keep the files that people could pull from Explorer always up to date, but checking what the implications of that are, since we avoided that for certain circumstances"). Known places where a file's own details aren't the library's: a recording used in place; over 256 MB in WebKit's browser storage (`BIG_REWRITE_BYTES`; in the apps only an Ogg or a WebM, since 2.15.026); one edited while in the player when PujaPlayer closes first (`retagWaiting` is in memory only); a stitched track (`stitchTracks`, written with none, as the Splitter's pieces were); kinds with no writer (raw AAC). Look for others. For files that lack details already there is Check library's eleventh step (2.15.020), run by hand. With it, desktop/PLAN-details-alone.md: every rewrite is sent whole to a shared library. [docs/notes/import-and-files.md, "Tags"]
 
 
 ## For kr37: to do, to try, to decide
@@ -100,6 +98,9 @@ Agreed work. kr37 orders and numbers these.
 - To try, 2.15.024: Check library's last check alone, on a library of one's
   own kept as files, then on a shared one (the files it writes are sent, and
   the other devices receive them). [2.15 · 2.15.020, 2.15.024]
+- To try, 2.15.026, an app: rename a recording over 256 MB; a few seconds
+  later its file (Show in Finder or Explorer) has the new title. In a shared
+  library it's sent again whole. [2.15 · 2.15.026]
 - To try, 2.15.018, the Windows app on the test channel: split a track, then
   Show in Explorer on a piece, and drag it into iTunes: its name, artist,
   album, number and picture come with it. An MP3 first; iTunes may show

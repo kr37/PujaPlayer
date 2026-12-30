@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.15.025">
+<meta name="app-version" content="2.15.026">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">PujaPlayer</title>
@@ -40494,6 +40494,7 @@ async function rewriteChunkTags(blob, meta, kind){
   body.push(...appended);
   if(L.end < blob.size) body.push(blob.slice(L.end)); // anything after the last chunk stays as it was
   const size = body.reduce((n, p)=> n + (p.size != null ? p.size : p.length), 0) + 4;
+  if(size > 0xFFFFFFFF) throw new Error("the file would be over 4 GB, more than its kind can say"); // (left as it is)
   const head = new Uint8Array(12);
   head.set(latin1Bytes(L.be ? "FORM" : "RIFF"), 0);
   new DataView(head.buffer).setUint32(4, size, !L.be);
@@ -41206,13 +41207,29 @@ function tagMetaInFile(meta, fileSet){
   for(let i = 0; i < a.length; i++) if(a[i] !== f[i]) return false;
   return true;
 }
+// Kinds whose new details go in with the sound copied on the disk by the app,
+// never through the page (2.5.035, 2.5.038): an Ogg's or a WebM's writer
+// reads the file whole. So in the apps these have no limit of size
+// (2.15.026; kr37, 30 Dec 2026: "Is 256MB actually any issue for us?", then
+// "let's lift the limit in the apps"); before, a recording over 256 MB kept
+// its old details, a rule from when every rewrite read it all into memory.
+const DETAILS_ON_DISK_KINDS = new Set(["mp3", "mp4", "flac", "wav", "aiff"]);
+function detailsGoOnDisk(blob, kind){ return isDiskBlob(blob) && DETAILS_ON_DISK_KINDS.has(kind) && !!(desktopShell && desktopShell.append_range); }
+// Too big for its details to be written in: in WebKit's browser storage, and
+// in an app where the file would come through the page (an Ogg, a WebM, a
+// shell before 2.5.3).
+function tooBigForDetails(blob, kind){
+  if(blob.size <= BIG_REWRITE_BYTES) return false;
+  if(isDiskBlob(blob)) return !detailsGoOnDisk(blob, kind);
+  return WEBKIT_ENGINE && typeof IdbLibraryStore !== "undefined" && libStore instanceof IdbLibraryStore;
+}
 async function blobWithCurrentTags(track, blob, opts){
   opts = opts || {};
   // The format first, from the file's first bytes: a file with no writer,
   // or too big to rewrite in memory, is never read whole to find that out.
   const fmt = await sniffAudioFormat(blob, track.filename);
   if(!TAG_WRITABLE_KINDS.has(fmt.kind)) return {blob, fmt, written: false};
-  if(isDiskBlob(blob) && blob.size > BIG_FILE_BYTES) return {blob, fmt, written: false, tooBig: true};
+  if(isDiskBlob(blob) && blob.size > BIG_FILE_BYTES && !(opts.onDisk && detailsGoOnDisk(blob, fmt.kind))) return {blob, fmt, written: false, tooBig: true};
   // opts.onDisk (2.5.035): the result goes back into the desktop app's
   // library, so an MP3 or M4A read where it lies stays there. Their writers
   // read only the details' bytes and give the new file as those followed by
@@ -41223,7 +41240,7 @@ async function blobWithCurrentTags(track, blob, opts){
   // (report 2026-11-16-073224). Anything else, and exports: read whole.
   // FLAC, WAV and AIFF too (2.5.038): their details are blocks or chunks
   // of their own, and the sound one stretch, copied as it lies.
-  const inPlace = opts.onDisk && isDiskBlob(blob) && ["mp3", "mp4", "flac", "wav", "aiff"].includes(fmt.kind);
+  const inPlace = opts.onDisk && isDiskBlob(blob) && DETAILS_ON_DISK_KINDS.has(fmt.kind);
   if(!inPlace) blob = await realBlob(blob); // (the desktop app's big files: read whole to write the details in)
   let typed = blob.type ? blob : isDiskBlob(blob) ? blob.slice(0, blob.size, fmt.mime) : new Blob([blob], {type: fmt.mime});
   const fileSet = opts.fileSet || await readTagSet(typed, fmt.kind);
@@ -41432,6 +41449,7 @@ async function putRewrittenAudio(id, newBlob, oldBlob){
   return whole;
 }
 const BIG_REWRITE_BYTES = window.__bigRewriteBytes || 256 * 1048576;
+const DETAILS_ROOM_LEFT = 500 * 1048576; // what a big recording's rewrite leaves free on the disk, at least
 /* The track in the player keeps its file until it has left the player
    (2.9.004; kr37, 6 Dec 2026, report 2026-12-07-035308). Writing new
    details into a recording stores a new file, and in WebKit's browser
@@ -41493,15 +41511,19 @@ async function rewriteFileTagsIfPossible(libraryId, opts){
     // restarted the page, then had to go to the shared library again in
     // full. The library's details (and a folder's file names) still follow;
     // exports write the current ones in; other players reading the file
-    // itself see its old ones. (In a folder, rewriting in place, piece by
-    // piece, can come later.)
-    // So also for a big file of the desktop app's, read where it lies.
+    // itself see its old ones. In the apps the sound is copied on the disk,
+    // so there most kinds have no limit (tooBigForDetails, 2.15.026); the new
+    // file is made beside the old, so there has to be room for it.
     // A recording used in place is never changed (kr37, 5 Nov 2026: b):
     // the library's details are its own, and go into exported copies.
     if(isDiskBlob(blob) && blob.inPlace){ if(!track.filename && blob.name) track.filename = blob.name; return false; }
-    if(((WEBKIT_ENGINE && typeof IdbLibraryStore !== "undefined" && libStore instanceof IdbLibraryStore) || isDiskBlob(blob)) && blob.size > BIG_REWRITE_BYTES){
-      if(!track.filename && blob.name) track.filename = blob.name;
-      return false;
+    if(blob.size > BIG_REWRITE_BYTES){
+      const free = isDiskBlob(blob) ? await libraryDiskFree() : null, noRoom = free != null && free < blob.size + DETAILS_ROOM_LEFT;
+      if(noRoom) bgLog("“" + (track.name || "?") + "”: its new details weren't written into its file: " + fmtBytes(blob.size) + ", with " + fmtBytes(free) + " free on the disk");
+      if(noRoom || tooBigForDetails(blob, (await sniffAudioFormat(blob, track.filename)).kind)){
+        if(!track.filename && blob.name) track.filename = blob.name;
+        return false;
+      }
     }
     // The rewrite below replaces this blob with a plain Blob, which has no
     // .name — capture the original filename now, while it's still a File,
@@ -56746,8 +56768,8 @@ function detailsBehind(tr){
 // library. Only the details are read, never the sound (an Ogg's reader reads
 // it all, so a very big one is left).
 async function detailsLacking(tr, blob){
-  const fmt = await sniffAudioFormat(blob, tr.filename), big = blob.size > BIG_REWRITE_BYTES;
-  if(!TAG_WRITABLE_KINDS.has(fmt.kind) || (fmt.kind === "ogg" && big)) return "left";
+  const fmt = await sniffAudioFormat(blob, tr.filename), big = tooBigForDetails(blob, fmt.kind);
+  if(!TAG_WRITABLE_KINDS.has(fmt.kind) || (fmt.kind === "ogg" && blob.size > BIG_REWRITE_BYTES)) return "left";
   const typed = isDiskBlob(blob) ? blob.slice(0, blob.size, fmt.mime) : blob;
   const set = await readTagSet(typed, fmt.kind);
   // (A WebM has no place for a picture, so it isn't lacking one: it would be
@@ -56757,8 +56779,7 @@ async function detailsLacking(tr, blob){
   const as = tr.fileTags ? tr : Object.assign({}, tr, {fileTags: librarySnapshot(tr, art ? art.bytes.length : null)});
   const {meta} = await effectiveTagMeta(as, set, fmt.kind);
   if(tagMetaInFile(meta, set)) return false;
-  const inIdb = libStore instanceof IdbLibraryStore;
-  return (isDiskBlob(blob) && (blob.inPlace || big)) || (WEBKIT_ENGINE && inIdb && big) ? "left" : "lacks";
+  return big || (isDiskBlob(blob) && blob.inPlace) ? "left" : "lacks";
 }
 // Writes them, one file at a time, the library saved every 25 and at the
 // end, a Stop included (onStep throws it). A track in the player gets its

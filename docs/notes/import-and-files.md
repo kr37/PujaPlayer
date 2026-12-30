@@ -304,9 +304,10 @@ A change here can reach these; read the other file's part first.
     with it and the track ended early (report 2026-12-07-035308). The
     previews and other windows aren't counted. [2.9 · 2.9.004]
   - **Not written:** a recording used in place (its details live in the
-    library and go into exported copies); a desktop file over
-    `BIG_FILE_BYTES` (500 MB); a recording over `BIG_REWRITE_BYTES`
-    (256 MB) in WebKit's browser storage. The library's details, a
+    library and go into exported copies); one over `BIG_REWRITE_BYTES`
+    (256 MB) in WebKit's browser storage, and an Ogg or WebM that big in
+    the apps (`tooBigForDetails`). The other kinds have no limit there
+    since 2.15.026, given room on the disk. The library's details, a
     folder's file names and exports are current; other players reading the
     file see its old details. [1.x · 1.4.187, "Very big recordings";
     1.x · 1.4.199]
