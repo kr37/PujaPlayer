@@ -100,12 +100,14 @@ read 29 Dec 2026: 1320 × 2868 or 1290 × 2796 for the largest iPhone, 2064 ×
 2752 or 2048 × 2732 for the iPad, either way up; PNG or JPEG, no
 transparency; up to ten each).
 
-**Taken 29 Dec 2026** in the Simulator, with the store build (shell 2.15.2,
+**Taken 30 Dec 2026** in the Simulator, with the store build (shell 2.15.3,
 page 2.15.012) and the demo library, for kr37 to approve: iPhone 18 Pro Max,
 1320 × 2868, four; iPad Pro 13-inch, 2752 × 2064, five. Playing with a stop
 ahead, a silence counting, Edit Playlists, the Library, and on the iPad the
-dark colors. The dark one was taken again
-with shell 2.15.3, which gives the strips above and below the page its colors.
+dark colors. They replace the set of 29 Dec, which showed bowls and bells.
+
+The demo library is kr37's (30 Dec): a "Retreat day" of Sessions 1 to 4, with
+the names of Buddhist prayers and made-up music, ours, with no bowls or bells.
 
 ## Only kr37 can answer
 
