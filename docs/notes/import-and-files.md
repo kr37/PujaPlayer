@@ -637,9 +637,9 @@ Settings → Library cleanup, in order:
   before and after (2.12.019; recommended until it has run once here);
   (11) details the library has and a track's file lacks, or an edit never
   written, written into it (`detailsLacking`, `writeLackingDetails`,
-  2.15.020); a value that only differs is left. In a shared library, where
-  each file written is sent again whole, it counts them and the summary's
-  button does it (`writeDetailsNow`). Recommended only in a library kept as
+  2.15.020); a value that only differs is left. In a shared library too,
+  though each file written is sent again whole (kr37, 30 Dec 2026: "just
+  write them"). Recommended only in a library kept as
   files (`detailsBehind`). The library's own names, artists, albums and
   track numbers are never touched. The status names the stage, starting with which of
   the chosen steps it is, "3 of 5 – " (2.9.042, kr37; `STAGES` counts the

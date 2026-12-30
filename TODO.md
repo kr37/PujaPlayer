@@ -35,7 +35,7 @@ when it finishes, and brings the rest up to date.
   installed apps. Before it: #92, 2.14.039.
 - **On `dev`, not yet on `main`:** 2.15.023, Duplicates goes by
   the format too; 2.15.022, Use in place in
-  the Android app; 2.15.021, files chosen on Android 7 known by their content; 2.15.020, Check library writes details
+  the Android app; 2.15.021, files chosen on Android 7 known by their content; 2.15.020 and .024, Check library writes details
   into the files that lack them; 2.15.019, Duplicates begins with the best
   package chosen (it was #9); 2.15.018, a split's pieces have their
   details in their files; 2.15.017, the privacy page's words;
@@ -94,10 +94,9 @@ Agreed work. kr37 orders and numbers these.
   an evening still syncs (its log has rounds all through).
   [2.13 · 23 Dec, "The Wi-Fi share: the audit of the connection"]
 
-- To try, 2.15.020: Check library's last check alone, on a library of one's
-  own kept as files, then on a shared one (it counts, says how much would be
-  sent, and waits for its button). To decide: whether that asking is right.
-  [2.15 · 2.15.020]
+- To try, 2.15.024: Check library's last check alone, on a library of one's
+  own kept as files, then on a shared one (the files it writes are sent, and
+  the other devices receive them). [2.15 · 2.15.020, 2.15.024]
 - To try, 2.15.018, the Windows app on the test channel: split a track, then
   Show in Explorer on a piece, and drag it into iTunes: its name, artist,
   album, number and picture come with it. An MP3 first; iTunes may show

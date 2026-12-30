@@ -4,8 +4,7 @@
 // ffprobe, in every kind with a writer. What isn't touched: a file that has
 // them, one whose value only differs from the library's (no edit of it was
 // ever made here), a kind that can't hold details, a very big one, one used
-// in place. In a shared library, where each file written is sent again
-// whole, the step only counts, and the summary's button does it.
+// in place. In a shared library the other devices receive the files written.
 //   node chkdetails.js CODE      (servers from serve.sh)
 const puppeteer = require('puppeteer-core');
 const fs = require('fs'), path = require('path'), os = require('os'), {execFileSync} = require('child_process');
@@ -127,19 +126,14 @@ const runStep = async p=>{ await p.evaluate(()=>{ window.__check.runSteps(['deta
   ok(!(await p.evaluate(()=> window.__check.recommended())).includes('details'), '[desktop] and the step isn\'t recommended any more, the big one notwithstanding');
   await closeModal(p); await p.close();
 
-  // ---- A shared library: counted, then only at a press; the other device gets the files
+  // ---- A shared library: written there too, and the other device gets the files
   const A = await start(b); await put(A, [{id: 'one', file: 'bare.mp3', art: true}, {id: 'two', file: 'bare.m4a'}, {id: 'whole', file: 'whole.mp3', track: {name: 'Whole'}}]);
   const idle = async p=>{ for(let k = 0; k < 200; k++){ const s = await p.evaluate(()=> ({st: window.__dbg3.status().state, tr: window.__dbg3.status().transfer, pend: Object.keys((window.__dbg3.pending() || {audio: {}}).audio).length})); if(s.st !== 'syncing' && !s.tr && !s.pend) return; await sleep(200); } };
   await A.evaluate((c, u)=> window.__dbg3.join(u, c, 'Laptop'), CODE, URL_SYNC); await sleep(1500); await idle(A); await closeModal(A);
   const B = await start(b); await B.evaluate((c, u)=> window.__dbg3.join(u, c, 'Phone'), CODE, URL_SYNC); await sleep(5000); await idle(B); await closeModal(B);
   ok(!!(await get(B, 'one')) && !(await tagsOf(B, 'one', 'mp3')).tags.title, '[shared] the other device has the recording, with no details in it');
   await watch(A); x = await runStep(A);
-  ok(/lack details the library has: 2 \(/.test(x) && /sent whole/.test(x) && !(await stored(A)).length, '[shared] the step counts two, says they\'d be sent whole, and writes nothing');
-  await A.screenshot({path: 'shots/chkdetails-shared.png'});
-  await A.evaluate(()=> document.getElementById('chkDetailsGo').click());
-  ok(!/lack details/.test(await modal(A)), '[shared] the button closes the dialog');
-  await sleep(300); x = await waitModal(A, /given the details/);
-  ok(/given the details they lacked: 2\b/.test(x), '[shared] then says two were given theirs');
+  ok(/given the details they lacked: 2\b/.test(x) && (await stored(A)).slice().sort().join() === 'one,two', '[shared] the two that lack them are written, with nothing asked (kr37: "just write them")');
   await closeModal(A);
   let q = null; for(let k = 0; k < 40; k++){ await A.evaluate(()=> window.__dbg3.sync && window.__dbg3.sync()).catch(()=>{}); await B.evaluate(()=> window.__dbg3.sync && window.__dbg3.sync()).catch(()=>{}); await sleep(1000); q = await tagsOf(B, 'one', 'mp3'); if(q.tags.title) break; }
   ok(q.tags.title === 'Refuge one' && q.art, '[shared] and the other device receives the file with them (' + JSON.stringify(q.tags) + ')');
