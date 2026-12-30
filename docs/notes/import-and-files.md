@@ -324,7 +324,7 @@ A change here can reach these; read the other file's part first.
   - **Where the sound lies** (`soundParts`, 2.17.001): an MP3's between
     its ID3v2 and ID3v1 tags (`mp3SoundRange`, the writer's rule), an M4A's
     in its `mdat`. `sameSound` compares two copies by its length and three
-    64 KB samples (`soundMark`). Not used yet.
+    64 KB samples; joining asks (sync.md).
 
 ### What a track's file is
 

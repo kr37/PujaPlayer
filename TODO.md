@@ -39,7 +39,8 @@ when it finishes, and brings the rest up to date.
   Check library's size and details steps. Built: step 1, the sound's
   byte range (2.17.001), and step 3, this device's own size and details
   (2.17.003: Check library's size step no longer makes other devices
-  fetch again). Next: step 2, then 4, where details stop being sent.
+  fetch again), and step 2, joining and the folder search by sound
+  (2.17.004). Next: step 4, where details stop being sent.
 - **Released:** #93, page 2.15.010, 28 Dec, on pujaplayer.com and in the
   installed apps. Before it: #92, 2.14.039.
 - **On `dev`, not yet on `main`:** 2.17.000, artists and albums
@@ -279,9 +280,10 @@ Agreed work. kr37 orders and numbers these.
   no wait, as 2.4.002 did: keep the shared library's, and list this
   device's copy on the sync cleanup page. Found 9 Dec.
   [desktop/PLAN-sync-cleanup.md, "Automatic remedies"]
-- A folder library takes a file it finds of the size listed for the
-  revision wanted (`sharedLinkKeptRecordings`): link it only when the
-  shared library's copy matches (first and last 64 KB). Found 9 Dec.
+- A folder library still takes a file of exactly the size listed when the
+  shared library has no copy to compare it with
+  (`sharedLinkKeptRecordings`; with a copy there it is compared, 2.17.004):
+  for the sync cleanup page to show. Found 9 Dec.
   [desktop/PLAN-sync-cleanup.md, "Automatic remedies"]
 - Google Drive full: small changes should keep flowing when only big files
   can't go. [1.x · 1.4.140]

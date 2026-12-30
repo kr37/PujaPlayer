@@ -219,6 +219,15 @@ in it, and from the change on each device keeps its own current.
    2.17.001** (`soundParts`, `soundMark`, `sameSound`).
 2. Joining and the folder search compare sounds; the folder-link fix.
    (After step 3: a copy taken over by its sound needs its own size said.)
+   **Built, 2.17.004** (`sharedSameAsServer`: the same file, or the same
+   sound read from the shared library a few bytes at a time,
+   `sharedServerReader`). The folder search compares with the shared
+   library's copy where it has one; with none, a file of exactly the size
+   is still taken (TODO.md). For step 4 to settle: joining's case 3 still
+   calls the server's copy damaged by its size alone when the sound can't
+   be compared (a kind with no rule, or another sound), and once details
+   are written on each device a copy sent under a revision's name may be
+   another size than the revision's.
 3. The per-device size and `fileTags`; Check library's size step. **Built,
    2.17.003** (`sizeHere`, `tagsHere`, `trackCopyIs`), as this device's own
    fields on the track; in a library with no source `fileSize` and

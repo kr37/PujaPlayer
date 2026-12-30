@@ -303,6 +303,12 @@ window.__press = {coming: async (id)=>{ const tr = findLibraryTrack(id); delete 
   stale: (id)=> sharedAudioAbsent.add(id), // the last round's list, made before it arrived (2.8.021)
   applyHere: ()=> sharedApplyDoc(sharedDocFromLibrary(), sharedConfig())};
 // The receiving pass's pace and its look on disk (receivepace.js, relink.js; 2.8.028)
+// A folder library's file a record points at ({$path} or {$blob}), read and written as another program would (relink.js).
+window.__folderFile = {
+  at: async ph=> typeof ph.$path === "string" ? await libStore.pathDir(ph.$path, false) : {dir: await libStore.sub("audio"), name: ph.$blob},
+  read: async ph=>{ const at = await window.__folderFile.at(ph); return new Uint8Array(await (await (await at.dir.getFileHandle(at.name)).getFile()).arrayBuffer()); },
+  write: async (ph, bytes)=>{ const at = await window.__folderFile.at(ph); await writeWholeFile(at.dir, at.name, new Blob([bytes])); }
+};
 window.__rcv = {delay: ()=> sharedReceiveDelay(), brisk: ()=> sharedReceiveBrisk(), quietSince: (msAgo)=>{ sharedReceiveLivelyAt = Date.now() - msAgo; }, lively: ()=> sharedReceiveLivelyAt,
   pass: ()=> sharedDownloadPendingHere(sharedConfig()), misses: ()=> sharedDiskMisses.size, lookAgain: (say)=> sharedDiskLookAgain(say),
   round: ()=> runSharedSync({}), del: (s, id)=> idbDelete(s, id), timer: ()=> !!sharedRetryTimer, savePending: ()=> sharedSavePending(), loadPending: ()=> sharedLoadPending()};
