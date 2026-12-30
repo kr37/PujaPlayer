@@ -676,11 +676,11 @@ A change here can reach these; read the other file's part first.
   [shell · 2.9.1; 2.9 · 2.9.001; report 2026-12-06-042753-82e043]
 - **Dragged out of Library, or copied** (`shellDragOut`, `shellCopyFiles`;
   `fs_drag_out`, `fs_clip_files`, dragout.rs): the system's own drag (a copy
-  only) or clipboard, with the files themselves (`trackFileAt`).
+  only) or clipboard, with the files (`trackFileAt`).
   Artists, albums, and tracks of the same name go in artist /
   album folders (`outFiles`), made of links or clones and kept a day
-  (outgoing.rs). The page takes no drop until the drag is over
-  (`dragOutOn`), nor its own files pasted (`pastedIsOurs`).
+  (outgoing.rs). The page takes none of them back
+  (`dragOutOn`, `pastedIsOurs`).
   [2.16 · 2.16.000; 2.17 · 2.17.000]
 
 ### What differs on each system
