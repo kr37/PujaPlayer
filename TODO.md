@@ -35,7 +35,8 @@ when it finishes, and brings the rest up to date.
   on `dev` as 2.15.021; touches `dupBestFirst` and the cards).
 - **Released:** #93, page 2.15.010, 28 Dec, on pujaplayer.com and in the
   installed apps. Before it: #92, 2.14.039.
-- **On `dev`, not yet on `main`:** 2.15.020, Check library writes details
+- **On `dev`, not yet on `main`:** 2.15.021, files chosen on
+  Android 7 known by their content; 2.15.020, Check library writes details
   into the files that lack them; 2.15.019, Duplicates begins with the best
   package chosen (it was #9); 2.15.018, a split's pieces have their
   details in their files; 2.15.017, the privacy page's words;

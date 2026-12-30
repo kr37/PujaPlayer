@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.15.020">
+<meta name="app-version" content="2.15.021">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">PujaPlayer</title>
@@ -59284,7 +59284,10 @@ function pickFiles(o){
     detach(); pickerClosed(p);
     if(!o.onFiles) return; // the page's own input: its handler logs and does the work
     pickLog(log, o.what, files.length, wasAnswered ? "after the picker was taken as cancelled" : "");
-    if(files.length) o.onFiles(files);
+    if(files.length){
+      if(own && /^audio\//.test(o.accept || "") && files.some(isBareFile)) filesNamedByContent(files, log).then(o.onFiles);
+      else o.onFiles(files);
+    }
     else if(!wasAnswered && o.onNothing) o.onNothing();
   }
   function onCancel(){ detach(); pickerClosed(p); nothing(); }
@@ -63433,6 +63436,43 @@ function isImportableAudioFile(f){
   if(/\.(m3u8?|pls|xspf|cue|asx|wpl|mid|midi)$/i.test(f.name)) return false;
   if(isMacJunkPath(f.webkitRelativePath || f.name)) return false;
   return isImportableAudioName(f.name) || (f.type||"").startsWith("audio/");
+}
+// Android 7's file picker gives a recording by its title, "Track 02", with no
+// ".m4a" after it, and in the app no type either, so it wasn't taken for
+// audio (2.15.021). Such a file is known by what's inside.
+function isBareFile(f){
+  return !f.type && !isImportableAudioFile(f) && !isVideoFile(f) && !isMacJunkPath(f.webkitRelativePath || f.name)
+    && !/\.(m3u8?|pls|xspf|cue|asx|wpl|midi?|xml|json|zip|37p|jpe?g|png)$/i.test(f.name);
+}
+// The chosen files, each bare one that is audio (or an MP4 video, offered for
+// its sound) given the ending its content has; the others as they came.
+async function filesNamedByContent(files, log){
+  const out = [];
+  let n = 0;
+  for(const f of files){
+    let ext = "", type = "";
+    if(isBareFile(f)) try{
+      const s = await sniffAudioFormat(f, f.name);
+      if(s.kind){
+        ({ext, mime: type} = s);
+        if(s.kind === "mp4" && await mp4HasVideo(f)){ ext = ".mp4"; type = "video/mp4"; }
+      }
+    }catch(err){}
+    if(ext) n++;
+    out.push(ext ? new File([f], f.name + ext, {type, lastModified: f.lastModified}) : f);
+  }
+  if(n) bgLog(log + ": " + n + " of them had no ending to the name, known by the content");
+  return out;
+}
+async function mp4HasVideo(blob){
+  const moov = (await readAtomHeaders(blob, 0, blob.size)).find(a=> a.type === "moov");
+  if(!moov) return false;
+  const m = new Uint8Array(await blob.slice(moov.start, moov.start + moov.size).arrayBuffer());
+  const kid = (a, type)=> mp4AtomChildren(m, a.start + a.hdr, a.start + a.size).find(k=> k.type === type);
+  return mp4AtomChildren(m, moov.hdr, m.length).filter(k=> k.type === "trak").some(trak=>{
+    const mdia = kid(trak, "mdia"), hdlr = mdia && kid(mdia, "hdlr");
+    return !!hdlr && String.fromCharCode(...m.subarray(hdlr.start + hdlr.hdr + 8, hdlr.start + hdlr.hdr + 12)) === "vide";
+  });
 }
 async function readZipEntriesFromFile(file, onProgress){
   if(file.size < 22) throw new Error("File too small to be a valid zip");

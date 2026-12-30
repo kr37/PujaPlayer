@@ -633,6 +633,9 @@ pair and its speeds, in desktop/PLAN-wifi-share.md's table).
 - **Playlist files report as audio** (`.m3u8` as `audio/x-mpegurl`), so
   import leaves out playlist extensions first, then takes a file by its
   extension or an `audio/` type (`isImportableAudioFile`).
+- **Android 7's file picker names a recording by its title** ("Track 02",
+  no ".m4a"), and the app's web view gives it no type either; `pickFiles`
+  has such a file named by its content (`filesNamedByContent`). [2.15.021]
 - **A file that plays but won't decode here** (Apple Lossless in Safari,
   FLAC in Ogg, MP2, AC3, CAF, AMR…) gets its waveform and loudness through
   the converter (`analyzeWithConverter`).
