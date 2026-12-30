@@ -324,3 +324,4 @@ nearby          sync               nowebkit      # as meet: two pages of Playwri
 nearby2         sync               nowebkit      # as nearby
 nearby3         sync,google-drive  nowebkit      # as nearby
 sound           import-and-files   quick
+sizehere        sync

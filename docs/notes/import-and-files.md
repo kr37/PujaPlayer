@@ -27,8 +27,8 @@ A change here can reach these; read the other file's part first.
   (`SYNC_MEANING_TRACK_SKIP`, and `meaning_track` in sync.php). A file
   waiting to be converted isn't sent (`convertSoon`); a damaged one is
   never sent (`audioLooksWrong`). Re-tagging a file gives it a new
-  revision, so it goes to the shared library again. Check library's size
-  step rewrites `fileSize`, which sync compares. Sending and receiving
+  revision, so it goes to the shared library again. Sync compares
+  `fileSize`: this device's own is `sizeHere` (`trackCopyIs`). Sending and receiving
   wait while any file picker is open (`pickFiles`, `pickerHeld`: the
   "picker" hold, `sharedHoldSet`). A library this device only receives,
   like a followed offering, takes no import, restore or conversion: each
@@ -681,13 +681,12 @@ Settings → Library cleanup, in order:
   they differ. It can be undone. A long file says it's being read
   (`replaceReadingFile`). Help 140, "Audio playback problems". [2.5 ·
   2.5.054]
-- **The size check** is Check library's sixth step: each track's
-  `fileSize` is set from its stored file where they differ, and the
-  summary says how many (`chkSized`). It skips a track whose recording is
-  still on its way, since the file here is then the old one. Until 2.8.013
-  it ran silently 8 s after every start (`reconcileFileSizes`); it came out
-  as agreed on 20 Nov 2026 (kr37's rule for repairs; desktop/AUDIT-timing.md,
-  2.11 e). Checks over every track ask the store for a size
+- **The size check** is Check library's sixth step: each track's size
+  is set from its stored file where they differ (`trackCopyIs`: `fileSize`,
+  or in a shared or followed library this device's own `sizeHere`, which
+  the Library shows, `trackSizeHere`; 2.17.003), and the summary says how
+  many (`chkSized`). It skips a track whose recording is still on its way.
+  Until 2.8.013 it ran 8 s after every start (kr37's rule for repairs). Checks over every track ask the store for a size
   (`storedAudioSize`) instead of reading the file. [2.5 · 2.5.039; 2.8 ·
   2.8.013]
 

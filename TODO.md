@@ -36,8 +36,10 @@ when it finishes, and brings the rest up to date.
   five steps. A recording is sent only when its sound changes, and each
   device writes the details into its own copy. Touches the tag writers,
   joining, the folder search, `idbPut`'s revisions, `sharedSameAudio`,
-  Check library's size and details steps. Step 1, the sound's byte range,
-  is 2.17.001 and changes nothing that is sent; step 2 is next.
+  Check library's size and details steps. Built: step 1, the sound's
+  byte range (2.17.001), and step 3, this device's own size and details
+  (2.17.003: Check library's size step no longer makes other devices
+  fetch again). Next: step 2, then 4, where details stop being sent.
 - **Released:** #93, page 2.15.010, 28 Dec, on pujaplayer.com and in the
   installed apps. Before it: #92, 2.14.039.
 - **On `dev`, not yet on `main`:** 2.17.000, artists and albums

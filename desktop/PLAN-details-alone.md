@@ -218,7 +218,11 @@ in it, and from the change on each device keeps its own current.
 1. The sound's byte range, MP3 and M4A, with its own tests. **Built,
    2.17.001** (`soundParts`, `soundMark`, `sameSound`).
 2. Joining and the folder search compare sounds; the folder-link fix.
-3. The per-device size and `fileTags`; Check library's size step.
+   (After step 3: a copy taken over by its sound needs its own size said.)
+3. The per-device size and `fileTags`; Check library's size step. **Built,
+   2.17.003** (`sizeHere`, `tagsHere`, `trackCopyIs`), as this device's own
+   fields on the track; in a library with no source `fileSize` and
+   `fileTags` themselves are set, as before.
 4. Details and pictures written without a new revision, here and on
    receiving.
 5. The other kinds' byte ranges.
@@ -253,7 +257,10 @@ Each question, with the answer that stands:
   safely (above).
 - Before this or after it: "each stored recording records the revision it
   is" (sync.md, Agreed, not built), which (5) leans towards.
-  *Decided: with it.* Step 3 of the order above keeps this device's
-  own size and
+  *Decided: with it; built without it (2.17.003), for kr37 to overrule.*
+  The two fields are on the track, not beside the stored file, and
+  nothing in these steps would read a stored revision; docs/history/2.17.md
+  says why. It stays under Agreed, not built. As first recommended: step 3
+  of the order above keeps this device's own size and
   `fileTags` beside each stored recording; the revision it is goes in
   the same record, and the older idea is done.

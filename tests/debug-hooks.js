@@ -625,3 +625,4 @@ window.__dbKeys = pre=> libStore.keys("state", pre);
 window.__dup = {room: async ()=>{ const r = await roomLook(libStore, root.library); return {items: r.items.length, bytes: r.bytes}; }, open: (albums)=> openDuplicatesPage(albums ? new Set(albums) : null), close: ()=> closeDuplicatesPage(),
   now: ()=> ({main: dupState.mainId, takes: {...dupState.takes}, marks: {...dupState.marks}, seen: (dupCurrentGroup() || []).every(tr=> dupState.here.has(tr.id)), ids: (dupCurrentGroup() || []).map(tr=> tr.id)})};
 window.__sound = {mark: soundMark, same: sameSound, parts: soundParts, reader: blobReader, write: writeTagsForKind}; // sound.js
+window.__here = {size: trackSizeHere, tags: trackTagsHere, is: trackCopyIs, sourced: libraryHasSource}; // sizehere.js

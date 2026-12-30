@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.17.002">
+<meta name="app-version" content="2.17.003">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">PujaPlayer</title>
@@ -4545,7 +4545,7 @@ async function folderCopyToken(){
   return token;
 }
 // About how much a library's files take, from what the tracks say.
-function libraryBytesEstimate(){ return root.library.reduce((n, tr)=> n + (tr.fileSize || 0), 0); }
+function libraryBytesEstimate(){ return root.library.reduce((n, tr)=> n + (trackSizeHere(tr) || 0), 0); }
 function folderNameFor(name){ return (name || "").replace(/[\\/:*?"<>|\u0000-\u001f]/g, " ").replace(/\s+/g, " ").trim().replace(/[. ]+$/, "").slice(0, 80) || "PujaPlayer library"; }
 const FOLDER_README = "This folder is a PujaPlayer library: PujaPlayer keeps everything about it here.\r\n"
   + "The recordings are in \"music\", in a folder for each artist, then each album,\r\n"
@@ -6702,6 +6702,17 @@ function idbPut(store, value){
         const m = store==="audio" ? sharedPending.audio : sharedPending.art;
         if(m[value.id] !== undefined){ unpended = m[value.id]; delete m[value.id]; setTimeout(()=> sharedSavePending(), 0); }
       }
+    }
+  }
+  // A recording stored: what was said of this device's copy before is of the
+  // old file (trackSizeHere). One that sync wrote is the shared library's
+  // copy, which can differ from the recorded size by its details.
+  if(store === "audio" && root && root.library && value){
+    const tr = root.library.find(t=> t.id === value.id);
+    if(tr){
+      delete tr.tagsHere;
+      const size = value.blob && value.blob.size;
+      if(syncWritingFiles && size > 0) trackCopyIs(tr, size); else delete tr.sizeHere;
     }
   }
   if(store==="audio" || store==="artwork") markBackupDirty(value && value.id);
@@ -34222,7 +34233,7 @@ async function undoFilesBack(id){
    (idbPut), so a shared library sends it on as the newest. A file whose
    day has passed can't come back: Undo leaves the track as it is and says
    so. Conversions are not steps ("Keep the originals?" is for those). */
-const UNDO_FILE_AUDIO = ["filename", "fileType", "fileSize", "fileModified", "sampleRate", "channels", "duration", "loudness", "fileTags", "needsConvert", "peaks", "standardizeAttempts"];
+const UNDO_FILE_AUDIO = ["filename", "fileType", "fileSize", "fileModified", "sampleRate", "channels", "duration", "loudness", "fileTags", "needsConvert", "peaks", "standardizeAttempts", "sizeHere", "tagsHere"];
 let undoPendingFiles = [];
 async function undoFileAside(track, kind){
   const rec = await idbGet(kind === "audio" ? "audio" : "artwork", track.id).catch(()=> null);
@@ -41506,6 +41517,28 @@ async function libraryArtworkFor(track){
   const rec = await idbGet("artwork", track.id);
   return rec && rec.blob ? {bytes: new Uint8Array(await rec.blob.arrayBuffer()), mime: rec.blob.type || sniffImageMime(null)} : null;
 }
+/* This device's own copy of a recording (2.17.003; desktop/PLAN-details-alone.md,
+   step 3). In a library that other devices share, or that follows an
+   offering, a track's fileSize and fileTags say what the recording was when
+   its revision was made: they travel with it (SYNC_AUDIO_FIELDS), and every
+   device compares by them (sharedSameAudio), so a device that changed them
+   to suit its own file made the others fetch the recording again. What this
+   device's file is, where that differs (its details written in here, a copy
+   taken over at joining), is kept apart: sizeHere and tagsHere, this
+   device's own fields like the waveforms (SYNC_LOCAL_TRACK_FIELDS: never
+   sent, kept while the recording is the same one, dropped when another
+   revision comes, put back with the file by Undo). Anything about the file
+   on this device reads through these two; a library with no source keeps
+   the one pair, as before. */
+function trackSizeHere(tr){ return tr ? (tr.sizeHere > 0 ? tr.sizeHere : tr.fileSize) : undefined; }
+function trackTagsHere(tr){ return tr ? (tr.tagsHere || tr.fileTags) : undefined; }
+function libraryHasSource(){ if(followInfo) return true; try{ return !!sharedConfig(); }catch(err){ return false; } }
+// Says what this device's file is now: its size, and (given) the details it holds.
+function trackCopyIs(tr, size, tags){
+  const own = libraryHasSource() && tr.fileSize > 0;
+  if(size > 0){ if(!own){ tr.fileSize = size; delete tr.sizeHere; } else if(size === tr.fileSize) delete tr.sizeHere; else tr.sizeHere = size; }
+  if(tags !== undefined){ if(!own){ tr.fileTags = tags; delete tr.tagsHere; } else if(JSON.stringify(tags) === JSON.stringify(tr.fileTags || null)) delete tr.tagsHere; else tr.tagsHere = tags; }
+}
 function librarySnapshot(track, artworkSize){
   return {name: track.name || null, artist: track.artist || null, album: track.album || null, trackNo: track.trackNo != null ? track.trackNo : null, art: artworkSize || null};
 }
@@ -41515,7 +41548,7 @@ async function effectiveTagMeta(track, fileSet, kind){
   const fileTrack = parseInt(tagSetGet(fileSet, "TRACKNUMBER"), 10);
   const file = {name: tagSetGet(fileSet, "TITLE") || null, artist: tagSetGet(fileSet, "ARTIST") || null, album: tagSetGet(fileSet, "ALBUM") || null, trackNo: isNaN(fileTrack) ? null : fileTrack, art: filePic};
   const lib = librarySnapshot(track, libArt ? libArt.bytes.length : null);
-  const snap = track.fileTags;
+  const snap = trackTagsHere(track);
   const allFromLibrary = !snap && (kind === "mp3" || kind === "mp4");
   const norm = v=> (v == null || v === "") ? null : v;
   const fromLibrary = f=> allFromLibrary || file[f] == null || (!!snap && norm(snap[f]) !== norm(lib[f]));
@@ -42742,7 +42775,7 @@ function trackMatchesPolicy(tr, pol){
   if(k && !keptKinds(pol).includes(k)) return true;
   if(pol.when !== "rules") return false;
   const sameType = ("." + ext) === kind.ext || (ext === "mp4" && target.format === "aac");
-  const kbps = tr.fileSize && tr.duration ? tr.fileSize * 8 / tr.duration / 1000 : null;
+  const kbps = trackSizeHere(tr) && tr.duration ? trackSizeHere(tr) * 8 / tr.duration / 1000 : null;
   if(pol.rules.rate && target.rate && tr.sampleRate && tr.sampleRate !== target.rate) return true;
   if(pol.rules.channels && target.channels && tr.channels && tr.channels !== target.channels) return true;
   // A bitrate above the line: never for a file already in the preferred
@@ -44022,7 +44055,7 @@ async function overwriteLibraryTrackAudio(track, file, precomputedAnalysis){
 // shared library doesn't send it round again, nor is it fetched. Its
 // details and waveform stay. False: not that file, or it has one by now.
 async function fillTrackAudio(track, file){
-  if(!(track.fileSize > 0) || track.fileSize !== file.size) return false;
+  if(!(track.fileSize > 0) || trackSizeHere(track) !== file.size) return false;
   if(new Set(await storedAudioIds()).has(track.id)) return false;
   await importReadCheck(file);
   syncWritingFiles = true;
@@ -46361,7 +46394,7 @@ async function analyzeFolderImport(audioFiles, m3u8Files, imageFiles, xmlFiles){
     // and a bare count sitting at 0 looks stuck.
     analyzeFileEl.textContent = analyzeFileEl.title = t("checkingFileLine", {name: file.name});
     if(!analyzed) analyzeStatusEl.textContent = t("analyzingFolderProgress", {done: 0, total: audioFiles.length});
-    const sizeMatches = root.library.filter(tr=> tr.fileSize===file.size);
+    const sizeMatches = root.library.filter(tr=> trackSizeHere(tr)===file.size);
     // The slow cases say what they're doing: comparing contents with a track
     // of the same size, or reading a file named like one already here.
     if(sizeMatches.length) analyzeFileEl.textContent = analyzeFileEl.title = t("checkingDuplicateLine", {name: file.name});
@@ -52713,7 +52746,7 @@ let libTable = (()=>{
 })();
 function saveLibTable(){ try{ localStorage.setItem(LIB_TABLE_KEY, JSON.stringify(libTable)); }catch(err){} }
 function libTableOn(){ return !!libTable.on; }
-function libTrackKbps(tr){ return tr.fileSize && tr.duration ? tr.fileSize * 8 / tr.duration / 1000 : null; }
+function libTrackKbps(tr){ const size = trackSizeHere(tr); return size && tr.duration ? size * 8 / tr.duration / 1000 : null; }
 function libUsageCounts(){
   const m = new Map();
   (function w(nodes){ (nodes || []).forEach(n=>{ if(n.kind === "playlist") (n.items || []).forEach(it=>{ if(it.kind === "track") m.set(it.refId, (m.get(it.refId) || 0) + 1); }); else w(n.children); }); })(root.tree);
@@ -52768,7 +52801,7 @@ function libTableColumns(usage){
     {key: "length", label: t("libColLength"), num: true, val: tr=> tr.duration || 0, show: tr=> tr.duration ? fmtTimeLong(tr.duration) : dash},
     {key: "used", label: t("libColUsed"), num: true, val: tr=> usage.get(tr.id) || 0, show: tr=> String(usage.get(tr.id) || 0)},
     {key: "type", label: t("fmtListType"), text: true, val: tr=> trackExt(tr).toUpperCase(), show: tr=> trackExt(tr).toUpperCase() || dash},
-    {key: "size", label: t("fmtListSize"), num: true, val: tr=> tr.fileSize || 0, show: tr=> tr.fileSize ? fmtBytes(tr.fileSize) : dash},
+    {key: "size", label: t("fmtListSize"), num: true, val: tr=> trackSizeHere(tr) || 0, show: tr=> trackSizeHere(tr) ? fmtBytes(trackSizeHere(tr)) : dash},
     {key: "kbps", label: t("fmtListKbps"), num: true, val: tr=> libTrackKbps(tr) || 0, show: tr=> libTrackKbps(tr) ? Math.round(libTrackKbps(tr)) + " kbps" : dash},
     {key: "rate", label: t("fmtListRate"), num: true, val: tr=> tr.sampleRate || 0, show: tr=> tr.sampleRate ? (tr.sampleRate / 1000).toLocaleString(undefined, {maximumFractionDigits: 2}) + " kHz" : dash},
     {key: "ch", label: t("fmtChannelsLabel"), num: true, val: tr=> tr.channels || 0, show: tr=> tr.channels === 1 ? t("fmtMono") : tr.channels === 2 ? t("fmtStereo") : tr.channels ? String(tr.channels) : dash},
@@ -52818,7 +52851,7 @@ function renderLibraryTable(){
   if(cols.some(c=> c.key === "path")) libPathsRefresh();
   const tracks = getLibraryTableTracks(allCols);
   libTableIds = tracks.map(x=> x.id);
-  const totalBytes = tracks.reduce((n, x)=> n + (x.fileSize || 0), 0), totalSecs = tracks.reduce((n, x)=> n + (x.duration || 0), 0);
+  const totalBytes = tracks.reduce((n, x)=> n + (trackSizeHere(x) || 0), 0), totalSecs = tracks.reduce((n, x)=> n + (x.duration || 0), 0);
   const head = cols.map(c=> `<th class="c-${c.key}${c.num ? " num" : ""}" data-key="${c.key}" title="${escapeHtmlText(c.key === "trackNo" ? t("libColTrackNo") : c.label)}"${c.key === libTable.key ? ` data-sorted="${libTable.up ? "up" : "down"}"` : ""}>${escapeHtmlText(c.label)}</th>`).join("") + "<th class=\"c-acts\"></th>";
   const totals = t(tracks.length === 1 ? "libTableTotalsOne" : "libTableTotals", {n: tracks.length.toLocaleString(), size: fmtBytes(totalBytes), time: fmtTimeLong(totalSecs)});
   ["fit", "scroll", "full"].forEach(m=> wrap.classList.toggle("w-" + m, (libTable.width || "scroll") === m));
@@ -57247,7 +57280,7 @@ async function shrinkLibraryArtwork(out, onStep, saving){
 // The library's own record says so for some (fileTags, what the file held
 // when the two were last in step), with no file read:
 function detailsBehind(tr){
-  const f = tr.fileTags; if(!f) return false;
+  const f = trackTagsHere(tr); if(!f) return false;
   const norm = v=> (v == null || v === "") ? null : v;
   return ["name", "artist", "album", "trackNo"].some(k=> norm(f[k]) !== norm(tr[k])) || !!(tr.hasArtwork && !f.art && tr.fileType !== "webm"); // (a WebM can't hold a picture)
 }
@@ -57262,6 +57295,7 @@ function detailsBehind(tr){
 async function detailsLacking(tr, blob){
   const fmt = await sniffAudioFormat(blob, tr.filename), big = tooBigForDetails(blob, fmt.kind);
   if(!TAG_WRITABLE_KINDS.has(fmt.kind) || (fmt.kind === "ogg" && blob.size > BIG_REWRITE_BYTES)) return "left";
+  { const own = trackTagsHere(tr); tr = Object.assign({}, tr); delete tr.tagsHere; if(own) tr.fileTags = own; else delete tr.fileTags; } // (what this device's file holds: trackTagsHere)
   const typed = isDiskBlob(blob) ? blob.slice(0, blob.size, fmt.mime) : blob;
   const set = await readTagSet(typed, fmt.kind);
   // (A WebM has no place for a picture, so it isn't lacking one: it would be
@@ -57394,7 +57428,9 @@ async function checkLibrary(chosen){
         let size = null;
         try{ size = await storedAudioSize(sizeIds[i]); }catch(err){}
         const tr = findLibraryTrack(sizeIds[i]); // (looked up again: a sync may have replaced the library meanwhile)
-        if(tr && size && tr.fileSize !== size && pend.audio[tr.id] === undefined){ tr.fileSize = size; out.sized++; }
+        // (This device's own size where the library has a source: the recorded
+        // one travels, and every device compares by it. trackCopyIs, 2.17.003.)
+        if(tr && size && trackSizeHere(tr) !== size && pend.audio[tr.id] === undefined){ trackCopyIs(tr, size); out.sized++; }
       }
       if(out.sized) await saving();
       await ran("sizes");
@@ -58551,8 +58587,8 @@ function dupArtHere(tr){ return !!tr.hasArtwork && dupHere(tr).art !== false; }
 function dupHasArt(tr){ return dupArtHere(tr) || !!(tr.hasArtwork && sharedConfig() && sharedPending && sharedPending.art && sharedPending.art[tr.id] !== undefined); }
 // A copy's bitrate, the picture inside its file not counted.
 function dupKbps(tr){
-  const art = (tr.fileTags && tr.fileTags.art) || 0;
-  return tr.fileSize && tr.duration ? Math.max(1, tr.fileSize - art) * 8 / tr.duration / 1000 : null;
+  const art = (trackTagsHere(tr) || {}).art || 0, size = trackSizeHere(tr);
+  return size && tr.duration ? Math.max(1, size - art) * 8 / tr.duration / 1000 : null;
 }
 // WAV, AIFF, FLAC, or an M4A far too big to be AAC (Apple Lossless).
 function dupLossless(tr){
@@ -58824,7 +58860,7 @@ function renderDuplicatesPage(){
     const mark = s.marks[tr.id], isMain = tr.id === s.mainId;
     const card = document.createElement("div");
     card.className = "dup-card mark-" + mark + (isMain ? " main" : "");
-    const facts = [fmtTime(tr.duration), tr.fileSize ? fmtBytes(tr.fileSize) : "", t("dupUsed", {n: countUsage(tr.id)})].filter(Boolean).join(" · ");
+    const facts = [fmtTime(tr.duration), trackSizeHere(tr) ? fmtBytes(trackSizeHere(tr)) : "", t("dupUsed", {n: countUsage(tr.id)})].filter(Boolean).join(" · ");
     const badge = isMain ? t("dupBadgeMain") : mark === "keep" ? t("dupBadgeKeep") : mark === "delete" ? t("dupBadgeDelete") : t("dupBadgeIgnore");
     card.innerHTML = `
       <div class="dup-art"><span class="dup-noart">${esc(t("dupNoArtwork"))}</span></div>
@@ -60030,7 +60066,7 @@ function libraryFingerprint(r){
   return libFpKept.fp;
 }
 function libraryFingerprintOf(r){
-  const lib = r.library.map(t=> [t.id, t.name, t.artist, t.album, t.trackNo, t.filename, t.fileSize, t.hasArtwork, t.duration]);
+  const lib = r.library.map(t=> [t.id, t.name, t.artist, t.album, t.trackNo, t.filename, trackSizeHere(t), t.hasArtwork, t.duration]);
   return hashString(JSON.stringify([lib, r.tree, r.storageRev||0]));
 }
 // An empty library never counts as needing a backup — which also means a
@@ -61180,7 +61216,7 @@ async function performUserBackup(){
 // Merge removes nothing: asked first, a person who declined "Revert to this
 // backup?" never saw Merge (kr37, 18 Dec 2026, on the iPad).
 function contentFingerprint(library, tree){
-  const lib = (library||[]).map(t=> [t.id, t.name, t.artist, t.album, t.trackNo, t.filename, t.fileSize, t.hasArtwork])
+  const lib = (library||[]).map(t=> [t.id, t.name, t.artist, t.album, t.trackNo, t.filename, trackSizeHere(t), t.hasArtwork])
     .sort((a,b)=> a[0]<b[0] ? -1 : a[0]>b[0] ? 1 : 0);
   return hashString(JSON.stringify([lib, tree||[]]));
 }
@@ -63609,7 +63645,7 @@ function exportNeedsConvert(track, srcName, target){
   if(("." + (track.fileType || fileExt(srcName))) !== kind.ext) return true;
   if(target.rate && track.sampleRate && track.sampleRate !== target.rate) return true;
   if(target.channels && track.channels && track.channels !== target.channels) return true;
-  const kbps = track.fileSize && track.duration ? track.fileSize * 8 / track.duration / 1000 : null;
+  const kbps = trackSizeHere(track) && track.duration ? trackSizeHere(track) * 8 / track.duration / 1000 : null;
   return !!(kind.lossy && target.kbps && kbps && kbps > target.kbps * 1.25);
 }
 // One exported file in the preferred format; the converter is used in turn
@@ -64722,11 +64758,11 @@ function fmtEffectList(list, pick){
   const d = document.createElement("details");
   d.className = "fmt-list"; d.open = fmtListState.open || !!(pick && pick.open);
   d.addEventListener("toggle", ()=>{ fmtListState.open = d.open; });
-  const kbpsOf = tr=> tr.fileSize && tr.duration ? tr.fileSize * 8 / tr.duration / 1000 : null;
+  const kbpsOf = tr=> trackSizeHere(tr) && tr.duration ? trackSizeHere(tr) * 8 / tr.duration / 1000 : null;
   const cols = [
     {key: "name", label: t("fmtListName"), text: true, val: tr=> tr.name || tr.filename || ""},
     {key: "type", label: t("fmtListType"), val: tr=> trackExt(tr).toUpperCase()},
-    {key: "size", label: t("fmtListSize"), num: true, val: tr=> tr.fileSize || 0, show: tr=> tr.fileSize ? fmtBytes(tr.fileSize) : "—"},
+    {key: "size", label: t("fmtListSize"), num: true, val: tr=> trackSizeHere(tr) || 0, show: tr=> trackSizeHere(tr) ? fmtBytes(trackSizeHere(tr)) : "—"},
     {key: "rate", label: t("fmtListRate"), num: true, val: tr=> tr.sampleRate || 0, show: tr=> tr.sampleRate ? (tr.sampleRate / 1000).toLocaleString(undefined, {maximumFractionDigits: 2}) + " kHz" : "—"},
     {key: "kbps", label: t("fmtListKbps"), num: true, val: tr=> kbpsOf(tr) || 0, show: tr=> kbpsOf(tr) ? Math.round(kbpsOf(tr)) + " kbps" : "—"},
     {key: "ch", label: t("fmtChannelsLabel"), num: true, val: tr=> tr.channels || 0, show: tr=> tr.channels === 1 ? t("fmtMono") : tr.channels === 2 ? t("fmtStereo") : tr.channels ? String(tr.channels) : "—"},
@@ -65160,7 +65196,7 @@ async function fetchStarterTrack(){
 const SYNC_DOC_FORMAT = 1;
 // Kept on this device only: waveforms (fetched separately, per audio file)
 // and Standardize's own bookkeeping.
-const SYNC_LOCAL_TRACK_FIELDS = ["peaks", "peaksTried", "analysisCrashed", "standardizeAttempts", "standardizeLastError", "nativeRateChecked", "original"];
+const SYNC_LOCAL_TRACK_FIELDS = ["peaks", "peaksTried", "analysisCrashed", "standardizeAttempts", "standardizeLastError", "nativeRateChecked", "original", "sizeHere", "tagsHere"]; // (sizeHere, tagsHere: this device's own copy, trackSizeHere)
 // fileType (2.5.059): what kind of file was found inside, so it travels with
 // the file it describes.
 const SYNC_AUDIO_FIELDS = ["audioRev", "audioFrom", "filename", "fileType", "fileSize", "fileModified", "sampleRate", "channels", "duration", "loudness", "fileTags", "needsConvert"];
@@ -70299,7 +70335,7 @@ async function sharedUploadFiles(cfg, doc){
   // to upload"): the recordings' sizes, each taken off once it's done with
   // (sent or not); the one going in pieces counts down as its pieces go.
   // Artwork is small and left out.
-  jobs.forEach(j=>{ j.size = j.kind === "audio" ? ((findLibraryTrack(j.id) || {}).fileSize || 0) : 0; });
+  jobs.forEach(j=>{ j.size = j.kind === "audio" ? (trackSizeHere(findLibraryTrack(j.id)) || 0) : 0; });
   let left = jobs.reduce((n, j)=> n + j.size, 0);
   const upStatus = (part)=> sharedSetStatus({transfer: Object.assign({kind: "up", done, total: fileJobs, left}, part ? {part} : {})});
   const unreadable = new Set(); // audio this pass couldn't read (see sendOne)

@@ -62,8 +62,9 @@ A change here can reach these; read the other file's part first.
   (`audioLooksWrong`, whose first bytes are read as a stream in Chromium:
   platforms.md, "A slice of a blob read from IndexedDB"). Sync knows a recording by its revision and size
   (`sharedSameAudio`; one coming from an offering counts as the same:
-  google-drive.md), so anything that rewrites a track's `fileSize`
-  (Check library's size step) can make other devices download it again.
+  google-drive.md), so `fileSize` and `fileTags` stay as the revision
+  was made, and this device's own copy, where it differs, is `sizeHere`
+  and `tagsHere` (`trackCopyIs`; never sent, 2.17.003).
   Loudness travels in the document, waveforms beside it.
 - **Backups** (backups.md): a shared library is a joined device's backup
   ("In sync", `sharedCoversLibrary`); restoring on a joined device
