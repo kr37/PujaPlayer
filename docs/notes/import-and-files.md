@@ -132,8 +132,8 @@ A change here can reach these; read the other file's part first.
   whether it's a native archive (a backup or Native export, merged, or
   carried on, as backups.md says) or a portable export, whose silence and stop files
   become silences and stops again.
-- **The desktop app's Choose a folder…:** Use in place, Copy or Move
-  (libraries.md). Only that import can be in place. Its **Choose audio
+- **The apps' Choose a folder…:** Use in place, Copy or Move
+  (libraries.md; Android has no Move). Only that is in place. Its **Choose audio
   files…** (shell 2.11.0) offers Copy or Move for the files chosen, by
   path; dropped files are copied in by their contents. [2.11 · 2.11.000]
 - **A file that can't be read isn't one that can't be played** (2.12.031;

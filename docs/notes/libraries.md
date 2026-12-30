@@ -511,7 +511,7 @@ Chrome and Edge folder libraries, the desktop app's, and OPFS in tests.
   recordings and of those used in place, and "None needed from
   37 Player" under Backups. [2.0-2.4 · 2.0.002]
 
-### Use in place, Copy and Move (the desktop app)
+### Use in place, Copy and Move (the apps)
 
 - **Import / Export → Choose a folder…** (`desktopImportFolder`, 1.4.199)
   makes the folder a root on the shell's list (`in-<library>-<n>`) and
@@ -534,12 +534,12 @@ Chrome and Edge folder libraries, the desktop app's, and OPFS in tests.
   and `placeIntoLibrary`'s `filesOnly` says so; Settings shows no Look for
   new files for such a folder, kept only while a recording that failed to
   copy points into it. Videos among them are offered for their sound and
-  never moved, as from a folder. kr37, 18 Dec 2026: choosing files
-  "implies that we're not interested in the folder structure"; no Use in
-  place for files ("if we're adding complication, maybe best not to give
-  that option": it would be a second kind of folder used in place);
-  "dropping files is always just copy in - they could come from all
-  manner of locations". [2.11 · 2.11.000]
+  never moved, as from a folder. kr37, 18 Dec 2026: no Use in
+  place for files (a second kind of folder used in place), and dropped
+  files are always copied in. [2.11 · 2.11.000]
+- **On Android** (2.15.022) a folder can be used in place or copied, with
+  no Move (no Trash there). **On iOS** it's copied with no question: the
+  app may read a folder from Files only while it runs. [2.15 · 2.15.022]
 - **Used in place, a recording is a reference:** this window's store
   (`keepsPlaces`) writes it as `{$place, $at}` in any record (audio, a kept
   original, Undo's trash); it's never orphaned, renamed or deleted, and
