@@ -31,6 +31,13 @@ when it finishes, and brings the rest up to date.
   desktop/STORE-LISTING.md. Left: kr37's answers there, a try on a real
   device, page 2.15.017 on `main`, then the upload. Google Play is another
   conversation's.
+- **In progress:** details travel alone (kr37, 30 Dec: "Build it as
+  recommended"; desktop/PLAN-details-alone.md), on `dev`, in the plan's
+  five steps. A recording is sent only when its sound changes, and each
+  device writes the details into its own copy. Touches the tag writers,
+  joining, the folder search, `idbPut`'s revisions, `sharedSameAudio`,
+  Check library's size and details steps. Step 1, the sound's byte range,
+  changes nothing that is sent.
 - **Released:** #93, page 2.15.010, 28 Dec, on pujaplayer.com and in the
   installed apps. Before it: #92, 2.14.039.
 - **On `dev`, not yet on `main`:** 2.17.000, artists and albums
@@ -192,18 +199,6 @@ Agreed work. kr37 orders and numbers these.
 - To try, IKRC's old MacBook: converting while playing. Only if it shows
   "the window didn't respond" is the audit's fix 17 needed.
   [2.5 · 20 Nov, "The audit of every place"]
-- To decide: should details travel alone? Today a change to a track's
-  title, artist, album, number or picture is written into its recording,
-  a new revision sent whole (129 MB for a title, 9 Dec). Instead each
-  device would write the details into its own copy, and a recording would
-  be sent only when its sound changes; the files on disk stay current
-  everywhere. kr37, 9 Dec: "syncing whole audio tracks for a few bytes of
-  meta change seems wasteful too. I'm not sure what's best." The plan,
-  with questions at its end: desktop/PLAN-details-alone.md. Nothing of
-  it is built. Read again 30 Dec, now that the apps write a recording of
-  any size (2.15.026: 1 GB for a title): Claude recommends building it,
-  with an answer to each of the four questions, in the plan; kr37 hasn't
-  said.
 - To decide: whether the old name ever changes on people's disks and
   Drives ("37 Player's own files", "37 Player – …"; recommended: no). kr37's
   own idea for the first was "Database". [2.11.006]

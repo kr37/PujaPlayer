@@ -1,9 +1,12 @@
 # Details travel alone: a recording is sent only when its sound changes
 
-A plan, 9 Dec 2026 ("Cleanup 9k"). Nothing here is built; kr37 decides
-the questions at the end first. Read again against the code on 30 Dec 2026
-(page 2.16.002): "How it works now" is as of that day, what the reading
-found is marked "found 30 Dec", and each question has a recommendation.
+A plan, 9 Dec 2026 ("Cleanup 9k"). Read again against the code on 30 Dec
+2026 (page 2.16.002): "How it works now" is as of that day, before any of
+this, and what the reading found is marked "found 30 Dec". **Decided the
+same day:** kr37, on the question "Build 'details travel alone', so a
+rename never sends a whole recording?", chose "Build it as recommended",
+which settles the four questions at the end as recommended there. Being
+built on `dev` in the order below; what is done is in docs/history/.
 
 ## Why
 
@@ -219,17 +222,18 @@ in it, and from the change on each device keeps its own current.
    receiving.
 5. The other kinds' byte ranges.
 
-## For kr37 to decide
+## The four questions, as decided
 
-Claude's recommendation, 30 Dec 2026: **build it.** Lifting the limit in
+kr37, 30 Dec 2026: "Build it as recommended". What was recommended, by
+Claude that day: **build it.** Lifting the limit in
 the apps the same day (2.15.026) is what made the 1 GB case real, and the
 aim behind it (the files in a library's folder always say what the
 library says) is met here on every device, not only the one that edited.
-Each question, with what is recommended:
+Each question, with the answer that stands:
 
 - Write received details into the files only in folder libraries (the
   ones people can see), or in a browser's storage too?
-  *Recommended: folder libraries only,* which is every app and Chrome's
+  *Decided: folder libraries only,* which is every app and Chrome's
   and Edge's folder libraries. In a browser's storage nobody can take a
   file, an export writes the details as it goes, and a rewrite there is
   the costly and risky kind (read whole into memory; WebKit's storage,
@@ -238,17 +242,17 @@ Each question, with what is recommended:
   limit left in WebKit.
 - The picture written into each device's copy as well, or only the
   details (the picture travels and shows either way)?
-  *Recommended: the picture too.* It's what iTunes and Music show for a
+  *Decided: the picture too.* It's what iTunes and Music show for a
   dragged file, and the cost is this device's disk only. Written once
   both the recording and the picture are here.
 - Version: the third number as usual, or a middle number, since a page
   from before it keeps sending whole recordings for edits?
-  *Recommended: the third number.* The middle one follows the shell, and
+  *Decided: the third number.* The middle one follows the shell, and
   nothing here needs a new shell; old and new pages share a library
   safely (above).
 - Before this or after it: "each stored recording records the revision it
   is" (sync.md, Agreed, not built), which (5) leans towards.
-  *Recommended: with it.* Step 3 of the order above keeps this device's
+  *Decided: with it.* Step 3 of the order above keeps this device's
   own size and
   `fileTags` beside each stored recording; the revision it is goes in
   the same record, and the older idea is done.
