@@ -323,3 +323,4 @@ meet            sync               nowebkit      # two pages of Playwright's Web
 nearby          sync               nowebkit      # as meet: two pages of Playwright's WebKit never connect
 nearby2         sync               nowebkit      # as nearby
 nearby3         sync,google-drive  nowebkit      # as nearby
+sound           import-and-files   quick

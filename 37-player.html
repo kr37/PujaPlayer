@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.17.000">
+<meta name="app-version" content="2.17.001">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">PujaPlayer</title>
@@ -40350,18 +40350,12 @@ function updateId3v1(t, meta){
   return o;
 }
 async function rewriteId3Tags(blob, meta){
-  const head = new Uint8Array(await blob.slice(0, 10).arrayBuffer());
-  let oldTag = null, audioStart = 0;
-  if(head[0] === 0x49 && head[1] === 0x44 && head[2] === 0x33){
-    audioStart = id3TotalSize(head);
-    oldTag = new Uint8Array(await blob.slice(0, audioStart).arrayBuffer());
-  }
+  // Where the sound lies is mp3SoundRange's to say: the writer and the
+  // comparison of two copies' sounds (soundMark) go by one rule.
+  const {start: audioStart, end} = await mp3SoundRange(blobReader(blob));
+  const oldTag = audioStart ? new Uint8Array(await blob.slice(0, audioStart).arrayBuffer()) : null;
   const newTag = overlayId3Tag(oldTag, meta);
-  let end = blob.size, v1 = null;
-  if(blob.size - audioStart >= 128){
-    const t = new Uint8Array(await blob.slice(blob.size - 128).arrayBuffer());
-    if(t[0] === 0x54 && t[1] === 0x41 && t[2] === 0x47){ v1 = updateId3v1(t, meta); end = blob.size - 128; }
-  }
+  const v1 = end < blob.size ? updateId3v1(new Uint8Array(await blob.slice(end).arrayBuffer()), meta) : null;
   const parts = [newTag, blob.slice(audioStart, end)];
   if(v1) parts.push(v1);
   return joinedFile(parts, blob.type || "audio/mpeg");
@@ -41209,13 +41203,17 @@ async function writeTagsForKind(kind, blob, meta, carry){
 //     iTunes/Apple Music layout, and "web-optimized" files — changing the
 //     tags' size moves the audio, so every offset beyond the old index is
 //     shifted by the same amount. (Skipping this left such files unplayable.)
-async function readAtomHeaders(blob, start, end){
+function readAtomHeaders(blob, start, end){ return atomHeadersOf(blobReader(blob), start, end); }
+// (Through a reader, so a copy in the shared library can be walked by small reads: soundMark.)
+async function atomHeadersOf(r, start, end){
   const out = []; let pos = start;
   while(pos + 8 <= end){
-    const h = new DataView(await blob.slice(pos, Math.min(pos + 16, end)).arrayBuffer());
+    const hb = await r.read(pos, Math.min(pos + 16, end));
+    if(hb.length < 8) break;
+    const h = new DataView(hb.buffer, hb.byteOffset, hb.byteLength);
     let size = h.getUint32(0, false), hdr = 8;
     const type = String.fromCharCode(h.getUint8(4), h.getUint8(5), h.getUint8(6), h.getUint8(7));
-    if(size === 1){ size = h.getUint32(8, false) * 4294967296 + h.getUint32(12, false); hdr = 16; }
+    if(size === 1){ if(hb.length < 16) break; size = h.getUint32(8, false) * 4294967296 + h.getUint32(12, false); hdr = 16; }
     else if(size === 0) size = end - pos;
     if(size < hdr || pos + size > end) break;
     out.push({type, start: pos, size, hdr});
@@ -41367,6 +41365,85 @@ async function rewriteMp4Tags(blob, meta, carry){
   const lastEnd = top.length ? top[top.length-1].start + top[top.length-1].size : 0;
   if(lastEnd < blob.size) out.push(blob.slice(lastEnd));
   return joinedFile(out, blob.type || "audio/mp4");
+}
+
+/* ---- The sound inside a recording (2.17.001; desktop/PLAN-details-alone.md, step 1) ----
+   Two copies of one recording can differ by their details alone: a title
+   written into one and not the other, a picture added by another program.
+   Comparing whole files (the same size, the same first and last 64 KB:
+   storedAudioMatches, sharedAdoptSameFiles) calls those different, and
+   what follows from "different" is a download of the recording, or its
+   sending to every device. So here is where the sound lies in a file, by
+   the rule its tag writer copies it by, and a mark of it that two copies
+   can be compared by: how long the sound is, and its first, middle and last
+   64 KB. The middle is more than whole files are compared by: with the
+   details out of it, two recordings of one length that begin and end in
+   silence would otherwise count as one.
+   A reader is {size, read(from, to)}: a file here (blobReader), or a copy
+   somewhere else read a few bytes at a time. Only the details' own bytes
+   and the three samples are ever read, never the sound whole.
+   MP3: what follows an ID3v2 tag at the start, up to an ID3v1 tag at the
+   end (rewriteId3Tags copies exactly this). M4A: the contents of its mdat
+   atoms, in order; the index before or after them (moov, with the details
+   in it, and the offsets a rewrite shifts) is no part of it. The other
+   kinds have no rule yet (step 5): null, and whoever asked goes on as if
+   the copies differed. Nothing uses these until step 2. */
+function blobReader(blob){ return {size: blob.size, read: async (from, to)=> new Uint8Array(await blob.slice(Math.max(0, from), Math.min(blob.size, to)).arrayBuffer())}; }
+async function mp3SoundRange(r){
+  const head = await r.read(0, Math.min(10, r.size));
+  const start = head.length === 10 && head[0] === 0x49 && head[1] === 0x44 && head[2] === 0x33 ? id3TotalSize(head) : 0;
+  if(start > r.size) throw new Error("an ID3 tag that says it is longer than the file");
+  let end = r.size;
+  if(r.size - start >= 128){
+    const t = await r.read(r.size - 128, r.size - 125);
+    if(t[0] === 0x54 && t[1] === 0x41 && t[2] === 0x47) end = r.size - 128;
+  }
+  return {start, end};
+}
+async function mp4SoundParts(r){
+  const top = await atomHeadersOf(r, 0, r.size);
+  if(!top.some(a=> a.type === "moov")) return null;
+  const parts = top.filter(a=> a.type === "mdat" && a.size > a.hdr).map(a=> ({start: a.start + a.hdr, end: a.start + a.size}));
+  return parts.length ? parts : null;
+}
+const SOUND_KINDS = new Set(["mp3", "mp4"]);
+// The stretches of the file that are its sound, in order ([{start, end}]),
+// or null: a kind with no rule, or a file the rule can't read.
+async function soundParts(r, kind){
+  try{
+    if(kind === "mp3"){ const p = await mp3SoundRange(r); return p.end > p.start ? [p] : null; }
+    if(kind === "mp4") return await mp4SoundParts(r);
+  }catch(err){}
+  return null;
+}
+// Bytes from..to of the sound, counted along its stretches.
+async function soundBytes(r, parts, from, to){
+  const out = []; let at = 0;
+  for(const p of parts){
+    const len = p.end - p.start, a = Math.max(from, at), b = Math.min(to, at + len);
+    if(b > a) out.push(await r.read(p.start + (a - at), p.start + (b - at)));
+    at += len;
+  }
+  return out.length === 1 ? out[0] : concatUint8(out);
+}
+// {length, head, mid, tail}, or null where soundParts has none.
+async function soundMark(r, kind){
+  const parts = await soundParts(r, kind);
+  if(!parts) return null;
+  try{
+    const length = parts.reduce((n, p)=> n + (p.end - p.start), 0), n = Math.min(AUDIO_MATCH_BYTES, length), half = Math.floor((length - n) / 2);
+    const head = await soundBytes(r, parts, 0, n), mid = await soundBytes(r, parts, half, half + n), tail = await soundBytes(r, parts, length - n, length);
+    return head.length === n && mid.length === n && tail.length === n ? {length, head, mid, tail} : null;
+  }catch(err){ return null; }
+}
+function sameSoundMark(a, b){
+  return !!a && !!b && a.length === b.length && ["head", "mid", "tail"].every(k=> sameBytes(a[k], b[k]));
+}
+// Two copies, each a reader: the same sound? Unsure is no.
+async function sameSound(r1, r2, kind){
+  if(!SOUND_KINDS.has(kind)) return false;
+  const a = await soundMark(r1, kind);
+  return !!a && sameSoundMark(a, await soundMark(r2, kind));
 }
 
 // The single entry point every editing path calls. Figures out the format,

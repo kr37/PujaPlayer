@@ -215,7 +215,8 @@ in it, and from the change on each device keeps its own current.
 
 ## Order of building
 
-1. The sound's byte range, MP3 and M4A, with its own tests.
+1. The sound's byte range, MP3 and M4A, with its own tests. **Built,
+   2.17.001** (`soundParts`, `soundMark`, `sameSound`).
 2. Joining and the folder search compare sounds; the folder-link fix.
 3. The per-device size and `fileTags`; Check library's size step.
 4. Details and pictures written without a new revision, here and on

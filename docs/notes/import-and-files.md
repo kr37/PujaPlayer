@@ -321,9 +321,10 @@ A change here can reach these; read the other file's part first.
   - **In WebKit's browser storage,** `putRewrittenAudio` reads the new file
     into one piece before storing it, reads it back, and puts the old one
     back if it's wrong (platforms.md). [1.x · 1.4.016]
-  - **M4As damaged by the writer before 1.1.089** aren't repaired any more:
-    all were (kr37, 11 Dec 2026). [2.9 · 2.9.047]
-  - The new file is a new revision: a shared library gets it again.
+  - **Where the sound lies** (`soundParts`, 2.17.001): an MP3's between
+    its ID3v2 and ID3v1 tags (`mp3SoundRange`, the writer's rule), an M4A's
+    in its `mdat`. `sameSound` compares two copies by its length and three
+    64 KB samples (`soundMark`). Not used yet.
 
 ### What a track's file is
 
@@ -943,7 +944,7 @@ converted: a test that needs one kept sets `when: 'untouched'`.
 - Import: dropfolder, folderpl, analyzebar, placelook (the desktop app's
   folder being listed: the count, the status bar, Stop), importlog, pickerhold, stopimport, samefile,
   openwith, dialogq, plmiss, idleimport.
-- Tags: id3read, tagdisk, webkitstore.
+- Tags: id3read, tagdisk, webkitstore, sound.
 - What a file is: extfix, typedpath, playablehere.
 - Converting: conv, conv2 to conv6, convask, convkeep, convbroken,
   convbytes, convresume, convstall, convpieces, lazyconv, bigfile.
@@ -956,5 +957,4 @@ converted: a test that needs one kept sets `when: 'untouched'`.
   chkincomplete, lengths (the tenth step).
 - Stitch: stitch. The Splitter: split, splitter, splittags (the pieces' files, by ffprobe), splreplay, mp3crc (needs `lame`).
 - Export: exportfile, silencemp3; big files: diskblob, bigfile.
-- names (no top-level name declared twice: 2.5.037's `sameBytes` once
-  replaced the tag writers' own).
+- names (no top-level name declared twice; 2.5.037).
