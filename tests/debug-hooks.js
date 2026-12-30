@@ -619,3 +619,6 @@ window.__stitch = {busy: ()=> stitchWorking || stitchQueue.length > 0, convertin
 window.__personal = {fmt: fmtSilence, fromName: secondsOfSilenceName, itemFrom: itemFromPlaceholder, places: ()=> keptByPlaylist(PLACE_IN_KEY), speeds: ()=> keptByPlaylist(SPEEDS_KEY),
   now: ()=> ({id: currentItemId, at: audioEl.currentTime, rate: audioEl.playbackRate, paused: audioEl.paused}), queueList: (id)=> queueFirstItemOfPlaylist(findNode(id).node), play: (id)=> playItem(id), toggle: ()=> togglePlay(), silence: ()=> ({on: silenceState.active, at: silenceState.elapsedMs / 1000}), overlay: (id)=> openPlaylistOverlay(id)};
 window.__stitchConverter = ()=> ensureConverter();
+// The Duplicates page (dupbest.js).
+window.__dup = {open: (albums)=> openDuplicatesPage(albums ? new Set(albums) : null), close: ()=> closeDuplicatesPage(),
+  now: ()=> ({main: dupState.mainId, takes: {...dupState.takes}, marks: {...dupState.marks}, seen: (dupCurrentGroup() || []).every(tr=> dupState.here.has(tr.id)), ids: (dupCurrentGroup() || []).map(tr=> tr.id)})};

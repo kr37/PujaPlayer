@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.15.018">
+<meta name="app-version" content="2.15.019">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">PujaPlayer</title>
@@ -1068,6 +1068,7 @@
   .dup-file{ font-size:11.5px; opacity:0.8; }
   .dup-loud{ font-variant-numeric:tabular-nums; }
   .dup-soft{ color:var(--amber); font-weight:600; }
+  .dup-warn{ font-size:12.5px; }
   .dup-play{ position:absolute; top:17px; right:17px; padding:4px 10px; background:rgba(0,0,0,0.5); color:#fff; border:none; }
   .dup-seg{ display:flex; margin-top:8px; border:1px solid var(--line); border-radius:7px; overflow:hidden; }
   .dup-seg button{ flex:1 1 0; min-width:0; font-size:12px; padding:5px 3px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; background:transparent; color:var(--text); border:none; border-left:1px solid var(--line); cursor:pointer; }
@@ -8508,7 +8509,15 @@ const STRINGS = {
     "dupDeleteAlbumMovedOne": "1 playlist entry will switch to a matching copy in another album.",
     "dupDeleteAlbumLostOne": "1 playlist entry has no copy anywhere else and will be removed from its playlist.",
     "dupAlbumDeleted": "Deleted “{album}” ({n} tracks).",
-    "dupHint": "Click a copy to keep it and delete the rest, or set each one with its own buttons: Keep, Delete, or Ignore (leave it out of this group for good). Playlist entries that use a deleted copy move to the one marked ★. The albums below show where each copy comes from.",
+    "dupHint": "PujaPlayer has chosen a copy to keep, marked ★, and fills in what it lacks from the others (highlighted). To change that, click a copy to keep it and delete the rest, or set each one with its own buttons: Keep, Delete, or Ignore (leave it out of this group for good). Playlist entries that use a deleted copy move to the one marked ★. The albums below show where each copy comes from.",
+    "dupNoAudio": "No audio on this device",
+    "dupDamaged": "Its stored file is damaged, so it may not play",
+    "dupNoAudioTitle": "Keep the copy with no audio?",
+    "dupNoAudioBody": "“{name}”, the copy you're keeping, has no audio on this device, and a copy you're deleting does. Playlists that use either one would have nothing to play here.",
+    "dupNoAudioUse": "Keep the one with audio",
+    "dupNoAudioGo": "Delete it anyway",
+    "dupDeleteAlbumSilentOne": "1 of those entries would have nothing to play here: its matching copy has no audio on this device.",
+    "dupDeleteAlbumSilent": "{n} of those entries would have nothing to play here: their matching copies have no audio on this device.",
     "dupMarkKeep": "Keep",
     "dupMarkDelete": "Delete",
     "dupMarkIgnore": "Ignore",
@@ -11414,7 +11423,15 @@ const STRINGS = {
     "dupDeleteAlbumMovedOne": "1 entrada de lista pasará a una copia equivalente en otro álbum.",
     "dupDeleteAlbumLostOne": "1 entrada de lista no tiene copia en ningún otro sitio y se quitará de su lista.",
     "dupAlbumDeleted": "Se eliminó «{album}» ({n} pistas).",
-    "dupHint": "Haz clic en una copia para conservarla y eliminar las demás, o ajusta cada una con sus botones: Conservar, Eliminar o Ignorar (dejarla fuera de este grupo para siempre). Las entradas de listas que usen una copia eliminada pasan a la marcada con ★. Los álbumes de abajo muestran de dónde viene cada copia.",
+    "dupHint": "PujaPlayer ha elegido una copia para conservar, marcada con ★, y completa lo que le falta con las otras (resaltado). Para cambiarlo, haz clic en una copia para conservarla y eliminar las demás, o ajusta cada una con sus botones: Conservar, Eliminar o Ignorar (dejarla fuera de este grupo para siempre). Las entradas de listas que usen una copia eliminada pasan a la marcada con ★. Los álbumes de abajo muestran de dónde viene cada copia.",
+    "dupNoAudio": "Sin audio en este dispositivo",
+    "dupDamaged": "Su archivo guardado está dañado, así que quizá no se reproduzca",
+    "dupNoAudioTitle": "¿Conservar la copia sin audio?",
+    "dupNoAudioBody": "“{name}”, la copia que conservas, no tiene audio en este dispositivo, y una copia que eliminas sí lo tiene. Las listas que usen cualquiera de las dos no tendrían nada que reproducir aquí.",
+    "dupNoAudioUse": "Conservar la que tiene audio",
+    "dupNoAudioGo": "Eliminarla de todos modos",
+    "dupDeleteAlbumSilentOne": "1 de esas entradas no tendría nada que reproducir aquí: su copia equivalente no tiene audio en este dispositivo.",
+    "dupDeleteAlbumSilent": "{n} de esas entradas no tendrían nada que reproducir aquí: sus copias equivalentes no tienen audio en este dispositivo.",
     "dupMarkKeep": "Conservar",
     "dupMarkDelete": "Eliminar",
     "dupMarkIgnore": "Ignorar",
@@ -14319,7 +14336,15 @@ const STRINGS = {
     "dupDeleteAlbumMovedOne": "1 entrée de playlist passera à une copie correspondante dans un autre album.",
     "dupDeleteAlbumLostOne": "1 entrée de playlist n'a de copie nulle part ailleurs et sera retirée de sa playlist.",
     "dupAlbumDeleted": "« {album} » supprimé ({n} pistes).",
-    "dupHint": "Cliquez sur une copie pour la garder et supprimer les autres, ou réglez chacune avec ses boutons : Garder, Supprimer ou Ignorer (la sortir de ce groupe pour de bon). Les entrées de playlists qui utilisent une copie supprimée passent à celle marquée ★. Les albums ci-dessous montrent d'où vient chaque copie.",
+    "dupHint": "PujaPlayer a choisi une copie à garder, marquée ★, et complète ce qui lui manque avec les autres (en surbrillance). Pour changer cela, cliquez sur une copie pour la garder et supprimer les autres, ou réglez chacune avec ses boutons : Garder, Supprimer ou Ignorer (la sortir de ce groupe pour de bon). Les entrées de playlists qui utilisent une copie supprimée passent à celle marquée ★. Les albums ci-dessous montrent d'où vient chaque copie.",
+    "dupNoAudio": "Pas d'audio sur cet appareil",
+    "dupDamaged": "Son fichier enregistré est endommagé : il risque de ne pas être lu",
+    "dupNoAudioTitle": "Garder la copie sans audio ?",
+    "dupNoAudioBody": "« {name} », la copie que vous gardez, n'a pas d'audio sur cet appareil, alors qu'une copie que vous supprimez en a. Les playlists qui utilisent l'une ou l'autre n'auraient rien à lire ici.",
+    "dupNoAudioUse": "Garder celle qui a l'audio",
+    "dupNoAudioGo": "Supprimer quand même",
+    "dupDeleteAlbumSilentOne": "1 de ces entrées n'aurait rien à lire ici : sa copie correspondante n'a pas d'audio sur cet appareil.",
+    "dupDeleteAlbumSilent": "{n} de ces entrées n'auraient rien à lire ici : leurs copies correspondantes n'ont pas d'audio sur cet appareil.",
     "dupMarkKeep": "Garder",
     "dupMarkDelete": "Supprimer",
     "dupMarkIgnore": "Ignorer",
@@ -17224,7 +17249,15 @@ const STRINGS = {
     "dupDeleteAlbumMovedOne": "1 entrada de playlist passará para uma cópia correspondente em outro álbum.",
     "dupDeleteAlbumLostOne": "1 entrada de playlist não tem cópia em nenhum outro lugar e será removida da playlist.",
     "dupAlbumDeleted": "“{album}” excluído ({n} faixas).",
-    "dupHint": "Clique numa cópia para mantê-la e excluir as outras, ou ajuste cada uma com os próprios botões: Manter, Excluir ou Ignorar (deixá-la fora deste grupo de vez). As entradas de playlists que usam uma cópia excluída passam para a marcada com ★. Os álbuns abaixo mostram de onde vem cada cópia.",
+    "dupHint": "O PujaPlayer escolheu uma cópia para manter, marcada com ★, e completa o que falta nela com as outras (em destaque). Para mudar isso, clique numa cópia para mantê-la e excluir as outras, ou ajuste cada uma com os próprios botões: Manter, Excluir ou Ignorar (deixá-la fora deste grupo de vez). As entradas de playlists que usam uma cópia excluída passam para a marcada com ★. Os álbuns abaixo mostram de onde vem cada cópia.",
+    "dupNoAudio": "Sem áudio neste dispositivo",
+    "dupDamaged": "O arquivo guardado está danificado e talvez não toque",
+    "dupNoAudioTitle": "Manter a cópia sem áudio?",
+    "dupNoAudioBody": "“{name}”, a cópia que você está mantendo, não tem áudio neste dispositivo, e uma cópia que você está excluindo tem. As playlists que usam qualquer uma delas não teriam nada para tocar aqui.",
+    "dupNoAudioUse": "Manter a que tem áudio",
+    "dupNoAudioGo": "Excluir mesmo assim",
+    "dupDeleteAlbumSilentOne": "1 dessas entradas não teria nada para tocar aqui: a cópia correspondente não tem áudio neste dispositivo.",
+    "dupDeleteAlbumSilent": "{n} dessas entradas não teriam nada para tocar aqui: as cópias correspondentes não têm áudio neste dispositivo.",
     "dupMarkKeep": "Manter",
     "dupMarkDelete": "Excluir",
     "dupMarkIgnore": "Ignorar",
@@ -20129,7 +20162,15 @@ const STRINGS = {
     "dupDeleteAlbumMovedOne": "1 Playlist-Eintrag wechselt zu einer passenden Kopie in einem anderen Album.",
     "dupDeleteAlbumLostOne": "1 Playlist-Eintrag hat nirgends sonst eine Kopie und wird aus seiner Playlist entfernt.",
     "dupAlbumDeleted": "„{album}“ gelöscht ({n} Titel).",
-    "dupHint": "Klicke auf eine Kopie, um sie zu behalten und die anderen zu löschen, oder stelle jede mit ihren eigenen Schaltflächen ein: Behalten, Löschen oder Ignorieren (dauerhaft aus dieser Gruppe nehmen). Playlist-Einträge, die eine gelöschte Kopie verwenden, wechseln zu der mit ★. Die Alben unten zeigen, woher jede Kopie stammt.",
+    "dupHint": "PujaPlayer hat eine Kopie zum Behalten ausgewählt, mit ★ markiert, und ergänzt, was ihr fehlt, aus den anderen (hervorgehoben). Um das zu ändern: klicke auf eine Kopie, um sie zu behalten und die anderen zu löschen, oder stelle jede mit ihren eigenen Schaltflächen ein: Behalten, Löschen oder Ignorieren (dauerhaft aus dieser Gruppe nehmen). Playlist-Einträge, die eine gelöschte Kopie verwenden, wechseln zu der mit ★. Die Alben unten zeigen, woher jede Kopie stammt.",
+    "dupNoAudio": "Kein Audio auf diesem Gerät",
+    "dupDamaged": "Die gespeicherte Datei ist beschädigt und lässt sich vielleicht nicht abspielen",
+    "dupNoAudioTitle": "Die Kopie ohne Audio behalten?",
+    "dupNoAudioBody": "„{name}“, die Kopie, die du behältst, hat auf diesem Gerät kein Audio, eine Kopie, die du löschst, dagegen schon. Playlists, die eine der beiden verwenden, hätten hier nichts abzuspielen.",
+    "dupNoAudioUse": "Die mit Audio behalten",
+    "dupNoAudioGo": "Trotzdem löschen",
+    "dupDeleteAlbumSilentOne": "1 dieser Einträge hätte hier nichts abzuspielen: Die passende Kopie hat auf diesem Gerät kein Audio.",
+    "dupDeleteAlbumSilent": "{n} dieser Einträge hätten hier nichts abzuspielen: Die passenden Kopien haben auf diesem Gerät kein Audio.",
     "dupMarkKeep": "Behalten",
     "dupMarkDelete": "Löschen",
     "dupMarkIgnore": "Ignorieren",
@@ -23034,7 +23075,15 @@ const STRINGS = {
     "dupDeleteAlbumMovedOne": "1 个播放列表条目将改用其他专辑中对应的副本。",
     "dupDeleteAlbumLostOne": "1 个播放列表条目在别处没有副本，将从其播放列表中移除。",
     "dupAlbumDeleted": "已删除“{album}”（{n} 首）。",
-    "dupHint": "点击某一份即保留它并删除其余；也可以用每份自己的按钮分别设置：保留、删除或忽略（将它永久移出此组）。使用已删除副本的播放列表条目会改用标有 ★ 的那一份。下方的专辑显示每一份的来源。",
+    "dupHint": "PujaPlayer 已选好要保留的一份（标有 ★），并用其他副本补全它缺少的信息（突出显示）。如需更改：点击某一份即保留它并删除其余；也可以用每份自己的按钮分别设置：保留、删除或忽略（将它永久移出此组）。使用已删除副本的播放列表条目会改用标有 ★ 的那一份。下方的专辑显示每一份的来源。",
+    "dupNoAudio": "此设备上没有音频",
+    "dupDamaged": "其存储的文件已损坏，可能无法播放",
+    "dupNoAudioTitle": "保留没有音频的那一份？",
+    "dupNoAudioBody": "您要保留的“{name}”在此设备上没有音频，而您要删除的一份有。使用其中任何一份的播放列表在这里都将没有可播放的内容。",
+    "dupNoAudioUse": "保留有音频的那一份",
+    "dupNoAudioGo": "仍然删除",
+    "dupDeleteAlbumSilentOne": "其中 1 个条目在这里将没有可播放的内容：对应的副本在此设备上没有音频。",
+    "dupDeleteAlbumSilent": "其中 {n} 个条目在这里将没有可播放的内容：对应的副本在此设备上没有音频。",
     "dupMarkKeep": "保留",
     "dupMarkDelete": "删除",
     "dupMarkIgnore": "忽略",
@@ -25939,7 +25988,15 @@ const STRINGS = {
     "dupDeleteAlbumMovedOne": "1 mục trong danh sách phát sẽ chuyển sang bản tương ứng ở album khác.",
     "dupDeleteAlbumLostOne": "1 mục trong danh sách phát không có bản nào khác và sẽ bị gỡ khỏi danh sách phát.",
     "dupAlbumDeleted": "Đã xóa “{album}” ({n} bài).",
-    "dupHint": "Bấm vào một bản để giữ nó và xóa các bản còn lại, hoặc đặt từng bản bằng các nút riêng: Giữ, Xóa hoặc Bỏ qua (loại hẳn khỏi nhóm này). Các mục trong danh sách phát dùng bản bị xóa sẽ chuyển sang bản có dấu ★. Các album bên dưới cho thấy mỗi bản đến từ đâu.",
+    "dupHint": "PujaPlayer đã chọn sẵn một bản để giữ, có dấu ★, và bổ sung những gì còn thiếu từ các bản khác (được tô nổi bật). Để thay đổi: bấm vào một bản để giữ nó và xóa các bản còn lại, hoặc đặt từng bản bằng các nút riêng: Giữ, Xóa hoặc Bỏ qua (loại hẳn khỏi nhóm này). Các mục trong danh sách phát dùng bản bị xóa sẽ chuyển sang bản có dấu ★. Các album bên dưới cho thấy mỗi bản đến từ đâu.",
+    "dupNoAudio": "Không có âm thanh trên thiết bị này",
+    "dupDamaged": "Tệp đã lưu bị hỏng nên có thể không phát được",
+    "dupNoAudioTitle": "Giữ bản không có âm thanh?",
+    "dupNoAudioBody": "“{name}”, bản bạn đang giữ, không có âm thanh trên thiết bị này, còn một bản bạn đang xóa thì có. Các danh sách phát dùng một trong hai bản sẽ không có gì để phát ở đây.",
+    "dupNoAudioUse": "Giữ bản có âm thanh",
+    "dupNoAudioGo": "Vẫn xóa",
+    "dupDeleteAlbumSilentOne": "1 mục trong số đó sẽ không có gì để phát ở đây: bản tương ứng không có âm thanh trên thiết bị này.",
+    "dupDeleteAlbumSilent": "{n} mục trong số đó sẽ không có gì để phát ở đây: các bản tương ứng không có âm thanh trên thiết bị này.",
     "dupMarkKeep": "Giữ",
     "dupMarkDelete": "Xóa",
     "dupMarkIgnore": "Bỏ qua",
@@ -28844,7 +28901,15 @@ const STRINGS = {
     "dupDeleteAlbumMovedOne": "1 καταχώριση λίστας θα περάσει σε αντίστοιχο αντίγραφο άλλου άλμπουμ.",
     "dupDeleteAlbumLostOne": "1 καταχώριση λίστας δεν έχει αντίγραφο πουθενά αλλού και θα αφαιρεθεί από τη λίστα της.",
     "dupAlbumDeleted": "Διαγράφηκε το «{album}» ({n} κομμάτια).",
-    "dupHint": "Κάντε κλικ σε ένα αντίγραφο για να το κρατήσετε και να διαγραφούν τα υπόλοιπα, ή ρυθμίστε το καθένα με τα δικά του κουμπιά: Κράτηση, Διαγραφή ή Παράβλεψη (οριστικά εκτός αυτής της ομάδας). Οι καταχωρίσεις λιστών που χρησιμοποιούν διαγραμμένο αντίγραφο περνούν σε αυτό με το ★. Τα άλμπουμ παρακάτω δείχνουν από πού προέρχεται κάθε αντίγραφο.",
+    "dupHint": "Το PujaPlayer έχει επιλέξει ένα αντίγραφο για κράτηση, με ★, και συμπληρώνει ό,τι του λείπει από τα άλλα (επισημασμένα). Για να το αλλάξετε: κάντε κλικ σε ένα αντίγραφο για να το κρατήσετε και να διαγραφούν τα υπόλοιπα, ή ρυθμίστε το καθένα με τα δικά του κουμπιά: Κράτηση, Διαγραφή ή Παράβλεψη (οριστικά εκτός αυτής της ομάδας). Οι καταχωρίσεις λιστών που χρησιμοποιούν διαγραμμένο αντίγραφο περνούν σε αυτό με το ★. Τα άλμπουμ παρακάτω δείχνουν από πού προέρχεται κάθε αντίγραφο.",
+    "dupNoAudio": "Χωρίς ήχο σε αυτή τη συσκευή",
+    "dupDamaged": "Το αποθηκευμένο αρχείο του είναι κατεστραμμένο και ίσως δεν παίζει",
+    "dupNoAudioTitle": "Να κρατηθεί το αντίγραφο χωρίς ήχο;",
+    "dupNoAudioBody": "Το «{name}», το αντίγραφο που κρατάτε, δεν έχει ήχο σε αυτή τη συσκευή, ενώ ένα αντίγραφο που διαγράφετε έχει. Οι λίστες που χρησιμοποιούν οποιοδήποτε από τα δύο δεν θα είχαν τίποτα να παίξουν εδώ.",
+    "dupNoAudioUse": "Κράτηση αυτού με ήχο",
+    "dupNoAudioGo": "Διαγραφή παρ' όλα αυτά",
+    "dupDeleteAlbumSilentOne": "1 από αυτές τις καταχωρίσεις δεν θα είχε τίποτα να παίξει εδώ: το αντίστοιχο αντίγραφο δεν έχει ήχο σε αυτή τη συσκευή.",
+    "dupDeleteAlbumSilent": "{n} από αυτές τις καταχωρίσεις δεν θα είχαν τίποτα να παίξουν εδώ: τα αντίστοιχα αντίγραφα δεν έχουν ήχο σε αυτή τη συσκευή.",
     "dupMarkKeep": "Κράτηση",
     "dupMarkDelete": "Διαγραφή",
     "dupMarkIgnore": "Παράβλεψη",
@@ -31749,7 +31814,15 @@ const STRINGS = {
     "dupDeleteAlbumMovedOne": "1 voce di playlist passerà a una copia corrispondente in un altro album.",
     "dupDeleteAlbumLostOne": "1 voce di playlist non ha copie altrove e sarà rimossa dalla sua playlist.",
     "dupAlbumDeleted": "Eliminato “{album}” ({n} tracce).",
-    "dupHint": "Clicca su una copia per tenerla ed eliminare le altre, oppure imposta ciascuna con i suoi pulsanti: Tieni, Elimina o Ignora (fuori da questo gruppo per sempre). Le voci delle playlist che usano una copia eliminata passano a quella con ★. Gli album qui sotto mostrano da dove viene ogni copia.",
+    "dupHint": "PujaPlayer ha scelto una copia da tenere, contrassegnata con ★, e completa ciò che le manca con le altre (evidenziato). Per cambiare, clicca su una copia per tenerla ed eliminare le altre, oppure imposta ciascuna con i suoi pulsanti: Tieni, Elimina o Ignora (fuori da questo gruppo per sempre). Le voci delle playlist che usano una copia eliminata passano a quella con ★. Gli album qui sotto mostrano da dove viene ogni copia.",
+    "dupNoAudio": "Nessun audio su questo dispositivo",
+    "dupDamaged": "Il file salvato è danneggiato e potrebbe non essere riprodotto",
+    "dupNoAudioTitle": "Tenere la copia senza audio?",
+    "dupNoAudioBody": "“{name}”, la copia che stai tenendo, non ha audio su questo dispositivo, mentre una copia che stai eliminando sì. Le playlist che usano una delle due non avrebbero nulla da riprodurre qui.",
+    "dupNoAudioUse": "Tieni quella con l'audio",
+    "dupNoAudioGo": "Elimina comunque",
+    "dupDeleteAlbumSilentOne": "1 di queste voci non avrebbe nulla da riprodurre qui: la copia corrispondente non ha audio su questo dispositivo.",
+    "dupDeleteAlbumSilent": "{n} di queste voci non avrebbero nulla da riprodurre qui: le copie corrispondenti non hanno audio su questo dispositivo.",
     "dupMarkKeep": "Tieni",
     "dupMarkDelete": "Elimina",
     "dupMarkIgnore": "Ignora",
@@ -54483,7 +54556,7 @@ const HELP_TOPICS = [
   {
     "id": "cool-stuff",
     "title": "Cool stuff",
-    "bodyHtml": "\u003ch3>Safety\u003c/h3>\n\u003cul>\n\u003cli>\u003cstrong>No editing on 'Playing'\u003c/strong> — the 'Playing' tab never lets you change a playlist, so an operator who's unsure or unpracticed can't accidentally break anything just by using it.\u003c/li>\n\u003cli>\u003cstrong>PIN lockout\u003c/strong> — set a PIN in Settings and both 'Edit Playlists' and 'Library' will ask for it before they open, if you want to keep them out of reach.\u003c/li>\n\u003cli>\u003cstrong>Undo and redo\u003c/strong> — on 'Edit Playlists' and 'Library', ↶ and ↷ beside Settings (or Ctrl/⌘-Z) take back and redo your last changes, even after reopening PujaPlayer; History (Settings → Undo history) goes further: a shared library can be rolled back to any version from the last 30 days, or one playlist or track brought back as it was. See 'History and Undo'.\u003c/li>\n\u003cli>\u003cstrong>10-minute revert\u003c/strong> — leave 'Edit Playlists' or 'Library' untouched for 10 minutes and the app quietly switches the display back to 'Playing' on its own — it doesn't start any playback, just brings that tab back to the front — so whoever finds it next isn't looking at an editing screen they didn't expect. An import still checking its files keeps it waiting, and an import's \u003cstrong>Review before importing\u003c/strong> isn't lost: it waits in the status bar and comes back the next time you open 'Library' or 'Edit Playlists'.\u003c/li>\n\u003c/ul>\n\u003ch3>Handy features\u003c/h3>\n\u003cul>\n\u003cli>\u003cstrong>Look ahead without losing your place\u003c/strong> — while something is playing, clicking another playlist opens it over the playing one, which stays live underneath with its waveform in view. Pick a track, see its waveform, and click in it to choose where to start; then the play button (or Enter, from the top of the track) switches to it. Click its title to make it the active playlist, ready at its first track without playing (you're asked first if something is playing), or double-click the title to start it straight away. Escape, ✕, or a click outside closes it with nothing changed.\u003c/li>\n\u003cli>\u003cstrong>Waveform seekbar\u003c/strong> — the waveform on the 'Playing' screen shows the shape of the verses and silences in the track, so you can click straight to the right spot when you need to.\u003c/li>\n\u003cli>\u003cstrong>Even loudness\u003c/strong> — recordings from different sources can be much louder or softer than each other. \u003cstrong>Even out loudness\u003c/strong>, in the bar along the top of 'Playing', evens them out as they play: \u003cstrong>By album\u003c/strong> (recommended: an album, meaning its name and its artist, moves as a whole, so its own quiet and loud parts stay as recorded), \u003cstrong>Off\u003c/strong>, or \u003cstrong>By track\u003c/strong>. Any single track can be turned up or down in its details (✎). \u003cstrong>Loudness\u003c/strong>, beside \u003cstrong>Wrap\u003c/strong> and \u003cstrong>Album\u003c/strong> in the same bar, shows how much each track is turned up or down, in whole decibels, and a track's own setting always shows in bold, for example \"+3 \u003cstrong>−2\u003c/strong>\". Evening out (and turning a track up yourself) can go past a quiet track's loudest moment, which helps on small speakers; its loudest moments then start to distort, and the track's details say by how much, so you can turn it down a touch. Every player in the app follows the same levels, and the files themselves are never changed. To see each track's measured loudness, turn on \u003cstrong>Loudness\u003c/strong> in the bar along the top of 'Library'; Browse's Albums then show what By album does to each album.\u003c/li>\n\u003cli>\u003cstrong>Stop\u003c/strong> — put a Stop wherever you need one in a playlist and give it a name, like \"Stop for meditation.\" Playback pauses there and waits for a click to continue — no more prayers starting up while someone's teaching.\u003c/li>\n\u003cli>\u003cstrong>Browse's bars\u003c/strong> — in 'Library' → Browse, each column has a heading and its own bar: Artists and Albums have \u003cstrong>Edit\u003c/strong> and \u003cstrong>Delete\u003c/strong> for those selected (select several albums and Edit gives them one name, merging them; the same for artists), and Tracks has the count and length of what's selected, Undo, Redo, \u003cstrong>Make playlist\u003c/strong> (of the selected tracks, or of every track of the selected albums or artists), Edit, Split, Delete, and \u003cstrong>Player\u003c/strong> and \u003cstrong>Loudness\u003c/strong>. To select several artists, albums or Table rows, drag the mouse over them, or use Shift or Ctrl (⌘ on a Mac) and click. The bar along the top chooses what's shown: Browse or Table, search, Show, and Duplicates. The Library's player is one line along the bottom of the page, in Browse and Table alike: ⏮ ▶ ⏭, the album and the track's name, the time, and the waveform to click to a spot (on a narrow screen the waveform takes a second line); \u003cstrong>Player\u003c/strong> shows or hides it.\u003c/li>\n\u003cli>\u003cstrong>Library as a table\u003c/strong> — on the 'Library' tab, \u003cstrong>Table\u003c/strong> (beside \u003cstrong>Browse\u003c/strong>) shows every track in one list with details the browser leaves out: loudness, how many playlists use it, and (under \u003cstrong>Columns\u003c/strong>) type, size, bit rate, sample rate and channels, and, in a shared library, whether its audio is on this device. Click any heading to sort by it (again to reverse): Size, largest first, finds the giant files; \u003cstrong>Changed\u003c/strong>, newest first, finds what was just split, converted or renamed. The search box and \u003cstrong>Show\u003c/strong> above filter it (in Browse too): \u003cstrong>Last import\u003c/strong>, \u003cstrong>Missing artist, album or artwork\u003c/strong>, \u003cstrong>Can't be played\u003c/strong>, \u003cstrong>Missing audio\u003c/strong>, \u003cstrong>Damaged files\u003c/strong>, \u003cstrong>Kept originals\u003c/strong> (each track's current file beside the original it was converted from: under the name in Browse; in Table, what changed shows as c: over o:), and in a shared library \u003cstrong>Not on this device\u003c/strong>, each with its count; Library cleanup's lists have \u003cstrong>Show in Table\u003c/strong> to get there. In the bar below, \u003cstrong>Columns\u003c/strong> chooses what shows, \u003cstrong>Wrap\u003c/strong> shows long names in full, \u003cstrong>Waveforms\u003c/strong> puts each track's waveform behind its name, and \u003cstrong>Fit\u003c/strong>, \u003cstrong>Scroll\u003c/strong> or \u003cstrong>Full\u003c/strong> chooses how wide the columns are. Select tracks that can't be played and \u003cstrong>Convert\u003c/strong> appears beside the count of what's selected; a track's details (✎) offer it too. Selecting, ✎, Delete, Enter, Space and Export work as they do in Browse. On a narrow screen, swipe the table sideways; the name stays in view. It remembers the view, the sort and the columns on this device.\u003c/li>\n\u003cli>\u003cstrong>Splitting a recording\u003c/strong> — no need for Audacity. Open a track's details (✎) and choose \u003cstrong>Split…\u003c/strong>, \u003cstrong>Split track…\u003c/strong> in its ⋯ menu in 'Library', or \u003cstrong>Split\u003c/strong> in the bar along the top of 'Library' or 'Edit Playlists'. The splitter shows the whole track, and below it a close-up with a detailed waveform. The close-up draws each moment's loudest point faintly and its average level solid inside it, so even a heavily compressed song, whose peaks fill the height, shows its shape. Click to put the cursor where a cut should go, then move it a few milliseconds at a time with the arrow keys or the −10 ms / +10 ms buttons, so a cut can sit just before a breath; \u003cstrong>Up to here\u003c/strong> and \u003cstrong>From here\u003c/strong> play the two seconds either side of the cursor, at half speed if you like, or two or three times faster to find your place. \u003cstrong>Mark here\u003c/strong> (or \u003ckbd>M\u003c/kbd>) cuts there; add as many marks as you need, and drag one to move it. Each piece has its own colour, on both waveforms and in the list below, is kept or left out, and has its own name, track number, artist and album. Marks dropped while listening go to the quietest moment nearby (\u003cstrong>Find the quiet\u003c/strong> does the same for a mark you've selected). Opened from a playlist in 'Edit Playlists', it asks at the end whether that entry should become the pieces; other playlists keep the original, which always stays in the library, and one Undo takes the whole split back. The pieces keep the original's loudness and volume, so they sound as it did, and each gets a waveform of its own. Nothing is encoded again unless your File conversion settings would have converted the original: WAV and MP3 are cut where they stand, at any length, even on a phone or iPad (with a 5 ms fade at a WAV's cut, and the one MP3 frame either side of the cut silenced, so it can't click); other formats are cut by the converter without re-encoding their sound; and a file the settings would convert (a WAV under \"Make big files smaller\", say) becomes pieces in the preferred format straight away.\u003c/li>\n\u003cli>\u003cstrong>Stitching tracks together\u003c/strong> — the opposite of splitting. In 'Edit Playlists', select tracks that follow each other, with any silences between them, and choose \u003cstrong>Stitch\u003c/strong> in the bar along the top. They become one new track, in their place in the playlist or only in your library; the originals stay. MP3s that are alike are joined without being re-encoded.\u003c/li>\n\u003cli>\u003cstrong>Bells\u003c/strong> — \u003cstrong>Bell\u003c/strong>, beside Silence and Stop in 'Edit Playlists', puts a bell in the playlist. One comes with PujaPlayer, and you can add your own, from a file or from a track in your library. A bell stays soft when loudness is evened out. \u003cstrong>Volume\u003c/strong> in the same dialog makes a bell louder or softer everywhere it's used.\u003c/li>\n\u003cli>\u003cstrong>Center or Personal\u003c/strong> — the first setting in Settings → All settings, and a menu on the bar on 'Playing', says what this device is for. \u003cstrong>Center\u003c/strong>, as every device begins, is for a Center's pujas: after a call or an alarm, playing carries on by itself. \u003cstrong>Personal\u003c/strong> is for listening by yourself: a Speed menu appears on the bar on 'Playing', for teachings, and each playlist keeps its own speed; you can leave a teaching halfway, play something else, and go on later from where you were; and after another app has used the sound (a voice message, a call), PujaPlayer waits for you to press play. Only for this device.\u003c/li>\n\u003cli>\u003cstrong>Library cleanup\u003c/strong> — \u003cstrong>Duplicates\u003c/strong>, in the bar along the top of the 'Library' tab, goes through copies of the same recording one group at a time (the kind left by importing the same CDs more than once), with each copy's artwork and details side by side, the albums they come from below, and a player to compare them. Mark each copy Keep, Delete or Ignore; take a better name or artwork from a copy before it goes; and playlists that used a deleted copy switch to the one you keep. Settings → Library cleanup starts with \u003cstrong>Check library\u003c/strong>, which looks at every track as an import would today and fixes what it can (it never changes names, artists, albums, artwork or track numbers). Each of its checks has a switch, says when it last ran on this device, and is marked \u003cstrong>(recommended)\u003c/strong> when it's worth running now; those start switched on, and the button runs the ones switched on. Library cleanup also lists tracks whose audio is missing and tracks that can't be played. \u003cstrong>Convert\u003c/strong> turns a format a browser can't play (Windows Media Audio, Apple Lossless, compressed AIFF) into an MP3 that plays everywhere, keeping the track in its playlists; \u003cstrong>Check again\u003c/strong> looks at each stored file afresh and repairs what it can (an AIFF an older version left at 0:00 comes back as WAV); nothing is removed without your say.\u003c/li>\n\u003cli>\u003cstrong>Tags that stay with the files\u003c/strong> — change a track's name, artist, album, track number or artwork, and the audio file itself is updated to match, so an exported copy or another music player shows the same thing. The audio is never re-encoded for this, and every other tag the file holds (year, genre, comments, lyrics…) is kept. Works for MP3, M4A, FLAC, Opus, Ogg, WAV and AIFF, and for WebM without artwork. When Standardize makes a file smaller, it copies all of the original's tags onto the new file. Portable exports also put a cover.jpg in each album folder. Importing a folder works the other way: its picture (cover.jpg, folder.jpg and the like, or the folder's only picture, or one in the folder above it) goes to any track that has none of its own, and into the track's file too.\u003c/li>\n\u003cli>\u003cstrong>Printable playlists\u003c/strong> — in 'Edit Playlists', the print button on a playlist (or on a folder, for every playlist in it) makes a page for planning a session with the teacher: each prayer's title and length in large type, and at every stop the time played so far, with the time still to come on the line after it. Print it, or save it as a PDF from the print dialog.\u003c/li>\n\u003cli>\u003cstrong>Side-by-side playlist editing\u003c/strong> — the 'Edit Playlists' screen's two-pane layout makes it easy to build a playlist while browsing your library right alongside it. Drag a whole album, or another playlist, from the right-hand list into the playlist to add everything in it, in order, wherever you drop it. With no playlist open in the middle, dropping there makes a new one and asks its name. The magnifier at the top of a list filters it as you type, showing everything inside a folder that matches; in the left-hand list, click what you were looking for and the filter clears, leaving you at that spot in the whole list. \u003cstrong>Select all\u003c/strong> at the top of the right-hand list selects everything it shows. An album name used by different artists is listed once for each, with the artist under it.\u003c/li>\n\u003cli>\u003cstrong>Folder lines\u003c/strong> — in the playlist lists, an open folder's contents hang from a thin line down from the folder, and an open folder inside it has its own, so it's always clear what belongs where.\u003c/li>\n\u003cli>\u003cstrong>Copy between libraries\u003c/strong> — 'Import / Export' → \u003cstrong>Copy to another library\u003c/strong> copies tracks, playlists or folders into another library on this device. See 'Libraries'.\u003c/li>\n\u003cli>\u003cstrong>Export\u003c/strong> — two different formats, depending on what you need. One is a .zip meant purely for re-importing into PujaPlayer. The other unpacks into a plain folder structure any other player can use (volume adjustments and evening out stay behind in PujaPlayer — they aren't written into the files as ReplayGain tags):\u003c/li>\n\u003c/ul>\n\u003cpre style=\"background:var(--bg-panel); padding:12px 14px; border-radius:8px; overflow-x:auto; font-size:13px; line-height:1.6;\">\u003ccode>music/artist/album/files\nplaylists/(your own folder structure)/playlist.m3u8\n\u003c/code>\u003c/pre>"
+    "bodyHtml": "\u003ch3>Safety\u003c/h3>\n\u003cul>\n\u003cli>\u003cstrong>No editing on 'Playing'\u003c/strong> — the 'Playing' tab never lets you change a playlist, so an operator who's unsure or unpracticed can't accidentally break anything just by using it.\u003c/li>\n\u003cli>\u003cstrong>PIN lockout\u003c/strong> — set a PIN in Settings and both 'Edit Playlists' and 'Library' will ask for it before they open, if you want to keep them out of reach.\u003c/li>\n\u003cli>\u003cstrong>Undo and redo\u003c/strong> — on 'Edit Playlists' and 'Library', ↶ and ↷ beside Settings (or Ctrl/⌘-Z) take back and redo your last changes, even after reopening PujaPlayer; History (Settings → Undo history) goes further: a shared library can be rolled back to any version from the last 30 days, or one playlist or track brought back as it was. See 'History and Undo'.\u003c/li>\n\u003cli>\u003cstrong>10-minute revert\u003c/strong> — leave 'Edit Playlists' or 'Library' untouched for 10 minutes and the app quietly switches the display back to 'Playing' on its own — it doesn't start any playback, just brings that tab back to the front — so whoever finds it next isn't looking at an editing screen they didn't expect. An import still checking its files keeps it waiting, and an import's \u003cstrong>Review before importing\u003c/strong> isn't lost: it waits in the status bar and comes back the next time you open 'Library' or 'Edit Playlists'.\u003c/li>\n\u003c/ul>\n\u003ch3>Handy features\u003c/h3>\n\u003cul>\n\u003cli>\u003cstrong>Look ahead without losing your place\u003c/strong> — while something is playing, clicking another playlist opens it over the playing one, which stays live underneath with its waveform in view. Pick a track, see its waveform, and click in it to choose where to start; then the play button (or Enter, from the top of the track) switches to it. Click its title to make it the active playlist, ready at its first track without playing (you're asked first if something is playing), or double-click the title to start it straight away. Escape, ✕, or a click outside closes it with nothing changed.\u003c/li>\n\u003cli>\u003cstrong>Waveform seekbar\u003c/strong> — the waveform on the 'Playing' screen shows the shape of the verses and silences in the track, so you can click straight to the right spot when you need to.\u003c/li>\n\u003cli>\u003cstrong>Even loudness\u003c/strong> — recordings from different sources can be much louder or softer than each other. \u003cstrong>Even out loudness\u003c/strong>, in the bar along the top of 'Playing', evens them out as they play: \u003cstrong>By album\u003c/strong> (recommended: an album, meaning its name and its artist, moves as a whole, so its own quiet and loud parts stay as recorded), \u003cstrong>Off\u003c/strong>, or \u003cstrong>By track\u003c/strong>. Any single track can be turned up or down in its details (✎). \u003cstrong>Loudness\u003c/strong>, beside \u003cstrong>Wrap\u003c/strong> and \u003cstrong>Album\u003c/strong> in the same bar, shows how much each track is turned up or down, in whole decibels, and a track's own setting always shows in bold, for example \"+3 \u003cstrong>−2\u003c/strong>\". Evening out (and turning a track up yourself) can go past a quiet track's loudest moment, which helps on small speakers; its loudest moments then start to distort, and the track's details say by how much, so you can turn it down a touch. Every player in the app follows the same levels, and the files themselves are never changed. To see each track's measured loudness, turn on \u003cstrong>Loudness\u003c/strong> in the bar along the top of 'Library'; Browse's Albums then show what By album does to each album.\u003c/li>\n\u003cli>\u003cstrong>Stop\u003c/strong> — put a Stop wherever you need one in a playlist and give it a name, like \"Stop for meditation.\" Playback pauses there and waits for a click to continue — no more prayers starting up while someone's teaching.\u003c/li>\n\u003cli>\u003cstrong>Browse's bars\u003c/strong> — in 'Library' → Browse, each column has a heading and its own bar: Artists and Albums have \u003cstrong>Edit\u003c/strong> and \u003cstrong>Delete\u003c/strong> for those selected (select several albums and Edit gives them one name, merging them; the same for artists), and Tracks has the count and length of what's selected, Undo, Redo, \u003cstrong>Make playlist\u003c/strong> (of the selected tracks, or of every track of the selected albums or artists), Edit, Split, Delete, and \u003cstrong>Player\u003c/strong> and \u003cstrong>Loudness\u003c/strong>. To select several artists, albums or Table rows, drag the mouse over them, or use Shift or Ctrl (⌘ on a Mac) and click. The bar along the top chooses what's shown: Browse or Table, search, Show, and Duplicates. The Library's player is one line along the bottom of the page, in Browse and Table alike: ⏮ ▶ ⏭, the album and the track's name, the time, and the waveform to click to a spot (on a narrow screen the waveform takes a second line); \u003cstrong>Player\u003c/strong> shows or hides it.\u003c/li>\n\u003cli>\u003cstrong>Library as a table\u003c/strong> — on the 'Library' tab, \u003cstrong>Table\u003c/strong> (beside \u003cstrong>Browse\u003c/strong>) shows every track in one list with details the browser leaves out: loudness, how many playlists use it, and (under \u003cstrong>Columns\u003c/strong>) type, size, bit rate, sample rate and channels, and, in a shared library, whether its audio is on this device. Click any heading to sort by it (again to reverse): Size, largest first, finds the giant files; \u003cstrong>Changed\u003c/strong>, newest first, finds what was just split, converted or renamed. The search box and \u003cstrong>Show\u003c/strong> above filter it (in Browse too): \u003cstrong>Last import\u003c/strong>, \u003cstrong>Missing artist, album or artwork\u003c/strong>, \u003cstrong>Can't be played\u003c/strong>, \u003cstrong>Missing audio\u003c/strong>, \u003cstrong>Damaged files\u003c/strong>, \u003cstrong>Kept originals\u003c/strong> (each track's current file beside the original it was converted from: under the name in Browse; in Table, what changed shows as c: over o:), and in a shared library \u003cstrong>Not on this device\u003c/strong>, each with its count; Library cleanup's lists have \u003cstrong>Show in Table\u003c/strong> to get there. In the bar below, \u003cstrong>Columns\u003c/strong> chooses what shows, \u003cstrong>Wrap\u003c/strong> shows long names in full, \u003cstrong>Waveforms\u003c/strong> puts each track's waveform behind its name, and \u003cstrong>Fit\u003c/strong>, \u003cstrong>Scroll\u003c/strong> or \u003cstrong>Full\u003c/strong> chooses how wide the columns are. Select tracks that can't be played and \u003cstrong>Convert\u003c/strong> appears beside the count of what's selected; a track's details (✎) offer it too. Selecting, ✎, Delete, Enter, Space and Export work as they do in Browse. On a narrow screen, swipe the table sideways; the name stays in view. It remembers the view, the sort and the columns on this device.\u003c/li>\n\u003cli>\u003cstrong>Splitting a recording\u003c/strong> — no need for Audacity. Open a track's details (✎) and choose \u003cstrong>Split…\u003c/strong>, \u003cstrong>Split track…\u003c/strong> in its ⋯ menu in 'Library', or \u003cstrong>Split\u003c/strong> in the bar along the top of 'Library' or 'Edit Playlists'. The splitter shows the whole track, and below it a close-up with a detailed waveform. The close-up draws each moment's loudest point faintly and its average level solid inside it, so even a heavily compressed song, whose peaks fill the height, shows its shape. Click to put the cursor where a cut should go, then move it a few milliseconds at a time with the arrow keys or the −10 ms / +10 ms buttons, so a cut can sit just before a breath; \u003cstrong>Up to here\u003c/strong> and \u003cstrong>From here\u003c/strong> play the two seconds either side of the cursor, at half speed if you like, or two or three times faster to find your place. \u003cstrong>Mark here\u003c/strong> (or \u003ckbd>M\u003c/kbd>) cuts there; add as many marks as you need, and drag one to move it. Each piece has its own colour, on both waveforms and in the list below, is kept or left out, and has its own name, track number, artist and album. Marks dropped while listening go to the quietest moment nearby (\u003cstrong>Find the quiet\u003c/strong> does the same for a mark you've selected). Opened from a playlist in 'Edit Playlists', it asks at the end whether that entry should become the pieces; other playlists keep the original, which always stays in the library, and one Undo takes the whole split back. The pieces keep the original's loudness and volume, so they sound as it did, and each gets a waveform of its own. Nothing is encoded again unless your File conversion settings would have converted the original: WAV and MP3 are cut where they stand, at any length, even on a phone or iPad (with a 5 ms fade at a WAV's cut, and the one MP3 frame either side of the cut silenced, so it can't click); other formats are cut by the converter without re-encoding their sound; and a file the settings would convert (a WAV under \"Make big files smaller\", say) becomes pieces in the preferred format straight away.\u003c/li>\n\u003cli>\u003cstrong>Stitching tracks together\u003c/strong> — the opposite of splitting. In 'Edit Playlists', select tracks that follow each other, with any silences between them, and choose \u003cstrong>Stitch\u003c/strong> in the bar along the top. They become one new track, in their place in the playlist or only in your library; the originals stay. MP3s that are alike are joined without being re-encoded.\u003c/li>\n\u003cli>\u003cstrong>Bells\u003c/strong> — \u003cstrong>Bell\u003c/strong>, beside Silence and Stop in 'Edit Playlists', puts a bell in the playlist. One comes with PujaPlayer, and you can add your own, from a file or from a track in your library. A bell stays soft when loudness is evened out. \u003cstrong>Volume\u003c/strong> in the same dialog makes a bell louder or softer everywhere it's used.\u003c/li>\n\u003cli>\u003cstrong>Center or Personal\u003c/strong> — the first setting in Settings → All settings, and a menu on the bar on 'Playing', says what this device is for. \u003cstrong>Center\u003c/strong>, as every device begins, is for a Center's pujas: after a call or an alarm, playing carries on by itself. \u003cstrong>Personal\u003c/strong> is for listening by yourself: a Speed menu appears on the bar on 'Playing', for teachings, and each playlist keeps its own speed; you can leave a teaching halfway, play something else, and go on later from where you were; and after another app has used the sound (a voice message, a call), PujaPlayer waits for you to press play. Only for this device.\u003c/li>\n\u003cli>\u003cstrong>Library cleanup\u003c/strong> — \u003cstrong>Duplicates\u003c/strong>, in the bar along the top of the 'Library' tab, goes through copies of the same recording one group at a time (the kind left by importing the same CDs more than once), with each copy's artwork and details side by side, the albums they come from below, and a player to compare them. It starts with a copy chosen to keep, one whose audio is on this device, and fills in what that copy lacks, such as its artwork or artist, from the others; a copy with no audio here says so. Change any of it: mark each copy Keep, Delete or Ignore, and choose what to take from a copy before it goes. Playlists that used a deleted copy switch to the one you keep. Settings → Library cleanup starts with \u003cstrong>Check library\u003c/strong>, which looks at every track as an import would today and fixes what it can (it never changes names, artists, albums, artwork or track numbers). Each of its checks has a switch, says when it last ran on this device, and is marked \u003cstrong>(recommended)\u003c/strong> when it's worth running now; those start switched on, and the button runs the ones switched on. Library cleanup also lists tracks whose audio is missing and tracks that can't be played. \u003cstrong>Convert\u003c/strong> turns a format a browser can't play (Windows Media Audio, Apple Lossless, compressed AIFF) into an MP3 that plays everywhere, keeping the track in its playlists; \u003cstrong>Check again\u003c/strong> looks at each stored file afresh and repairs what it can (an AIFF an older version left at 0:00 comes back as WAV); nothing is removed without your say.\u003c/li>\n\u003cli>\u003cstrong>Tags that stay with the files\u003c/strong> — change a track's name, artist, album, track number or artwork, and the audio file itself is updated to match, so an exported copy or another music player shows the same thing. The audio is never re-encoded for this, and every other tag the file holds (year, genre, comments, lyrics…) is kept. Works for MP3, M4A, FLAC, Opus, Ogg, WAV and AIFF, and for WebM without artwork. When Standardize makes a file smaller, it copies all of the original's tags onto the new file. Portable exports also put a cover.jpg in each album folder. Importing a folder works the other way: its picture (cover.jpg, folder.jpg and the like, or the folder's only picture, or one in the folder above it) goes to any track that has none of its own, and into the track's file too.\u003c/li>\n\u003cli>\u003cstrong>Printable playlists\u003c/strong> — in 'Edit Playlists', the print button on a playlist (or on a folder, for every playlist in it) makes a page for planning a session with the teacher: each prayer's title and length in large type, and at every stop the time played so far, with the time still to come on the line after it. Print it, or save it as a PDF from the print dialog.\u003c/li>\n\u003cli>\u003cstrong>Side-by-side playlist editing\u003c/strong> — the 'Edit Playlists' screen's two-pane layout makes it easy to build a playlist while browsing your library right alongside it. Drag a whole album, or another playlist, from the right-hand list into the playlist to add everything in it, in order, wherever you drop it. With no playlist open in the middle, dropping there makes a new one and asks its name. The magnifier at the top of a list filters it as you type, showing everything inside a folder that matches; in the left-hand list, click what you were looking for and the filter clears, leaving you at that spot in the whole list. \u003cstrong>Select all\u003c/strong> at the top of the right-hand list selects everything it shows. An album name used by different artists is listed once for each, with the artist under it.\u003c/li>\n\u003cli>\u003cstrong>Folder lines\u003c/strong> — in the playlist lists, an open folder's contents hang from a thin line down from the folder, and an open folder inside it has its own, so it's always clear what belongs where.\u003c/li>\n\u003cli>\u003cstrong>Copy between libraries\u003c/strong> — 'Import / Export' → \u003cstrong>Copy to another library\u003c/strong> copies tracks, playlists or folders into another library on this device. See 'Libraries'.\u003c/li>\n\u003cli>\u003cstrong>Export\u003c/strong> — two different formats, depending on what you need. One is a .zip meant purely for re-importing into PujaPlayer. The other unpacks into a plain folder structure any other player can use (volume adjustments and evening out stay behind in PujaPlayer — they aren't written into the files as ReplayGain tags):\u003c/li>\n\u003c/ul>\n\u003cpre style=\"background:var(--bg-panel); padding:12px 14px; border-radius:8px; overflow-x:auto; font-size:13px; line-height:1.6;\">\u003ccode>music/artist/album/files\nplaylists/(your own folder structure)/playlist.m3u8\n\u003c/code>\u003c/pre>"
   },
   {
     "id": "runs-in-a-browser",
@@ -57777,14 +57850,85 @@ function findDuplicateGroups(albumKeys, onlyWithin){
   out.sort((g1, g2)=>{ const a = first(g1), b = first(g2); return (a.album||"").localeCompare(b.album||"") || (a.trackNo??999) - (b.trackNo??999) || (a.name||"").localeCompare(b.name||""); });
   return out;
 }
-// The copy suggested for keeping: artwork, a track number and full details
-// count for most, then how much it's already used.
-function dupSuggestedKeeper(group){
-  const score = t=> (t.hasArtwork ? 4 : 0) + (t.trackNo != null ? 1 : 0) + (t.artist && t.album ? 1 : 0) + Math.min(countUsage(t.id), 4) * 0.5 + (t.fileSize || 0) / 1e10;
-  return group.slice().sort((a,b)=> score(b) - score(a))[0];
+// The best package to begin with (2.15.019; kr37, TODO #9): the copy kept is
+// one whose recording is here and plays, whatever the others have, and what
+// it lacks (a picture, an artist…) is taken from the copies to be deleted.
+//
+// What's really here of these copies, their recordings and pictures, from
+// their files' sizes: a track can say it has either while the file is
+// missing, or still to come from the shared library. A look that fails
+// leaves it unknown (null), and an unknown is never warned about.
+async function dupLook(tracks){
+  const s = dupState;
+  const size = async (kind, id)=>{
+    if(kind === "audio") return storedAudioSize(id);
+    if(libStore.blobSize) return libStore.blobSize(kind, id);
+    const rec = await idbGet(kind, id);
+    return rec && rec.blob ? rec.blob.size : null;
+  };
+  const here = (kind, id)=> size(kind, id).then(n=> !!n, ()=> null);
+  const found = await Promise.all(tracks.map(async tr=> [tr.id, {audio: await here("audio", tr.id), art: tr.hasArtwork ? await here("artwork", tr.id) : false}]));
+  found.forEach(([id, h])=> s.here.set(id, h));
+}
+function dupHere(tr){ return (dupState && dupState.here.get(tr.id)) || {audio: null, art: null}; }
+function dupNoAudio(tr){ return dupHere(tr).audio === false; }
+// How good a copy is to play: 3 it plays; 2 on its way from the shared
+// library; 1 here but it can't be played or is damaged; 0 nothing to play.
+function dupAudioRank(tr){
+  if(!dupNoAudio(tr)) return trackCantPlay(tr.id) || damagedAudio.ids.has(tr.id) ? 1 : 3;
+  const m = sharedTrackMissing(tr.id);
+  return m && !m.waiting && !m.ended ? 2 : 0;
+}
+// What a card says of a copy that has nothing to play here, or "".
+function dupAudioNote(tr){
+  if(dupNoAudio(tr)){ const m = sharedTrackMissing(tr.id); return m ? sharedMissingNote(m) : t("dupNoAudio"); }
+  const c = trackCantPlay(tr.id);
+  return c ? c.note : damagedAudio.ids.has(tr.id) ? t("dupDamaged") : "";
+}
+function dupArtHere(tr){ return !!tr.hasArtwork && dupHere(tr).art !== false; }
+// Its own picture, here or still to come from the shared library.
+function dupHasArt(tr){ return dupArtHere(tr) || !!(tr.hasArtwork && sharedConfig() && sharedPending && sharedPending.art && sharedPending.art[tr.id] !== undefined); }
+// The copies, best first: what can be played, then artwork, a track number
+// and full details, then how much it's already used.
+function dupBestFirst(group){
+  const score = t=> (dupHasArt(t) ? 4 : 0) + (t.trackNo != null ? 1 : 0) + (t.artist && t.album ? 1 : 0) + Math.min(countUsage(t.id), 4) * 0.5 + (t.fileSize || 0) / 1e10;
+  const by = new Map(group.map(tr=> [tr, [dupAudioRank(tr), score(tr)]]));
+  return group.slice().sort((a,b)=> by.get(b)[0] - by.get(a)[0] || by.get(b)[1] - by.get(a)[1]);
+}
+function dupSuggestedKeeper(group){ return dupBestFirst(group)[0]; }
+// A detail with nothing in it; a CD rip's "Unknown Artist" says no more.
+function dupBlank(v){ return v == null || !String(v).trim() || /^\s*unknown (artist|album)\s*$/i.test(String(v)); }
+// Which copy each detail is taken from (s.takes), worked out at every
+// drawing: what the person chose or turned off (s.own: field -> copy, or
+// null), and for the rest, only what the copy kept lacks. Of several values
+// the commonest wins, then the better copy's.
+function dupFillTakes(){
+  const s = dupState, g = dupCurrentGroup() || [], main = g.find(tr=> tr.id === s.mainId);
+  s.takes = {};
+  if(!main || s.marks[main.id] !== "keep") return;
+  const donors = dupBestFirst(g.filter(tr=> tr !== main && s.marks[tr.id] === "delete"));
+  const isDonor = id=> donors.some(tr=> tr.id === id);
+  s.own.forEach((id, f)=>{ if(id && !isDonor(id)) s.own.delete(f); }); // that copy isn't being deleted any more
+  const take = (f, from)=>{
+    if(s.own.has(f)){ if(s.own.get(f)) s.takes[f] = s.own.get(f); }
+    else if(from) s.takes[f] = from.id;
+  };
+  const same = v=> String(v == null ? "" : v).trim().toLowerCase();
+  const commonest = (f, from)=>{
+    const n = new Map();
+    from.forEach(tr=>{ if(!dupBlank(tr[f])) n.set(same(tr[f]), (n.get(same(tr[f])) || 0) + 1); });
+    const most = Math.max(0, ...n.values());
+    return from.find(tr=> n.get(same(tr[f])) === most);
+  };
+  ["name", "artist", "album"].forEach(f=> take(f, dupBlank(main[f]) ? commonest(f, donors) : null));
+  // A track number belongs to its album: only from a copy in the album the
+  // kept one will be in.
+  const albumOf = s.takes.album ? g.find(tr=> tr.id === s.takes.album) : main;
+  take("trackNo", main.trackNo == null ? commonest("trackNo", donors.filter(tr=> same(tr.album) === same(albumOf.album))) : null);
+  take("artwork", dupHasArt(main) ? null : donors.find(dupArtHere));
 }
 
-let dupState = null; // {albumKeys, groups, index, marks, mainId, takes, undo, message, groupOf}
+let dupState = null; // {albumKeys, groups, index, marks, mainId, takes, own, here, touched, undo, message, groupOf}
 function dupPageOpen(){ return !!document.getElementById("dupPage"); }
 function openDuplicatesPage(albumKeys){
   closeSettingsPage(); closeHelpPage();
@@ -57792,7 +57936,7 @@ function openDuplicatesPage(albumKeys){
   const hasAlbums = !!(albumKeys && albumKeys.size);
   // Several albums chosen: most likely to compare them with each other, so
   // that's the view it opens in (the others are a click away).
-  dupState = {albumKeys: hasAlbums ? new Set(albumKeys) : null, mode: hasAlbums ? (albumKeys.size > 1 ? "within" : "related") : "everywhere", groups: [], index: 0, marks: {}, mainId: null, takes: {}, undo: null, message: "", groupOf: new Map()};
+  dupState = {albumKeys: hasAlbums ? new Set(albumKeys) : null, mode: hasAlbums ? (albumKeys.size > 1 ? "within" : "related") : "everywhere", groups: [], index: 0, marks: {}, mainId: null, takes: {}, own: new Map(), here: new Map(), touched: false, undo: null, message: "", groupOf: new Map()};
   const page = document.createElement("div");
   page.id = "dupPage";
   page.className = "settings-page dup-page";
@@ -57857,7 +58001,7 @@ function dupCurrentGroup(){
 }
 function dupResetChoice(){
   const s = dupState, g = s.groups[s.index];
-  s.marks = {}; s.takes = {}; s.extraIds = new Set();
+  s.marks = {}; s.own = new Map(); s.extraIds = new Set(); s.touched = false;
   s.mainId = g ? dupSuggestedKeeper(g).id : null;
   if(g) g.forEach(tr=> s.marks[tr.id] = tr.id === s.mainId ? "keep" : "delete");
 }
@@ -57866,31 +58010,30 @@ function dupResetChoice(){
 function dupChooseMain(id){
   const s = dupState, g = dupCurrentGroup();
   if(s.mainId && s.mainId !== id && s.marks[s.mainId] === "keep" && !s.explicitKeep?.has(s.mainId)) s.marks[s.mainId] = "delete";
-  s.mainId = id; s.marks[id] = "keep"; s.takes = {};
+  s.mainId = id; s.marks[id] = "keep"; s.own = new Map(); s.touched = true;
 }
 function dupSetMark(id, mark){
   const s = dupState, g = dupCurrentGroup();
   s.explicitKeep = s.explicitKeep || new Set();
+  s.touched = true;
   // An added track set to Ignore simply goes back out of the group.
   if(mark === "ignore" && s.extraIds && s.extraIds.has(id)){
     s.extraIds.delete(id); delete s.marks[id];
-    Object.keys(s.takes).forEach(f=>{ if(s.takes[f] === id) delete s.takes[f]; });
     if(s.mainId === id){
       // It was the ★ copy: another kept copy takes over, or else the suggested one.
       const rest = dupCurrentGroup();
       const next = rest.find(tr=> s.marks[tr.id] === "keep") || dupSuggestedKeeper(rest);
-      s.mainId = next.id; s.marks[next.id] = "keep"; s.takes = {};
+      s.mainId = next.id; s.marks[next.id] = "keep"; s.own = new Map();
     }
     return;
   }
   s.marks[id] = mark;
   if(mark === "keep") s.explicitKeep.add(id); else s.explicitKeep.delete(id);
-  Object.keys(s.takes).forEach(f=>{ if(s.takes[f] === id && mark !== "delete") delete s.takes[f]; });
   if(mark === "keep" && !s.mainId) s.mainId = id;
   if(mark !== "keep" && s.mainId === id){
     const next = g.find(tr=> tr.id !== id && s.marks[tr.id] === "keep");
     s.mainId = next ? next.id : null;
-    s.takes = {};
+    s.own = new Map();
   }
 }
 function dupCounts(g){
@@ -57904,6 +58047,7 @@ function renderDuplicatesPage(){
   const keepTop = scroll.scrollTop;
   const s = dupState, esc = escapeHtmlText;
   const g = dupCurrentGroup();
+  dupFillTakes();
   const albumLabel = !s.albumKeys ? "" : s.albumKeys.size === 1 ? ([...s.albumKeys][0] || t("noAlbumSet")) : t("dupNAlbums", {n: s.albumKeys.size});
   scroll.innerHTML = `
     <div class="dup-top">
@@ -57933,7 +58077,8 @@ function renderDuplicatesPage(){
     dupRefreshGroups(); renderDuplicatesPage();
   }));
   if(!g) return;
-  const go = i=>{ s.index = i; s.explicitKeep = new Set(); dupResetChoice(); renderDuplicatesPage(); document.getElementById("dupScroll").scrollTop = 0; };
+  // (Copies found with something missing are looked at again on coming back: it may have arrived.)
+  const go = i=>{ s.index = i; s.explicitKeep = new Set(); s.here.forEach((h, id)=>{ if(!h.audio || !h.art) s.here.delete(id); }); dupResetChoice(); renderDuplicatesPage(); document.getElementById("dupScroll").scrollTop = 0; };
   scroll.querySelector("#dupPrev")?.addEventListener("click", ()=> go(s.index - 1));
   scroll.querySelector("#dupNext")?.addEventListener("click", ()=> go(s.index + 1));
   scroll.querySelector("#dupSkip")?.addEventListener("click", ()=> go(Math.min(s.index + 1, s.groups.length - 1)));
@@ -57951,7 +58096,13 @@ function renderDuplicatesPage(){
     applyBtn.classList.remove("primary"); applyBtn.classList.add("danger");
   }
   else applyBtn.textContent = c.ignore ? t("dupApplyBtnIgnore", {k: c.keep, d: c.delete, i: c.ignore}) : t("dupApplyBtn", {k: c.keep, d: c.delete});
-  applyBtn.addEventListener("click", ()=>{
+  applyBtn.addEventListener("click", async ()=>{
+    // Looked at again now: a recording may have come or gone since.
+    const chosen = ()=> JSON.stringify([s.index, s.mainId, s.marks]), was = chosen();
+    applyBtn.disabled = true;
+    await dupLook(g);
+    applyBtn.disabled = false;
+    if(dupState !== s || chosen() !== was) return; // closed, or another choice on screen by now
     const cc = dupCounts(g), n = cc.delete;
     if(!cc.keep && n){
       const ids = g.filter(tr=> s.marks[tr.id] === "delete").map(tr=> tr.id);
@@ -57959,6 +58110,9 @@ function renderDuplicatesPage(){
       ids.forEach(id=> (usage.get(id) || []).forEach(pl=> pls.set(pl.id, pl.label)));
       if(pls.size) return confirmDeleteTracksFromLibrary(ids, ()=> dupApply(g));
     }
+    const kept = g.find(tr=> tr.id === s.mainId);
+    const playable = kept && dupNoAudio(kept) && dupBestFirst(g.filter(tr=> s.marks[tr.id] === "delete" && !dupNoAudio(tr)))[0];
+    if(playable) return dupConfirmNoAudio(kept, playable, ()=> dupApply(g));
     if(n) dupConfirmDeletion(n, ()=> dupApply(g)); else dupApply(g);
   });
 
@@ -57982,6 +58136,7 @@ function renderDuplicatesPage(){
       <div class="dup-line dup-artist"></div>
       <div class="dup-line dup-album"></div>
       <div class="dup-line dup-facts">${esc(facts)}</div>
+      <div class="not-here-note dup-warn"></div>
       <div class="dup-line dup-loud"></div>
       <div class="dup-line dup-file"></div>
       <div class="dup-seg">
@@ -57993,6 +58148,8 @@ function renderDuplicatesPage(){
     // value in its tooltip.
     const shown = {...tr};
     let artFrom = tr.hasArtwork ? tr.id : null;
+    const warn = card.querySelector(".dup-warn"), warning = dupAudioNote(tr);
+    if(warning) warn.textContent = warning; else warn.remove();
     if(isMain) for(const [f, donorId] of Object.entries(s.takes)){
       const donor = g.find(x=> x.id === donorId);
       if(!donor) continue;
@@ -58014,7 +58171,7 @@ function renderDuplicatesPage(){
       const diff = loudestInGroup - tr.loudness.i;
       loudEl.textContent = fmtLufs(tr.loudness.i) + " LUFS" + (diff >= 0.5 ? " · " + t("dupSofter", {db: diff.toFixed(1)}) : "");
       if(diff >= 2) loudEl.classList.add("dup-soft");
-    } else if(!tr.loudness){ loudEl.textContent = t("dupMeasuring"); needMeasure.push(tr); }
+    } else if(!tr.loudness && !dupNoAudio(tr)){ loudEl.textContent = t("dupMeasuring"); needMeasure.push(tr); }
     card.title = trackTooltip(tr);
     if(artFrom && artFrom !== tr.id) card.querySelector(".dup-art").classList.add("dup-taken-art");
     if(artFrom){
@@ -58029,7 +58186,7 @@ function renderDuplicatesPage(){
     card.querySelector(".dup-play").addEventListener("click", ()=> dupPlay(tr.id));
     const takes = card.querySelector(".dup-takes");
     if(mark === "delete" && main){
-      const offered = fields.filter(([f])=> f === "artwork" ? tr.hasArtwork : (tr[f] != null && tr[f] !== "" && tr[f] !== main[f]));
+      const offered = fields.filter(([f])=> f === "artwork" ? dupArtHere(tr) : (tr[f] != null && tr[f] !== "" && tr[f] !== main[f]));
       if(offered.length){
         const lbl = document.createElement("div"); lbl.className = "dup-takes-label"; lbl.textContent = t("dupTake"); takes.appendChild(lbl);
         offered.forEach(([f, key])=>{
@@ -58037,7 +58194,7 @@ function renderDuplicatesPage(){
           chip.className = "dup-chip" + (s.takes[f] === tr.id ? " on" : "");
           chip.textContent = t(key);
           chip.title = f === "artwork" ? "" : String(tr[f]);
-          chip.addEventListener("click", ()=>{ if(s.takes[f] === tr.id) delete s.takes[f]; else s.takes[f] = tr.id; renderDuplicatesPage(); });
+          chip.addEventListener("click", ()=>{ s.own.set(f, s.takes[f] === tr.id ? null : tr.id); s.touched = true; renderDuplicatesPage(); });
           takes.appendChild(chip);
         });
       }
@@ -58046,7 +58203,21 @@ function renderDuplicatesPage(){
   });
   dupRenderAlbums(g);
   scroll.scrollTop = keepTop;
-  if(needMeasure.length) dupMeasureNow(needMeasure);
+  // The group is drawn at once, then its files are looked at (a moment);
+  // drawn again only if something is missing, with the choice made afresh
+  // unless the person has already made one. Measuring comes after.
+  const unseen = g.filter(tr=> !s.here.has(tr.id));
+  if(unseen.length){
+    dupLook(unseen).then(()=>{
+      if(dupState !== s) return;
+      const now = dupCurrentGroup() || [];
+      if(now.length !== g.length || now.some((tr, i)=> tr.id !== g[i].id)) return; // gone on to another group
+      if(g.some(tr=> dupNoAudio(tr) || (tr.hasArtwork && !dupArtHere(tr)))){
+        if(!s.touched) dupResetChoice();
+        renderDuplicatesPage();
+      } else if(needMeasure.length) dupMeasureNow(needMeasure);
+    });
+  } else if(needMeasure.length) dupMeasureNow(needMeasure);
 }
 // Each album a copy comes from, whole, side by side: the copies in this
 // group highlighted as marked, and ≈ beside any other track that also has a
@@ -58088,7 +58259,7 @@ function dupRenderAlbums(g){
         e.stopPropagation();
         s.extraIds = s.extraIds || new Set();
         s.extraIds.add(tr.id);
-        s.marks[tr.id] = b.dataset.add;
+        s.marks[tr.id] = b.dataset.add; s.touched = true;
         if(b.dataset.add === "keep"){ s.explicitKeep = s.explicitKeep || new Set(); s.explicitKeep.add(tr.id); if(!s.mainId) s.mainId = tr.id; }
         renderDuplicatesPage();
       }));
@@ -58101,6 +58272,21 @@ function dupRenderAlbums(g){
     });
     box.appendChild(col);
   });
+}
+// The copy kept has no recording here, and one to be deleted has: always
+// asked, since the playlists would be left with nothing to play. It takes a
+// person's own choice to get here; to begin with, one with audio is kept.
+function dupConfirmNoAudio(kept, playable, proceed){
+  openModal(`
+    <h3>${escapeHtmlText(t("dupNoAudioTitle"))}</h3>
+    <p>${escapeHtmlText(t("dupNoAudioBody", {name: kept.name || "—"}))}</p>
+    <div class="modal-actions">
+      <button class="btn ghost" data-close>${escapeHtmlText(t("cancel"))}</button>
+      <button class="btn danger" id="dupNoAudioGo">${escapeHtmlText(t("dupNoAudioGo"))}</button>
+      <button class="btn primary" id="dupNoAudioUse">${escapeHtmlText(t("dupNoAudioUse"))}</button>
+    </div>`);
+  document.getElementById("dupNoAudioGo").addEventListener("click", ()=>{ closeModal(); proceed(); });
+  document.getElementById("dupNoAudioUse").addEventListener("click", ()=>{ closeModal(); if(!dupState) return; dupChooseMain(playable.id); renderDuplicatesPage(); });
 }
 // The first deletion each time the panel is opened asks first, with "don't
 // ask again" ticked: leave it ticked and the rest of this visit goes
@@ -58130,9 +58316,12 @@ function dupConfirmDeletion(n, proceed){
 // Deletes a whole album from the comparison. Where one of its tracks has a
 // copy in another album, playlist entries switch to that copy first; only
 // entries with no copy anywhere else are lost, and the question says how many.
-function dupDeleteAlbum(album, tracks){
+async function dupDeleteAlbum(album, tracks){
   const s = dupState;
   const ids = new Set(tracks.map(tr=> tr.id));
+  const groups = new Set(tracks.map(tr=> s.groupOf.get(tr.id)).filter(gi=> gi != null));
+  await dupLook([...groups].map(gi=> s.allGroups[gi]).flat());
+  if(dupState !== s) return;
   const target = new Map(); // track id -> the copy its playlist entries move to
   tracks.forEach(tr=>{
     const gi = s.groupOf.get(tr.id);
@@ -58140,14 +58329,16 @@ function dupDeleteAlbum(album, tracks){
     const others = s.allGroups[gi].filter(o=> !ids.has(o.id));
     if(others.length) target.set(tr.id, dupSuggestedKeeper(others));
   });
-  let moved = 0, lost = 0;
+  const silent = new Set(tracks.filter(tr=> target.has(tr.id) && dupNoAudio(target.get(tr.id)) && !dupNoAudio(tr)).map(tr=> tr.id)); // the copy they move to has no audio here
+  let moved = 0, lost = 0, silenced = 0;
   (function walk(nodes){ nodes.forEach(n=>{
-    if(n.kind === "playlist") n.items.forEach(it=>{ if(it.kind === "track" && ids.has(it.refId)){ if(target.has(it.refId)) moved++; else lost++; } });
+    if(n.kind === "playlist") n.items.forEach(it=>{ if(it.kind === "track" && ids.has(it.refId)){ if(target.has(it.refId)){ moved++; if(silent.has(it.refId)) silenced++; } else lost++; } });
     else walk(n.children || []);
   }); })(root.tree);
   const esc = escapeHtmlText;
   const body = `<p>${esc(t("dupDeleteAlbumBody", {n: tracks.length}))}</p>` +
     (moved ? `<p>${esc(moved === 1 ? t("dupDeleteAlbumMovedOne") : t("dupDeleteAlbumMoved", {n: moved}))}</p>` : "") +
+    (silenced ? `<p><strong>${esc(silenced === 1 ? t("dupDeleteAlbumSilentOne") : t("dupDeleteAlbumSilent", {n: silenced}))}</strong></p>` : "") +
     (lost ? `<p><strong>${esc(lost === 1 ? t("dupDeleteAlbumLostOne") : t("dupDeleteAlbumLost", {n: lost}))}</strong></p>` : "");
   confirmDelete(t("dupDeleteAlbumTitle", {album: album || t("noAlbumSet")}), body, async ()=>{
     s.deleteConfirmed = true;

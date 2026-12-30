@@ -652,18 +652,18 @@ Settings → Library cleanup, in order:
   `sharedTrackMissing`): missing with nothing on its way; waiting to
   download; waiting for “X” to send them, one group per device. Remove all
   for the first and last only. Removing one takes only its row away, and
-  Remove all its group (the count, Remove all's number and the rows' "Used
-  in" kept up to date), so the rest stays where it was and nothing is
-  checked again (kr37, 16 Dec 2026: "It's disconcerting to have them all
-  disappear and have to get reoriented"). Tracks that can't be played does
-  the same since 2.12.028 (drawn again only when its last one goes), and
-  Audio not in the library since 2.14.008 for a Delete (`renderOrphanList`:
-  the next file not yet shown takes the last place); an Add draws it again.
+  Remove all its group, so the rest stays where it was (kr37, 16 Dec 2026:
+  "disconcerting to have them all disappear"). So do Tracks that can't
+  be played, and a Delete in Audio not in the library (`renderOrphanList`).
   [2.5 · 2.5.053; 2.9 · 2.9.073; 2.12 · 2.12.028; 2.14 · 2.14.008]
 - **Damaged files** (above). **Duplicates** (`findDuplicateGroups`,
   `openDuplicatesPage`; also on the Library page): two tracks of one album
-  with different track numbers are never one group; the copy suggested
-  for keeping has artwork, a number and full details, then the most use.
+  with different track numbers are never one group. It opens with the best
+  package chosen (2.15.019): kept is a copy that plays here, then one on its
+  way (`dupAudioRank`), then the most details and use (`dupBestFirst`); what
+  it lacks comes from the copies to be deleted (`dupFillTakes`), a number
+  only from its own album. A copy with no audio here says so, and keeping
+  one while deleting one with audio asks first (`dupConfirmNoAudio`).
 - **Convert to the preferred format** (above). **Tracks that can't be
   played**, with Convert and Check again (`recheckStoredAudio` with
   today's decoders). **Converter** (on this device or not, its size) and
@@ -736,8 +736,8 @@ the track playable here).
 - **Its details are in its file from the start** (2.15.018): name, artist,
   album, number and picture, written as the piece is made (`splitTagPiece`;
   `splitTagAround` for one cut by copying bytes, still never read whole),
-  before it's stored, so a shared library gets it once. If they can't be written the piece is
-  kept with `fileTags` empty: the next edit or an export writes them.
+  before it's stored, so a shared library gets it once. If they can't be,
+  `fileTags` stays empty and the next edit or an export writes them.
   [2.15 · 2.15.018]
 
 ### Stitch
