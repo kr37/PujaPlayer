@@ -381,7 +381,7 @@ Opt-in, Settings → Backups, on the website only
 (`renderAutoRestoreSetting`, shown where `restore.php?op=status` answers).
 When on, each library sends what would bring it back
 (`autoRestoreEntry`: its name, the browser, its shared library's code,
-server and device name or its Drive folder, and its backups: a folder's
+server and device name or its Drive folder, never a pCloud one: 2.15.017, and its backups: a folder's
 name only, or the last file's name, with the date) whenever that changes
 (`autoRestoreSoon`, from `updateBackupIndicator`).
 

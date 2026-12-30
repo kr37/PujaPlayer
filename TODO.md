@@ -29,11 +29,12 @@ when it finishes, and brings the rest up to date.
 - **In progress:** the App Store (#1): the app's record is made in App
   Store Connect; the texts, privacy answers and screenshots are in
   desktop/STORE-LISTING.md. Left: kr37's answers there, a try on a real
-  device, page 2.15.012 on `main`, then the upload. Google Play is another
+  device, page 2.15.017 on `main`, then the upload. Google Play is another
   conversation's.
 - **Released:** #93, page 2.15.010, 28 Dec, on pujaplayer.com and in the
   installed apps. Before it: #92, 2.14.039.
-- **On `dev`, not yet on `main`:** 2.15.016, loudness on in every new
+- **On `dev`, not yet on `main`:** 2.15.017, the privacy page's words;
+  2.15.016, loudness on in every new
   library, joined ones too; 2.15.013 to .015, a .37p's tracks appear
   as they arrive, and an import that stops says so, carries on, or is
   cleared away; 2.15.012, the privacy and support pages

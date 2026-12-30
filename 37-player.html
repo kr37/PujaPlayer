@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.15.016">
+<meta name="app-version" content="2.15.017">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">PujaPlayer</title>
@@ -61077,7 +61077,8 @@ function openSetupGuide(opts){
 /* ===================== Automatic restore (1.4.093) =====================
    Opt-in, Settings → Backups. When on, each library on this device tells
    the site's restore.php how it could be brought back: its shared library
-   (the join code, or which Google Drive library) and where its backups went
+   (the join code, or which Google Drive library; never a pCloud one, which
+   only the apps can open, and they have no cookie) and where its backups went
    (a folder's name: browsers never give a page a folder's full path; or the
    last backup file's name), with the date and the browser. restore.php keeps
    that, sealed, in a cookie this page's scripts can't touch, which survives
@@ -61113,8 +61114,7 @@ function autoRestoreEntry(){
   const cfg = sharedConfig();
   const e = {name: currentLibraryName(), browser: browserLabel()};
   if(cfg && cfg.kind === "gdrive") e.shared = Object.assign({kind: "gdrive", folderId: cfg.folderId, device: cfg.deviceName || "", libraryName: cfg.libraryName || ""}, cfg.account ? {account: cfg.account} : {});
-  else if(cfg && cfg.kind === "pcloud") e.shared = Object.assign({kind: "pcloud", folderId: cfg.folderId, device: cfg.deviceName || "", libraryName: cfg.libraryName || ""}, cfg.account ? {account: cfg.account} : {});
-  else if(cfg) e.shared = {kind: "server", url: cfg.url || "", code: cfg.code || "", device: cfg.deviceName || "", libraryName: cfg.libraryName || ""};
+  else if(cfg && cfg.kind !== "pcloud") e.shared = {kind: "server", url: cfg.url || "", code: cfg.code || "", device: cfg.deviceName || "", libraryName: cfg.libraryName || ""};
   if(backupInfo.handle && backupInfo.lastBackupAt) e.backup = {folder: backupInfo.folderName || (backupInfo.handle && backupInfo.handle.name) || "", at: backupInfo.lastBackupAt};
   else if(backupInfo.lastBackupAt) e.backup = {file: (backupInfo.manualBase && backupInfo.manualBase.fileName) || "", at: backupInfo.lastBackupAt};
   if(!e.shared && !e.backup) return null;
@@ -61151,7 +61151,7 @@ async function turnOffAutoRestore(){
 // One line about a library that can be brought back, for the offer.
 function autoRestoreLine(e){
   const bits = [];
-  if(e.shared) bits.push(e.shared.kind === "gdrive" || e.shared.kind === "pcloud" ? cloudT(e.shared, "autoRestoreDrive", {name: e.shared.libraryName || e.name}) : t("autoRestoreShared", {name: e.shared.libraryName || e.name}));
+  if(e.shared) bits.push(e.shared.kind === "gdrive" ? cloudT(e.shared, "autoRestoreDrive", {name: e.shared.libraryName || e.name}) : t("autoRestoreShared", {name: e.shared.libraryName || e.name}));
   if(e.backup) bits.push(e.backup.folder ? t("autoRestoreFolder", {folder: e.backup.folder, date: new Date(e.backup.at).toLocaleDateString()})
     : t("autoRestoreFile", {date: new Date(e.backup.at).toLocaleDateString(), browser: e.browser || ""}));
   return `<li><strong>${escapeHtmlText(e.name || t("libDefaultName"))}</strong>: ${bits.map(escapeHtmlText).join(" ")}</li>`;
@@ -61210,10 +61210,10 @@ async function restoreFromEntry(e){
     if(r && r.ok){ sharedSyncInit(); return; }
     if(r && r.error) alert(r.error);
   }
-  if(e.shared && (e.shared.kind === "gdrive" || e.shared.kind === "pcloud")){
+  if(e.shared && e.shared.kind === "gdrive"){
     const go = await askChoice(t("autoRestoreTitle"), `<p>${escapeHtmlText(cloudT(e.shared, "autoRestoreDriveBody", {name: e.shared.libraryName || e.name}))}</p>`, [
       {label: cloudT(e.shared, "autoRestoreDriveBtn"), value: "go", kind: "primary"}, {label: t("cancel"), value: null}]);
-    if(go === "go") return driveStartFrom(null, Object.assign({what: "connect", fromSetup: true, device: e.shared.device || "", hint: e.shared.account || ""}, e.shared.kind === "pcloud" ? {service: "pcloud"} : {}));
+    if(go === "go") return driveStartFrom(null, {what: "connect", fromSetup: true, device: e.shared.device || "", hint: e.shared.account || ""});
   }
   if(e.backup){
     const env = setupEnvironment();
