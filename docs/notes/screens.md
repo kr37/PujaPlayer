@@ -589,7 +589,8 @@ A change here can reach these; read the other file's part first.
   between `HELP_TOPICS:BEGIN` and `END`, and those are the help
   (`ACTIVE_HELP_TOPICS`), wherever the page runs. It also still writes
   `help.json`, which the page no longer fetches (2.8.013). A body's
-  `{{setup-locally}}` is filled in at render. English only, by design.
+  `{{setup-locally}}` is filled in at render. English only, by design. A
+  picture (`help/pictures/`, under 40 KB) is written into the page.
 - **The page** (`renderHelpScreen`): the topics, then **About** (made by
   the app, `HELP_ABOUT_ID`, so it's there for people without the PIN),
   then Send feedback. Dialogs open a topic directly (`openHelpTopic`: the
