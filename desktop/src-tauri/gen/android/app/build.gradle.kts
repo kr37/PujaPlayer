@@ -65,6 +65,17 @@ kotlin {
     }
 }
 
+// Tauri asks for Jackson 2.15.3, which calls what only Android 8 and later have; 2.13 is the
+// last that runs on Android 7 (the app stopped at its start there).
+configurations.all {
+    resolutionStrategy.force(
+        "com.fasterxml.jackson.core:jackson-databind:2.13.5",
+        "com.fasterxml.jackson.core:jackson-core:2.13.5",
+        "com.fasterxml.jackson.core:jackson-annotations:2.13.5",
+        "com.fasterxml.jackson.datatype:jackson-datatype-json-org:2.13.5",
+    )
+}
+
 rust {
     rootDirRel = "../../../"
 }

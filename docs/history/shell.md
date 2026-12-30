@@ -597,3 +597,12 @@ Topics: desktop-app
 - **Tried first, and no use:** WebKit's `underPageBackgroundColor`, which on iOS gives back the view's own background, not the page's.
 - **Tried** in the iPad simulator (iOS 27.3): Dark on a light iPad, and Auto with the iPad turned light, dark and light again with the app open. Not on a real one yet, nor on an older iOS.
 - **The version:** 2.15.3 in tauri.conf.json and the iOS project's Info.plist.
+
+### Shell 2.15.4 · 30 Dec 2026 · Android 7: the app starts
+Topics: desktop-app
+
+- **What was wrong:** the app says it runs on Android 7.0 and later (`minSdk` 24), but on Android 7 it stopped as it opened. Found installing it on kr37's old Samsung tablet (SM-T350, Android 7.1.1), the first Android 7 device it was put on. Tauri 2.12.5 asks for Jackson 2.15.3, which uses `java.lang.BootstrapMethodError`, there only from Android 8; Jackson 2.14.3 stopped too, at `Constructor.getParameterCount`.
+- **Now:** the app's `build.gradle.kts` holds Jackson's four parts at 2.13.5, the newest tried without those calls. When Tauri is updated, check that it still works with this one.
+- **Tried** in debug builds of 2.15.1 (the tablet) and 2.15.3 (kr37's new Pixel 6a, Android 17), each with this change: both open and play; the tablet went on playing with the screen off (15 seconds), and the Pixel kept its libraries and was in sync. Not tried on the tablet: imports, shared libraries. Not tried anywhere: a release build.
+- **32-bit:** that tablet takes only 32-bit apps, and `android-run.sh` builds 64-bit ones. This one was made with `npx tauri android build --debug --apk --target armv7`, in the script's environment.
+- **The version:** 2.15.4 in tauri.conf.json and the iOS project's Info.plist.
