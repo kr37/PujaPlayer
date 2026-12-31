@@ -141,7 +141,10 @@ const reset = ()=> traffic.forEach(s=>{ s.up.length = 0; s.down.length = 0; s.ar
   ok(await B.evaluate(()=> !window.__aud().paused) && (await track(B, 'three')).artist === 'The assembly' && (await tagsOf(B, 'three', 'mp3')).tags.artist === 'Sangha', 'while something plays in the folder\'s device, the library has the change and the file waits');
   await B.evaluate(()=> window.__pause());
   await until(()=> B.evaluate(()=> window.__aud().paused), 5000);
-  ok(await until(async ()=> (await tagsOf(B, 'three', 'mp3')).tags.artist === 'The assembly', 20000) && await logHas(B, /details that came from another device/) === n0 + 1, 'once it has stopped, the file is written');
+  // (The log's line comes after the save that follows the write, so it is
+  // waited for too: looked at in the same instant as the file, it wasn't
+  // there yet about every other run in a slow sandbox, on 2.17.009 as well.)
+  ok(await until(async ()=> (await tagsOf(B, 'three', 'mp3')).tags.artist === 'The assembly', 20000) && await until(async ()=> (await logHas(B, /details that came from another device/)) === n0 + 1, 5000), 'once it has stopped, the file is written');
 
   // ---- Closed before it could be written: after the next start
   await B.evaluate(()=>{ window.__play('i3'); });

@@ -327,3 +327,4 @@ sound           import-and-files   quick
 sizehere        sync
 samesound       sync
 detailscame     sync
+detailsafe      import-and-files

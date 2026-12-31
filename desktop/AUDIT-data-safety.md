@@ -5,6 +5,11 @@ changed.** Three measuring scripts were added under `tests/safety/` (at
 the end). The list of fixes is at the end, for kr37 to choose from. Part 2
 (stability) is not begun: kr37 decides about it after this.
 
+**Built the same day**, at kr37's word ("Please go ahead with Fixes
+1 - 3"): fixes 1, 2 and 3, on `dev` as 2.17.010, .012 and .011
+(docs/history/2.17.md; `tests/detailsafe.js`). The findings below are
+as they were found, before those.
+
 **Added the same day**, at kr37's word ("would you now examine the
 thread, 'Build details that travel alone'"): the conversation that
 built 2.17.001 to .007 was read after the report was written. What
@@ -695,7 +700,7 @@ today (`main`), and whether a reviewer could meet it.
 
 **Before 2.17.003 to .007 go to main**
 
-1. **One details write per track at a time** (F1). A second write of a
+1. **Built, 2.17.010.** **One details write per track at a time** (F1). A second write of a
    track waits for the first and then reads the file afresh:
    `detailsWritingNow` already holds the promise to wait for. Added:
    and the rename pass leaves a track alone while a write of it is
@@ -703,14 +708,15 @@ today (`main`), and whether a reviewer could meet it.
    reads the file again once it holds the lock. Small, the page's
    alone. *Stores: in main. A reviewer would have to choose
    a picture twice within a second or two for a recording over 32 MB.*
-2. **A details write checks the sound it wrote** (F1, and any fault in
+2. **Built, 2.17.012.** **A details write checks the sound it wrote** (F1, and any fault in
    a tag writer). Before the write, `soundMark` of the old file; after
    it, of the new: not the same, then the old file is kept (write
    aside, compare, then rename) and the log says so. 200 KB read per
    write, MP3 and M4A. This is the check that would have caught F1
    whatever its cause, and it suits writes nobody is watching.
    *Stores: in main; not a reviewer's.*
-3. **A file read where it lies knows the file it was** (F1, F4). The
+3. **Built, 2.17.011** (a read of 1 MB or more, and every copy on
+   the disk; smaller reads don't ask). **A file read where it lies knows the file it was** (F1, F4). The
    `DiskBlob` keeps the file's size and modified time as found (its
    `lastModified` is the record's, not the disk's, where a name is
    kept, so a field of its own); a read or an on-disk copy first asks

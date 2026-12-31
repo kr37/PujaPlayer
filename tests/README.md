@@ -500,6 +500,10 @@ CHROME=/usr/bin/google-chrome node arrivewindow.js   # F3, about 10 s
 CHROME=/usr/bin/google-chrome node renamequeued.js   # F1's second part, about 15 s
 ```
 
+`rewritetwice.js` and `renamequeued.js` failed until 2.17.010 (the audit's
+fix 1) and pass since; `../detailsafe.js` is the test that guards them,
+with fixes 2 and 3.
+
 - `rewritetwice.js`: through the stand-in shell, an MP3 and an M4A read
   where they lie get a picture, and their details are written twice,
   one after the other (sound) and both at once (the second copies its
