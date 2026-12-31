@@ -497,6 +497,7 @@ passes and can move up among the tests. With `./serve.sh` running:
 cd tests/safety
 CHROME=/usr/bin/google-chrome node rewritetwice.js   # F1, about 40 s
 CHROME=/usr/bin/google-chrome node arrivewindow.js   # F3, about 10 s
+CHROME=/usr/bin/google-chrome node renamequeued.js   # F1's second part, about 15 s
 ```
 
 - `rewritetwice.js`: through the stand-in shell, an MP3 and an M4A read
@@ -505,6 +506,11 @@ CHROME=/usr/bin/google-chrome node arrivewindow.js   # F3, about 10 s
   stretch of sound out of the first one's result: the MP3's end is
   lost, the M4A doesn't play, and the size is as expected). Needs
   ffmpeg. `KEEP=1` keeps the files it made.
+- `renamequeued.js`: a details write begun, and the library's rename of
+  its files asked for before the write has the lock (`GAP=0` ms, the
+  default; `GAP=300` is sound). An album renamed: the moved file keeps
+  its old details and only the console says so. Two tracks of one
+  title with their numbers exchanged: one gets the other's sound.
 - `arrivewindow.js`: a picture put on one track while another track's
   recording is being stored as a received one gets no new revision.
 

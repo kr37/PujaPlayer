@@ -1,9 +1,16 @@
 # Audit: data safety (part 1 of the new audit)
 
 A report for kr37's review, 31 December 2026. **Nothing in the code was
-changed.** Two measuring scripts were added under `tests/safety/` (at the
-end). The list of fixes is at the end, for kr37 to choose from. Part 2
+changed.** Three measuring scripts were added under `tests/safety/` (at
+the end). The list of fixes is at the end, for kr37 to choose from. Part 2
 (stability) is not begun: kr37 decides about it after this.
+
+**Added the same day**, at kr37's word ("would you now examine the
+thread, 'Build details that travel alone'"): the conversation that
+built 2.17.001 to .007 was read after the report was written. What
+came of it is marked "added" below: a second way into F1 (measured),
+a line in F2, F11, fix 16, and the part "After reading the
+conversation that built it".
 
 Read against:
 
@@ -38,7 +45,9 @@ library's files.
   check passes, because the size comes out right. Measured here on
   `dev` and on `main`. Details travel alone adds a new way into it
   (writes that come unasked from another device) and takes away its
-  worst effect (the cut file being sent).
+  worst effect (the cut file being sent). Added: the same fault lets
+  a file renamed in mid-write give one track another track's sound,
+  where two tracks of one title exchange their paths. Measured too.
 - **A device still on today's released page, in a library with newer
   ones (F2), can put its older recording over a newer one** when it
   joins with its own files, and its Check library makes the others
@@ -151,6 +160,42 @@ recordings are what these libraries hold, and a wrong picture chosen
 again is an ordinary thing to do. I'd expect it to have happened to
 someone already, unnoticed.
 
+**Added: the same opening, through a rename.** Measured
+(`tests/safety/renamequeued.js`, on `dev` and on `main`).
+
+A folder library renames its files to follow the details, 2.5 s after
+the last save (`scheduleRecordingRenames`, `renameRecordings`), under
+the same lock. What it won't move is a track in a player, being sent,
+or waiting to be converted (`canMove`, line 51867); a details write
+under way isn't asked about. So when the rename pass gets the lock
+between a write's reading and its copy, the write copies from the
+path its file has just left:
+
+| what was changed | what the write finds at the old path | what comes of it |
+|---|---|---|
+| an album's name (the file moves to another folder) | nothing | the write fails; the file, moved, keeps its old details. Said in the console only, not in the log. |
+| the numbers of two tracks of one title, artist and album, exchanged ("01 Dedication", "02 Dedication") | the other track's file | **the other track's sound is copied into this track's file**, over its own. Same length here, so the size is as expected. |
+
+In the test the rename had to be asked for within about 100 ms of the
+write's beginning (Chrome on Linux, files of 3 MB); at 200 ms the
+write had the lock first and all was sound. On a device the opening is
+the time a write takes to read the file's details and the picture
+before it asks for the lock.
+
+Who meets it: a write that begins 2.5 s after some save. One edit's
+own write begins at its save and has the lock long before, so it is
+clear of its own rename. A
+change to many long recordings is not: all their writes begin at once
+and read side by side while the first ones copy, and the rename pass
+arrives 2.5 s in. kr37's own case (the album put right on several
+hundred teachings) is this one. What it costs there is the first row:
+files that keep the old album inside, with nothing said. Check
+library's step for files that lack their details reads each file, so
+it finds them and writes them (`writeLackingDetails`). The second row needs two tracks
+that take each other's place, which NKT libraries have (several
+"Dedication" in one album) and which is still seldom done. On `main`
+the wrong sound is then a new revision, sent to every device.
+
 ### F2. A device on the released page, in a library with newer ones
 
 **How I know: read**, in both pages (`main` at 1d4ff97, lines 70052 to
@@ -179,6 +224,19 @@ syncing. But the older page reads the size as it always did:
   device then takes those for other recordings and downloads them
   again (`sharedSameAudio`). Data, not loss, and it settles after one
   round.
+
+- **Added: a device that goes back** from the new page to the
+  released one (Version to follow, from Test to Released; kr37's Mac
+  and iPad would be such, set back). The released page doesn't know
+  `sizeHere` and `tagsHere` as this device's own
+  (`SYNC_LOCAL_TRACK_FIELDS` on main has neither), so it sends them
+  with the track. New pages strip them on receiving; other old pages
+  keep them, as if they described their own files. The builder told
+  kr37 so on 30 Dec ("harmless clutter"), and I agree it mends itself:
+  a details write reads the file before it trusts what is recorded,
+  and Check library's size step sets the size. Until then such a
+  device shows another device's size for a recording, and may leave a
+  file's details unwritten.
 
 **How bad.** The first: newer recordings replaced by older ones across
 the library, to be found and brought back from History by hand. The
@@ -377,6 +435,37 @@ the fixes (15).
   (`old.html`)". None of the tests named for .003 to .007 is one, and
   only `twowin.js` opens `old.html`. F2 is what it would have met.
 
+### F11. Added: three places still know a recording by its name and size
+
+**How I know: read** (`fillTrackAudio` line 44233 and the import's
+review, line 46626; `bringInFill` line 36625; `copyToLibraryNow` line
+78581). The builder's conversation named them ("still by size
+today"); the report's "import's already here" below is about another
+path, a file that is in the library already.
+
+- **An import that fills a track with no recording here.** A file of
+  the track's title and album, and exactly its size, is stored as the
+  track's revision, "not sent or downloaded", with no look at the
+  shared library's copy: the rule the folder search had until
+  2.17.004. And where only the length is about the same (2 s, or 1%),
+  the review offers "overwrite", chosen already; with it the file
+  becomes a new revision and replaces the recording on every device.
+  That is the person's choice on a screen that shows it. But since
+  2.17.005 it is the usual outcome for a file taken from another
+  device's folder, whose size differs by its details: the same sound
+  goes up whole, where `sameSound` would have known it.
+- **A track that is in two libraries on one device** (`bringInFill`,
+  `copyToLibraryNow`) takes the other library's recording as its own
+  revision when the two listed sizes are equal, whatever the two
+  revisions are. The plan's "found 30 Dec" said these should go by
+  the revision or the sound; 2.17.003 left them on the size.
+
+**How bad.** A wrong recording under a track, on one device, in the
+first and third; in the second, a recording sent again to everyone.
+**How likely.** Very small for a wrong one: the title, album and
+exact size must all agree. The needless send is likely for anyone who
+carries files between devices by hand.
+
 ## Checked and found sound
 
 Read through, with nothing to report:
@@ -513,12 +602,53 @@ themselves) that I would hold until F1 is fixed.
   different thing (the revision's sound named in the document, not a
   mark beside each file).
 
+## Added: after reading the conversation that built it
+
+Read on 31 Dec, after everything above was written. It is the
+builder's account to kr37 as each step went in, and kr37's three
+worries of 30 Dec: that a check "misses that files are different",
+that details end up "back and forth", and that it "somehow damages
+someone's library".
+
+- **Missing that files are different.** The builder: the risk went
+  down. I agree for joining and the folder search (F9). It didn't go
+  down in the three places of F11, which the builder listed and I had
+  passed over.
+- **Details going back and forth.** The builder: it can't happen as
+  built. I read it again for this and agree. A write of details that
+  came changes the stored file and two fields the document never
+  carries (`sizeHere`, `tagsHere`; stripped where the document is
+  made, lines 65481 and 76869), so nothing goes out for another
+  device to answer; and the writer reads the file first and leaves it
+  when it already says what the library says. One field that does
+  travel can be set by a write, `filename`, and only where a track
+  had none. kr37's two logs of 30 Dec show one write for each rename.
+- **Damaging a library.** The builder: "the place a bug would hurt",
+  and "the old file is replaced only after the new one is complete".
+  Both true. F1 is such a bug, older than the build, in the writer
+  the build now calls unattended; and "complete" has been judged by
+  size alone.
+- **What the conversation knew that the plan and 2.17.md don't say:**
+  the device that goes back (now in F2); and that 2.15.026, on `main`
+  since #94, lets the apps write details into recordings of any size
+  under the old rule, each one a new revision sent whole. So on
+  `main` today F1's cut file, or the wrong sound of F1's second part,
+  travels to every device, for the longest recordings too. That is a
+  reason to put fixes 1 to 3 on `main` soon, whatever is decided
+  about 2.17.003 to .007.
+- **Following up kr37's own case from it** (the album changed on
+  several hundred teachings on the Surface: "48 GB of local disk
+  copying, one file at a time") is what found F1's second part.
+  Before he does that for real, I'd want fix 1 in, or the result
+  looked at: the files' own details, after the round.
+- Nothing in it changes the answer on 2.17.003 to .007.
+
 ## The measurements
 
-Both under `tests/safety/`, run with tests/serve.sh's page server and
+All under `tests/safety/`, run with tests/serve.sh's page server and
 `CHROME` set. They are not in `topics.txt` or `run-all.sh`: each ends
 with FAIL lines while its fault is there, and would pass after a fix,
-so either can become a test then.
+so each can become a test then.
 
 - `rewritetwice.js` (F1): an MP3 and an M4A through the tests'
   stand-in shell, a picture, two details writes one after the other,
@@ -529,6 +659,13 @@ so either can become a test then.
   tests' own stand-in (`window.__arrive`), which holds the flag as
   `sharedFetchFileOnce` does; the real one also awaits the file's
   typing first. About 10 s.
+
+- `renamequeued.js` (F1, added): through the stand-in shell, a details
+  write begun and the rename pass asked for at once (`GAP=0`, the
+  default; with `GAP=300` the write is first and all is sound). An
+  album's name changed, and two tracks of one title with their
+  numbers exchanged. Run on `dev` and on `main`: the same on both.
+  About 15 s.
 
 Nothing was measured on a real device. How long a details write of a
 long recording takes on the Mac, the iPad and the Pixel (which is how
@@ -544,8 +681,11 @@ today (`main`), and whether a reviewer could meet it.
 
 1. **One details write per track at a time** (F1). A second write of a
    track waits for the first and then reads the file afresh:
-   `detailsWritingNow` already holds the promise to wait for. Small,
-   the page's alone. *Stores: in main. A reviewer would have to choose
+   `detailsWritingNow` already holds the promise to wait for. Added:
+   and the rename pass leaves a track alone while a write of it is
+   under way (`canMove` asks `detailsWritingNow` too), or the write
+   reads the file again once it holds the lock. Small, the page's
+   alone. *Stores: in main. A reviewer would have to choose
    a picture twice within a second or two for a recording over 32 MB.*
 2. **A details write checks the sound it wrote** (F1, and any fault in
    a tag writer). Before the write, `soundMark` of the old file; after
@@ -621,3 +761,13 @@ today (`main`), and whether a reviewer could meet it.
     an import that knows a recording already here by its sound.
     Old revisions have none until something makes one. A change to
     the document, so after 5.
+
+**Added after reading the builder's conversation**
+
+16. **An import's fill, and a copy between two libraries here, know a
+    recording as joining does** (F11): by the revision where both
+    have one, else by `sharedSameAsServer` or `sameSound`, not by the
+    listed size. And a details write that fails says so in the log
+    (`bgLog`), not only in the console (F1's second part: today
+    nothing tells kr37 that a file kept its old details). *Stores: in
+    main; not a reviewer's.*

@@ -217,8 +217,9 @@ A change here can reach these; read the other file's part first.
   thing to run in a session after a change that reaches several areas.
   The full run stays for before a release, asked of kr37 first.
 - **Two faults shown, not yet guarded** (`tests/safety/`, 31 Dec 2026;
-  desktop/AUDIT-data-safety.md, F1 and F3): `rewritetwice.js` and
-  `arrivewindow.js` end with FAIL lines while their faults are there,
+  desktop/AUDIT-data-safety.md, F1 and F3): `rewritetwice.js`,
+  `renamequeued.js` and `arrivewindow.js` end with FAIL lines while
+  their faults are there,
   so they are in no run; each becomes a test when its fix is in.
 - **Measuring, not testing** (`tests/timing/`, 1 Dec 2026): `run.sh` there
   measures what the page does left alone (timers fired, the main thread's
