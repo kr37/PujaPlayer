@@ -266,6 +266,9 @@ By the topic each guards (`topics.txt`, which `run-all.sh` reads; the topic file
 | detailscame | Details travel alone (2.17.006): a title changed on one device reaches the others with no recording sent or received; a folder library (the stand-in shell) writes it into its own file, with no new revision, and a browser's storage leaves its file; a picture the same, once it has come; not while anything plays there where that device's switch says so (2.17.007), and after the next start if closed first; two devices changing one track; Undo on the folder's device; a device that joins later writes what the library says as recordings arrive |
 | sizehere | This device's own size of a recording in a shared library (2.17.003): a copy of another size, and Check library's size step, set `sizeHere` and leave the recorded size and the revision; the other device fetches nothing; kept through rounds, gone when another revision comes; not shared, the same rule (2.17.005) |
 | sentsize | The copy sent under a new revision's name is the size the document lists (2.17.014, the data-safety audit's fix 4): a recording made on one device with its details written into its file before it was sent goes up once, listed at the size it has; a details write after it was sent stays that device's own |
+| received | A received file's mark is up for the one call that stores it (2.17.015, the data-safety audit's fix 8): the page raises it in one place; while 40 MB arrives for one track, a picture and a recording put on another are new revisions, and two arrivals that overlap are both arrivals; two devices on sync.php, one made slow to type what it receives: a picture chosen there meanwhile is a new revision and reaches the other device |
+| convshort | A converted file that came out shorter than its source is not used (2.17.016, the audit's fix 9), with an M4A cut off after a fifth of its bytes, which ffmpeg converts to 7 of its 40 s and ends with 0: refused under a track known as 40 s (the track as it was; the summary and the log say why); converted under a track of no known length, with a line in the log. Needs ffmpeg |
+| foundonce | A folder library's search never offers a track a file another track's record points at (2.17.017, the audit's fix 10), through the stand-in shell: two recordings of one name, one record gone, the list of records not read yet |
 | sound ⚡ | The sound inside a recording (2.17.001): copies that differ only by their details, written by the page or by another program, or by an M4A's index before or after its sound, are the same sound; another recording of the same length isn't, nor one different only in its middle; little is read of a long one |
 | id3read ⚡ | An import reads an MP3's details however it's tagged: ID3v2.2, v2.3, v2.4 with frame flags, an extended header, unsynchronised, UTF-16, album artist only, and ID3v1 for what's missing |
 | analyzebar | A folder import's looking-through, clicked away, goes on in the status bar; the bar brings it back; a dialog opened meanwhile isn't closed, and the review waits for it; Stop in the bar or the dialog imports nothing |
@@ -498,7 +501,6 @@ passes and can move up among the tests. With `./serve.sh` running:
 ```
 cd tests/safety
 CHROME=/usr/bin/google-chrome node rewritetwice.js   # F1, about 40 s
-CHROME=/usr/bin/google-chrome node arrivewindow.js   # F3, about 10 s
 CHROME=/usr/bin/google-chrome node renamequeued.js   # F1's second part, about 15 s
 ```
 
@@ -529,8 +531,7 @@ with fixes 2 and 3.
   to the same details by five roads, as five devices might; it prints
   each file's size and hash. The same road gives the same bytes;
   another road may not. The sound is the same in all.
-- `arrivewindow.js`: a picture put on one track while another track's
-  recording is being stored as a received one gets no new revision.
+- `arrivewindow.js` (F3) is now the test `../received.js` (2.17.015).
 - `copyfill.js` (no pass or fail; about 20 s; 31 Dec, kr37's way from a
   followed offering to a joined library): a recording with details
   written into it on this device (another size than listed) is copied

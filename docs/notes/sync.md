@@ -4,18 +4,18 @@ How several devices keep one library alike: the shared library and its
 versions, a sync round, merging, joining, sending and receiving recordings,
 Everything or Only what I choose, Receive updates only and Review changes,
 leaving, the guards against losing a library, and sync.php on the droplet.
-Written 30 Nov 2026, kept true since. Google Drive as the place a
-shared library is kept, and what goes wrong only there, is google-drive.md.
+Written 30 Nov 2026. Google Drive as the place a
+shared library is kept, and what goes wrong only there: google-drive.md.
 The words in brackets say where the full entry is: a file in docs/history/
 and the version or date to search for; "as-of" is
 docs/history/as-of-2026-11-30.md, which has what NOTES.md said about sync
 until this file was written. The first plan and builds (1.3.000–1.3.013,
-2–3 Oct 2026) are older than docs/history/: they're in the claude.ai
-Project's doc `shared-library-sync.md`, not in this repository.
+2–3 Oct 2026) are older than docs/history/: in the claude.ai
+Project's doc `shared-library-sync.md`, not here.
 
 ## What this touches
 
-A change here can reach these; read the other file's part first.
+A change here can reach these; read that file's part first.
 
 - **Playback** (playback.md): sending and receiving wait while anything
   plays, by the switch that also holds converting and waveforms
@@ -44,8 +44,8 @@ A change here can reach these; read the other file's part first.
   is pcloud.md.
 - **Libraries** (libraries.md): only the open library syncs, with locks and
   keys of its own (`libScoped`); the others are peeked at ("The peek");
-  another library's track is not fetched (libraries.md, "Playing's own library");
-  joining from a library that has tracks offers a new library first; a folder library receives straight onto disk
+  another library's track isn't fetched ("Playing's own library");
+  joining from a library with tracks offers a new library first; a folder library receives straight onto disk
   (`sharedReceiveOnDisk`) and finds recordings already in its folder
   (`sharedLinkKeptRecordings`); a copied library folder arrives joined
   (`askSharedDeviceCopy`); a full device. Copy to another library can give
@@ -394,10 +394,11 @@ Comparing each with the base says who changed what.
 - **Recordings already here are used again:** a folder library first looks
   in its folder for each recording, by ID or by readable path, and links
   one that matches the shared copy as joining does (with none there, one
-  of the size wanted: `sharedLinkKeptRecordings`); artwork too. Each is looked for once: what wasn't there
+  of the size wanted: `sharedLinkKeptRecordings`), never one another
+  track's has (2.17.017); artwork too. Once: what wasn't there
   (`sharedDiskMisses`, by ID, revision and size) is looked for again only
   at Sync now or when the window is back on screen
-  (`sharedDiskLookAgain`). The log says why each one not found wasn't,
+  (`sharedDiskLookAgain`). The log says why one wasn't found,
   once for the same ones. A recording
   still waiting that already has a file here is taken as "a new revision
   is coming" and is downloaded, never compared with the file here. Left
@@ -409,7 +410,7 @@ Comparing each with the base says who changed what.
   Sync now, a press, a Choose or Review, the start: `sharedReceiveBrisk`),
   then every 3 minutes (`sharedReceiveDelay`), when the sync round runs
   one too; the log says so once. Nothing a
-  person asks for waits on this: a press, Get them now and a Choose fetch
+  person asks for waits: a press, Get them now and a Choose fetch
   at once (2.8.019, 2.8.020; kr37, 1 Dec 2026: joining a big library
   anywhere and playing a playlist within a minute must stay as it is). A
   file that becomes available after ten quiet minutes comes up to 3
@@ -422,12 +423,14 @@ Comparing each with the base says who changed what.
   it, `doubledAlready`). In the desktop app's folder libraries each piece
   is appended to `receiving/<id>.<rev>.part` and the finished file copied
   into place on disk (`sharedReceivePlace`, `sharedReceiveOnDisk`): one
-  piece in memory. A cut-off download carries on; pieces of files no
+  piece in memory. A cut-off download carries on; pieces no
   longer wanted go (`sharedDropStalePieces`). [1.x · 1.4.067, 1.4.082;
   2.5 · 2.5.035]
 - **A received file is typed by its content** (`typedAudioBlob`,
   `sniffAudioFormat`): sync.php sends everything as octet-stream, and
-  Safari won't play an untyped file it doesn't recognise. [1.x · 1.4.082]
+  Safari won't play an untyped one it doesn't know. [1.x · 1.4.082]
+  Stored as no new revision, said for that one call
+  (`idbPutReceived`). [2.17 · 2.17.015]
 - **When storing fails:** a full device stops the pass and waits 2, 4, 8
   … 30 minutes (`sharedStoreBackoff`) or for Sync now; one file that can't
   be stored for another reason is skipped till next time, and three in a
@@ -961,12 +964,12 @@ desktop/PLAN-nearby.md, step 4). Not on Drive.
   from the app. [2.0-2.4 · 7 Nov]
 - **Droplet shares behind a switch in All settings,** Google Drive the one
   offered (desktop/PLAN-protections.md, "Later").
-- Things to try on a device, and a QR join code (an idea): TODO.md.
+- To try on a device, and a QR join code (an idea): TODO.md.
 
 ## Tests
 
-Run the ones for what you changed (tests/README.md: most need sync.php
-served and a new library, `new-library.sh`).
+Run those for what you changed (tests/README.md: most need sync.php
+and a new library, `new-library.sh`).
 
 - The merge engine, in Node after `extract-engine.py`: tests/engine
   (part-test, part2, rev-test, hist-test, keepers-test, brake-test,
@@ -978,11 +981,11 @@ served and a new library, `new-library.sh`).
 - Tracks not arrived: miss, missdel, missreplace, plmiss.
 - Leaving: leave, leaveunsent; engine/filled-test (a track deleted
   elsewhere isn't kept for its filled-in details).
-- Transfers: presscoming, receivepace, pieces, piecesup, piecesdisk, dlcrash, dbl, netlimits, outlimits,
+- Transfers: received, presscoming, receivepace, pieces, piecesup, piecesdisk, dlcrash, dbl, netlimits, outlimits,
   sendyield, relink, switchsend, bigfile, pickerhold.
 - A full device: full, fullowned.
 - The guards: latestgone, wentback, brake, undosync, twowin; earlyend
-  (a round with nothing new: one request, "not modified").
+  (a round with nothing new: one request).
 - Meeting another device: meet; a room: nearby; giving: nearby2.
 - What each version changed: changes, hist.
 - The screen off: pausesync. Logs: logs, sharedlogs, failline.

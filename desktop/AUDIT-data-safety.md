@@ -672,7 +672,7 @@ so each can become a test then.
   stand-in shell, a picture, two details writes one after the other,
   then both at once. Run on `dev` (ce7d0b1) and on `main` (1d4ff97):
   the same on both. About 40 s.
-- `arrivewindow.js` (F3): a picture and a recording put on one track
+- `arrivewindow.js` (F3; since 2.17.015 the test tests/received.js): a picture and a recording put on one track
   while another track's recording is being stored. The arrival is the
   tests' own stand-in (`window.__arrive`), which holds the flag as
   `sharedFetchFileOnce` does; the real one also awaits the file's
@@ -747,17 +747,21 @@ today (`main`), and whether a reviewer could meet it.
 
 **Small and worth doing whenever**
 
-8. **`syncWritingFiles` only around the call** (F3), in
+8. **Built, 2.17.015** (`idbPutReceived`; tests/received.js).
+   **`syncWritingFiles` only around the call** (F3), in
    `sharedFetchFileOnce` and the copy from another library, as
    `fillTrackAudio` does it. A few lines. *Stores: in main; not a
    reviewer's.*
-9. **A conversion is refused when its length isn't its source's**
+9. **Built, 2.17.016** (shorter than the track's own length by over
+   2 s or 1%: `convertedCutShort`; tests/convshort.js).
+   **A conversion is refused when its length isn't its source's**
    (F5): the two lengths compared (half a second, or 1%), the original
    kept and the track marked as one that couldn't be converted.
    *Stores: in main; not a reviewer's.*
-10. **`findRecording` reads the list of records first** (F8), instead
+10. **Built, 2.17.017** (tests/foundonce.js). **`findRecording` reads the list of records first** (F8), instead
     of using it only if something else has.
-11. **The tests' "plays" check reads ffmpeg's errors** (F10), in
+11. **Done with 2.17.017** (and `arrivewindow.js` is the test
+    received.js since 2.17.015). **The tests' "plays" check reads ffmpeg's errors** (F10), in
     tagdisk.js and splittags.js; and the two measurements become tests
     once 1 and 8 are in.
 12. **A backup or an export holds its files against a details write**

@@ -196,7 +196,7 @@ Object.assign(window.__pieces, {m4a: (b)=> analyzeM4aInPieces(b), whole: (b)=> a
 window.__pieces.more = (b, k)=> analyzeInPieces(b, k);
 window.__idbDel = (store, id)=> idbDelete(store, id);
 // A recording arriving from the shared library: stored without a new revision (sharedFetchFile).
-window.__arrive = async (id, blob)=>{ syncWritingFiles = true; try{ await idbPut("audio", {id, blob}); } finally { syncWritingFiles = false; } };
+window.__arrive = (id, blob)=> idbPutReceived("audio", {id, blob});
 window.__stubComing = (coming, within)=>{ const was = window.__stubWas || (window.__stubWas = [sharedTrackComing, sharedEnsureAudioWithin]); [sharedTrackComing, sharedEnsureAudioWithin] = coming ? [coming, within] : was; }; // (a track on its way, without a shared library)
 window.__idbPut = (store, rec)=> idbPut(store, rec); window.__idbGet = (store, key)=> idbGet(store, key); // chkart.js
 window.__pieces.conv = (b)=> analyzeWithConverter(b); window.__pieces.getConverter = ()=> downloadConverter();
@@ -635,3 +635,8 @@ window.__sound = {mark: soundMark, same: sameSound, parts: soundParts, reader: b
 window.__upmark = {mark: uploadMark, note: uploadMarkNote}; // piecesup.js
 window.__here = {size: trackSizeHere, tags: trackTagsHere, is: trackCopyIs}; // sizehere.js
 window.__came = {list: ()=> [...detailsCame], note: detailsCameNote, run: detailsCameRun}; // detailscame.js
+// The typing of a received recording made to take `ms` (received.js); 0 puts it back. window.__typing: how many are in it.
+window.__slowTyping = ms=>{ const real = window.__typingWas || (window.__typingWas = typedAudioBlob); window.__typing = 0; typedAudioBlob = ms ? async function(...a){ window.__typing++; try{ await new Promise(r=> setTimeout(r, ms)); return await real(...a); } finally { window.__typing--; } } : real; };
+// What a folder library's search offers a track that has no record (foundonce.js); forget: as if nothing had read the list of records yet.
+window.__findRecording = (id, size, ext, forget)=>{ if(forget) libStore.recordings = null; return libStore.findRecording(id, size, ext, {}).then(c=> c.map(x=> x.kind === "blob" ? "audio/" + x.name : x.path)); };
+window.__convertAsked = ids=> convertTracks(ids, {asked: true}); // as Library cleanup's Convert asks (convshort.js)

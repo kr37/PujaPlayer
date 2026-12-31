@@ -330,3 +330,6 @@ sentsize        sync
 samesound       sync
 detailscame     sync
 detailsafe      import-and-files
+received        sync
+convshort       import-and-files
+foundonce       libraries

@@ -1,16 +1,16 @@
 # Import, files and conversion
 
-How recordings come into 37 Player and what happens to them as files:
+How recordings come in and what happens to them as files:
 import, tags, what a track's file is, File conversion and the converter,
-waveforms and loudness as they're measured, damaged files, Library cleanup
-and Check library, Replace file, the Splitter, export. The words in brackets say where the full entry is:
+waveforms and loudness, damaged files, Library cleanup
+and Check library, Replace file, the Splitter, export. The brackets say where the full entry is:
 a file in docs/history/ and the version or date to search for; "as-of" is
-docs/history/as-of-2026-11-30.md, which has what NOTES.md said about files
-until this file was written ("Import, files and conversion").
+docs/history/as-of-2026-11-30.md: what NOTES.md said about files
+until this file was written.
 
 ## What this touches
 
-A change here can reach these; read the other file's part first.
+A change here can reach these; read that file's part first.
 
 - **Playback** (playback.md): loudness and waveforms are measured here
   (`analyzeAudio`, `measureTrackLoudness`), and a track's kind decides how
@@ -442,9 +442,8 @@ page's layout"; 2.9.077):
   file it crashes on is tried once more with a fresh one. A question that
   hears nothing for 2 minutes awake (`CONVERTER_SILENT_MS`, `converterWatch`,
   `awakeNow`: a computer asleep isn't counted, 2.9.022) is
-  given up: the file is passed over, kept for the next start
-  (`CONVERT_RETRY_KEY`), and only if it stalls again is it said it
-  couldn't be converted. [1.x · 1.4.024; 2.6-2.7 · 2.7.003]
+  given up: the file is passed over, tried at the next start
+  (`CONVERT_RETRY_KEY`), and said to have failed only if it stalls again. [1.x · 1.4.024; 2.6-2.7 · 2.7.003]
 - **The queue carries on** after a reload, a switch of library or a crash
   (state record `convertQueue`), from the start's list, right after
   the converter (`convertResumeAtStart`; a minute's wait until 2.9.047:
@@ -453,7 +452,10 @@ page's layout"; 2.9.077):
 - **The result** (`converterConvert`, `applyConvertedAudio`): tags and
   picture carried over (`-map_metadata`), the library's details written
   in, `fileType` set, a new revision. A lossy preset leans the file to
-  44.1 kHz stereo.
+  44.1 kHz stereo. One over 2 s or 1% shorter than the track isn't
+  used (`convertedCutShort`: ffmpeg can stop early and end with 0); a
+  track of no known length is converted anyway; the log says if
+  its file claims more. [2.17 · 2.17.016]
 - **Originals:** a conversion keeps the original under `orig:<id>` (on this
   device only: not synced, not in backups; in a folder library under
   `originals/Artist/Album/`, `recordingNameOpts`). At the end of a run "Keep
@@ -466,24 +468,24 @@ page's layout"; 2.9.077):
   2026, 2.9.050: "I'd go with 4 hours all around"): in a browser, on any
   device, a recording over 4 hours (`BIG_CONVERT_SECONDS`), or one whose
   length isn't known yet and is over 2 GB, isn't converted by a conversion
-  37 Player starts itself (`convertTracks(ids, {auto: true})`). It goes by
-  length because the converter reads its input in place (WORKERFS, since
-  1.3.049) and holds only the converted file until it's stored: a 192k MP3
-  is about 1.4 MB a minute, 4 hours about 350 MB. kr37's iPad (iPadOS 26)
+  37 Player starts itself (`convertTracks(ids, {auto: true})`). By
+  length, as the converter reads its input in place (WORKERFS, since
+  1.3.049) and holds only the converted file till it's stored: a 192k MP3
+  is 1.4 MB a minute, 4 hours 350 MB. kr37's iPad (iPadOS 26)
   converted a 637.7 MB WAV and a 1.35 GB, 255:47 one from Library cleanup
   without trouble (report 2026-12-11-193853-433c16). The 500 MB of 2.2.010
   (`BIG_FILE_BYTES`) came from the desktop app reading its input whole,
   before 2.2.039; 2.9.048's 1.1 GB for a computer's browser went by size on
   the same mistaken idea. Asked for by a person, they get a warning first
-  (`convertLongBody`: the converted file held in memory, the device may
-  stop responding or 37 Player close, "just open it again"; one at a time;
-  not during a session) with Convert anyway / Convert only the shorter ones
-  / Cancel, remembered for the session (`convertBigOk`). A carried-over
+  (`convertLongBody`: held in memory, the device may stop responding or
+  37 Player close; one at a time; not during a session) with Convert
+  anyway / Convert only the shorter ones / Cancel, remembered for the
+  session (`convertBigOk`). A carried-over
   queue never takes one up by itself. In the desktop app, where the
-  converter reads from the disk (`bigFilesConvertFromDisk`), files of any
-  size or length convert like any other, without the warning; if its
-  webview can't read that way, it reads the file whole, so there a file
-  over `BIG_FILE_BYTES` that nobody was asked about is left alone
+  converter reads from the disk (`bigFilesConvertFromDisk`), any size or
+  length converts without the warning; if its
+  webview can't, it reads the file whole, and a file
+  over `BIG_FILE_BYTES` nobody was asked about is left alone
   (`converterBigUnasked`, the warning `convertBigBody`).
   [2.0-2.4 · 2.2.010; 2.5 · 2.5.001; 2.9 · 2.9.048, 2.9.050]
 - **Meanwhile:** a file waiting to be converted isn't sent to a shared
@@ -498,7 +500,7 @@ page's layout"; 2.9.077):
 - **Library cleanup → Convert to the preferred format** lists what the
   settings would convert, each with a box to choose it (`cleanupConvertSel`):
   Convert selected (n) and Convert all N (`renderCleanupConvert`,
-  `fmtEffectList`). The status bar's converting line has Settings and Help
+  `fmtEffectList`). The status bar's line has Settings and Help
   after Stop (`convertBarLinks`). [2.0-2.4 · 2.2.009, "From the Mac mini";
   2.0-2.4 · 2.2.038]
 

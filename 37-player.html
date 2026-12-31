@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.17.014">
+<meta name="app-version" content="2.17.017">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">PujaPlayer</title>
@@ -4198,11 +4198,17 @@ class FolderLibraryStore {
     await this.open();
     const fk = fileKeyOf(id), fileOf = async(dir, name)=>{ try{ return await (await dir.getFileHandle(name)).getFile(); }catch(err){ return null; } };
     // Not a file another track's record points at (two tracks of one name
-    // are "X.mp3" and "X (2).mp3"): by the list of records where it has been
-    // read already (recordingList; reading it for this could take a minute).
+    // are "X.mp3" and "X (2).mp3"): by the list of records, read for this
+    // where nothing has read it yet (recordingList, once a round: look.used.
+    // 2.17.017; desktop/AUDIT-data-safety.md, F8 and fix 10. Until then it
+    // was used only if something else had read it, and without it one file
+    // could be given to two tracks; removing either then took it from the
+    // other. The rename pass reads the same list 2.5 s after every save, so
+    // this is seldom the first to; a minute on an old Mac with 700 tracks,
+    // 2.5.018, in a look that compares files with the shared library's.)
     if(!look.used){
       look.used = new Set();
-      for(const [, ph] of this.recordings || []){ if(ph && typeof ph.$blob === "string") look.used.add("audio/" + ph.$blob.toLowerCase()); else if(ph && typeof ph.$path === "string") look.used.add("/" + ph.$path.toLowerCase()); }
+      for(const [, ph] of await this.recordingList()){ if(ph && typeof ph.$blob === "string") look.used.add("audio/" + ph.$blob.toLowerCase()); else if(ph && typeof ph.$path === "string") look.used.add("/" + ph.$path.toLowerCase()); }
     }
     const out = [], add = (f, c)=>{ if(f && f.size > 0 && !(look.used && look.used.has((c.kind === "blob" ? "audio/" + c.name : "/" + c.path).toLowerCase()))) out.push(Object.assign(c, {size: f.size, file: f})); };
     const sorted = ()=> out.filter(c=> c.size === size).concat(out.filter(c=> c.size !== size));
@@ -6726,6 +6732,14 @@ function idbGet(store, key){ return (store === "audio" || store === "artwork") &
 // sent. Each device writes them into its own copy.
 let syncWritingFiles = false, detailsWritingFiles = false;
 function idbPutDetails(value){ detailsWritingFiles = true; try{ return idbPut("audio", value); } finally { detailsWritingFiles = false; } }
+// A file that syncing received, stored. The mark is up for this one call
+// and no longer (2.17.015; desktop/AUDIT-data-safety.md, F3 and fix 8):
+// idbPut reads it before it first waits. Held across an await, as receiving
+// held it while the file was typed and stored, it covered whatever else was
+// stored meanwhile: a picture the person chose for another track got no new
+// revision and was never sent, and of two receives that overlapped, the
+// second's file was stored as this device's own and sent round again.
+function idbPutReceived(store, value){ syncWritingFiles = true; try{ return idbPut(store, value); } finally { syncWritingFiles = false; } }
 function newFileRev(){ return Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
 // How many times each recording was stored since the start. One arriving from
 // the shared library keeps its revision, so nothing on the track says it came:
@@ -36747,16 +36761,14 @@ async function bringInFill(qids){
       if(!have.has(p) && (!o.here || o.here.has(p)) && (sized ? tr.fileSize === x.fileSize : sharedRev(tr.audioRev) === sharedRev(x.audioRev))){
         const a = late(await playReadWithin(otherStoreGet("audio", q), BRING_IN_READ_MS));
         if(a && a.blob && findLibraryTrack(p)){
-          syncWritingFiles = true;
-          try{ await idbPut("audio", {id: p, blob: bringInBlob(a.blob)}); } finally { syncWritingFiles = false; }
+          await idbPutReceived("audio", {id: p, blob: bringInBlob(a.blob)});
           filled.audio[p] = sharedRev(tr.audioRev); nAudio++;
         }
       }
       if(tr.hasArtwork && x.hasArtwork && !haveArt.has(p) && sharedRev(tr.artRev) === sharedRev(x.artRev)){
         const art = late(await playReadWithin(otherStoreGet("artwork", q), BRING_IN_READ_MS));
         if(art && art.blob && findLibraryTrack(p)){
-          syncWritingFiles = true;
-          try{ await idbPut("artwork", {id: p, blob: art.blob}); } finally { syncWritingFiles = false; }
+          await idbPutReceived("artwork", {id: p, blob: art.blob});
           filled.art[p] = sharedRev(tr.artRev); nArt++;
         }
       }
@@ -43417,7 +43429,8 @@ function converterReadInput(log){
   const lm = layout.match(/^(\d+) channels/);
   const channels = /^mono/.test(layout) ? 1 : /^stereo/.test(layout) ? 2 : lm ? +lm[1] : /^(\d)\.(\d)/.test(layout) ? (+layout[0]) + (+layout[2]) : null;
   const cm = text.match(/Stream #\d+:\d+[^:]*: Audio: ([a-z0-9_]+)/i);
-  return {duration: d ? (+d[1]) * 3600 + (+d[2]) * 60 + parseFloat(d[3]) : null, rate: a ? +a[1] : null, layout, channels, codec: cm ? cm[1].toLowerCase() : "", hasPicture: /Stream #\d+:\d+[^:]*: Video:/.test(text), hasAudio: !!a};
+  // (estimated: ffmpeg worked the length out from the bit rate, which for an MP3 of varying rate can be far out.)
+  return {duration: d ? (+d[1]) * 3600 + (+d[2]) * 60 + parseFloat(d[3]) : null, estimated: /Estimating duration from bitrate/i.test(text), rate: a ? +a[1] : null, layout, channels, codec: cm ? cm[1].toLowerCase() : "", hasPicture: /Stream #\d+:\d+[^:]*: Video:/.test(text), hasAudio: !!a};
 }
 // "No audio found", with what ffmpeg said about the input when it said
 // something (an unreadable file reads differently from a file with no sound:
@@ -43479,9 +43492,23 @@ async function converterConvert(blob, sourceName, onFraction, target){
       const last = (res.log || []).filter(l=> /error|invalid|unsupported|not/i.test(l)).slice(-1)[0];
       throw new Error(last ? last.trim().slice(0, 160) : "ffmpeg couldn't convert it");
     }
-    return {blob: new Blob([res.out], {type: kind.mime}), kind};
+    return {blob: new Blob([res.out], {type: kind.mime}), kind, sourceSecs: info.duration > 0 && !info.estimated ? info.duration : 0};
   } finally { converterOnTime = null; }
 }
+// A converted file that came out shorter than its source is not used
+// (2.17.016; desktop/AUDIT-data-safety.md, F5 and fix 9). ffmpeg can end
+// with 0 and a file after stopping early (a damaged frame in the middle of
+// the source is the usual cause), and a conversion is the one step that
+// puts another sound in a recording's place by itself, on every device.
+// The source's length is the track's own (what the library has shown and
+// played). Shorter by more than 2 s or 1% (aboutSameLength's measure):
+// refused, and the track stays as it was. A result that is longer is no
+// fault (an encoder's padding). A track with no length yet is one that
+// couldn't be played here, and converting is the only way to hear it: it
+// is converted whatever comes, and where the result is shorter than the
+// file itself says (the converter's reading, unless only worked out from
+// the bit rate) the log says so: a file cut off, or damaged part-way.
+function convertedCutShort(was, now){ return was > 0 && now > 0 && now < was - Math.max(2, was * 0.01); }
 
 /* ---- The notice board: "when it's free" (2.9.055) ----
    (Not sync.php's noticeboard, where a library's devices meet: that one is
@@ -43971,7 +43998,7 @@ async function runConvertQueue(){
         const wasBig = trackIsBigFile(tr);
         const out = await converterConvert(rec.blob, trackSourceName(tr), (f)=> setActiveOperationProgress(convertBarText(name, f), stopConverting, undefined, {links: convertBarLinks()}));
         convertWatchEnd();
-        await applyConvertedAudio(id, out.blob, rec.blob, out.kind);
+        await applyConvertedAudio(id, out.blob, rec.blob, out.kind, out.sourceSecs);
         convertQueue.shift(); convertDone++;
         convertKept.push(id);
         // After a big file, a fresh converter at once: the old one may still
@@ -44005,6 +44032,7 @@ async function runConvertQueue(){
         if(crashed){ converterStop(); sinceFresh = 0; } // a fresh converter for what comes next
         if(crashed && !retried.has(id)){ retried.add(id); console.warn("The converter crashed on", name, "- trying again with a fresh one:", err); continue; }
         console.warn("Couldn't convert", name, err);
+        if(err && err.cutShort) bgLog("“" + name + "”: " + err.message + "; it stays as it was");
         convertQueue.shift(); convertDone++;
         convertFailures.push({name: fileName, reason: err.message || String(err)});
       }
@@ -44269,13 +44297,15 @@ function showConvertFailuresNow(failures, bodyKey){
 // library's details are written into the new file. Details the library
 // never had (a WMA's artist and album weren't readable at import) are
 // taken from the new file, as is its picture when the track has none.
-async function applyConvertedAudio(id, blob, original, kind){
+async function applyConvertedAudio(id, blob, original, kind, sourceSecs){
   { const tr0 = findLibraryTrack(id); if(tr0) tr0.changedAt = Date.now(); } // a new sound is a change (row 21)
   kind = kind || FORMAT_KINDS.mp3;
   const tr = findLibraryTrack(id);
   if(!tr) return;
   const a = await analyzeAudio(blob);
   if(a.likelyUnplayable) throw new Error("the converted file doesn't play here either");
+  if(convertedCutShort(tr.duration, a.duration)){ const e = new Error("the converted file came out shorter than the original (" + fmtTimeLong(a.duration) + " instead of " + fmtTimeLong(tr.duration) + "): not used"); e.cutShort = true; throw e; }
+  if(!(tr.duration > 0) && convertedCutShort(sourceSecs, a.duration)) bgLog("“" + (tr.name || tr.filename || "?") + "” was converted and is " + fmtTimeLong(a.duration) + " long, where its file says " + fmtTimeLong(sourceSecs) + ": the file may be cut off, or damaged part-way");
   // The original is kept (for a later export) until asked about at the end
   // of the run: see showKeepOriginals.
   if(original && !tr.original){
@@ -44411,9 +44441,7 @@ async function fillTrackAudio(track, file){
   if(!(track.fileSize > 0) || trackSizeHere(track) !== file.size) return false;
   if(new Set(await storedAudioIds()).has(track.id)) return false;
   await importReadCheck(file);
-  syncWritingFiles = true;
-  let put; try{ put = idbPut("audio", {id: track.id, blob: file}); } finally { syncWritingFiles = false; }
-  await put;
+  await idbPutReceived("audio", {id: track.id, blob: file});
   const pending = await sharedLoadPending();
   if(pending.audio[track.id] !== undefined && pending.audio[track.id] === sharedRev(track.audioRev)){ delete pending.audio[track.id]; await sharedSavePending(); }
   sharedAudioAbsent.delete(track.id);
@@ -71681,13 +71709,11 @@ async function sharedFetchFileOnce(cfg, kind, id){
     // this device for good (1.4.082, four files on kr37's iPad).
     const doubledAlready = pieces && pieces.length ? await looksDoubled(pieces[0]) : false;
     const before = got.pieceKeys || got.diskFile ? await idbGet(store, id).catch(()=> null) : null;
-    syncWritingFiles = true;
+    if(store === "audio") blob = await typedAudioBlob(blob, trackFileName(id)); // the server sends every file as application/octet-stream
     // Downloaded but not stored (a full device): marked, so the pass stops
     // instead of downloading it again every 30 seconds.
-    if(store === "audio") blob = await typedAudioBlob(blob, trackFileName(id)); // the server sends every file as application/octet-stream
-    try{ await idbPut(store, {id, blob}); }
+    try{ await idbPutReceived(store, {id, blob}); }
     catch(err){ const e = new Error("couldn't store it: " + errText(err)); e.storing = true; e.inner = err; throw e; }
-    finally { syncWritingFiles = false; }
     if(got.pieceKeys){
       // Safari has stored files put together from pieces wrongly before
       // (1.4.016): checked, and the old file put back if it came out wrong.
@@ -71695,9 +71721,7 @@ async function sharedFetchFileOnce(cfg, kind, id){
       const n = back && back.blob ? await blobReadableBytes(back.blob).catch(()=> -1) : -1;
       const doubled = WEBKIT_ENGINE && !doubledAlready && await looksDoubled(back.blob);
       if(n !== got.total || doubled){
-        syncWritingFiles = true;
-        try{ if(before && before.blob) await idbPut(store, before); else await idbDelete(store, id); }catch(err){}
-        finally { syncWritingFiles = false; }
+        try{ if(before && before.blob) await idbPutReceived(store, before); else await idbDelete(store, id); }catch(err){}
         idbDeleteMany("state", got.pieceKeys).catch(()=>{}); // not to be put together again: the next try starts afresh
         const e = new Error(n !== got.total ? "put together from pieces, it came out as " + n + " bytes instead of " + got.total : "put together from pieces, it came out with its start repeated");
         e.assembled = true; throw e;

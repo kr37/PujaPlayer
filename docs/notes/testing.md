@@ -217,10 +217,9 @@ A change here can reach these; read the other file's part first.
   thing to run in a session after a change that reaches several areas.
   The full run stays for before a release, asked of kr37 first.
 - **The data-safety audit's measurements** (`tests/safety/`, 31 Dec 2026;
-  desktop/AUDIT-data-safety.md): `arrivewindow.js` (F3) ends with FAIL
-  lines while its fault is there, so it is in no run, and becomes a test
-  when its fix is in. `rewritetwice.js` and `renamequeued.js` (F1) failed
+  desktop/AUDIT-data-safety.md): `rewritetwice.js` and `renamequeued.js` (F1) failed
   until 2.17.010 and pass since; `detailsafe.js` is their test.
+  `arrivewindow.js` (F3) became the test `received.js` with 2.17.015.
 - **The stability audit's measurement** (`tests/safety/noanswer.js`,
   31 Dec 2026; desktop/AUDIT-stability.md): each of the shell's file
   commands made silent in turn, and what the page does and says. It
