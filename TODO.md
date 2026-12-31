@@ -31,11 +31,9 @@ when it finishes, and brings the rest up to date.
   desktop/STORE-LISTING.md. Left: kr37's answers there, a try on a real
   device, then the upload (page 2.15.017 is on `main` since #94). Google Play is another
   conversation's.
-- **In progress:** the audit's fixes 1 to 3 (2.17.010 to .012) adapted
-  to `main` as 2.17.002.1, on `claude/project-thread-nsfqzk`, for a pull
-  request kr37 merges: the details writer, `renameRecordings`,
-  `DiskBlob`. `dev` is to be brought level after.
-- **Released:** #94, page 2.17.002, 30 Dec, on pujaplayer.com. It was cut
+- **Released:** #95, page 2.17.002.1, 31 Dec: the audit's fixes 1 to 3
+  alone, fitted to `main` (`dev` has them as 2.17.010 to .012). Before
+  it: #94, page 2.17.002, 30 Dec, on pujaplayer.com. It was cut
   from `dev` as it stood at 2.17.002, so details travel alone's first
   step (2.17.001, which does nothing by itself) is in it and the rest is
   not. Before it: #93, 2.15.010.
@@ -47,7 +45,7 @@ when it finishes, and brings the rest up to date.
   kr37, 30 Dec: it stays on `dev` to be tried on his devices for a while
   ("For kr37", below). The data-safety audit (31 Dec,
   desktop/AUDIT-data-safety.md): not to `main` yet; its F1 fixed (done,
-  2.17.010 to .012, on `dev`), its F2 decided and a trial on real
+  2.17.010 to .012, and on `main` as 2.17.002.1), its F2 decided and a trial on real
   devices first. Until it's released, on `main` a title changed on
   a big recording in an app sends it whole (2.15.026).
 - **Builds** (Releases page): 127m (page 2.15.010, shell 2.15.1) follows
@@ -100,8 +98,8 @@ Agreed work. kr37 orders and numbers these.
   once cut its sound, and a file renamed in mid-write can take another
   track's: on `main` too, where every details write is sent whole) and one of 4 to 6 (a device on the
   released page in the same library) are in; the trial it lists.
-  **Fixes 1 to 3 are built on `dev`** (2.17.010 to .012). To decide:
-  whether they go to `main` ahead of 2.17.003 to .007 (a port). To try:
+  **Fixes 1 to 3 are built** (2.17.010 to .012 on `dev`; on `main` as
+  2.17.002.1, #95, kr37's word on a card, 31 Dec). To try:
   a change to many long recordings on a real device. [2.17 · 31 Dec, "The data-safety audit, part 1"]
 - **The audit, part 2: stability** (31 Dec): desktop/AUDIT-stability.md.
   The page and the three devices' logs are in good order. To decide:
