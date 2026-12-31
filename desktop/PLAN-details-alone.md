@@ -238,9 +238,14 @@ in it, and from the change on each device keeps its own current.
    sender waits for one under way. Since two devices may now hold
    different bytes under one revision's name, a file sent in pieces
    carries a mark of the copy it is (`uploadMark`; sync.php 2.17.005,
-   `put_piece`), so two copies' pieces never join in one file. Still to
-   build: the receiving devices write what arrives into a folder
-   library's files.
+   `put_piece`), so two copies' pieces never join in one file.
+   **The second half built, 2.17.006:** a folder library writes
+   into its own file what another device changed, a recording that
+   arrives behind the library, and what Undo put back (`detailsCameNote`,
+   `detailsCameRun`): one at a time, never while anything plays, the list
+   kept for the next start. Not built, for kr37: the editing device in a
+   browser's storage still writes its own copy (the first question's "to
+   consider").
 5. The other kinds' byte ranges.
 
 ## The four questions, as decided

@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.17.005">
+<meta name="app-version" content="2.17.006">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">PujaPlayer</title>
@@ -6737,6 +6737,8 @@ function idbPut(store, value){
   if(store==="audio" || store==="artwork") markBackupDirty(value && value.id);
   const p = libStore.put(store, value);
   if(store==="audio") p.then(()=>{ audioStoredHere.set(value.id, (audioStoredHere.get(value.id) || 0) + 1); scansSoon(); }, ()=>{}); // a recording arrived, converted or replaced: its loudness and waveform, if missing
+  // What sync stored, in a folder library: do its file's details need writing? (detailsCameWith, 2.17.006)
+  if(syncWritingFiles && (store === "audio" || store === "artwork") && value && value.blob){ const id = value.id, size = value.blob.size; p.then(()=>{ try{ detailsCameWith(store, id, size); }catch(err){ console.warn(err); } }, ()=>{}); }
   return undo ? p.catch(err=>{ undo(); throw err; }) : p;
 }
 // Which audio and artwork records changed since this window's last backup,
@@ -34229,6 +34231,8 @@ async function undoApply(step, dir){
   for(const id of restored) await undoFilesBack(id);
   await saveState();
   refreshCurrentView();
+  // Details or a picture put back: in a folder library the track's file follows (detailsCameNote, 2.17.006).
+  detailsCameNote(lib.filter(tr=>{ const was = objs.get(tr.id); return !!was && detailsDiffer(was, tr); }).map(tr=> tr.id).concat((step.files || []).filter(f=> f.kind !== "audio").map(f=> f.id)));
   return kept + keptFiles;
 }
 // The recording and artwork of a track just put back in the library: from
@@ -42048,7 +42052,102 @@ function retagWhenFreeSoon(){
   }, RETAG_LATER_MS);
 }
 audioEl.addEventListener("ended", retagWhenFreeSoon);
+/* Details that came from another device (2.17.006; desktop/PLAN-details-
+   alone.md, step 4, kr37, 30 Dec 2026). A title, an artist, an album, a
+   number or a picture changed elsewhere arrives in the library's document
+   and no longer as a new recording (2.17.005), so this device writes it
+   into its own file: where people can see the files and take them, a
+   library in a folder (libPathsInFolder: every app, Chrome's and Edge's
+   folder libraries). In a browser's own storage nobody can take a file,
+   and an export writes the details as it goes.
+   Who names a track (detailsCameNote):
+   - sharedApplyDoc and a followed offering's edition: the same recording,
+     other details or another picture (detailsDiffer);
+   - idbPut, for a recording that sync stored whose file can't hold what
+     the library says (detailsBehind), isn't the copy its revision was made
+     as (sizeHere), or is older than its picture; and for a picture that
+     sync stored which isn't the one its file holds;
+   - sharedLinkKeptRecordings, for a file found in the folder, and
+     sharedAdoptSameFiles, for a file of this device's kept at joining;
+   - undoApply, for details or a picture that Undo or Redo put back.
+   The list is the library's state record "detailsCame" (kept as retagWaiting
+   is: a start goes over it, detailsCameAtStart). It is worked through one
+   file at a time, never while anything plays (Stability 1: the notice
+   board calls once nothing does, and it stops when playing begins), and a
+   track whose recording or picture is still on its way stays on it until
+   that comes.
+   Each is rewriteFileTagsIfPossible's own work, with its rules: what the
+   file already says isn't written, and a file in the player or being sent
+   waits there (retagWaiting). One log line for the lot. */
+const DETAILS_CAME_KEY = "detailsCame", DETAILS_CAME_SOON_MS = window.__detailsCameMs != null ? window.__detailsCameMs : 4000;
+const detailsCame = new Set();
+let detailsCameTimer = null, detailsCameRunning = false, detailsCameOnBoard = false;
+function detailsCameKeep(){ return libStore.put("state", {key: DETAILS_CAME_KEY, value: [...detailsCame]}).catch(err=> console.warn("Which tracks' files wait for details that came:", err)); }
+function detailsDiffer(a, b){
+  const norm = v=> (v == null || v === "") ? null : v;
+  return ["name", "artist", "album", "trackNo"].some(k=> norm(a[k]) !== norm(b[k])) || !!a.hasArtwork !== !!b.hasArtwork || (!!b.hasArtwork && sharedRev(a.artRev) !== sharedRev(b.artRev));
+}
+function detailsCameNote(ids){
+  if(!ids || !ids.length || !libPathsInFolder()) return;
+  ids.forEach(id=> detailsCame.add(id));
+  detailsCameSoon();
+}
+function fileStillComing(id, kind){
+  const of = p=> !!p && (kind === "art" ? p.art : p.audio)[id] !== undefined;
+  return of(typeof sharedPending !== "undefined" ? sharedPending : null) || of(typeof offeringPending !== "undefined" ? offeringPending : null);
+}
+// (One timer for however many are named meanwhile, then the notice board.)
+function detailsCameSoon(){
+  if(!detailsCame.size || detailsCameTimer || detailsCameRunning || detailsCameOnBoard) return;
+  detailsCameTimer = setTimeout(()=>{
+    detailsCameTimer = null;
+    detailsCameKeep();
+    detailsCameOnBoard = true;
+    boardWhen("nothingPlaying", ()=>{ detailsCameOnBoard = false; detailsCameRun().catch(err=> console.warn("Details that came, into the files:", err)); }, "details from another device, into the files");
+  }, DETAILS_CAME_SOON_MS);
+}
+async function detailsCameRun(){
+  if(detailsCameRunning) return;
+  detailsCameRunning = true;
+  let written = 0, looked = 0, stopped = false;
+  try{
+    for(const id of [...detailsCame]){
+      if(playingLately()){ stopped = true; break; }
+      if(!libPathsInFolder()){ detailsCame.clear(); break; }
+      const tr = findLibraryTrack(id);
+      if(!tr){ detailsCame.delete(id); continue; }
+      if(fileStillComing(id, "audio") || (tr.hasArtwork && fileStillComing(id, "art"))) continue; // (its arrival calls again: detailsCameWith)
+      detailsCame.delete(id);
+      looked++;
+      if(await rewriteFileTagsIfPossible(id, {noSave: true, came: true})) written++;
+    }
+  }finally{ detailsCameRunning = false; }
+  await detailsCameKeep();
+  if(looked) await saveState();
+  if(written) bgLog("details that came from another device: written into " + written + " file" + (written === 1 ? "" : "s") + " here" + (stopped ? " so far (playing began)" : ""));
+  if(stopped) detailsCameSoon();
+}
+// The start's: what was still to write when PujaPlayer last closed.
+async function detailsCameAtStart(){
+  if(!libPathsInFolder()) return;
+  try{ const r = await idbGet("state", DETAILS_CAME_KEY); (r && Array.isArray(r.value) ? r.value : []).forEach(id=> detailsCame.add(id)); }catch(err){}
+  detailsCameSoon();
+}
+// A recording or a picture that sync stored (idbPut): is its file to be
+// looked at? By the track's own record, with no file read.
+function detailsCameWith(store, id, size){
+  if(!libPathsInFolder()) return;
+  const tr = findLibraryTrack(id); if(!tr) return;
+  if(detailsCame.has(id)){ detailsCameSoon(); return; }
+  const f = trackTagsHere(tr);
+  if(store === "artwork"){ if(f && f.art !== size) detailsCameNote([id]); return; }
+  // (A picture newer than the recording's revision can't be in the file as
+  // that was made: a revision begins with its time, revTime.)
+  const artNewer = !!tr.hasArtwork && revTime(sharedRev(tr.artRev)) > revTime(sharedRev(tr.audioRev));
+  if((tr.sizeHere > 0 && !tr.tagsHere) || detailsBehind(tr) || artNewer) detailsCameNote([id]);
+}
 // opts.noSave: the caller saves the library (writeLackingDetails, many in a row).
+// opts.came: the details came from another device (detailsCameRun).
 const detailsWritingNow = new Map(); // track → a promise that ends with the write
 async function rewriteFileTagsIfPossible(libraryId, opts){
   const save = ()=> opts && opts.noSave ? null : saveState();
@@ -42099,11 +42198,15 @@ async function rewriteFileTagsIfPossible(libraryId, opts){
     // or it'd be lost for good on a track that's never had its tooltip
     // hovered yet (the only other place this gets backfilled).
     if(!track.filename && blob.name) track.filename = blob.name;
+    // A copy that isn't the one its revision was made as (the sender's own
+    // details were in it), with nothing said of what it holds: read, so that
+    // what differs from the library is what's written (effectiveTagMeta).
+    if(opts && opts.came && track.sizeHere > 0 && !track.tagsHere){ try{ trackCopyIs(track, 0, await fileOwnSnapshot(blob)); }catch(err){} }
     const {blob: newBlob, written, same, snapshot} = await blobWithCurrentTags(track, blob, {onDisk: isDiskBlob(blob), skipIfSame: true});
     if(same){
       // Its file says this already (2.9.019): no new revision, nothing sent.
       if(JSON.stringify(trackTagsHere(track) || null) !== JSON.stringify(snapshot)){ trackCopyIs(track, 0, snapshot); await save(); }
-      bgLog("“" + (track.name || "?") + "”: its file already has these details; not written again");
+      if(!(opts && opts.came)) bgLog("“" + (track.name || "?") + "”: its file already has these details; not written again");
       return false;
     }
     if(!written) return false; // a format with no tag writer (raw AAC, FLAC-in-Ogg…)
@@ -70290,10 +70393,11 @@ async function sharedApplyDoc(doc, cfg, opts){
   part("what's here");
   const localById = new Map(root.library.map(t=> [t.id, t]));
   const pending = await sharedLoadPending();
-  const needPeaks = [];
+  const needPeaks = [], cameIds = [];
   const tracks = doc.tracks.map(dt=>{
     const t = syncClone(dt), lt = localById.get(dt.id);
     const sameAudio = sharedSameAudio(lt, dt);
+    if(lt && sameAudio && detailsDiffer(lt, dt)) cameIds.push(dt.id); // its file here follows (detailsCameNote)
     SYNC_LOCAL_TRACK_FIELDS.forEach(k=>{
       if(lt && sameAudio && lt[k] !== undefined) t[k] = lt[k];
       else if(k !== "peaks") delete t[k]; // never another device's
@@ -70357,6 +70461,7 @@ async function sharedApplyDoc(doc, cfg, opts){
   }
   if(gone.length) part(gone.length + " tracks off this device");
   if(peaksLater) sharedPeaksLater(cfg, needPeaks.map(t=> ({id: t.id, name: sharedAudioName(t)})));
+  detailsCameNote(cameIds);
   redrawSoon();
   return appliedHash;
 }
@@ -70873,6 +70978,7 @@ async function sharedLinkKeptRecordings(pending, cfg, listed){
       // size, and the details the file itself holds (trackCopyIs).
       if(found.size !== tr.fileSize || job.how === "sound"){ trackCopyIs(tr, found.size, await fileOwnSnapshot(found.file)); changed = true; if(job.how === "sound") nSound++; }
       delete pending.audio[id]; nAudio++;
+      detailsCameWith("audio", id, found.size); // what the library says, into the file found (2.17.006)
     }catch(err){ console.warn("Looking for a track's file on this device:", err); }
   }
   if(nAudio || nArt){
@@ -71575,6 +71681,7 @@ async function sharedAdoptSameFiles(cfg, remoteDoc){
     { const m = sizes.get(lid); trackCopyIs(nt, m.size, m.tags || nt.fileTags || null); }
     const i = root.library.findIndex(t=> t.id === lid);
     if(i >= 0) root.library[i] = nt;
+    detailsCameWith("audio", sid, sizes.get(lid).size); // the shared library's details, into this device's file (2.17.006)
     // The shared library's artwork, not this device's (it may differ).
     if(rt.hasArtwork) pending.art[sid] = sharedRev(rt.artRev);
     taken.set(sid, lid);
@@ -77028,7 +77135,7 @@ async function followApply(doc, KEY){
   // A later edition never comes in while anything plays: playing that began
   // while its waveforms were fetched makes it wait, as a look does.
   if(!first && playingHere()) return "playing";
-  const now = Date.now(), artGone = [];
+  const now = Date.now(), artGone = [], cameIds = [];
   let added = 0, changed = 0;
   // The offering is there: nothing of it is marked as never coming.
   Object.keys(p.from).forEach(id=>{ if(p.from[id] === token) delete p.ended[id]; });
@@ -77039,6 +77146,7 @@ async function followApply(doc, KEY){
     delete c.changedAt; delete c.audioFrom;
     c.addedAt = lt.addedAt || now;
     if(sameAudio(lt, tr)){
+      if(detailsDiffer(lt, tr)) cameIds.push(tr.id); // its file here follows (detailsCameNote)
       SYNC_LOCAL_TRACK_FIELDS.forEach(k=>{ if(lt[k] !== undefined) c[k] = lt[k]; else delete c[k]; });
       if(p.audio[tr.id] !== undefined){ p.files.audio[an] = files.audio[an]; p.from[tr.id] = token; } // still on its way: from where this edition lists it
     } else {
@@ -77141,6 +77249,7 @@ async function followApply(doc, KEY){
     : "a followed offering's edition " + f.edition + " came in (this library had edition " + was + "): " + count(playlists, "playlist", "playlists") + ", " + count(tracks.length, "track", "tracks") + "; " + added + " new, " + count(changed, "recording", "recordings") + " changed, " + gone.length + " gone; " + toFetch);
   showToast(first ? t("followedToast", {name, n: left.length}) : t("followEditionToast", {name, edition: f.edition, n: left.length}));
   redrawSoon();
+  detailsCameNote(cameIds);
   offeringDownloadSoon(first); // (the first fill follows a press; a later edition comes by itself, and waits out Google's hold)
 }
 /* ---- Keeping up (2.12.010; TODO #15 step 2, part c) ----
@@ -80138,7 +80247,7 @@ function startJobsList(){
     {name: "Drive's account note", wait: 10000, run: ()=> driveNoteAccount()},
     {name: "an offering's recordings still to come", wait: 10000, run: ()=>{ if(offeringPendingCount()) offeringDownloadSoon(); }}, // starts them, and returns
     {name: "the folders used in place tidied", wait: 60000, run: async ()=>{ if(STORAGE_KIND === "desktop"){ await tidyPlaces(); placeAskFetchGone().catch(err=> console.warn("A folder used in place, gone:", err)); } }}, // (the question takes its turn: not waited for)
-    {name: "details waiting since last time", wait: 60000, run: ()=> retagAtStart()},
+    {name: "details waiting since last time", wait: 60000, run: async ()=>{ await retagAtStart(); await detailsCameAtStart(); }},
     {name: "the library's files tidied", wait: 180000, run: ()=>{ if(libStore.tidyAtStart) return libStore.tidyAtStart(); }},
     // Not before 90 s: it ends in a question.
     {name: "the check for a newer app", notBefore: window.__shellUpdateDelay || SHELL_UPDATE_AFTER_MS, wait: 30000, run: ()=>{ if(desktopShellUpdates()) return shellUpdateAtStart(); }}

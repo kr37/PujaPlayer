@@ -49,6 +49,10 @@ A change here can reach these; read the other file's part first.
   recording or artwork keeps the old one first (`undoKeepFile`), and
   `UNDO_FILE_AUDIO` names the details that go back with the file (its
   `fileType` among them). A split that replaces an entry is one step.
+  Details or a picture that Undo or Redo puts back are written into the
+  track's file in a folder library (`undoApply` names them,
+  `detailsCameNote`, 2.17.006); in a browser's storage the file keeps
+  what the edit wrote.
   Library cleanup's "Audio not in the library" leaves out what Undo keeps
   (`orphanAudioIds`, `undoKeptIds`).
 - **Screens** (screens.md): ↶ and ↷ live in Edit Playlists' and the

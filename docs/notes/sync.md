@@ -59,8 +59,8 @@ A change here can reach these; read the other file's part first.
 - **Files** (import-and-files.md): a shared library holds only MP3 and M4A
   (`trackMatchesPolicy`, `shareCheckConvert`); what a file is travels with
   it (`SYNC_AUDIO_FIELDS`); a damaged recording is never sent
-  (`audioLooksWrong`, whose first bytes are read as a stream in Chromium:
-  platforms.md, "A slice of a blob read from IndexedDB"). Sync knows a recording by its revision and size
+  (`audioLooksWrong`; platforms.md, "A slice of a blob read from
+  IndexedDB"). Sync knows a recording by its revision and size
   (`sharedSameAudio`; one coming from an offering counts as the same:
   google-drive.md), so `fileSize` and `fileTags` stay as the revision
   was made, and this device's own copy, where it differs, is `sizeHere`
@@ -122,8 +122,9 @@ A change here can reach these; read the other file's part first.
   (`SYNC_ART_FIELDS`).
 - **Recordings, artwork and waveforms** are files of their own, named
   `<id>.<rev>` and never overwritten: a new recording is a new revision
-  (`audioRev`, `artRev`; details written into a file aren't, 2.17.005),
-  which begins with the time it was made in base
+  (`audioRev`, `artRev`; details written into a file aren't, 2.17.005;
+  a folder library writes those that come, `detailsCameNote`), which
+  begins with the time it was made in base
   36 (`revTime`). `audioFrom` names the device that has to send it. A
   waveform is a small file per recording; a flat stand-in
   (`isStandInPeaks`; the server's list names its own, `flatPeaks`) is
@@ -400,9 +401,8 @@ Comparing each with the base says who changed what.
   once for the same ones. A recording
   still waiting that already has a file here is taken as "a new revision
   is coming" and is downloaded, never compared with the file here. Left
-  as it is (kr37, 3 Dec 2026: "I don't
-  want to build anything for just this one circumstance"). [2.8 · 3 Dec,
-  report 2026-12-03-225111-7135f0]
+  as it is (kr37, 3 Dec 2026: "I don't want to build anything for just
+  this one circumstance"). [2.8 · 3 Dec]
 - **How often** (2.8.028; the timing audit's fix 2, finding 2.2): a pass
   that ends with anything still on its way sets up the next, every 30 s
   for ten minutes after something lively (a file arrived, a new version,

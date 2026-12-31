@@ -326,3 +326,4 @@ nearby3         sync,google-drive  nowebkit      # as nearby
 sound           import-and-files   quick
 sizehere        sync
 samesound       sync
+detailscame     sync

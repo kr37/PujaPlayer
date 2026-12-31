@@ -633,3 +633,4 @@ window.__dup = {room: async ()=>{ const r = await roomLook(libStore, root.librar
 window.__sound = {mark: soundMark, same: sameSound, parts: soundParts, reader: blobReader, write: writeTagsForKind}; // sound.js
 window.__upmark = {mark: uploadMark, note: uploadMarkNote}; // piecesup.js
 window.__here = {size: trackSizeHere, tags: trackTagsHere, is: trackCopyIs}; // sizehere.js
+window.__came = {list: ()=> [...detailsCame], note: detailsCameNote, run: detailsCameRun}; // detailscame.js

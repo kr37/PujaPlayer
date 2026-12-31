@@ -26,8 +26,8 @@ A change here can reach these; read the other file's part first.
   `askSharedDeviceCopy`). Receiving stops on a full device
   (`sharedStoreBackoff`, `sharedStillToComeHere`). A recording being sent
   isn't moved meanwhile (`trackFileReaders`). A track's `fileSize` travels
-  and is compared (`sharedSameAudio`); this device's own file's is
-  `sizeHere` (`trackSizeHere`). A copy into a joined library can
+  (`sharedSameAudio`); this device's own is `sizeHere`. Details that
+  come are written into a folder's files (`detailsCameNote`). A copy into a joined library can
   fill in files it's waiting for, which `applyIncomingCopies` takes off
   its `sharedPending`; a track with no recording here isn't copied
   (`copyMissingHere`), since the other library would wait for it for

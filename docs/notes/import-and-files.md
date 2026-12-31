@@ -27,7 +27,7 @@ A change here can reach these; read the other file's part first.
   (`SYNC_MEANING_TRACK_SKIP`, and `meaning_track` in sync.php). A file
   waiting to be converted isn't sent (`convertSoon`); a damaged one is
   never sent (`audioLooksWrong`). Re-tagging a file is no new revision
-  (2.17.005), so nothing is sent. Sync compares
+  (2.17.005); a folder library writes what came (2.17.006). Sync compares
   `fileSize`: this device's own is `sizeHere` (`trackCopyIs`). Sending and receiving
   wait while any file picker is open (`pickFiles`, `pickerHeld`: the
   "picker" hold, `sharedHoldSet`). A library this device only receives,
@@ -270,25 +270,22 @@ A change here can reach these; read the other file's part first.
 ### Tags
 
 - **Read at import** (`readTagSet`): MP3 through the tag writer's own
-  parser (`parseId3Block`: ID3 v2.2 to v2.4, unsynchronisation, extended
-  headers, v2.4 frame flags; TPE2 when TPE1 is empty; the front cover
-  among several pictures; then ID3v1, with v1.1's track number, for any
-  field still empty), M4A, FLAC, Ogg (Opus, Vorbis), WAV and AIFF chunks,
+  parser (`parseId3Block`: ID3 v2.2 to v2.4; TPE2 when TPE1 is empty; the
+  front cover among several pictures; then ID3v1 for any field still
+  empty), M4A, FLAC, Ogg (Opus, Vorbis), WAV and AIFF chunks,
   WebM. [2.0-2.4 · 2.2.034]
 - **The five fields 37 Player manages:** name, artist, album, track number,
   artwork. A field is written into the file when it has been changed in
   37 Player since the file was last in step with the library, or when the
   file has no value for it; otherwise the file's own value stays
-  (`effectiveTagMeta`; `track.fileTags` is the library's values at that
-  last point of agreement). Every other tag and picture in the file is
-  kept.
+  (`effectiveTagMeta`; `trackTagsHere`: the library's values at that last
+  point of agreement). Every other tag and picture in the file is kept.
 - **Written after an edit** (`rewriteFileTagsIfPossible` →
   `blobWithCurrentTags` → `writeTagsForKind`), for the kinds with a writer
   (`TAG_WRITABLE_KINDS`: MP3, M4A, FLAC, Ogg, WAV, AIFF, WebM). The sound
   is never decoded or re-encoded: each writer builds the new file from the
-  new details and slices of the old one. The Library is redrawn after, for
-  its Size and Bit rate (2.9.058). The format is found from the
-  first 40 bytes, so a file with no writer is never read.
+  new details and slices of the old one. The Library is redrawn after
+  (2.9.058). A file with no writer is never read.
   - **In the desktop app,** an MP3, M4A, FLAC, WAV or AIFF read where it
     lies stays there: the result is a `JoinedBlob` (`joinedFile`) and the
     shell copies the sound on disk (`fs_append_range`) into a `.p37part`
@@ -300,15 +297,14 @@ A change here can reach these; read the other file's part first.
     the file is written a few seconds after another item starts or the
     track ends (`retagWaiting`, `retagWhenFreeSoon`). If
     PujaPlayer closes first, the next start does (`retagAtStart`, 2.15.028). In
-    WebKit's browser storage, replacing the file took the player's copy
-    with it and the track ended early (report 2026-12-07-035308). The
-    previews and other windows aren't counted. [2.9 · 2.9.004]
+    WebKit's browser storage, replacing the file ended the track early
+    (report 2026-12-07-035308). Previews and other windows aren't
+    counted. [2.9 · 2.9.004]
   - **Not written:** a recording used in place (its details live in the
     library and go into exported copies); one over `BIG_REWRITE_BYTES`
     (256 MB) in WebKit's browser storage, and an Ogg or WebM that big in
     the apps (`tooBigForDetails`). The other kinds have no limit there
-    since 2.15.026, given room on the disk. Other players reading the
-    file see its old details. [1.x · 1.4.187; 1.x · 1.4.199]
+    since 2.15.026, given room on the disk. [1.x · 1.4.187; 1.x · 1.4.199]
   - **Nor when the file already holds these details** (2.9.019,
     `tagMetaInFile`): title, artist, album, track number and picture
     compared with the file's own, and if nothing differs it's left as it
@@ -317,9 +313,16 @@ A change here can reach these; read the other file's part first.
     sound. A details write is this device's own (`idbPutDetails`,
     `trackCopyIs`); nothing is sent. It waits while its file is being
     sent; the sender waits for one under way. [2.17 · 2.17.005]
+  - **Details that came** (2.17.006): a folder library
+    (`libPathsInFolder`) writes into its own file what another device
+    changed, a recording that arrives behind the library, and what Undo
+    put back (`detailsCameNote`, `detailsCameWith`): one at a time,
+    never while anything plays (`detailsCameRun`), the list kept for
+    the next start. A browser's storage leaves received files as they
+    are. [2.17 · 2.17.006]
   - **In WebKit's browser storage,** `putRewrittenAudio` reads the new file
-    into one piece before storing it, reads it back, and puts the old one
-    back if it's wrong (platforms.md). [1.x · 1.4.016]
+    into one piece, reads it back, and puts the old one back if it's
+    wrong (platforms.md). [1.x · 1.4.016]
   - **Where the sound lies** (`soundParts`, 2.17.001): an MP3's between
     its ID3v2 and ID3v1 tags (`mp3SoundRange`, the writer's rule), an M4A's
     in its `mdat`. `sameSound` compares two copies by its length and three
@@ -638,10 +641,8 @@ Settings → Library cleanup, in order:
   before and after (2.12.019; recommended until it has run once here);
   (11) details the library has and a track's file lacks, or an edit never
   written, written into it (`detailsLacking`, `writeLackingDetails`,
-  2.15.020); a value that only differs is left. In a shared library too,
-  though each file written is sent again whole (kr37, 30 Dec 2026: "just
-  write them"). Recommended only in a library kept as
-  files (`detailsBehind`). The library's own names, artists, albums and
+  2.15.020); a value that only differs is left. In a shared library too
+  (kr37, 30 Dec: "just write them"). Recommended only in a library kept as files (`detailsBehind`). The library's own names, artists, albums and
   track numbers are never touched. The status names the stage, starting with which of
   the chosen steps it is, "3 of 5 – " (2.9.042, kr37; `STAGES` counts the
   chosen ones since 2.9.078), the track and the task;
@@ -685,7 +686,7 @@ Settings → Library cleanup, in order:
   device's own `sizeHere`, which the Library shows, `trackSizeHere`;
   in every library since 2.17.005), and the summary says how
   many (`chkSized`). It skips a track whose recording is still on its way.
-  Until 2.8.013 it ran 8 s after every start (kr37's rule for repairs). Checks over every track ask the store for a size
+  Checks over every track ask the store for a size
   (`storedAudioSize`) instead of reading the file. [2.5 · 2.5.039; 2.8 ·
   2.8.013]
 
