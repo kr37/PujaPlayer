@@ -1,7 +1,7 @@
 <?php
 /*
  * 37 Player — shared library sync server.
- * Version 2.13.016 (the 37 Player version this file was last changed for;
+ * Version 2.17.005 (the 37 Player version this file was last changed for;
  * keep it the same as SYNC_VERSION below).
  *
  * One file, plain PHP (7.4+), no database. It keeps each shared library in
@@ -56,6 +56,10 @@
  *                                 X. Otherwise 409 {"have": bytes so far}, so the
  *                                 sender carries on from there (also after a
  *                                 break). Answers {"have": …} or {"stored": true}.
+ *                                 &mark=M (2.17.005) names the sender's copy: a
+ *                                 part begun from another copy is never added
+ *                                 to (409 {"have": …, "other": true}); see
+ *                                 put_piece.
  *   POST op=peaks                 {"names":[...]} → {"name": peaks, ...}
  *   GET  op=history               recent versions: number, time, size, and
  *                                 who saved each and what it changed ("by",
@@ -226,12 +230,15 @@ if (!defined('ROOM_NOTE_BYTES')) define('ROOM_NOTE_BYTES', 16 * 1024);
 // upload that would leave less is refused ("out of space", 507), so big
 // recordings can never fill the disk and leave a list half written.
 if (!defined('RESERVE_BYTES')) define('RESERVE_BYTES', getenv('SYNC37_RESERVE_BYTES') !== false ? intval(getenv('SYNC37_RESERVE_BYTES')) : 1024 * 1024 * 1024);
+// How long another copy's half-sent part is left to finish before a sender
+// may begin the file afresh (put_piece, 2.17.005).
+if (!defined('PART_OTHER_SECONDS')) define('PART_OTHER_SECONDS', getenv('SYNC37_PART_OTHER_SECONDS') !== false ? intval(getenv('SYNC37_PART_OTHER_SECONDS')) : 600);
 
 const KINDS = ['audio', 'artwork', 'peaks'];
 // The 37 Player version this file was last changed for (it doesn't change
 // with every release of the app, only when this file does). Shown in the
 // app's Settings → Shared library, and by `php sync.php version`.
-const SYNC_VERSION = '2.13.016';
+const SYNC_VERSION = '2.17.005';
 
 if (PHP_SAPI === 'cli') { exit(cli($argv)); }
 
@@ -377,7 +384,7 @@ if ($op === 'list' && $method === 'GET') {
     $out = [];
     foreach (KINDS as $k) {
         $names = [];
-        foreach (scandir($dir . '/' . $k) ?: [] as $n) if ($n[0] !== '.' && !preg_match('/\.(tmp|part|partlock)$/', $n)) $names[] = $n;
+        foreach (scandir($dir . '/' . $k) ?: [] as $n) if ($n[0] !== '.' && !preg_match('/\.(tmp|part|partlock|partmark)$/', $n)) $names[] = $n;
         $out[$k] = $names;
     }
     // Waveforms that are only the flat stand-in (every value the same), so a
@@ -403,7 +410,7 @@ if ($op === 'file') {
         // device may send again once it has made a real one in place of the
         // flat stand-in it had (replace=1).
         if (is_file($f) && !($kind === 'peaks' && ($_GET['replace'] ?? '') === '1')) json_out(['stored' => false, 'exists' => true]);
-        if (isset($_GET['at'])) put_piece($f, intval($_GET['at']), intval($_GET['total'] ?? -1));
+        if (isset($_GET['at'])) put_piece($f, intval($_GET['at']), intval($_GET['total'] ?? -1), preg_match('/^[a-f0-9]{8,64}$/', (string)($_GET['mark'] ?? '')) ? $_GET['mark'] : '');
         $tmp = $f . '.' . bin2hex(random_bytes(4)) . '.tmp';
         ignore_user_abort(true); // finish the checks below even if the sender has gone
         $expected = isset($_SERVER['CONTENT_LENGTH']) ? intval($_SERVER['CONTENT_LENGTH']) : -1;
@@ -853,7 +860,19 @@ function json_out($v) { header('Content-Type: application/json'); echo json_enco
 function fail($code, $msg) { http_response_code($code); json_out(['error' => $msg]); }
 // One piece of a big upload (see op=file above). Pieces arrive in order, one
 // at a time per file; the lock keeps two senders of the same file apart.
-function put_piece($f, $at, $total) {
+// Whose part it is (2.17.005). A device writes a recording's details into
+// its own copy now, with no new version mark, so two devices' copies of one
+// file name are no longer the same bytes, and pieces of one must never join
+// a part begun from another (nor from the same device's file as it was
+// before a write). The sender names its copy by a mark (its size and both
+// its ends, hashed), kept beside the part in X.partmark. Another copy's
+// part that is still being added to (PART_OTHER_SECONDS) is left to finish:
+// the sender is told "other" and passes the file over for now. One left
+// lying is begun afresh by a sender at its beginning. A sender with no mark
+// (a page from before this) can't be told from another copy of a marked
+// part: it is answered as if the file were there, so it goes on to its
+// other files, and asks again at its next pass.
+function put_piece($f, $at, $total, $mark = '') {
     if ($at < 0 || $total <= 0 || $at >= $total) fail(400, 'Bad piece');
     $part = "$f.part";
     $lock = fopen("$f.partlock", 'c');
@@ -861,6 +880,17 @@ function put_piece($f, $at, $total) {
     clearstatcache(true, $part);
     $have = is_file($part) ? filesize($part) : 0;
     if ($have > $total) { unlink($part); $have = 0; }
+    $markFile = "$f.partmark";
+    $had = ($have > 0 && is_file($markFile)) ? trim((string)@file_get_contents($markFile)) : '';
+    if ($have > 0 && $had !== $mark) {
+        if ($at !== 0 || time() - (int)@filemtime($part) < PART_OTHER_SECONDS) {
+            flock($lock, LOCK_UN); fclose($lock);
+            if ($mark === '') json_out(['stored' => false, 'exists' => true, 'other' => true]);
+            http_response_code(409); json_out(['have' => $have, 'other' => true]);
+        }
+        unlink($part); $have = 0;
+    }
+    if ($have === 0 && $at === 0) { if ($mark !== '') file_put_contents($markFile, $mark); else @unlink($markFile); }
     if ($have !== $at) { flock($lock, LOCK_UN); fclose($lock); http_response_code(409); json_out(['have' => $have]); }
     ignore_user_abort(true);
     $expected = isset($_SERVER['CONTENT_LENGTH']) ? intval($_SERVER['CONTENT_LENGTH']) : -1;
@@ -885,7 +915,8 @@ function put_piece($f, $at, $total) {
         if (($h = @fopen($part, 'r+'))) { ftruncate($h, $at); fclose($h); }
         flock($lock, LOCK_UN); fclose($lock); fail(507, 'The server is out of space');
     }
-    if ($have === $total) { rename($part, $f); flock($lock, LOCK_UN); fclose($lock); @unlink("$f.partlock"); json_out(['stored' => true]); }
+    if ($have === $total) { rename($part, $f); @unlink($markFile); flock($lock, LOCK_UN); fclose($lock); @unlink("$f.partlock"); json_out(['stored' => true]); }
+    if ($mark !== '') @touch($markFile); // as fresh as its part: cleanup takes neither while pieces still come
     flock($lock, LOCK_UN); fclose($lock);
     json_out(['have' => $have]);
 }
