@@ -483,6 +483,33 @@ Then the phone and the tablet each give in turn (`ROUNDS=1` leaves that
 out). `probe3.js` is what each page runs; following loads the page again
 in another library, so it keeps how far it is with its orders.
 
+## Measuring for the data-safety audit (tests/safety/)
+
+Not in `topics.txt` or `run-all.sh`: each shows a fault that the
+data-safety audit found (31 Dec 2026; desktop/AUDIT-data-safety.md on
+`dev`). With `./serve.sh` running:
+
+```
+cd tests/safety
+CHROME=/usr/bin/google-chrome node rewritetwice.js   # F1, about 40 s
+CHROME=/usr/bin/google-chrome node renamequeued.js   # F1's second part, about 15 s
+```
+
+Both failed until 2.17.002.1 (the audit's fix 1) and pass since;
+`../detailsafe.js` is the test that guards them, with fixes 2 and 3.
+
+- `rewritetwice.js`: through the stand-in shell, an MP3 and an M4A read
+  where they lie get a picture, and their details are written twice,
+  one after the other (sound) and both at once (before the fix the
+  second copied its stretch of sound out of the first one's result: the
+  MP3's end was lost, the M4A didn't play, and the size was as
+  expected). Needs ffmpeg. `KEEP=1` keeps the files it made.
+- `renamequeued.js`: a details write begun, and the library's rename of
+  its files asked for before the write has the lock (`GAP=0` ms, the
+  default). An album renamed: before the fix the moved file kept its
+  old details and only the console said so. Two tracks of one title
+  with their numbers exchanged: one got the other's sound.
+
 ## The converter test page (tests/convert/)
 
 A page to try ffmpeg.wasm (ffmpeg compiled for browsers) on real devices
