@@ -338,38 +338,38 @@ Comparing each with the base says who changed what.
   (`SHARED_UPLOADS_AT_ONCE`), only files named in the version agreed, so a
   tidy never deletes a file still on its way. Any device holding the very
   recording a version names sends it, whatever `audioFrom` says; a file
-  already on the server isn't sent again. [1.x · 1.4.013; 2.0-2.4 · 13 Nov]
+  already on the server isn't sent again. One this device made and
+  hasn't sent, its file given details since, is first listed as the
+  file is (`trackCopyIsRevision`): what's sent is the size listed.
+  [1.x · 1.4.013; 2.0-2.4 · 13 Nov; 2.17 · 2.17.014]
 - **Big files** go in 16 MB pieces: to sync.php from 48 MB
   (`sharedSendInPieces`; `put_piece` adds a piece only when the part holds
   exactly the bytes before it and was begun from the same copy
   (`uploadMark`, 2.17.005), and answers how much it has, so a break
   carries on), to Drive by its resumable upload. A desktop recording is
-  read from the disk a piece at a time as it goes, never held whole. The
-  status bar names the file and how much has gone, and, at the end, how
-  much is left to send in all ("12.34 GB to go.", `sharedBarToGo`: the
-  recordings' sizes; artwork left out). [1.x · 1.4.187; 2.0-2.4 · 2.2.010, 2.2.011, 2.4.001;
+  read from the disk a piece at a time, never held whole. The status bar
+  names the file, how much has gone and how much is left
+  ("12.34 GB to go.", `sharedBarToGo`: recordings only). [1.x · 1.4.187; 2.0-2.4 · 2.2.010, 2.2.011, 2.4.001;
   2.9 · 2.9.003]
 - **Not sent:** a file the server refused as too big (413) until Sync now;
-  a file this device can't read, said once in the log, and the library
-  isn't counted as all in the shared library meanwhile (2.2.017); a
+  a file this device can't read, said once in the log, the library
+  not counted as all in the shared library meanwhile (2.2.017); a
   damaged recording, ever (`audioLooksWrong`); artwork marked here with
-  nothing stored here, passed over each round, the set named once in the
-  log (`sharedNoteArtNotHere`, 2.8.026; Check library's step 7 reads
-  them from the recordings, 2.8.027). Drive full waits half an
-  hour (`sharedDriveFullAt`); sync.php's 507 says the server is out of
-  space.
+  nothing stored here, passed over each round, named once in the log
+  (`sharedNoteArtNotHere`, 2.8.026; Check library's step 7 reads them
+  from the recordings, 2.8.027). Drive full waits half an hour
+  (`sharedDriveFullAt`); sync.php's 507 says the server is full.
 - **Sending gives way to receiving:** a small request (a sync, a download)
   given up while a file is being sent means the sending is in the way
   (`sharedNoteStarved`, from `fetchWithLimits`). The send under way stops
-  (`netUploads`; pieces already there stay), and nothing more goes
-  (`sharedWaitForSending`) until a receiving pass gets through without a
+  (`netUploads`; pieces there stay); nothing more goes
+  (`sharedWaitForSending`) until a receiving pass gets through with no
   request given up (`sharedSendYieldDone`), or for an hour at most
-  (`SEND_YIELD_MAX_MS`, one timeout); the notice board carries the
-  sending on (`sendingsTurn`).
+  (`SEND_YIELD_MAX_MS`); the notice board carries it on
+  (`sendingsTurn`).
   [2.8 · 2.8.011; 2.9 · 2.9.055]
-- **Leaving while sending:** switching library asks in words (Still
-  sending audio: Cancel / Switch anyway, `leavingOnPurpose`); closing the
-  window asks too.
+- **Leaving while sending:** switching library asks (Still sending
+  audio: Cancel / Switch anyway, `leavingOnPurpose`); so does closing.
   [1.x · 1.4.087]
 
 ### Receiving
@@ -972,7 +972,7 @@ served and a new library, `new-library.sh`).
   (part-test, part2, rev-test, hist-test, keepers-test, brake-test,
   doc-test).
 - Joining and two devices: share, e2e, fold, dup, emptyshared, reconcile,
-  samesound, rejoin, copied, carry; readcode (a read-only join code;
+  samesound, sentsize, rejoin, copied, carry; readcode (a read-only join code;
   the joining fixes).
 - Partial and review: part, choose, rev, rvopen.
 - Tracks not arrived: miss, missdel, missreplace, plmiss.

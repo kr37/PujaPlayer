@@ -78,10 +78,20 @@ async function device(b, name, opts){
   ok(sE.sha === SHA && sE.pieces === 0 && await pendingAudio(E) === 0, 'and kept it, byte for byte, with nothing left waiting');
   ok(!/couldn't receive/.test(lE), 'no "couldn\'t receive" in the sync log');
 
-  // A split part starts straight with sound (no ID3 tag). Received, it must
+  // An MP3 that starts straight with sound (no ID3 tag). Received, it must
   // be stored with its real type: the server sends application/octet-stream,
-  // and Safari won't play an untyped file it doesn't recognise.
-  const pid = await A.evaluate(async ()=>{ const tr = window.__dbg.getRoot().library[0]; const r = await window.__split(tr, 30, null, {name: 'part two', artist: '', album: '', trackNo: null}, ()=>{}); return r.track2.id; });
+  // and Safari won't play an untyped file it doesn't recognise. (Until
+  // 2.15.018 a split's second part was such a file; since then a split's
+  // parts have their details written in, so the starter is imported again
+  // here with its tags cut off.)
+  const BARE = (()=>{ let b = Buffer.from(STARTER, 'base64'); while(b.slice(0, 3).toString('latin1') === 'ID3') b = b.slice(10 + ((b[6] & 127) << 21 | (b[7] & 127) << 14 | (b[8] & 127) << 7 | (b[9] & 127))); return b.toString('base64'); })();
+  await A.evaluate((b64)=>{ const f = new File([Uint8Array.from(atob(b64), c=>c.charCodeAt(0))], 'bare.mp3', {type:'audio/mpeg'}); Object.defineProperty(f,'webkitRelativePath',{value: 'Bare/bare.mp3'}); window.__dbg.bulkImportFolder([f]); }, BARE);
+  for(let i=0; i<60; i++){ await sleep(250); if(await A.$('#folderImportGo')) break; }
+  await A.click('#folderImportGo').catch(()=>{});
+  for(let i=0; i<80; i++){ await sleep(250); if(await A.evaluate(()=> window.__dbg.getRoot().library.length > 1 && !document.getElementById('bulkImportStatus'))) break; }
+  await sleep(1500); await A.evaluate(()=> document.querySelectorAll('.modal [data-close], .modal .btn.primary').forEach(b=>b.click())); await sleep(500);
+  const pid = await A.evaluate(()=> (window.__dbg.getRoot().library.find(tr=> /bare/i.test(tr.filename || tr.name || '')) || {}).id || null);
+  ok(!!pid, 'A has the MP3 with no tag (' + pid + ')');
   await A.evaluate(()=> window.__dbg3.sync()); await waitIdle(A); await sleep(1500); await waitIdle(A);
   await E.evaluate(()=> window.__dbg3.sync()); await sleep(1500); await waitIdle(E); await sleep(1500); await waitIdle(E);
   const t = await E.evaluate(async (id)=>{
@@ -89,7 +99,7 @@ async function device(b, name, opts){
     const head = String.fromCharCode(...new Uint8Array(await blob.slice(0, 3).arrayBuffer()));
     return {type: blob.type, head};
   }, pid);
-  ok(t.head !== 'ID3' && t.type === 'audio/mpeg', 'a received split part (no ID3 tag) is stored as audio/mpeg (' + JSON.stringify(t) + ')');
+  ok(t.head !== 'ID3' && t.type === 'audio/mpeg', 'a received MP3 with no ID3 tag is stored as audio/mpeg (' + JSON.stringify(t) + ')');
   // One stored earlier as application/octet-stream is typed when played.
   // (Each step says where it failed: WebKit on Linux said only "Load failed".)
   const u = await E.evaluate(async (id)=>{

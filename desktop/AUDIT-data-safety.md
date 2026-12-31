@@ -724,7 +724,8 @@ today (`main`), and whether a reviewer could meet it.
    The page's alone. With 1 it closes F1 twice over; alone it turns
    F1's and F4's silent damage into a failed write or a failed backup
    that says so. *Stores: in main; not a reviewer's.*
-4. **The copy sent under a new revision's name is the size the
+4. **Built, 2.17.014** (in the sender, a round before the file
+   goes). **The copy sent under a new revision's name is the size the
    document lists** (F2). When the device that made a revision sends
    it for the first time and its own copy has since had details
    written in, it says so first (`trackCopyIsRevision`), so what the

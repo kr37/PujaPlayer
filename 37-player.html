@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.17.012">
+<meta name="app-version" content="2.17.014">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">PujaPlayer</title>
@@ -70655,6 +70655,30 @@ async function sharedUploadFiles(cfg, doc){
   const have = await res.json();
   const has = {audio: new Set(have.audio || []), artwork: new Set(have.artwork || []), peaks: new Set(have.peaks || []), flat: new Set(have.flatPeaks || [])};
   const pending = await sharedLoadPending();
+  /* The copy that goes up under a revision's name is the size the document
+     lists (2.17.014; desktop/AUDIT-data-safety.md, F2 and fix 4). A details
+     write is no new revision (2.17.005): where it came before the device
+     that made the revision had sent it, the copy sent was another size
+     than listed, which a device on an older page takes for damaged
+     (sharedReconcileAudio there, case 3). So the device named to send a
+     revision (audioFrom), whose file isn't in the shared library yet and
+     isn't as listed, makes its copy the revision first: the same mark, the
+     size and details its file has now (trackCopyIsRevision). Nobody else
+     can hold that revision yet. It is sent by the round that follows, once
+     the document says so: here it is no longer the recording this
+     document names (sharedSameAudio), so it gets no job below. */
+  let ownNow = 0;
+  if(cfg.deviceName) doc.tracks.forEach(t=>{
+    const lt = findLibraryTrack(t.id);
+    if(!lt || lt.audioFrom !== cfg.deviceName || !(lt.sizeHere > 0 || lt.tagsHere)) return;
+    if(pending.audio[t.id] !== undefined || offeringMissing(t.id) || !sharedSameAudio(lt, t) || has.audio.has(sharedAudioName(t))) return;
+    trackCopyIsRevision(lt); ownNow++;
+  });
+  if(ownNow){
+    bgLog(ownNow + " recording" + (ownNow === 1 ? "" : "s") + " not sent yet had details written into " + (ownNow === 1 ? "its file" : "their files") + " here: listed as " + (ownNow === 1 ? "it is" : "they are") + " now on this device, and sent with the next round");
+    await saveState();
+    scheduleSharedSync(1500);
+  }
   const jobs = [];
   doc.tracks.forEach(t=>{
     const lt = findLibraryTrack(t.id);

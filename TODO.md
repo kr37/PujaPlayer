@@ -95,9 +95,8 @@ Agreed work. kr37 orders and numbers these.
 
 - **The data-safety audit, part 1** (31 Dec): desktop/AUDIT-data-safety.md.
   Fixes 1 to 3 are built (2.17.010 to .012; on `main` as 2.17.002.1, #95).
-  To decide: which of the other thirteen; whether 2.17.003 to .007 go to
-  `main` once one of 4 to 6 (a device on the released page in the same
-  library) is in. To try: the trial it lists (begun 31 Dec, well: eight
+  Fix 4 too (2.17.014). To decide: which of the other twelve. kr37,
+  31 Dec: "I'd like to go ahead with Details only travel" (to `main`). To try: the trial it lists (begun 31 Dec, well: eight
   68 MB recordings, through a followed offering). [2.17 · 31 Dec, "The data-safety audit, part 1"]
 - **The audit, part 2: stability** (31 Dec): desktop/AUDIT-stability.md.
   The page and the three devices' logs are in good order. To decide:
@@ -105,11 +104,10 @@ Agreed work. kr37 orders and numbers these.
   for a puja (the page's process ended by Android ends the app and its
   player; a stop of over ten minutes with the phone locked). To try: its
   three trials by hand. [2.17 · 31 Dec, "The stability audit, part 2"]
-- **Tests that fail on `dev`, from before the audit's fixes** (the full
-  run of 31 Dec: 308 of 313): `dbl` (2.15.018 by its cause, so `main` too; not run there),
-  `offering` (since 2.17.006), `meet` (the by-hand connection, here);
-  `dragout` now and then. To decide: the tests put right, or what they
-  show. [2.17 · 2.17.012, "The full suite, once"]
+- **Tests that fail on `dev`** (the full run of 31 Dec: 308 of 313):
+  `meet` (the by-hand connection, here); `dragout` now and then. `dbl`
+  and `offering` were the tests' own (2.17.014).
+  [2.17 · 2.17.012, "The full suite, once"]
 - The Wi-Fi share audit's fixes (2.13.005 to 2.13.014; released, #83,
   its big files and sync.php 2.13.012 tried by kr37 on 24 Dec).
   To try (build 118d, F13): the Mac app left behind other windows for
