@@ -96,7 +96,8 @@
     // no use to it), and a read with a root and a path goes onto the end of
     // that file, which must be `at` bytes long. What was asked is kept in
     // __fakeOfferingReads. __fakeOfferingHeld: Google's hold on downloads,
-    // as the shell sees it (HTTP 403 and a web page).
+    // as the shell sees it (HTTP 403 and a web page); a function says it for
+    // each read (gentlefetch.js: the artwork alone).
     if(cmd === 'p37_offering_read'){
       const o = window.__fakeShellOffering; if(!o) throw new Error('unknown command');
       if(!/^[\w-]{5,200}$/.test(args.file || '')) throw "not a Drive file's ID";
@@ -104,7 +105,8 @@
       (window.__fakeOfferingReads = window.__fakeOfferingReads || []).push(note);
       if((args.root == null) !== (args.path == null)) throw 'a root and a path, or neither';
       if(args.root != null){ checkRel(args.path); const st = await statOf(args.root, args.path), n = st ? st.size : 0; if(args.at != null && n !== +args.at) throw 'the file is ' + n + ' bytes, not ' + args.at + ': a piece is missing or came twice'; }
-      if(window.__fakeOfferingHeld && !args.details) return {status: 403, held: true, total: null, bytes: 0, body: btoa('<html>Sorry...</html>'), kind: 'text/html'};
+      const heldNow = typeof window.__fakeOfferingHeld === 'function' ? window.__fakeOfferingHeld(args) : window.__fakeOfferingHeld; // (a function: which reads Google refuses)
+      if(heldNow && !args.details) return {status: 403, held: true, total: null, bytes: 0, body: btoa('<html>Sorry...</html>'), kind: 'text/html'};
       const headers = {};
       if(!args.details && (args.start != null || args.end != null)) headers.Range = 'bytes=' + (args.start || 0) + '-' + (args.end != null ? args.end - 1 : '');
       let res;

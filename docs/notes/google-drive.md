@@ -449,7 +449,8 @@ Part of a library under a link, for other people to copy (the whole picture and 
   same code as in a browser), and the recordings, which the shell writes
   straight into the library's folder (below). The shell can read what a
   page can't, so Google's "automated queries" page is known for what it
-  is at once (`held` in the answer; the page's header `p37-held`), with
+  is at once (`held` in the answer; the page's header `p37-held`, which
+  `offeringFetch` turns into the same error for artwork), with
   none of the browser's asking around. The page takes there only where
   the shell says `offering` in `p37_shell_info` (`offeringByShell`): an
   older shell, a build made without the key, and a copy opened as a

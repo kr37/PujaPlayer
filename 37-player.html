@@ -76600,6 +76600,10 @@ async function offeringFetch(params, init){
   let res;
   try{ res = await offeringKeyFetch(f[0], range ? {headers: {Range: range}} : {}); }
   finally{ if(google) offeringGoogleAnswered(); }
+  // In the apps the shell saw Google's hold itself (offeringShellFetch's p37-held): said as a recording's read says it
+  // (sharedReceiveOnDisk), so the pass stops at it and waits. Artwork comes this way there, and its 403 was taken for
+  // an ordinary failure: the next two were asked for too, and again every five minutes (report 2026-12-31-044811-327288).
+  if(google && res.status === 403 && res.headers.get("p37-held")){ const e = new Error("download 403"); e.held = true; throw e; }
   if(res.status !== 206 || !m) return res;
   // The whole size, from the offering's own file (see above).
   const start = +m[1], end = Math.min(m[2] === "" ? f[1] - 1 : +m[2], f[1] - 1);
