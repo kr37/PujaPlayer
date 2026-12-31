@@ -15,8 +15,10 @@
 //    file chosen offers Carry on, and what was stored isn't stored again;
 //  - everything listed at the end, nothing asked at the next start;
 //  - another failure (one write refused) names it and offers the file;
-//  - Restore exactly cut off: the same question, not "A restore didn't
-//    finish", and carrying on brings all of it;
+//  - Restore exactly cut off (since 2.17.021 while its recordings come in,
+//    before anything here goes: replacefirst.js has the rest): it says
+//    nothing was replaced yet; the same question at the next start, not
+//    "A restore didn't finish", and carrying on brings all of it;
 //  - another file isn't taken for it, and once that one is in, the first is
 //    asked about again;
 //  - Delete what came in (2.15.014): that import's recordings and pictures,
@@ -158,12 +160,12 @@ function library(file, n, more){
   ok((await listed(p)).tracks === N, 'and it carries on in the same window');
   await p.close();
 
-  // 3. A backup, Restore exactly, cut off after the library was cleared.
+  // 3. A backup, Restore exactly, cut off (while its recordings come in: 2.17.021).
   p = await open();
   await p.evaluate(()=>{ window.__lose = {after: 15}; });
   await pick(p, backup); await press(p, 'replaceGo');
   m = await until(p, /Import stopped/);
-  ok(/\d+ of 23 tracks/.test(m), 'a restore that stops says the same (' + one(m) + ')');
+  ok(/Import stopped/.test(m) && /Nothing was replaced yet/.test(m), 'a restore that stops says so, and that nothing was replaced yet (' + one(m) + ')');
   m = await again(p);
   ok(/“backup\.37p” didn't come in completely/.test(m) && !/library is empty/.test(m), 'the next start asks to carry on, in place of "A restore didn\'t finish"');
   await clickText(p, '.modal button', '^Not now$'); await sleep(1000);

@@ -88,6 +88,7 @@ quota           libraries
 full            libraries
 notloaded       libraries
 importstop      import-and-files
+replacefirst    import-and-files,backups
 interrupted     backups
 dlcrash         sync
 pieces          sync

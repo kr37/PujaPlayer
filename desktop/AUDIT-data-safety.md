@@ -776,8 +776,10 @@ today (`main`), and whether a reviewer could meet it.
     `fs_copy`. The shell's, so a new build of every app; it costs a
     little time per big write. *Stores: in the shell the stores would
     get; not a reviewer's.*
-14. **Replace brings the new library in before it clears the old**
-    (F7), as a shared library's Replace does (`idbPruneAllExcept`).
+14. **Built, 2.17.021** (`bringInBeside`, `idbClearAllBut`;
+    tests/replacefirst.js); with no room for both, the old way, logged.
+    **Replace brings the new library in before it clears the old**
+    (F7), as a shared library's Replace did (`idbPruneAllExcept`).
     It needs room for both for a while, which a phone may not have:
     then as now, and said. *Stores: in main. A reviewer who imports a
     file and chooses Replace meets the dialog, not the fault.*

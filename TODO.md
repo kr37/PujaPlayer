@@ -31,10 +31,6 @@ when it finishes, and brings the rest up to date.
   desktop/STORE-LISTING.md. Left: kr37's answers there, a try on a real
   device, then the upload (page 2.15.017 is on `main` since #94). Google Play is another
   conversation's.
-- **In progress:** the data-safety audit's other fixes (kr37, 31 Dec:
-  "happy for all of the first audit's fixes to proceed"), on `dev`: 8
-  to 11, 16, 5 and 15 are built (to 2.17.020); 14 to come. #96 is
-  open: `dev` at 2.17.014.
 - **Released:** #95, page 2.17.002.1, 31 Dec: the audit's fixes 1 to 3
   alone, fitted to `main`. Before it: #94, page 2.17.002, 30 Dec, cut
   from `dev` at 2.17.002: details travel alone's first step (2.17.001)
@@ -46,9 +42,11 @@ when it finishes, and brings the rest up to date.
   2.17.005, which goes with it, is on `main` and both sites already.
   kr37, 31 Dec, after the data-safety audit
   (desktop/AUDIT-data-safety.md), its fixes 1 to 4 and a trial on his
-  Mac and Surface: it goes to `main` with #96. Until then, on
+  Mac and Surface: it goes to `main` with #96 (open: `dev` at 2.17.014). Until then, on
   `main` a title changed on a big recording in an app sends it whole
-  (2.15.026).
+  (2.15.026). Behind it on `dev`: 2.17.015 to .021, the audit's other
+  fixes (kr37, 31 Dec: "happy for all of the first audit's fixes to
+  proceed"); sync.php changed in .020 (one name).
 - **Builds** (Releases page): 127m (page 2.15.010, shell 2.15.1) follows
   `main` and is on the public home page since 28 Dec; kr37, 29 Dec: "127m
   works on all devices". 134m (page 2.17.002, shell 2.17.0, for dragging
@@ -94,10 +92,9 @@ Agreed work. kr37 orders and numbers these.
 ## For kr37: to do, to try, to decide
 
 - **The data-safety audit, part 1** (31 Dec): desktop/AUDIT-data-safety.md.
-  Built: fixes 1 to 3 (on `main`, #95), 4 (2.17.014), 8 to 11, 16, 5
-  and 15 (2.17.015 to .020). Left: 12 (not needed, 3 is built), 13
-  (the shell's), 14 (kr37: Replace is hardly used on a library that
-  matters), and 15's second half (old recordings' prints filled in by
+  Built: fixes 1 to 3 (on `main`, #95), 4 (2.17.014), 8 to 11, 16, 5,
+  15 and 14 (2.17.015 to .021). Left: 12 (not needed, 3 is built), 13
+  (the shell's), and 15's second half (old recordings' prints filled in by
   idle computers; a disagreement said and settled), once no device is
   on a page before 2.17.020. kr37, 31 Dec: "I'd like to go ahead with Details only
   travel" (#96). Tried 31 Dec, well: Mac to Surface, eight 68 MB files.
