@@ -31,6 +31,10 @@ when it finishes, and brings the rest up to date.
   desktop/STORE-LISTING.md. Left: kr37's answers there, a try on a real
   device, then the upload (page 2.15.017 is on `main` since #94). Google Play is another
   conversation's.
+- **In progress:** the audit's fixes 1 to 3 (2.17.010 to .012) adapted
+  to `main` as 2.17.002.1, on `claude/project-thread-nsfqzk`, for a pull
+  request kr37 merges: the details writer, `renameRecordings`,
+  `DiskBlob`. `dev` is to be brought level after.
 - **Released:** #94, page 2.17.002, 30 Dec, on pujaplayer.com. It was cut
   from `dev` as it stood at 2.17.002, so details travel alone's first
   step (2.17.001, which does nothing by itself) is in it and the rest is
