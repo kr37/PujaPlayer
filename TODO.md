@@ -474,5 +474,5 @@ a device since. Delete what's done or no longer wanted; the rest moves up.
 
 ### Audit data safety, then stability (31 Dec)
 - Report 2026-12-31-194038-4b8468: a library header's ⋯ menu closes at
-  each redraw as files arrive; the look for files here held the files'
+  each redraw as files arrive; the look for files here held their
   lock 117 s.
