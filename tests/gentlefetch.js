@@ -198,6 +198,44 @@ const say = c=> c.total + ' requests (' + Object.entries(c.by).map(([k, v])=> v 
     await waitFor(B, ()=> window.__dbg.getRoot().library.filter(t=> /^Eveningt/.test(t.id)).every(t=> (t.peaks || []).length > 10), 90000);
     ok(await B.evaluate(()=> window.__dbg.getRoot().library.filter(t=> /^Eveningt/.test(t.id)).every(t=> (t.peaks || []).length > 10)), 'each of its tracks has the waveform this device made');
     await B.__ctx.close();
+    // ---- 3. In an app, Google lets the recordings through and then refuses the artwork (report 2026-12-31-044811-327288:
+    // an iPad asked for three artworks at every turn, since the shell's 403 for a file that isn't written to disk
+    // wasn't taken for Google's hold). One request, the wait, and nothing more until it is over.
+    const three = makeOffering(g, fx, 4, 'Night');
+    const artIds = [...three.kinds].filter(([, k])=> k === 'art').map(([id])=> id);
+    const qctx = await b.createBrowserContext();
+    const Q = await qctx.newPage(); await Q.setViewport({width: 1300, height: 900});
+    await Q.evaluateOnNewDocument((d, l, o, shell)=>{
+      window.__noAutoConverter = true; window.__p37DriveApi = d; window.__p37OfferingBase = l; window.__pressWaitMs = 6000; window.__playableCheckMs = 600000;
+      window.__offerPauseMs = o.pause; window.__offerHoldFirstMs = o.wait; window.__offerHoldMaxMs = 16 * o.wait;
+      window.__p37DriveKey = 'the-website-key-is-no-use-here'; // (only the shell's reads are answered)
+      window.__fakeShellNoPlace = true; window.__fakeShellAppendAt = true; window.__fakeShellOffering = {api: d, key: 'test-key'};
+      (0, eval)(shell);
+    }, DRIVE, SITE + '/offering', {pause: 30, wait: WAIT}, fs.readFileSync(path.join(__dirname, 'fake-shell.js'), 'utf8'));
+    Q.on('pageerror', e=> console.log('Q PAGE ERROR:', e.message));
+    Q.on('dialog', d=>{ console.log('Q ALERT:', d.message()); d.dismiss(); });
+    await Q.goto(SITE + '/37-player.html', {waitUntil: 'domcontentloaded'});
+    await waitModal(Q, /Where should your libraries live/, 15000);
+    await clickText(Q, '.modal button', '^Use this place$'); await sleep(1500);
+    await settle(Q); await sleep(1200);
+    await Q.evaluate((tk)=> window.__offerTake.open(tk), three.token);
+    await waitModal(Q, /Import now/, 15000);
+    await Q.evaluate((ids)=>{ window.__fakeOfferingReads.length = 0; window.__fakeOfferingHeld = (a)=> ids.includes(a.file); }, artIds);
+    await Q.evaluate(()=> document.querySelector('.modal [data-act="offerUseHere"]').click());
+    await waitFor(Q, ()=> /Google is holding back downloads from this network/.test(window.__bglog().join('\n')) && !window.__offerTake.downloading(), 30000);
+    const artReads = ()=> Q.evaluate((ids)=> (window.__fakeOfferingReads || []).filter(r=> ids.includes(r.file)).length, artIds);
+    let qp = await Q.evaluate(()=>{ const x = window.__offerTake.pending(); return {audio: Object.keys(x.audio).length, art: Object.keys(x.art).length}; });
+    let qLog = (await Q.evaluate(()=> window.__bglog().join('\n'))).split('\n').filter(l=> /an offering's recordings: /.test(l));
+    ok(qp.audio === 0 && qp.art === 4 && await artReads() === 1, 'in an app, the recordings in and the first artwork refused: one artwork was asked for, not the next and the next (' + await artReads() + ' asked; ' + qp.art + ' still to come)');
+    ok(qLog.length === 1 && /the artwork of “[^”]+” didn't come: download 403 \(Google is holding back downloads from this network\); stopped, and tried again in \d+ minutes? \(refused 1 time since /.test(qLog[0]), 'and the log says it is Google holding back, and when it asks next: ' + (qLog[0] || '').replace(/^.*?an offering/, 'an offering'));
+    ok(await Q.evaluate(()=>{ const h = window.__offerFix.hold(); return !!h && h.tries === 1 && window.__offerFix.holdWaiting(); }), 'the wait has begun');
+    await Q.evaluate(()=> window.__offerTake.down()); await sleep(400);
+    ok(await artReads() === 1, 'a turn during the wait asks for nothing');
+    await Q.evaluate(()=>{ window.__fakeOfferingHeld = false; });
+    await sleep(WAIT + 200);
+    await Q.evaluate(()=> window.__offerTake.down());
+    ok(await allIn(Q) && await artReads() === 5 && await Q.evaluate(()=> !window.__offerFix.hold()), 'after the wait, with Google letting them through, the four artworks come and the hold is forgotten (' + await artReads() + ' artwork reads in all)');
+    await qctx.close();
   } finally {
     await b.close(); site.close(); g.close();
   }
