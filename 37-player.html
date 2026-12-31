@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.17.006">
+<meta name="app-version" content="2.17.007">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">PujaPlayer</title>
@@ -42072,8 +42072,12 @@ audioEl.addEventListener("ended", retagWhenFreeSoon);
    - undoApply, for details or a picture that Undo or Redo put back.
    The list is the library's state record "detailsCame" (kept as retagWaiting
    is: a start goes over it, detailsCameAtStart). It is worked through one
-   file at a time, never while anything plays (Stability 1: the notice
-   board calls once nothing does, and it stops when playing begins), and a
+   file at a time, and while something plays only where this device allows
+   background work then (2.17.007, kr37, 30 Dec 2026: "I assume it follows
+   the switch that would allow background processes": convertShouldWait,
+   as converting; where it doesn't, the notice board calls once nothing
+   plays, and the run stops when playing begins). The track in the player
+   keeps its file either way (retagWaiting). And a
    track whose recording or picture is still on its way stays on it until
    that comes.
    Each is rewriteFileTagsIfPossible's own work, with its rules: what the
@@ -42103,7 +42107,7 @@ function detailsCameSoon(){
     detailsCameTimer = null;
     detailsCameKeep();
     detailsCameOnBoard = true;
-    boardWhen("nothingPlaying", ()=>{ detailsCameOnBoard = false; detailsCameRun().catch(err=> console.warn("Details that came, into the files:", err)); }, "details from another device, into the files");
+    boardWhen("freeOfPlaying", ()=>{ detailsCameOnBoard = false; detailsCameRun().catch(err=> console.warn("Details that came, into the files:", err)); }, "details from another device, into the files");
   }, DETAILS_CAME_SOON_MS);
 }
 async function detailsCameRun(){
@@ -42112,7 +42116,7 @@ async function detailsCameRun(){
   let written = 0, looked = 0, stopped = false;
   try{
     for(const id of [...detailsCame]){
-      if(playingLately()){ stopped = true; break; }
+      if(convertShouldWait()){ stopped = true; break; }
       if(!libPathsInFolder()){ detailsCame.clear(); break; }
       const tr = findLibraryTrack(id);
       if(!tr){ detailsCame.delete(id); continue; }

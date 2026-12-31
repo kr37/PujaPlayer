@@ -317,8 +317,8 @@ A change here can reach these; read the other file's part first.
     (`libPathsInFolder`) writes into its own file what another device
     changed, a recording that arrives behind the library, and what Undo
     put back (`detailsCameNote`, `detailsCameWith`): one at a time,
-    never while anything plays (`detailsCameRun`), the list kept for
-    the next start. A browser's storage leaves received files as they
+    during playing only by the device's switch (`detailsCameRun`,
+    `convertShouldWait`; 2.17.007), the list kept for the next start. A browser's storage leaves received files as they
     are. [2.17 · 2.17.006]
   - **In WebKit's browser storage,** `putRewrittenAudio` reads the new file
     into one piece, reads it back, and puts the old one back if it's

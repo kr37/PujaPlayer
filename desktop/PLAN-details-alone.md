@@ -242,8 +242,9 @@ in it, and from the change on each device keeps its own current.
    **The second half built, 2.17.006:** a folder library writes
    into its own file what another device changed, a recording that
    arrives behind the library, and what Undo put back (`detailsCameNote`,
-   `detailsCameRun`): one at a time, never while anything plays, the list
-   kept for the next start. Not built, for kr37: the editing device in a
+   `detailsCameRun`): one at a time, while something plays only where the
+   device's switch allows background work (2.17.007), the list kept for
+   the next start. Not built, for kr37: the editing device in a
    browser's storage still writes its own copy (the first question's "to
    consider").
 5. The other kinds' byte ranges. **Not built, for kr37 to say** (31 Dec):

@@ -8,7 +8,9 @@
 //   - a title: no recording sent or received; the folder's file gets it,
 //     its revision as it was; the browser's file doesn't; nothing goes back;
 //   - a picture: the picture comes, and goes into the folder's file;
-//   - never while anything plays there: written once it has stopped;
+//   - not while anything plays there, where that device's switch says so
+//     (2.17.007): written once it has stopped; with the switch the other
+//     way, written while another track plays;
 //   - closed before it could: written after the next start;
 //   - two devices each change something of one track: both files get both;
 //   - Undo on the folder's device: its file follows the library back;
@@ -126,7 +128,9 @@ const reset = ()=> traffic.forEach(s=>{ s.up.length = 0; s.down.length = 0; s.ar
   ok(!traffic.get(A).up.length && !traffic.get(B).down.length && traffic.get(B).art.length === 1, 'only the picture travels (pictures received: ' + traffic.get(B).art.length + ', recordings: ' + traffic.get(B).down.length + ')');
   ok(!(await tagsOf(C, 'two', 'm4a')).art && (await track(C, 'two')).hasArtwork, 'in a browser\'s storage the library has the picture, the file not');
 
-  // ---- Never while anything plays there
+  // ---- Not while anything plays there, where the device's switch says so
+  // ("Allow background processes during playing": Not when playing)
+  await B.evaluate(async()=>{ window.__dbg.getRoot().settings.standardizeOnlyWhenIdle = true; await window.__dbg.saveState(); });
   await B.evaluate(()=>{ window.__dbg.setMode('playing'); window.__play('i3'); }); // "Long", 40 s
   await until(()=> B.evaluate(()=> !window.__aud().paused && window.__aud().t > 0.5), 15000);
   const n0 = await logHas(B, /details that came from another device/);
@@ -150,6 +154,15 @@ const reset = ()=> traffic.forEach(s=>{ s.up.length = 0; s.down.length = 0; s.ar
   await B.reload({waitUntil: 'domcontentloaded'}); await sleep(3000); await closeModal(B);
   ok(await until(async ()=> (await tagsOf(B, 'three', 'mp3')).tags.album === 'Morning', 90000), 'closed meanwhile: written after the next start');
   ok(!(await B.evaluate(()=> window.__came.list())).length, 'and off the list');
+
+  // ---- The switch the other way: written while another track plays
+  await B.evaluate(async()=>{ window.__dbg.getRoot().settings.standardizeOnlyWhenIdle = false; await window.__dbg.saveState(); window.__dbg.setMode('playing'); window.__play('i3'); });
+  await until(()=> B.evaluate(()=> !window.__aud().paused), 10000);
+  await edit(A, 'three', {name: 'Three, renamed'});
+  await round(A, B);
+  ok(await until(async ()=> (await tagsOf(B, 'three', 'mp3')).tags.title === 'Three, renamed', 20000) && await B.evaluate(()=> !window.__aud().paused), 'with "Allow when playing" chosen there, it is written while another track plays');
+  await B.evaluate(async()=>{ window.__pause(); window.__dbg.getRoot().settings.standardizeOnlyWhenIdle = true; await window.__dbg.saveState(); });
+  await until(()=> B.evaluate(()=> window.__aud().paused), 5000);
 
   // ---- Two devices each change something of one track
   reset();
