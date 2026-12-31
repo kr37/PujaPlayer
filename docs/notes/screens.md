@@ -790,7 +790,9 @@ A change here can reach these; read the other file's part first.
   `ARTWORK_THUMB_PX` (160 px) and kept in memory (`getArtworkThumbUrl`; one
   drawing per picture, however many tracks share it), so a list never
   decodes full-size pictures. Edit and the lock screen still use the
-  stored picture (`getArtworkUrl`). [2.9 · 2.9.057; import-and-files.md]
+  stored picture (`getArtworkUrl`). A picture that arrives after its row
+  was drawn is forgotten there and the screen drawn again
+  (`artworkThumbForget`). [2.9 · 2.9.057; import-and-files.md]
 
 ### Translations
 

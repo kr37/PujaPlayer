@@ -131,9 +131,10 @@ Agreed work. kr37 orders and numbers these.
   device: the one with audio is kept, and takes what it lacks from the
   others; and with copies in different formats. [2.15 · 2.15.019, 2.15.023]
 - To try, 2.15.011 on the test site: three devices take one offering from
-  the real Google, and what their logs say of the waits. A first log
-  (kr37's iPad, 30 Dec): refused after 25 of 51 recordings, sent before
-  the first wait was over; the waits themselves are still to see.
+  the real Google, and what their logs say of the waits. One device so
+  far (kr37's iPad, 30 Dec, 51 tracks): refused twice, everything in
+  after 52 minutes, a hold ending 13 to 17 minutes after it began. Still
+  to see: several devices at once, and the apps' artwork after 2.17.008.
   [2.15 · 2.15.011; desktop/PLAN-sharing.md, "Open"]
 - To try, a phone or the iPad app: a track whose recording isn't there yet
   is waited at, never passed by. [2.14 · 2.14.037]

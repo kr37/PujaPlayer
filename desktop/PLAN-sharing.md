@@ -682,7 +682,12 @@ desktop/PLAN-nearby.md.
   the log speaks against it. **Found there, in the apps:** a refused
   artwork wasn't taken for Google's hold, so three were asked for at
   every five-minute turn (kr37: "It seems like we check 2 or 3 times
-  at a time"); mended in 2.17.008.
+  at a time"); mended in 2.17.008. With that knocking, the second hold
+  still ended between 13 and 17 minutes after it began, and the 27
+  artworks left came at 9:52 PM in 70 s (report
+  2026-12-31-051443-8fbd58: "Everything came"). Its pictures didn't
+  show until the library was opened again: mended in 2.17.009
+  (screens.md, "Rows show small pictures").
   Thought of and left: the waveforms inside the offering's own file (no
   request at all, and a waveform before the recording), which changes
   what a giver publishes. **Help doesn't tell a Center to take it on one
