@@ -37,7 +37,7 @@ questions; starting with question 3, nothing waits forever.
   nothing new takes the same four requests. About 230 entries added no
   clock that runs when nothing happens.
 - **On kr37's three devices the logs are clean.** Several days each, about
-  4,000 lines: no wait for the library's lock, no save that failed or ran
+  3,700 lines: no wait for the library's lock, no save that failed or ran
   long, no slower route, no player that failed. The screen was drawn at
   the median 0.2 s after a start on the MacBook, 0.8 s on the iPad, 1.0 s
   on the Pixel. One press in all took over a second, and it was waiting
@@ -263,11 +263,16 @@ Android player has no such hold.
   | A sync round that finds nothing new: busy, requests | 94 ms, 4; ×4 137 ms | 106 ms, 4; ×4 163 ms |
   | In a shared library, in IndexedDB: busy, requests a minute | 0.33 s, 6.0 | 0.25 s, 4.2 |
   | The same, kept as files | 0.90 s, 3.7 | 0.76 s, 5.5 |
-  | A receiving pass with nothing it can fetch, kept as files: took, busy | 153 ms, 47 ms; ×4 519 ms, 175 ms | 284 ms, 106 ms; ×4 1,287 ms, 730 ms (see below) |
+  | A receiving pass with nothing it can fetch, kept as files: took, busy | 153 ms, 47 ms; ×4 519 ms, 175 ms | 220 ms, 83 ms; ×4 1,057 ms, 574 ms (see below) |
 
-  The last row is slower than it was. The suite was running beside it,
-  which the ×4 rows feel most, so I don't count it a finding until it's
-  measured alone, once the suite has ended.
+  The last row is slower than it was, and it is the page, not the
+  suite beside it: these are its numbers measured again alone. A pass
+  over 400 waiting tracks in a library kept as files costs about half
+  as much again as it did, and three times as much on a slowed
+  processor, still with no piece over 50 ms. It runs every 30 s for ten
+  minutes after joining and every three minutes after, so this is 0.1 s
+  a minute at most; I didn't look for which change added it. The other
+  rows were measured with the suite running and came out no worse.
 
   The page's repeating clocks: 15 `setInterval` in the code (21 at
   2.8.011), of which two run all the time: the place and the end watch
@@ -389,8 +394,12 @@ Android player has no such hold.
   in /tmp/pp-audit (they hold real names, and a restart may clear them).
   Nothing of theirs is in this repository but the counts above.
 - The full test suite was run once on `dev` at cf743b2, for part 1's
-  fixes. It was still running as this was written; its result goes
-  under 2.17.012 in docs/history/2.17.md.
+  fixes: 313 tests, 308 passed. Of the five, `drive` had lost its port
+  to this audit's own timing run and passes alone; `dragout` passes
+  alone (its look at where the files lie can fall inside the renaming
+  of them); `dbl`, `offering` and `meet` fail the same way on the page
+  as it was before the fixes (ce7d0b1), so they are older than this
+  audit (docs/history/2.17.md, under 2.17.012; TODO.md).
 
 ## The fixes, for kr37 to choose from
 

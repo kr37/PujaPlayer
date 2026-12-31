@@ -26,9 +26,6 @@ Kept current, not added to. A conversation that starts work puts its line
 under "In progress" and pushes it to `dev` at once; it takes the line out
 when it finishes, and brings the rest up to date.
 
-- **In progress:** the audit's part 2 is written
-  (desktop/AUDIT-stability.md); the full suite's one run for fixes 1 to
-  3 is still going.
 - **In progress:** the App Store (#1): the app's record is made in App
   Store Connect; the texts, privacy answers and screenshots are in
   desktop/STORE-LISTING.md. Left: kr37's answers there, a try on a real
@@ -108,6 +105,11 @@ Agreed work. kr37 orders and numbers these.
   for a puja (the page's process ended by Android ends the app and its
   player; a stop of over ten minutes with the phone locked). To try: its
   three trials by hand. [2.17 · 31 Dec, "The stability audit, part 2"]
+- **Tests that fail on `dev`, from before the audit's fixes** (the full
+  run of 31 Dec: 308 of 313): `dbl` (2.15.018 by its cause, so `main` too; not run there),
+  `offering` (since 2.17.006), `meet` (the by-hand connection, here);
+  `dragout` now and then. To decide: the tests put right, or what they
+  show. [2.17 · 2.17.012, "The full suite, once"]
 - The Wi-Fi share audit's fixes (2.13.005 to 2.13.014; released, #83,
   its big files and sync.php 2.13.012 tried by kr37 on 24 Dec).
   To try (build 118d, F13): the Mac app left behind other windows for
