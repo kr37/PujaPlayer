@@ -511,6 +511,10 @@ CHROME=/usr/bin/google-chrome node renamequeued.js   # F1's second part, about 1
   default; `GAP=300` is sound). An album renamed: the moved file keeps
   its old details and only the console says so. Two tracks of one
   title with their numbers exchanged: one gets the other's sound.
+- `samebytes.js` (no pass or fail; about 2 minutes): one file brought
+  to the same details by five roads, as five devices might; it prints
+  each file's size and hash. The same road gives the same bytes;
+  another road may not. The sound is the same in all.
 - `arrivewindow.js`: a picture put on one track while another track's
   recording is being stored as a received one gets no new revision.
 

@@ -641,6 +641,19 @@ someone's library".
   copying, one file at a time") is what found F1's second part.
   Before he does that for real, I'd want fix 1 in, or the result
   looked at: the files' own details, after the round.
+- **Do the devices' files end up the same?** kr37 asked, on reading
+  this. Measured (`tests/safety/samebytes.js`): the same details, and
+  the same sound, yes; the same bytes, not always. The writer gives
+  the same bytes each time for the same change to the same file. But
+  it adds a new field after those the file has, and leaves a field
+  that didn't change as it was first written. So a device that got
+  the picture before the album, and one that got them together, hold
+  files of one size and other bytes (MP3 and M4A); an MP3 whose title
+  was changed and put back is one byte shorter than one whose title
+  never changed. A FLAC came out the same on every road. And the
+  shared library's copy keeps the details it was sent with. So since
+  2.17.003 neither the bytes nor the size say "the same recording",
+  at rest as much as in mid-sync: only the revision and the sound do.
 - Nothing in it changes the answer on 2.17.003 to .007.
 
 ## The measurements
@@ -666,6 +679,9 @@ so each can become a test then.
   album's name changed, and two tracks of one title with their
   numbers exchanged. Run on `dev` and on `main`: the same on both.
   About 15 s.
+- `samebytes.js` (added; no pass or fail): one file brought to the
+  same details by five roads, each file's size and hash printed. An
+  MP3 and an M4A of 3 MB, a FLAC of 0.5 MB. About 2 minutes.
 
 Nothing was measured on a real device. How long a details write of a
 long recording takes on the Mac, the iPad and the Pixel (which is how
