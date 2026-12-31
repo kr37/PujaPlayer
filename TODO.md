@@ -31,11 +31,14 @@ when it finishes, and brings the rest up to date.
   desktop/STORE-LISTING.md. Left: kr37's answers there, a try on a real
   device, then the upload (page 2.15.017 is on `main` since #94). Google Play is another
   conversation's.
+- **In progress:** the data-safety audit's other fixes (8 to 11, 16, 5,
+  14, 15; kr37, 31 Dec: "happy for all of the first audit's fixes to
+  proceed"), on `dev`: syncing's receive, the converter, the folder
+  search, import's fill, Replace, the shared document.
 - **Released:** #95, page 2.17.002.1, 31 Dec: the audit's fixes 1 to 3
-  alone, fitted to `main`. Before it: #94, page 2.17.002, 30 Dec, on
-  pujaplayer.com, cut from `dev` at 2.17.002: details travel alone's
-  first step (2.17.001, which does nothing by itself) is in it, the
-  rest not. Before it: #93, 2.15.010.
+  alone, fitted to `main`. Before it: #94, page 2.17.002, 30 Dec, cut
+  from `dev` at 2.17.002: details travel alone's first step (2.17.001)
+  is in it, the rest not.
 - **On `dev`, not yet on `main`:** 2.17.003 to .007, details travel alone
   (desktop/PLAN-details-alone.md, steps 2 to 4): a title, artist, album,
   number or picture changed is no new revision, so no recording is sent,
