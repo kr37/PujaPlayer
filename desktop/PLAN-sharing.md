@@ -683,7 +683,11 @@ desktop/PLAN-nearby.md.
   artwork wasn't taken for Google's hold, so three were asked for at
   every five-minute turn (kr37: "It seems like we check 2 or 3 times
   at a time"); mended on the branch `gentler-fetch-artwork`, not in
-  `dev` yet.
+  `dev` yet. With that knocking, the second hold still ended between 13
+  and 17 minutes after it began, and the 27 artworks left came at
+  9:52 PM in 70 s (report 2026-12-31-051443-8fbd58: "Everything
+  came"). Its pictures didn't show until the library was opened again:
+  mended on the same branch (screens.md, "Rows show small pictures").
   Thought of and left: the waveforms inside the offering's own file (no
   request at all, and a waveform before the recording), which changes
   what a giver publishes. **Help doesn't tell a Center to take it on one

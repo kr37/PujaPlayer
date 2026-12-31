@@ -47738,6 +47738,13 @@ async function getArtworkThumbUrl(id){
   }
   return url;
 }
+// A track's picture has just been stored under the revision the rows already asked for: what the cache holds for it
+// (often "no picture", from a row drawn while it was still on its way) is forgotten, so the next drawing reads it.
+function artworkThumbForget(id){
+  const e = artworkThumbCache.get(id); if(!e) return;
+  if(e.own && e.url) URL.revokeObjectURL(e.url);
+  artworkThumbCache.delete(id);
+}
 function clearArtworkThumbs(){
   for(const e of artworkThumbCache.values()) if(e.own && e.url) URL.revokeObjectURL(e.url);
   artworkThumbCache.clear();
@@ -71517,7 +71524,13 @@ async function sharedFetchFileOnce(cfg, kind, id){
     const tr = findLibraryTrack(id);
     if(tr && (!tr.peaks || !tr.peaks.length)) sharedQueuePeaks(id);
   }
-  else { if(artworkUrlCache[id]) URL.revokeObjectURL(artworkUrlCache[id]); delete artworkUrlCache[id]; }
+  else {
+    if(artworkUrlCache[id]) URL.revokeObjectURL(artworkUrlCache[id]); delete artworkUrlCache[id];
+    // Its rows show it: a row drawn before it came had found no picture, and kept that until the library was opened
+    // again (kr37, 30 Dec 2026, report 2026-12-31-051443-8fbd58; plainest with Google's artwork, which comes last).
+    artworkThumbForget(id);
+    sharedRefreshSoon();
+  }
   return true;
 }
 // Called before playing: if this track's audio is still on its way, fetch it now.

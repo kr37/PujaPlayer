@@ -210,6 +210,7 @@ const say = c=> c.total + ' requests (' + Object.entries(c.by).map(([k, v])=> v 
       window.__offerPauseMs = o.pause; window.__offerHoldFirstMs = o.wait; window.__offerHoldMaxMs = 16 * o.wait;
       window.__p37DriveKey = 'the-website-key-is-no-use-here'; // (only the shell's reads are answered)
       window.__fakeShellNoPlace = true; window.__fakeShellAppendAt = true; window.__fakeShellOffering = {api: d, key: 'test-key'};
+      window.__diskBlobMin = 2000; // (a picture is read into memory, as in the apps, where only a file over 32 MB stays on disk; the stand-in shell's 0 would leave it there)
       (0, eval)(shell);
     }, DRIVE, SITE + '/offering', {pause: 30, wait: WAIT}, fs.readFileSync(path.join(__dirname, 'fake-shell.js'), 'utf8'));
     Q.on('pageerror', e=> console.log('Q PAGE ERROR:', e.message));
@@ -231,10 +232,18 @@ const say = c=> c.total + ' requests (' + Object.entries(c.by).map(([k, v])=> v 
     ok(await Q.evaluate(()=>{ const h = window.__offerFix.hold(); return !!h && h.tries === 1 && window.__offerFix.holdWaiting(); }), 'the wait has begun');
     await Q.evaluate(()=> window.__offerTake.down()); await sleep(400);
     ok(await artReads() === 1, 'a turn during the wait asks for nothing');
+    // (its rows are looked at meanwhile, on the Library screen: no pictures yet; they are to show them as they come, report 2026-12-31-051443-8fbd58)
+    const thumbs = ()=> Q.evaluate(()=>{ const c = document.getElementById('libColTracks'); return c ? [...c.querySelectorAll('.lib-row')].filter(r=> /^Nightt/.test(r.dataset.id || '')).map(r=> r.querySelector('img.thumb') ? 1 : 0) : []; });
+    await Q.evaluate(()=> window.__dbg.setMode('library')); await sleep(600);
+    const thumbs0 = await thumbs();
+    ok(thumbs0.length === 4 && !thumbs0.some(Boolean), 'its four rows on the Library screen have no picture yet (' + thumbs0.join('') + ')');
     await Q.evaluate(()=>{ window.__fakeOfferingHeld = false; });
-    await sleep(WAIT + 200);
+    await sleep(WAIT);
     await Q.evaluate(()=> window.__offerTake.down());
     ok(await allIn(Q) && await artReads() === 5 && await Q.evaluate(()=> !window.__offerFix.hold()), 'after the wait, with Google letting them through, the four artworks come and the hold is forgotten (' + await artReads() + ' artwork reads in all)');
+    await waitFor(Q, ()=>{ const c = document.getElementById('libColTracks'); return c && [...c.querySelectorAll('.lib-row')].filter(r=> /^Nightt/.test(r.dataset.id || '')).every(r=> r.querySelector('img.thumb')); }, 8000);
+    const thumbs1 = await thumbs();
+    ok(thumbs1.length === 4 && thumbs1.every(Boolean), 'and the rows that were on screen show their pictures, with nothing pressed (' + thumbs1.join('') + ')');
     await qctx.close();
   } finally {
     await b.close(); site.close(); g.close();
