@@ -26,10 +26,9 @@ Kept current, not added to. A conversation that starts work puts its line
 under "In progress" and pushes it to `dev` at once; it takes the line out
 when it finishes, and brings the rest up to date.
 
-- **In progress:** a followed library let go of its offering (31 Dec; branch
-  `claude/project-thread-8xbykb`, then `dev`): Follow in the page, Settings →
-  The offering, its strings and Help.
-- **In progress too:** the App Store (#1): the app's record is made in App
+- **In progress:** a followed library let go of its offering (31 Dec;
+  `claude/project-thread-8xbykb`): Follow, Settings → The offering.
+- **Also:** the App Store (#1): the app's record is made in App
   Store Connect; the texts, privacy answers and screenshots are in
   desktop/STORE-LISTING.md. Left: kr37's answers there, a try on a real
   device, then the upload (page 2.15.017 is on `main` since #94). Google Play is another
@@ -89,7 +88,7 @@ Agreed work. kr37 orders and numbers these.
 
 (Not numbered yet.) **Free up space, what's left** (kr37, 17 and 26 Dec 2026; Undo's kept files done in 2.14.022): converted tracks' kept originals and audio not in the library on the same page (both are on Library cleanup now); in a folder library, the files already on the waiting list (`FILES_GRACE_MS`). [docs/notes/history-and-undo.md]
 
-(Not numbered yet.) **A followed library let go of its offering** (kr37, 31 Dec: "it seems we could allow people to disconnect their followed libraries from the offering"): it becomes a library of one's own, the giver's track IDs and version marks kept, so it can join the giver's shared library with nothing downloaded (his Surface: 48 GB taken over Wi-Fi, to be joined to Drive). To settle: the words, the warning, backups from then on. Until then: Copy to another library into a joined one (tests/safety/copyfill.js).
+(Not numbered yet.) **A followed library let go of its offering** (kr37, 31 Dec): being built, "Right now". Until then: Copy to another library into a joined one (tests/safety/copyfill.js).
 
 (Not numbered yet.) **Are the details inside the files, always?** (kr37, 30 Dec 2026: "with the aim to keep the files that people could pull from Explorer always up to date, but checking what the implications of that are, since we avoided that for certain circumstances"). Known places where a file's own details aren't the library's: a recording used in place (an edit to one says so and offers Copy or Move, 2.15.028); over 256 MB in WebKit's browser storage (`BIG_REWRITE_BYTES`; in the apps only an Ogg or a WebM, since 2.15.026); kinds with no writer (raw AAC). Look for others. For files that lack details already there is Check library's eleventh step (2.15.020), run by hand. Since 2.17.006 a folder library's files follow what other devices change, with no recording sent (desktop/PLAN-details-alone.md); not in a browser's storage, and not for files a device had before it joined (Check library's step). [docs/notes/import-and-files.md, "Tags"]
 
