@@ -31,6 +31,11 @@ when it finishes, and brings the rest up to date.
   desktop/STORE-LISTING.md. Left: kr37's answers there, a try on a real
   device, then the upload (page 2.15.017 is on `main` since #94). Google Play is another
   conversation's.
+- **In progress:** the new audit, part 1 (data safety), in a conversation
+  of its own ("Audit data safety, then stability", 31 Dec). A report only:
+  desktop/AUDIT-data-safety.md, written to `dev`; perhaps tests under
+  tests/. It reads `dev` as of ce7d0b1 (page 2.17.009) and changes no
+  code, so it is in nobody's way. ["A new audit", under Next]
 - **Released:** #94, page 2.17.002, 30 Dec, on pujaplayer.com. It was cut
   from `dev` as it stood at 2.17.002, so details travel alone's first
   step (2.17.001, which does nothing by itself) is in it and the rest is
