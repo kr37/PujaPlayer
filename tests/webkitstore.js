@@ -28,7 +28,7 @@ const clickText = (p, sel, src) => p.evaluate((sel, src)=>{ const re=new RegExp(
       const done = await p.evaluate(async(id)=>{ const tr = window.__dbg.getRoot().library.find(x=> x.id === id); tr.artist = 'New Kadampa Tradition'; tr.album = 'Quick Path parts'; return window.__wk.rewrite(id); }, t.id);
       const after = await p.evaluate((id)=> window.__wk.stored(id), t.id);
       const tags = await p.evaluate((id)=> window.__wk.tags(id), t.id);
-      const fileSize = await p.evaluate((id)=> window.__dbg.getRoot().library.find(x=> x.id === id).fileSize, t.id);
+      const fileSize = await p.evaluate((id)=> window.__here.size(window.__dbg.getRoot().library.find(x=> x.id === id)), t.id); // (this device's own: trackSizeHere, 2.17.005)
       ok(done && after.size === after.read && after.size === fileSize && Math.abs(after.size - before.size) < 4096, (wk ? 'Safari way' : 'other browsers') + ', ' + t.file + ': re-tagged, stored whole (' + before.size + ' → ' + after.size + ', read back ' + after.read + ')');
       ok(tags && tags.artist === 'New Kadampa Tradition' && tags.album === 'Quick Path parts', '  and the new tags are in the file');
     }

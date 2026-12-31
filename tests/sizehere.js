@@ -63,15 +63,14 @@ const sizesStep = async p=>{ await p.evaluate(()=>{ window.__check.runSteps(['si
   const ONE = sizeOf('one.mp3'), HERE = sizeOf('one-here.mp3');
   ok(HERE > ONE + 900, 'the test\'s two copies of one sound differ by their details: ' + ONE + ' and ' + HERE + ' bytes');
 
-  // ---- Not shared: the recorded size itself, as ever.
+  // ---- Not shared: the same rule (2.17.005; until then the recorded size itself was set).
   const S = await start(b); await put(S, [{id: 'one', file: 'one.mp3'}]);
   await arrive(S, 'one', 'one-here.mp3');
   let s = await track(S, 'one');
-  ok(s.fileSize === HERE && s.sizeHere === null, '[not shared] a file of another size stored as sync stores one: the recorded size is its size (' + JSON.stringify(s) + ')');
-  await S.evaluate(async()=>{ window.__dbg.getRoot().library[0].fileSize = 5; await window.__dbg.saveState(); });
+  ok(s.fileSize === ONE && s.sizeHere === HERE && s.own === HERE, '[not shared] a file of another size stored as sync stores one: its size is this device\'s own, the recorded one stays (' + JSON.stringify(s) + ')');
+  await S.evaluate(async()=>{ const t = window.__dbg.getRoot().library[0]; delete t.sizeHere; await window.__dbg.saveState(); });
   let x = await sizesStep(S); s = await track(S, 'one');
-  ok(s.fileSize === HERE && s.sizeHere === null && s.own === HERE, '[not shared] Check library sets the recorded size itself, and keeps nothing apart (' + JSON.stringify(s) + ')');
-  ok(await S.evaluate(()=> window.__here.sourced()) === false, '[not shared] the library has no source');
+  ok(s.fileSize === ONE && s.sizeHere === HERE && s.own === HERE, '[not shared] Check library\'s size step sets this device\'s own size there too (' + JSON.stringify(s) + ')');
   await S.close();
 
   // ---- A shared library, two devices.

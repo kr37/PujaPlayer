@@ -135,7 +135,11 @@ journalctl --user -u 37player-backup               # what it said
 
 From 37 Player and sync.php 1.4.187, recordings of 48 MB or more are sent in
 16 MB pieces (`PUT op=file&…&at=N&total=T`, appended to `<name>.part` until
-whole; `cleanup` removes parts left over 30 days). Safari, iPads and the Mac
+whole; `cleanup` removes parts left over 30 days). From 2.17.005 each piece
+says which copy of the recording it comes from (`mark=`, kept in
+`<name>.partmark`), and a piece is added only to a part of the same copy:
+devices' copies of one recording can differ by the details written in them.
+Safari, iPads and the Mac
 app could not send a gigabyte in one request, and a dropped connection now
 carries on from where it stopped. Pieces stay well under Apache's limit, so
 the setting below matters only for older copies of 37 Player.

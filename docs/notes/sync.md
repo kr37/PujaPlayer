@@ -122,7 +122,8 @@ A change here can reach these; read the other file's part first.
   (`SYNC_ART_FIELDS`).
 - **Recordings, artwork and waveforms** are files of their own, named
   `<id>.<rev>` and never overwritten: a new recording is a new revision
-  (`audioRev`, `artRev`), which begins with the time it was made in base
+  (`audioRev`, `artRev`; details written into a file aren't, 2.17.005),
+  which begins with the time it was made in base
   36 (`revTime`). `audioFrom` names the device that has to send it. A
   waveform is a small file per recording; a flat stand-in
   (`isStandInPeaks`; the server's list names its own, `flatPeaks`) is
@@ -311,7 +312,7 @@ Comparing each with the base says who changed what.
 - **Two copies of one recording** (`sharedReconcileAudio`, with no base):
   (1) the same file or sound: take the shared revision, nothing moves; (2) the
   shared one never reached the server (`op=list`): this device's, sent;
-  (3) the server's is damaged (wrong size, a .zip or a doubled WAV at its
+  (3) the server's is damaged (a .zip or a doubled WAV at its
   start): this device's; (4) both good and different: the newer revision,
   this device's older copy kept a day in Undo's trash; (5) this device's
   missing or damaged: the shared one. Each is logged; if the server
@@ -339,7 +340,8 @@ Comparing each with the base says who changed what.
   already on the server isn't sent again. [1.x · 1.4.013; 2.0-2.4 · 13 Nov]
 - **Big files** go in 16 MB pieces: to sync.php from 48 MB
   (`sharedSendInPieces`; `put_piece` adds a piece only when the part holds
-  exactly the bytes before it, and answers how much it has, so a break
+  exactly the bytes before it and was begun from the same copy
+  (`uploadMark`, 2.17.005), and answers how much it has, so a break
   carries on), to Drive by its resumable upload. A desktop recording is
   read from the disk a piece at a time as it goes, never held whole. The
   status bar names the file and how much has gone, and, at the end, how
@@ -397,9 +399,8 @@ Comparing each with the base says who changed what.
   (`sharedDiskLookAgain`). The log says why each one not found wasn't,
   once for the same ones. A recording
   still waiting that already has a file here is taken as "a new revision
-  is coming" and is downloaded, never compared with the file here (after
-  kr37's MacBook lost its per-track files, 29 Nov, about 2,170 recordings
-  it had were received again). Left as it is (kr37, 3 Dec 2026: "I don't
+  is coming" and is downloaded, never compared with the file here. Left
+  as it is (kr37, 3 Dec 2026: "I don't
   want to build anything for just this one circumstance"). [2.8 · 3 Dec,
   report 2026-12-03-225111-7135f0]
 - **How often** (2.8.028; the timing audit's fix 2, finding 2.2): a pass

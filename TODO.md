@@ -40,7 +40,10 @@ when it finishes, and brings the rest up to date.
   byte range (2.17.001), and step 3, this device's own size and details
   (2.17.003: Check library's size step no longer makes other devices
   fetch again), and step 2, joining and the folder search by sound
-  (2.17.004). Next: step 4, where details stop being sent.
+  (2.17.004), and the first half of step 4 (2.17.005: a details write
+  makes no new revision, so nothing is sent; sync.php 2.17.005 to
+  deploy with it). Next: receiving devices write the details into
+  their own files, then step 5.
 - **Released:** #93, page 2.15.010, 28 Dec, on pujaplayer.com and in the
   installed apps. Before it: #92, 2.14.039.
 - **On `dev`, not yet on `main`:** 2.17.000, artists and albums

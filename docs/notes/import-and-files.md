@@ -26,8 +26,8 @@ A change here can reach these; read the other file's part first.
   travels with the file (`SYNC_AUDIO_FIELDS`) but isn't a person's change
   (`SYNC_MEANING_TRACK_SKIP`, and `meaning_track` in sync.php). A file
   waiting to be converted isn't sent (`convertSoon`); a damaged one is
-  never sent (`audioLooksWrong`). Re-tagging a file gives it a new
-  revision, so it goes to the shared library again. Sync compares
+  never sent (`audioLooksWrong`). Re-tagging a file is no new revision
+  (2.17.005), so nothing is sent. Sync compares
   `fileSize`: this device's own is `sizeHere` (`trackCopyIs`). Sending and receiving
   wait while any file picker is open (`pickFiles`, `pickerHeld`: the
   "picker" hold, `sharedHoldSet`). A library this device only receives,
@@ -307,17 +307,16 @@ A change here can reach these; read the other file's part first.
     library and go into exported copies); one over `BIG_REWRITE_BYTES`
     (256 MB) in WebKit's browser storage, and an Ogg or WebM that big in
     the apps (`tooBigForDetails`). The other kinds have no limit there
-    since 2.15.026, given room on the disk. The library's details, a
-    folder's file names and exports are current; other players reading the
-    file see its old details. [1.x · 1.4.187, "Very big recordings";
-    1.x · 1.4.199]
+    since 2.15.026, given room on the disk. Other players reading the
+    file see its old details. [1.x · 1.4.187; 1.x · 1.4.199]
   - **Nor when the file already holds these details** (2.9.019,
     `tagMetaInFile`): title, artist, album, track number and picture
     compared with the file's own, and if nothing differs it's left as it
-    is, with no new revision. In a shared library every rewrite is a new
-    revision sent whole, so a recording received with the details already
-    in it (the same title chosen on another device) isn't rewritten and
-    sent back. Exports and converting still write. [2.9 · 2.9.019]
+    is. Exports and converting still write. [2.9 · 2.9.019]
+  - **No new revision** (2.17.005; kr37, 30 Dec): a revision means the
+    sound. A details write is this device's own (`idbPutDetails`,
+    `trackCopyIs`); nothing is sent. It waits while its file is being
+    sent; the sender waits for one under way. [2.17 · 2.17.005]
   - **In WebKit's browser storage,** `putRewrittenAudio` reads the new file
     into one piece before storing it, reads it back, and puts the old one
     back if it's wrong (platforms.md). [1.x · 1.4.016]
@@ -682,9 +681,9 @@ Settings → Library cleanup, in order:
   (`replaceReadingFile`). Help 140, "Audio playback problems". [2.5 ·
   2.5.054]
 - **The size check** is Check library's sixth step: each track's size
-  is set from its stored file where they differ (`trackCopyIs`: `fileSize`,
-  or in a shared or followed library this device's own `sizeHere`, which
-  the Library shows, `trackSizeHere`; 2.17.003), and the summary says how
+  is set from its stored file where they differ (`trackCopyIs`: this
+  device's own `sizeHere`, which the Library shows, `trackSizeHere`;
+  in every library since 2.17.005), and the summary says how
   many (`chkSized`). It skips a track whose recording is still on its way.
   Until 2.8.013 it ran 8 s after every start (kr37's rule for repairs). Checks over every track ask the store for a size
   (`storedAudioSize`) instead of reading the file. [2.5 · 2.5.039; 2.8 ·

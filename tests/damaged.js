@@ -59,7 +59,7 @@ const clickText = (p, sel, src) => p.evaluate((sel, src)=>{ const re=new RegExp(
   // Repair
   await clickText(p, '#damagedList button', '^Repair$'); await sleep(2000);
   ok(/Repaired/.test(await p.evaluate(()=> document.getElementById('damagedList').innerText)), 'Repair says "Repaired"');
-  const after = await p.evaluate(async(id)=> ({st: await window.__wk.stored(id), tags: await window.__wk.tags(id), size: window.__dbg.getRoot().library.find(x=> x.id === id).fileSize}), id);
+  const after = await p.evaluate(async(id)=> ({st: await window.__wk.stored(id), tags: await window.__wk.tags(id), size: window.__here.size(window.__dbg.getRoot().library.find(x=> x.id === id))}), id); // (this device's own: the details written in after the repair are no new revision, 2.17.005)
   console.log('after:', JSON.stringify({st: after.st, size: after.size, tags: after.tags && {artist: after.tags.artist, album: after.tags.album}}));
   ok(after.st.size === after.st.read && Math.abs(after.st.size - origSize) < 200 && after.size === after.st.size, 'the old file is back, whole (' + origSize + ' → ' + after.st.size + ')');
   ok(after.tags && after.tags.artist === 'New Kadampa Tradition' && after.tags.album === 'Quick Path parts', 'with the library\'s current details written in');

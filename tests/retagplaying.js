@@ -74,7 +74,7 @@ const settle = async p=>{ for(const x of ['^English$','^Start a library on this 
   ok(await p.evaluate(()=> window.__st().cur) === 'eB', 'the tone ended and the starter track started');
   await sleep(1500);
   ok(await title(ids.a) === 'Tone paused', 'after the tone ended and the next track started, its file has the new name (' + await title(ids.a) + ')');
-  ok((await p.evaluate(()=> window.__bglog())).some(l=> /“Tone paused”: its new details were written into its file, now it has left the player/.test(l)), 'and the log says it was written');
+  ok((await p.evaluate(()=> window.__bglog())).some(l=> /“Tone paused”: its new details were written into its file, now it's free/.test(l)), 'and the log says it was written');
   ok(await title(ids.c) === titleC0, 'the starter track, now playing, still has its old details in its file');
   ok(await p.evaluate(()=> !window.__aud().paused && !window.__aud().err), 'and plays on');
 

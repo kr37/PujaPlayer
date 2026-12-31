@@ -223,17 +223,24 @@ in it, and from the change on each device keeps its own current.
    sound read from the shared library a few bytes at a time,
    `sharedServerReader`). The folder search compares with the shared
    library's copy where it has one; with none, a file of exactly the size
-   is still taken (TODO.md). For step 4 to settle: joining's case 3 still
-   calls the server's copy damaged by its size alone when the sound can't
-   be compared (a kind with no rule, or another sound), and once details
-   are written on each device a copy sent under a revision's name may be
-   another size than the revision's.
+   is still taken (TODO.md). Joining's case 3 no longer calls the
+   server's copy damaged by its size alone (2.17.005): a copy sent under
+   a revision's name may be another size than the revision's.
 3. The per-device size and `fileTags`; Check library's size step. **Built,
    2.17.003** (`sizeHere`, `tagsHere`, `trackCopyIs`), as this device's own
-   fields on the track; in a library with no source `fileSize` and
-   `fileTags` themselves are set, as before.
+   fields on the track, in every library since 2.17.005 (a library with
+   no source may gain one, and its files' sizes must not become the
+   revisions').
 4. Details and pictures written without a new revision, here and on
-   receiving.
+   receiving. **The first half built, 2.17.005:** a details write on the
+   device that edits makes no revision and sends nothing
+   (`idbPutDetails`); it waits while its file is being sent, and the
+   sender waits for one under way. Since two devices may now hold
+   different bytes under one revision's name, a file sent in pieces
+   carries a mark of the copy it is (`uploadMark`; sync.php 2.17.005,
+   `put_piece`), so two copies' pieces never join in one file. Still to
+   build: the receiving devices write what arrives into a folder
+   library's files.
 5. The other kinds' byte ranges.
 
 ## The four questions, as decided

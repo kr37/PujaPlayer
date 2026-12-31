@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.17.004">
+<meta name="app-version" content="2.17.005">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">PujaPlayer</title>
@@ -6678,7 +6678,13 @@ function idbGet(store, key){ return (store === "audio" || store === "artwork") &
 // file reaches the other devices and an unchanged one is never re-sent.
 // Files written BY sync arrive with their revision already set
 // (syncWritingFiles), so they don't count as a change made here.
-let syncWritingFiles = false;
+// A recording's revision means its sound (2.17.005; desktop/PLAN-details-
+// alone.md, kr37, 30 Dec 2026): details or a picture written into the file
+// here are a write of their own kind too (detailsWritingFiles, set by
+// idbPutDetails for the one call), with no new revision, so nothing is
+// sent. Each device writes them into its own copy.
+let syncWritingFiles = false, detailsWritingFiles = false;
+function idbPutDetails(value){ detailsWritingFiles = true; try{ return idbPut("audio", value); } finally { detailsWritingFiles = false; } }
 function newFileRev(){ return Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
 // How many times each recording was stored since the start. One arriving from
 // the shared library keeps its revision, so nothing on the track says it came:
@@ -6693,7 +6699,7 @@ function idbPut(store, value){
   // the track: otherwise the old file would sync under the new revision's
   // name, as if it were the replacement.
   let undo = null;
-  if((store==="audio" || store==="artwork") && root && root.library && value && !syncWritingFiles){
+  if((store==="audio" || store==="artwork") && root && root.library && value && !syncWritingFiles && !detailsWritingFiles){
     const tr = root.library.find(t=> t.id===value.id);
     if(tr){
       const id = value.id, before = {audioRev: tr.audioRev, audioFrom: tr.audioFrom, artRev: tr.artRev};
@@ -6719,7 +6725,8 @@ function idbPut(store, value){
   // A recording stored: what was said of this device's copy before is of the
   // old file (trackSizeHere). One that sync wrote is the shared library's
   // copy, which can differ from the recorded size by its details.
-  if(store === "audio" && root && root.library && value){
+  // (After a details write its caller says what the file is now: trackCopyIs.)
+  if(store === "audio" && root && root.library && value && !detailsWritingFiles){
     const tr = root.library.find(t=> t.id === value.id);
     if(tr){
       delete tr.tagsHere;
@@ -41550,30 +41557,34 @@ async function sniffAudioFormat(blob, filenameHint){
 async function libraryArtworkFor(track){
   if(!track.hasArtwork) return null;
   const rec = await idbGet("artwork", track.id);
-  return rec && rec.blob ? {bytes: new Uint8Array(await rec.blob.arrayBuffer()), mime: rec.blob.type || sniffImageMime(null)} : null;
+  if(!rec || !rec.blob) return null;
+  // (A picture received from a shared library is stored with no kind of
+  // its own, or the server's "application/octet-stream": written into a
+  // file under that, other players don't take it for a picture. 2.17.005.)
+  const bytes = new Uint8Array(await rec.blob.arrayBuffer());
+  return {bytes, mime: /^image\//.test(rec.blob.type || "") ? rec.blob.type : sniffImageMime(bytes)};
 }
 /* This device's own copy of a recording (2.17.003; desktop/PLAN-details-alone.md,
-   step 3). In a library that other devices share, or that follows an
-   offering, a track's fileSize and fileTags say what the recording was when
+   step 3). A track's fileSize and fileTags say what the recording was when
    its revision was made: they travel with it (SYNC_AUDIO_FIELDS), and every
-   device compares by them (sharedSameAudio), so a device that changed them
-   to suit its own file made the others fetch the recording again. What this
-   device's file is, where that differs (its details written in here, a copy
-   taken over at joining), is kept apart: sizeHere and tagsHere, this
-   device's own fields like the waveforms (SYNC_LOCAL_TRACK_FIELDS: never
-   sent, kept while the recording is the same one, dropped when another
-   revision comes, put back with the file by Undo). Anything about the file
-   on this device reads through these two; a library with no source keeps
-   the one pair, as before. */
+   device compares by them (sharedSameAudio; a copy into another library
+   here too), so a device that changed them to suit its own file made the
+   others fetch the recording again. What this device's file is, where that
+   differs (its details written in here, a copy taken over at joining), is
+   kept apart: sizeHere and tagsHere, this device's own fields like the
+   waveforms (SYNC_LOCAL_TRACK_FIELDS: never sent, kept while the recording
+   is the same one, dropped when another revision comes, put back with the
+   file by Undo). Anything about the file on this device reads through
+   these two. In every library, shared or not (2.17.005; until then one
+   with no source kept the one pair): a library is shared or offered
+   later, and its details are written into its files meanwhile. */
 function trackSizeHere(tr){ return tr ? (tr.sizeHere > 0 ? tr.sizeHere : tr.fileSize) : undefined; }
 function trackTagsHere(tr){ return tr ? (tr.tagsHere || tr.fileTags) : undefined; }
-function libraryHasSource(){ if(followInfo) return true; try{ return !!sharedConfig(); }catch(err){ return false; } }
 // Says what this device's file is now: its size, and (given) the details it
-// holds. sourced: the library is being joined to its source just now.
-function trackCopyIs(tr, size, tags, sourced){
-  const own = (sourced || libraryHasSource()) && tr.fileSize > 0;
-  if(size > 0){ if(!own){ tr.fileSize = size; delete tr.sizeHere; } else if(size === tr.fileSize) delete tr.sizeHere; else tr.sizeHere = size; }
-  if(tags !== undefined){ if(!own){ tr.fileTags = tags; delete tr.tagsHere; } else if(JSON.stringify(tags) === JSON.stringify(tr.fileTags || null)) delete tr.tagsHere; else tr.tagsHere = tags; }
+// holds. (A track with no size recorded yet takes this one.)
+function trackCopyIs(tr, size, tags){
+  if(size > 0){ if(!(tr.fileSize > 0)) tr.fileSize = size; if(size === tr.fileSize) delete tr.sizeHere; else tr.sizeHere = size; }
+  if(tags !== undefined){ if(JSON.stringify(tags) === JSON.stringify(tr.fileTags || null)) delete tr.tagsHere; else tr.tagsHere = tags; }
 }
 // This device's copy becomes the revision itself (it is kept and sent as a
 // new one): what travels says what this file is.
@@ -41933,7 +41944,7 @@ async function repairDamagedAudio(id){
   const blob = new Blob([old], {type: rec.blob.type || ""});
   try{ await putRewrittenAudio(id, blob, null); }catch(err){ console.warn("Repair failed:", id, err); return false; }
   tr.fileSize = blob.size;
-  await rewriteFileTagsIfPossible(id); // the current details, and a fresh revision
+  await rewriteFileTagsIfPossible(id); // the current details (the new revision is the put above)
   if(await storedAudioDamaged(id)) return false;
   damagedAudio.ids.delete(id);
   await saveState();
@@ -41948,7 +41959,10 @@ async function repairDamagedAudio(id){
 // stored is read back and checked; if it's wrong, the old file goes back.
 // The library is one of the desktop app's folders (not its browser storage).
 function desktopFolderStore(){ try{ return STORAGE_KIND === "desktop" && libStore instanceof FolderLibraryStore; }catch(err){ return false; } }
-async function putRewrittenAudio(id, newBlob, oldBlob){
+// details: the same sound with other details in the file (no new revision:
+// idbPutDetails); otherwise a new recording (the repair of a damaged one).
+async function putRewrittenAudio(id, newBlob, oldBlob, details){
+  const put = value=> details ? idbPutDetails(value) : idbPut("audio", value);
   // The desktop app's library folder (2.5.035): the app writes the file
   // aside and swaps it in, so it's either all there or as it was, and the
   // check below is of WebKit's browser storage, which the app's folders
@@ -41956,21 +41970,21 @@ async function putRewrittenAudio(id, newBlob, oldBlob){
   // was two of the three times a renamed recording passed through the page
   // on kp's MacBook. Its size as stored, from the disk, is enough.
   if(desktopFolderStore()){
-    await idbPut("audio", {id, blob: newBlob, rev: uid()});
+    await put({id, blob: newBlob, rev: uid()});
     const back = await idbGet("audio", id);
     if(!back || !back.blob || back.blob.size !== newBlob.size) throw new Error("the rewritten file is " + (back && back.blob ? back.blob.size : "not there") + " bytes on the disk instead of " + newBlob.size);
     return back.blob;
   }
-  if(!WEBKIT_ENGINE){ await idbPut("audio", {id, blob: newBlob, rev: uid()}); return newBlob; }
+  if(!WEBKIT_ENGINE){ await put({id, blob: newBlob, rev: uid()}); return newBlob; }
   const bytes = await newBlob.arrayBuffer();
   if(bytes.byteLength !== newBlob.size) throw new Error("the rewritten file came out " + bytes.byteLength + " bytes instead of " + newBlob.size);
   const whole = new Blob([bytes], {type: newBlob.type || (oldBlob && oldBlob.type) || ""});
   webkitOwnedBlobs.add(whole);
-  await idbPut("audio", {id, blob: whole, rev: uid()});
+  await put({id, blob: whole, rev: uid()});
   const back = await idbGet("audio", id);
   const n = back && back.blob ? (await back.blob.arrayBuffer()).byteLength : -1;
   if(n !== whole.size){
-    if(oldBlob) await idbPut("audio", {id, blob: oldBlob, rev: uid()});
+    if(oldBlob) await put({id, blob: oldBlob, rev: uid()});
     throw new Error("the browser stored " + n + " bytes instead of " + whole.size + "; the old file was put back");
   }
   return whole;
@@ -41993,8 +42007,9 @@ const DETAILS_ROOM_LEFT = 500 * 1048576; // what a big recording's rewrite leave
    start's list goes over it (retagAtStart). Until then this was in memory
    only (kr37, 6 Dec: no task at the start). A shared library has the new
    details and the new picture (a file of its own) meanwhile, and the
-   recording's new revision is made only when its file is written, so
-   nothing is waited for. The previews (Library, Edit Playlists) and other
+   write makes no new revision of the recording (2.17.005), so nothing is
+   waited for. A track whose file is being sent waits the same way, until
+   it has gone (trackFileReading). The previews (Library, Edit Playlists) and other
    windows aren't counted: a preview cut short is only a preview. */
 const RETAG_LATER_MS = window.__retagLaterMs != null ? window.__retagLaterMs : 8000;
 const retagWaiting = new Set();
@@ -42024,29 +42039,38 @@ function retagWhenFreeSoon(){
   retagTimer = setTimeout(()=>{
     retagTimer = null;
     for(const id of [...retagWaiting]){
-      if(trackInThePlayer(id)) continue;
+      if(trackInThePlayer(id) || trackFileReaders.has(id)) continue;
       retagWaiting.delete(id);
       const name = (findLibraryTrack(id) || {}).name;
       if(name == null) retagWaitingKeep();
-      else rewriteFileTagsIfPossible(id).finally(retagWaitingKeep).then(done=>{ if(done) bgLog("“" + name + "”: its new details were written into its file, now it has left the player"); });
+      else rewriteFileTagsIfPossible(id).finally(retagWaitingKeep).then(done=>{ if(done) bgLog("“" + name + "”: its new details were written into its file, now it's free"); });
     }
   }, RETAG_LATER_MS);
 }
 audioEl.addEventListener("ended", retagWhenFreeSoon);
 // opts.noSave: the caller saves the library (writeLackingDetails, many in a row).
+const detailsWritingNow = new Map(); // track → a promise that ends with the write
 async function rewriteFileTagsIfPossible(libraryId, opts){
   const save = ()=> opts && opts.noSave ? null : saveState();
+  let release = null; const gate = new Promise(res=>{ release = res; });
   try{
     const track = findLibraryTrack(libraryId);
     if(!track) return false;
-    if(trackInThePlayer(libraryId)){
+    // Nor while its file is being sent (2.17.005): the write doesn't make a
+    // new revision any more, so a file swapped under the sender's reads
+    // would go up under the revision's name as part one copy, part another.
+    const sending = trackFileReaders.has(libraryId);
+    if(sending || trackInThePlayer(libraryId)){
       if(!retagWaiting.has(libraryId)){
-        bgLog("“" + (track.name || "?") + "”: its new details go into its file once it has left the player");
+        bgLog("“" + (track.name || "?") + "”: its new details go into its file once it has " + (sending ? "been sent" : "left the player"));
         retagWaiting.add(libraryId);
         retagWaitingKeep();
       }
       return false;
     }
+    // And the sender doesn't begin reading a file while it's written
+    // (detailsWritingNow: it waits for this to end).
+    detailsWritingNow.set(libraryId, gate);
     const rec = await idbGet("audio", libraryId);
     if(!rec) return false;
     const blob = rec.blob;
@@ -42083,9 +42107,8 @@ async function rewriteFileTagsIfPossible(libraryId, opts){
       return false;
     }
     if(!written) return false; // a format with no tag writer (raw AAC, FLAC-in-Ogg…)
-    await putRewrittenAudio(libraryId, newBlob, blob); // a new rev: see audioChangedSinceBackup
-    track.fileTags = snapshot;
-    track.fileSize = newBlob.size; // new tags usually change the size
+    await putRewrittenAudio(libraryId, newBlob, blob, true); // (the stored record's own mark is new: see audioChangedSinceBackup)
+    trackCopyIs(track, newBlob.size, snapshot); // this device's file now: new tags usually change the size
     await save();
     // The Library's Size and Bit rate go by it, and this comes after the
     // dialog's own redraw (kr37, 12 Dec 2026: artwork removed on a Center's
@@ -42104,6 +42127,9 @@ async function rewriteFileTagsIfPossible(libraryId, opts){
   }catch(err){
     console.warn("Could not rewrite tags in the file itself — the library entry is still updated correctly:", err);
     return false;
+  }finally{
+    if(detailsWritingNow.get(libraryId) === gate) detailsWritingNow.delete(libraryId);
+    release();
   }
 }
 
@@ -47557,7 +47583,7 @@ function artworkRetag(id, fileArtBytes){
     let tr = null;
     for(let i = 0; i < 120 && !(tr = findLibraryTrack(id)); i++) await new Promise(r=> setTimeout(r, 500));
     if(!tr || !tr.hasArtwork) return;
-    tr.fileTags = Object.assign(tr.fileTags ? {...tr.fileTags} : librarySnapshot(tr, null), {art: fileArtBytes});
+    { const own = trackTagsHere(tr); trackCopyIs(tr, 0, Object.assign(own ? {...own} : librarySnapshot(tr, null), {art: fileArtBytes})); }
     await rewriteFileTagsIfPossible(id);
   }).catch(err=> console.warn("Couldn't put the smaller picture into the file:", err));
   return artworkRetagChain;
@@ -51738,6 +51764,7 @@ const trackFileReaders = new Map();
 function trackFileReading(id, on){
   const n = (trackFileReaders.get(id) || 0) + (on ? 1 : -1);
   if(n > 0) trackFileReaders.set(id, n); else trackFileReaders.delete(id);
+  if(n <= 0 && retagWaiting.has(id)) retagWhenFreeSoon(); // details that waited for it to be sent (2.17.005)
 }
 function trackHeldByAPlayer(tid){
   const ctx = typeof findPlayingContext === "function" ? findPlayingContext() : null;
@@ -57332,8 +57359,8 @@ function detailsBehind(tr){
 // is one that's left as it is (rewriteFileTagsIfPossible's own rules). A
 // value the file has and the library's differs from counts only where the
 // library knows it was changed here and never written: anything else is
-// left, since each file written is a new revision, sent whole to a shared
-// library. Only the details are read, never the sound (an Ogg's reader reads
+// left (a rule from when each file written was a new revision, sent whole
+// to a shared library; kept, since the file's own value may be meant). Only the details are read, never the sound (an Ogg's reader reads
 // it all, so a very big one is left).
 async function detailsLacking(tr, blob){
   const fmt = await sniffAudioFormat(blob, tr.filename), big = tooBigForDetails(blob, fmt.kind);
@@ -57561,9 +57588,9 @@ async function checkLibrary(chosen){
       await ran("lengths");
     }
     // 11. Details the tracks' own files lack (2.15.020): looked for in every
-    // file here, then written in. In a shared library too, though every file
-    // written is sent again whole and received whole by every device (kr37,
-    // 30 Dec 2026, of asking first there: "I think, just write them").
+    // file here, then written in. In a shared library too (kr37, 30 Dec
+    // 2026: "I think, just write them"): since 2.17.005 nothing written is
+    // sent, so it is each device's own step.
     if(begin("details") && !libraryReadOnlyWhy()){
       const ids = root.library.filter(tr=> !chkSkipTrack(tr) && pend.audio[tr.id] === undefined && !convertQueue.includes(tr.id)).map(tr=> tr.id);
       const lacks = [], left = [];
@@ -63339,7 +63366,7 @@ function offerNativeImportNow(meta, audioMap, artworkMap, onDone, opts){
         const ex = findLibraryTrack(t.id);
         if(!ex) continue;
         const details = ["name", "artist", "album", "trackNo"].some(k=> String(ex[k] == null ? "" : ex[k]) !== String(t[k] == null ? "" : t[k]));
-        const audio = !!audioMap[t.id] && !!ex.fileSize && audioMap[t.id].size !== ex.fileSize;
+        const audio = !!audioMap[t.id] && !!ex.fileSize && audioMap[t.id].size !== trackSizeHere(ex);
         if(details || audio) changed.push({ex, t});
       }
       if(changed.length){
@@ -68579,7 +68606,7 @@ async function pcloudFindFile(cfg, folder, name, fresh){
 // says how much it has, so a break costs the piece it was on and a later
 // pass carries on (the upload's id is kept for this session). rename: the
 // name is taken → "name (2)" in place of replacing the file there.
-const pcloudUploads = new Map(); // folder/name/size → uploadid
+const pcloudUploads = new Map(); // folder/name/size/mark → uploadid
 async function pcloudUpload(cfg, folder, name, blob, onProgress, rename){
   const size = blob instanceof Uint8Array ? blob.length : blob.size;
   if(size <= PCLOUD_PIECE || rename){
@@ -68588,7 +68615,10 @@ async function pcloudUpload(cfg, folder, name, blob, onProgress, rename){
     if(!m) throw new Error("pCloud uploadfile: nothing stored");
     return m;
   }
-  const key = folder + "/" + name + "/" + size;
+  // (With the copy's own mark since 2.17.005: its details written meanwhile
+  // may leave its size as it was, and the upload begun must not be added to.)
+  let mark = ""; try{ mark = await uploadMark(blob); }catch(err){}
+  const key = folder + "/" + name + "/" + size + "/" + mark;
   let id = pcloudUploads.get(key), at = 0;
   if(id != null){
     try{ at = +(await pcloudAsk(cfg, "upload_info", {uploadid: id})).size || 0; }
@@ -70110,7 +70140,8 @@ async function sharedSyncOnce(opts){
      2. the shared library's copy never reached the server: this device's is
         kept, and sent;
      3. the server's copy is damaged (a .zip or Safari's doubled WAV at its
-        start, or the wrong size): this device's is kept, and sent;
+        start; until 2.17.005 the wrong size too): this device's is kept,
+        and sent;
      4. both are good and differ: the newer revision wins (a revision begins
         with the time it was made); this device's older copy is kept in
         Undo's trash for 36 hours;
@@ -70201,7 +70232,6 @@ async function sharedReconcileAudio(cfg, remoteDoc){
     if(!onServer.has(remoteName)){ keepMine(lt); bgLog(name + ": the shared library's copy never reached the server; this device's is kept and sent"); continue; }
     try{
       const head = await sharedServerHead(cfg, remoteName, 0, 65536);
-      const wrongSize = rt.fileSize != null && head.total >= 0 && head.total !== rt.fileSize;
       const z = head.bytes, str = (a, n)=> String.fromCharCode(...z.subarray(a, a + n));
       const looksWrong = (z.length >= 4 && z[0] === 0x50 && z[1] === 0x4b && z[2] === 3 && z[3] === 4) || (z.length >= 24 && str(0, 4) === "RIFF" && str(12, 4) === "RIFF" && str(20, 4) === "WAVE");
       // 3. Damaged there (by what it begins with).
@@ -70214,13 +70244,15 @@ async function sharedReconcileAudio(cfg, remoteDoc){
         SYNC_AUDIO_FIELDS.forEach(k=>{ if(rt[k] === undefined) delete lt[k]; else lt[k] = syncClone(rt[k]); });
         // (The very file the revision was made as holds what the revision
         // says; of any other, the file itself is asked.)
-        trackCopyIs(lt, mine.size, how === "bytes" && mine.size === lt.fileSize ? (lt.fileTags || null) : await fileOwnSnapshot(mine), true);
+        trackCopyIs(lt, mine.size, how === "bytes" && mine.size === lt.fileSize ? (lt.fileTags || null) : await fileOwnSnapshot(mine));
         changedHere = true;
         bgLog(name + (how === "bytes" ? ": the same recording here and in the shared library; nothing to send or receive" : ": the same sound here and in the shared library, with other details in this device's file; nothing to send or receive"));
         continue;
       }
-      // 3. Damaged there (not the size the shared library says, and not this sound).
-      if(wrongSize){ keepMine(lt); bgLog(name + ": the server's copy is damaged; this device's is kept and sent"); continue; }
+      // (Until 2.17.005 a copy there of another size than the shared library
+      // lists was "damaged" too. A device's copy has its own details in it
+      // now, so the one sent is seldom the size listed, to the byte; and
+      // sync.php stores only whole files.)
     }catch(err){ bgLog(name + ": couldn't look at the server's copy (" + errText(err) + "); the shared library's is used"); continue; }
     // 4. Both good, and different: the newer.
     const tMine = revTime(lt.audioRev), tTheirs = revTime(rt.audioRev);
@@ -70444,6 +70476,9 @@ async function sharedUploadFiles(cfg, doc){
       upStatus();
       await sharedWaitForSending();
     }
+    // Its details are being written into its file just now: once that ends
+    // (rewriteFileTagsIfPossible; the two never have the file together).
+    if(j.kind === "audio" && detailsWritingNow.has(j.id)) await detailsWritingNow.get(j.id);
     if(!sharedConfig()){ stop = true; return; }
     let body = null;
     if(j.kind === "peaks"){
@@ -70498,6 +70533,13 @@ async function sharedUploadFiles(cfg, doc){
         bgLog("the server refused a piece of “" + ((tr && tr.name) || j.id) + "”; not sending it again until “Sync now”");
         sharedSetStatus({}); done++; return;
       }
+      // Another copy of it is part-way up (another device's, or this
+      // one's file as it was before its details were written): never
+      // added to. Passed over; a later pass finds it there, or begins it.
+      if(how === "other"){
+        if(!sharedOtherCopySaid.has(j.name)){ sharedOtherCopySaid.add(j.name); bgLog("“" + ((tr && tr.name) || j.id) + "”: another copy of it is part-way up to the shared library" + (sharedMarksOk() ? "" : " (its server, older than " + SHARED_MARK_SERVER + ", can't tell the copies apart)") + "; this device's waits for that one"); }
+        done++; return;
+      }
       done++; left -= j.size; j.size = 0; upStatus();
       if(!sharedConfig()) stop = true;
       return;
@@ -70543,6 +70585,7 @@ async function sharedUploadFiles(cfg, doc){
 // (the laptop went to sleep) is picked up by the next sync.
 let sharedUploading = false;
 const SHARED_UPLOADS_AT_ONCE = 3;
+const sharedOtherCopySaid = new Set(); // file names whose "another copy is part-way up" was said (once each)
 // Big recordings go up in pieces (1.4.187): Safari on the Mac mini couldn't
 // send 1.35 GB in one request ("Load failed", again and again, and the page
 // restarted). Each piece is appended on the server (sync.php put_piece),
@@ -70550,15 +70593,48 @@ const SHARED_UPLOADS_AT_ONCE = 3;
 // Google Drive has its own way of sending big files.
 const SHARED_PIECE_UP_MIN = window.__pieceUpMin || 48 * 1048576, SHARED_PIECE_UP_SIZE = window.__pieceUpBytes || 16 * 1048576;
 function sharedPiecesUpOk(cfg){ return !sharedInCloud(cfg) && !!sharedServerVersion && sharedServerVersion !== "old" && compareVersions(sharedServerVersion, "1.4.187") >= 0; }
+/* Whose part it is (2.17.005). A part on the server was added to by any
+   device sending that file name, and carried on by this device after a
+   break, which was safe while every copy of a revision was the same bytes.
+   A device's copy has its own details in it now (no new revision for
+   those), so pieces of one copy must never join a part begun from another,
+   nor from this device's file as it was before a write. The copy is named
+   by a mark (uploadMark: its size and both its ends, hashed). sync.php from
+   2.17.005 keeps it beside the part and answers "other" to a different
+   copy while that part is still being added to; one left lying is begun
+   afresh. An older sync.php can't tell: there this device carries on a part
+   only if it began it itself from this very file (the state record
+   "upMarks"), and otherwise leaves the file until that part is finished or
+   the server is updated. Returns "stored", "too-big" or "other". */
+const SHARED_MARK_SERVER = "2.17.005";
+function sharedMarksOk(){ return !window.__noUploadMarks && !!sharedServerVersion && sharedServerVersion !== "old" && compareVersions(sharedServerVersion, SHARED_MARK_SERVER) >= 0; }
+async function uploadMark(blob){
+  const n = Math.min(64 * 1024, blob.size);
+  const parts = [new Uint8Array(await blob.slice(0, n).arrayBuffer()), new Uint8Array(await blob.slice(blob.size - n).arrayBuffer()), new TextEncoder().encode(String(blob.size))];
+  let a = 0x811c9dc5, b = 0x9747b28c;
+  for(const u of parts) for(let i = 0; i < u.length; i++){ a = Math.imul(a ^ u[i], 0x01000193) >>> 0; b = Math.imul(b ^ u[i], 0x5bd1e995) >>> 0; b = (b ^ (b >>> 13)) >>> 0; }
+  return a.toString(16).padStart(8, "0") + b.toString(16).padStart(8, "0");
+}
+const UP_MARKS_KEY = "upMarks";
+async function uploadMarkNote(name, mark){
+  try{
+    const r = await idbGet("state", UP_MARKS_KEY), all = (r && r.value) || {};
+    if(mark === undefined) return all[name];
+    if(mark === null) delete all[name]; else all[name] = mark;
+    if(mark !== null || r) await libStore.put("state", {key: UP_MARKS_KEY, value: all});
+  }catch(err){ console.warn("Which upload this device began:", err); }
+}
 async function sharedSendInPieces(cfg, j, body, onProgress){
   let at = 0, fails = 0;
+  const marks = sharedMarksOk(), mark = await uploadMark(body);
+  let mine = marks; // (an older server: only a part this device began from this file is carried on)
   for(;;){
     let r = null;
     await sharedWaitForSending();
     if(!sharedConfig()) return "stored";
     try{
       const piece = body.slice(at, Math.min(body.size, at + SHARED_PIECE_UP_SIZE));
-      r = await sharedFetch(cfg, {op: "file", kind: j.kind, name: j.name, at: String(at), total: String(body.size)}, {method: "PUT", body: piece});
+      r = await sharedFetch(cfg, Object.assign({op: "file", kind: j.kind, name: j.name, at: String(at), total: String(body.size)}, marks ? {mark} : {}), {method: "PUT", body: piece});
     }catch(err){
       if(err && err.rejected) throw err;
       if(err && err.heldBack) continue; // (giving way to receiving: not a failure)
@@ -70569,8 +70645,15 @@ async function sharedSendInPieces(cfg, j, body, onProgress){
     if(r.status === 413) return "too-big";
     if(r.status === 507) throw new Error("the shared library's server is out of space (507)");
     const x = (r.ok || r.status === 409) ? await r.json().catch(()=> ({})) : {};
-    if(x.stored || x.exists) return "stored";
+    if(x.other) return "other";
+    if(x.stored || x.exists){ if(!marks) await uploadMarkNote(j.name, null); return "stored"; }
     if(typeof x.have === "number" && x.have >= 0 && x.have < body.size){
+      if(!marks){
+        // A part is there that this call didn't begin: this device's, from this very file?
+        if(!r.ok && x.have > 0 && !mine){ if(await uploadMarkNote(j.name) !== mark) return "other"; }
+        if(r.ok && at === 0) await uploadMarkNote(j.name, mark);
+        mine = true;
+      }
       if(r.ok){ fails = 0; if(onProgress) onProgress(x.have, body.size); }
       else if(++fails > 5) throw new Error("upload: the server and this device disagree about how much has arrived");
       at = x.have;
@@ -71489,7 +71572,7 @@ async function sharedAdoptSameFiles(cfg, remoteDoc){
     // This device's file, as it is: its size and the details in it (the
     // very file the revision was made as holds what the revision says; of
     // any other, the file itself was asked).
-    { const m = sizes.get(lid); trackCopyIs(nt, m.size, m.tags || nt.fileTags || null, true); }
+    { const m = sizes.get(lid); trackCopyIs(nt, m.size, m.tags || nt.fileTags || null); }
     const i = root.library.findIndex(t=> t.id === lid);
     if(i >= 0) root.library[i] = nt;
     // The shared library's artwork, not this device's (it may differ).
