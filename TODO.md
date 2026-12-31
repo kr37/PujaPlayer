@@ -29,37 +29,25 @@ when it finishes, and brings the rest up to date.
 - **In progress:** the App Store (#1): the app's record is made in App
   Store Connect; the texts, privacy answers and screenshots are in
   desktop/STORE-LISTING.md. Left: kr37's answers there, a try on a real
-  device, page 2.15.017 on `main`, then the upload. Google Play is another
+  device, then the upload (page 2.15.017 is on `main` since #94). Google Play is another
   conversation's.
-- **Released:** #93, page 2.15.010, 28 Dec, on pujaplayer.com and in the
-  installed apps. Before it: #92, 2.14.039.
-- **On `dev`, not yet on `main`:** 2.17.001 to .006 (not .002), details
-  travel alone (desktop/PLAN-details-alone.md, steps 1 to 4): a title,
-  artist, album, number or picture changed is no new revision, so no
-  recording is sent, and a folder library writes what comes into its
-  own files; **sync.php 2.17.005 goes with it**; 2.17.002, Help's Copy,
-  then paste into iTunes; 2.17.000, artists and albums
-  dragged out too, and Copy, for a finger (needs shell 2.17.0); 2.16.001, what Duplicates deletes is
-  kept for ↶; 2.16.000, tracks dragged out of Library as
-  files (needs shell 2.16.0); 2.15.028, an edit to tracks used in place
-  says so and offers Copy or Move, and details that waited for the player are
-  written after a close; 2.15.027, a stitched track has its
-  details in its file; 2.15.026, in the apps big recordings'
-  files get their details too; 2.15.023 and .025, Duplicates goes by
-  the format too, and Play/Pause on its cards; 2.15.022, Use in place in
-  the Android app; 2.15.021, files chosen on Android 7 known by their content; 2.15.020 and .024, Check library writes details
-  into the files that lack them; 2.15.019, Duplicates begins with the best
-  package chosen (it was #9); 2.15.018, a split's pieces have their
-  details in their files; 2.15.017, the privacy page's words;
-  2.15.016, loudness on in every new
-  library, joined ones too; 2.15.013 to .015, a .37p's tracks appear
-  as they arrive, and an import that stops says so, carries on, or is
-  cleared away; 2.15.012, the privacy and support pages
-  for the stores; and 2.15.011, Google's files asked for
-  gently. It waits for kr37's try at the real Google ("For kr37", below).
+- **Released:** #94, page 2.17.002, 30 Dec, on pujaplayer.com. It was cut
+  from `dev` as it stood at 2.17.002, so details travel alone's first
+  step (2.17.001, which does nothing by itself) is in it and the rest is
+  not. Before it: #93, 2.15.010.
+- **On `dev`, not yet on `main`:** 2.17.003 to .007, details travel alone
+  (desktop/PLAN-details-alone.md, steps 2 to 4): a title, artist, album,
+  number or picture changed is no new revision, so no recording is sent,
+  and a folder library writes what comes into its own files. sync.php
+  2.17.005, which goes with it, is on `main` and both sites already.
+  kr37, 30 Dec: it stays on `dev` to be tried on his devices for a while
+  ("For kr37", below). Until it's released, on `main` a title changed on
+  a big recording in an app sends it whole (2.15.026).
 - **Builds** (Releases page): 127m (page 2.15.010, shell 2.15.1) follows
   `main` and is on the public home page since 28 Dec; kr37, 29 Dec: "127m
-  works on all devices". The test site offers 133d (shell
+  works on all devices". 134m (page 2.17.002, shell 2.17.0, for dragging
+  out and Copy) was started 30 Dec at kr37's word; it isn't on the home
+  page until he runs "Desktop app on the home page". The test site offers 133d (shell
   2.17.0). The
   shell's log is docs/history/shell.md on `desktop`.
 - **Branches not merged:** `wifitest`, `driveshare` (test pages), `chat`
