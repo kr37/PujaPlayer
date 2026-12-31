@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.17.002">
+<meta name="app-version" content="2.17.002.1">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">PujaPlayer</title>
@@ -3804,7 +3804,7 @@ class FolderLibraryStore {
       try{ st = await desktopInvoke("fs_stat", {root: v.$place, path: v.$at}); }catch(err){}
       if(!st || st.kind !== "file"){ await placeMarkMissing(v.$place); return null; }
       placeOffline.delete(v.$place);
-      const d = new DiskBlob(v.$place, v.$at, st.size, v.type || DISK_TYPES[(v.$at.split(".").pop() || "").toLowerCase()] || "", v.name != null ? v.name : v.$at.split("/").pop(), v.lastModified || Math.round(st.modified) || Date.now());
+      const d = new DiskBlob(v.$place, v.$at, st.size, v.type || DISK_TYPES[(v.$at.split(".").pop() || "").toLowerCase()] || "", v.name != null ? v.name : v.$at.split("/").pop(), v.lastModified || Math.round(st.modified) || Date.now()).knows(st.size, st.modified);
       d.whole = true; d.inPlace = true;
       return d;
     }
@@ -4104,6 +4104,9 @@ class FolderLibraryStore {
           const curNoExt = cur.slice(0, -ext.length).toLowerCase(), b = base.toLowerCase();
           if(curNoExt === b || curNoExt.replace(/ \(\d+\)$/, "") === b) continue;
         }
+        // (Left to its details write, which reads the file where it lies
+        // now and puts it under this name itself: opts.writing, 2.17.010.)
+        if(this.opts.writing && this.opts.writing(id)) continue;
         let from;
         try{
           if(cur){ const at = await this.pathDir(cur, false); from = at && await at.dir.getFileHandle(at.name); }
@@ -5160,7 +5163,7 @@ async function placeFileAt(rootId, at, e, onlyAudio){
     // (A video is read where it lies too, only for its sound to be taken
     // out if the person says so; never stored, referred to or moved:
     // 2.10.007.)
-    f = new DiskBlob(rootId, at, e.size, probe.type, e.name, Math.round(e.modified) || Date.now());
+    f = new DiskBlob(rootId, at, e.size, probe.type, e.name, Math.round(e.modified) || Date.now()).knows(e.size, e.modified);
     f.whole = true; f.inPlace = true;
   } else if(!onlyAudio && (e.name === "meta.json" || /\.(m3u8?|xspf|xml|jpe?g|png)$/i.test(e.name)) && e.size < 64 * 1048576){
     const bytes = await desktopInvoke("fs_read", {root: rootId, path: at});
@@ -6199,8 +6202,36 @@ const DISK_READ_PIECE = 8 * 1048576;
 // asked, with a warning). A browser goes by length (trackIsBigFile, 2.9.050). The converter holds its input whole, so a 2.7 GB WAV
 // made an 8 GB Mac crawl (8 Nov 2026).
 const BIG_FILE_BYTES = window.__bigFileBytes || 500 * 1048576;
+/* A file read where it lies knows the file it was (2.17.011;
+   desktop/AUDIT-data-safety.md, F1, F4 and fix 3). A DiskBlob is a path
+   and two places in it, kept for as long as someone holds it, and the file
+   at that path can be replaced meanwhile (new details written into it) or
+   moved (a rename, another track's file now under the old name). A read
+   then gave bytes of another file, with nothing to show it. So where it is
+   made from the disk's own word (fs_stat, a folder's listing), it keeps
+   the file's whole size and the disk's modified time (knows; not
+   lastModified, which is the record's where a name is kept), its slices
+   keep them too, and a copy on the disk, or a read of a megabyte or more
+   (DISK_STILL_MIN), asks fs_stat first (diskFileStill): another size or
+   time, or no file, and it refuses, with fileChanged on the error.
+   Whoever holds it reads the record again. A smaller read doesn't ask:
+   those are a file's details and samples of its sound, some forty of them
+   for one details write and many thousands in an import of a folder, and
+   a question to the shell each would double them; what is done with what
+   they read is checked where it is used (the copy; the sound, 2.17.012). */
+const DISK_STILL_MIN = 1048576;
+async function diskFileStill(d){
+  const k = d && d.p37file; if(!k) return;
+  let st = null;
+  try{ st = await desktopInvoke("fs_stat", {root: d.p37root, path: d.p37path}); }catch(err){}
+  if(st && st.kind === "file" && st.size === k.size && (!k.modified || !st.modified || st.modified === k.modified)) return;
+  const e = new Error("the file changed while it was read (" + d.p37path + ": " + (st && st.kind === "file" ? "it is " + st.size + " bytes" + (st.size === k.size ? ", written since" : ", and was " + k.size) : "it isn't there any more") + ")");
+  e.fileChanged = true; throw e;
+}
 class DiskBlob {
   constructor(root, path, size, type, name, lastModified, start){ this.p37root = root; this.p37path = path; this.size = size; this.type = type || ""; this.name = name || ""; this.lastModified = lastModified || 0; this.start = start || 0; }
+  // The file as the disk has it now: its whole size, its modified time.
+  knows(size, modified){ this.p37file = {size, modified: modified || 0}; return this; }
   slice(a, b, type){
     const n = this.size;
     let s = a == null ? 0 : a < 0 ? Math.max(n + a, 0) : Math.min(a, n);
@@ -6209,6 +6240,7 @@ class DiskBlob {
     const d = new DiskBlob(this.p37root, this.p37path, e - s, type == null ? "" : type, this.name, this.lastModified, this.start + s);
     d.whole = this.whole && s === 0 && e === n;
     if(d.whole && this.inPlace) d.inPlace = true; // (a file used in place, whole: still a reference)
+    if(this.p37file) d.p37file = this.p37file;
     return d;
   }
   // Read in pieces of DISK_READ_PIECE: one request for a whole big file
@@ -6216,6 +6248,7 @@ class DiskBlob {
   // while a slow disk read it (kr37's Mac mini, 8 Nov 2026).
   async arrayBuffer(){
     if(!this.size) return new ArrayBuffer(0);
+    if(this.size >= DISK_STILL_MIN) await diskFileStill(this);
     const piece = async (a, b)=>{
       const r = await desktopInvoke("fs_read", {root: this.p37root, path: this.p37path, start: this.start + a, end: this.start + b});
       return r instanceof ArrayBuffer ? new Uint8Array(r) : (r && r.buffer) ? new Uint8Array(r.buffer, r.byteOffset, r.byteLength) : new Uint8Array(r);
@@ -6227,6 +6260,7 @@ class DiskBlob {
       if(b.byteLength !== Math.min(DISK_READ_PIECE, this.size - at)) throw new Error("the file changed while it was read");
       out.set(b, at);
     }
+    await diskFileStill(this); // (many pieces: and it's still that file at the end)
     return out.buffer;
   }
   async text(){ return new TextDecoder().decode(await this.arrayBuffer()); }
@@ -6278,6 +6312,7 @@ function joinedFile(parts, type){
     const last = out[out.length - 1];
     if(isDiskBlob(p) && isDiskBlob(last) && last.p37root === p.p37root && last.p37path === p.p37path && last.start + last.size === p.start){
       const d = new DiskBlob(last.p37root, last.p37path, last.size + p.size, last.type, last.name, last.lastModified, last.start);
+      if(last.p37file) d.p37file = last.p37file;
       out[out.length - 1] = d;
     } else out.push(p);
   }
@@ -6450,7 +6485,7 @@ class DesktopFileHandle {
   async getFile(opts){
     const st = await desktopInvoke("fs_stat", {root: this.root, path: this.path});
     if(!st || st.kind !== "file") throw desktopNotFound(this.path);
-    if(st.size > DISK_BLOB_MIN || (opts && opts.whereItLies && st.size > 0)){ const d = new DiskBlob(this.root, this.path, st.size, DISK_TYPES[(this.name.split(".").pop() || "").toLowerCase()] || "", this.name, Math.round(st.modified) || Date.now()); d.whole = true; return d; };
+    if(st.size > DISK_BLOB_MIN || (opts && opts.whereItLies && st.size > 0)){ const d = new DiskBlob(this.root, this.path, st.size, DISK_TYPES[(this.name.split(".").pop() || "").toLowerCase()] || "", this.name, Math.round(st.modified) || Date.now()).knows(st.size, st.modified); d.whole = true; return d; };
     const bytes = await desktopInvoke("fs_read", {root: this.root, path: this.path});
     const f = new File([bytes], this.name, {lastModified: Math.round(st.modified) || Date.now()});
     try{ f.p37at = {root: this.root, path: this.path}; }catch(err){} // where it is on the disk (audioObjectUrl, on Linux)
@@ -6467,6 +6502,11 @@ class DesktopFileHandle {
       async write(data){ collected.push(data && data.type === "write" ? data.data : data); },
       async close(){
         const parts = blobParts(collected).map(x=> isBlobLike(x) ? x : new Blob([x]));
+        // Each file a stretch is copied from, once: still the file it was
+        // read as, before the copying and after it (diskFileStill, 2.17.011).
+        const sources = [...new Map(parts.filter(isDiskBlob).map(d=> [d.p37root + "\n" + d.p37path, d])).values()];
+        const sourcesStill = async ()=>{ for(const d of sources) await diskFileStill(d); };
+        await sourcesStill();
         if(parts.length === 1 && isDiskBlob(parts[0]) && parts[0].start === 0){
           const d = parts[0], st = await desktopInvoke("fs_stat", {root: d.p37root, path: d.p37path});
           if(st && st.size === d.size){
@@ -6529,6 +6569,7 @@ class DesktopFileHandle {
             bgLog("writing " + fh.path + ": " + ((err && err.message) || err) + "; written again from the start");
             await writeAside();
           }
+          await sourcesStill();
           await desktopInvoke("fs_rename", {root: fh.root, from: aside, to: fh.path, replace: true});
           // (Not the library's own files, such as its 22 MB list of tracks
           // with their waveforms, written at every save: recordings only.)
@@ -41958,8 +41999,38 @@ function retagWhenFreeSoon(){
 }
 audioEl.addEventListener("ended", retagWhenFreeSoon);
 // opts.noSave: the caller saves the library (writeLackingDetails, many in a row).
+const detailsWritingNow = new Map(); // track → a promise that ends with the write
+/* One write of a track at a time (2.17.010; desktop/AUDIT-data-safety.md,
+   F1 and fix 1). A write reads where the sound lies in the file, builds
+   "the new details, then the old file from byte N on", and the app copies
+   that stretch when the write's turn at the library's files comes. Two
+   writes of one track begun together (a picture chosen twice, a change
+   that came from another device while the person edited here) each read
+   the old file, and the second then copied its stretch out of the first
+   one's result, at the old file's places: sound cut, the size as expected.
+   So a second write waits for the first, and only then reads the file.
+   And the library's renaming of its files (renameRecordings, 2.5 s after
+   a save) leaves a track alone while a write of it is under way
+   (recordingNameOpts' writing): the write puts the file under its new name
+   itself. Before, a file moved between a write's reading and its copy left
+   the write copying from the place the file had left: nothing there (the
+   details not written, and only the console said so), or, where two
+   tracks of one title had exchanged numbers, the other track's file. */
+let renamesHeldBack = false; // a rename pass left a track to its details write
 async function rewriteFileTagsIfPossible(libraryId, opts){
+  // Its file moved or replaced between the reading and the copy
+  // (diskFileStill, 2.17.011): once more, after whatever holds the
+  // library's files has ended, with the record read afresh.
+  const r = await rewriteFileTagsOnce(libraryId, opts, true);
+  if(r !== "changed") return r;
+  try{ if(libStore.locked) await libStore.locked(async()=>{}); }catch(err){}
+  return rewriteFileTagsOnce(libraryId, opts, false);
+}
+// again: a file found changed is told as "changed", not as a failure.
+async function rewriteFileTagsOnce(libraryId, opts, again){
+  while(detailsWritingNow.has(libraryId)) await detailsWritingNow.get(libraryId);
   const save = ()=> opts && opts.noSave ? null : saveState();
+  let release = null; const gate = new Promise(res=>{ release = res; });
   try{
     const track = findLibraryTrack(libraryId);
     if(!track) return false;
@@ -41971,6 +42042,9 @@ async function rewriteFileTagsIfPossible(libraryId, opts){
       }
       return false;
     }
+    // (A second write of this track waits for this one; the renaming of
+    // files leaves the track to it: detailsWritingNow.)
+    detailsWritingNow.set(libraryId, gate);
     const rec = await idbGet("audio", libraryId);
     if(!rec) return false;
     const blob = rec.blob;
@@ -41999,7 +42073,7 @@ async function rewriteFileTagsIfPossible(libraryId, opts){
     // or it'd be lost for good on a track that's never had its tooltip
     // hovered yet (the only other place this gets backfilled).
     if(!track.filename && blob.name) track.filename = blob.name;
-    const {blob: newBlob, written, same, snapshot} = await blobWithCurrentTags(track, blob, {onDisk: isDiskBlob(blob), skipIfSame: true});
+    const {blob: newBlob, written, same, snapshot, fmt} = await blobWithCurrentTags(track, blob, {onDisk: isDiskBlob(blob), skipIfSame: true});
     if(same){
       // Its file says this already (2.9.019): no new revision, nothing sent.
       if(JSON.stringify(track.fileTags || null) !== JSON.stringify(snapshot)){ track.fileTags = snapshot; await save(); }
@@ -42007,7 +42081,27 @@ async function rewriteFileTagsIfPossible(libraryId, opts){
       return false;
     }
     if(!written) return false; // a format with no tag writer (raw AAC, FLAC-in-Ogg…)
-    await putRewrittenAudio(libraryId, newBlob, blob); // a new rev: see audioChangedSinceBackup
+    /* The sound comes through a details write as it was, and the write
+       looks (2.17.012; desktop/AUDIT-data-safety.md, fix 2). Only the size
+       was checked, and a file with its sound cut or shifted had the right
+       size (F1). Where the sound has a rule (soundMark: MP3 and M4A; its
+       length, and its first, middle and last 64 KB), the old file's is
+       taken first. The new file as built must have the same, or nothing is
+       written and the old file stays. And the file as stored is read back
+       and must have it too: if not, the old file is put back where it can
+       be (it is in memory, or still lies under its old name), and where it
+       can't, the recording is noted as damaged (Library cleanup). Either
+       way the log says so. These writes run with nobody watching. */
+    const kind = fmt && fmt.kind, was = SOUND_KINDS.has(kind) ? await soundMark(blobReader(blob), kind) : null;
+    if(was && !sameSoundMark(was, await soundMark(blobReader(newBlob), kind))) throw new Error("the file with the new details would not hold the same sound, so the file was left as it is");
+    const stored = await putRewrittenAudio(libraryId, newBlob, blob); // a new rev: see audioChangedSinceBackup
+    if(was && stored !== newBlob && !sameSoundMark(was, await soundMark(blobReader(stored), kind))){
+      const lies = b=> isDiskBlob(b) ? b.p37root + "\n" + b.p37path : b && b.p37at ? b.p37at.root + "\n" + b.p37at.path : null;
+      let back = false;
+      if(!(isDiskBlob(blob) && lies(blob) === lies(stored))){ try{ await idbPut("audio", {id: libraryId, blob, rev: uid()}); back = true; }catch(e){ console.warn("Putting the old file back:", e); } }
+      if(!back) damagedAudioNote(libraryId);
+      throw new Error("the file written doesn't hold the same sound as before; " + (back ? "the old file was put back" : "the old file is gone, so this recording is to be imported or downloaded again"));
+    }
     track.fileTags = snapshot;
     track.fileSize = newBlob.size; // new tags usually change the size
     await save();
@@ -42026,8 +42120,18 @@ async function rewriteFileTagsIfPossible(libraryId, opts){
     releaseUnusedAudioUrls(inPlayer === libraryId ? null : inPlayer); // drop any cached URL for the old bytes
     return true;
   }catch(err){
+    if(err && err.fileChanged && again) return "changed";
     console.warn("Could not rewrite tags in the file itself — the library entry is still updated correctly:", err);
+    // (In the log too, 2.17.010: a file left with its old details was
+    // known only to the console. Check library finds and writes it.)
+    try{ const tr = findLibraryTrack(libraryId); bgLog("“" + ((tr && tr.name) || "?") + "”: its new details weren't written into its file: " + ((err && err.message) || err)); }catch(e){}
     return false;
+  }finally{
+    if(detailsWritingNow.get(libraryId) === gate) detailsWritingNow.delete(libraryId);
+    release();
+    // A file the rename pass left to this write, and nothing was written
+    // (the file said it already, or it failed): its name is still to follow.
+    if(renamesHeldBack && !detailsWritingNow.size){ renamesHeldBack = false; scheduleRecordingRenames(); }
   }
 }
 
@@ -51649,6 +51753,9 @@ function recordingNameOpts(){
     },
     moved: (tid)=> audioStoredHere.set(tid, (audioStoredHere.get(tid) || 0) + 1),
     canMove: (tid)=> !trackHeldByAPlayer(tid) && !trackFileReaders.has(tid) && !convertQueue.includes(tid),
+    // Its details are being written into its file now: that write gives
+    // the file its new name, and the rename leaves it (2.17.010).
+    writing: (tid)=>{ if(!detailsWritingNow.has(tid)) return false; renamesHeldBack = true; return true; },
   };
 }
 // Tracks whose stored file is being read through by something other than a

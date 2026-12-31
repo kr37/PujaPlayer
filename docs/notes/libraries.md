@@ -277,14 +277,12 @@ Kept, as cheap guards: a library write needs this window's copy current
   of library, a refresh), and a tab left standing aside, next in the queue,
   took the lock at that moment, leaving the person's own window aside. It
   looks for itself instead when it's shown again or given the focus, and at
-  its button (`oneWindowLook`, `oneWindowTryTake`): a lock that's free by
-  then is its, so it opens once the other has closed and you come back to
-  it. Found taken, it waits for it a moment while asking
+  its button (`oneWindowLook`, `oneWindowTryTake`): a lock free by then is its, so it opens once the other has closed and
+  you return. Found taken, it waits for it a moment while asking
   (`oneWindowLockOrAnswer`): closing the tab in front shows the one beside
   it before the closing tab lets go (2.11.017); the other's "here" ends the
   wait at once; a window leaving (pagehide) no longer answers "here"
-  (`oneWindowLeaving`, 2.11.018), so it waits for the lock rather than
-  standing aside for a window that's going. A window that has just given
+  (`oneWindowLeaving`, 2.11.018), so a window that's going isn't stood aside for. A window that has just given
   37 Player away doesn't ask for it at its next start (2.11.017).
 - **The library last used:** a window that takes over opens the list's
   "last", reloading into it if the other had switched library since this
@@ -372,21 +370,21 @@ Chrome and Edge folder libraries, the desktop app's, and OPFS in tests.
 - **The name follows the details:** `renameRecordings` runs 2.5 s after
   each save (`scheduleRecordingRenames`) and once after opening. A
   recording whose details changed is moved, so Undo moves it back. One a
-  player holds, one in the converter's queue, and one being sent to the
-  shared library is copied instead and the old file waits its day
-  (`canMove`, `trackHeldByAPlayer`, `trackFileReaders`, 2.6.001). A change
+  player holds, in the converter's queue, or being sent to the shared
+  library is copied instead and the old file waits its day (`canMove`,
+  `trackHeldByAPlayer`, `trackFileReaders`, 2.6.001); one whose details
+  are being written is left to that write (2.17.010). A change
   of capitals only is left alone. Emptied album and artist folders go too.
   [2.6-2.7 · 2.6.001]
 - **Nothing in the folder that 37 Player didn't write is ever deleted:**
   a readable file goes on the waiting list before it's written, so an
   interrupted write is tidied, and nothing else is.
 - **`playlists/`** (1.4.179): an .m3u8 for each playlist, in its folders,
-  pointing into `../music/`, written as the portable export writes them
-  (`buildPlaylistEntries`), tracks only. A courtesy for other players;
-  37 Player never reads them. Kept in step after each change
-  (`syncPlaylistFiles` → `FolderLibraryStore.keepFiles`, which rewrites
-  only what changed and removes only files it wrote itself, remembered in
-  `37 Player's own files/written.json`). The README is kept the same way.
+  pointing into `../music/`, as the portable export writes them
+  (`buildPlaylistEntries`), tracks only, for other players; never read. Kept in step after each change (`syncPlaylistFiles` →
+  `FolderLibraryStore.keepFiles`: only what changed is rewritten, only
+  files it wrote removed, by `37 Player's own files/written.json`).
+  The README too.
 - **Recordings misnamed before 2.5.048** (a WebM called .mp3) keep their
   names on disk; they play from an address that says their real type
   (`playbackTypeTail`). [2.5 · 2.5.048]
@@ -491,14 +489,16 @@ Chrome and Edge folder libraries, the desktop app's, and OPFS in tests.
 - **Big files are read where they lie** (1.4.194): a file over
   `DISK_BLOB_MIN` (32 MB) is a `DiskBlob`, read from the shell in pieces
   only when read, and played from its address. Deliberately not a
-  Blob (its `toString` throws, so a missed place fails loudly); where a
-  real one is needed, `realBlob()` reads it 8 MB at a time.
+  Blob (its `toString` throws: a missed place fails loudly); where a
+  real one is needed, `realBlob()` reads it 8 MB at a time. It knows its
+  file (2.17.011): a read of 1 MB or more, or a copy on disk, refuses one
+  replaced or moved since (`diskFileStill`).
   [1.x · 1.4.194; 2.0-2.4 · 2.2.010]
 - **Writing:** a whole `DiskBlob` is copied by the shell (`fs_copy`), never
   through the page. Anything else over 8 MB goes in pieces into
-  `<name>.p37part`, each saying the size it expects before it (`p37-at`,
-  so a piece that comes twice is noticed), checked for the whole size, and
-  renamed onto the file. New details written into a big MP3 or M4A are
+  `<name>.p37part`, each saying the size before it (`p37-at`: a piece
+  that comes twice is noticed), checked for the whole size, and renamed
+  onto the file. New details in a big MP3 or M4A are
   joined from stretches of the old file on disk (`fs_append_range`).
   [2.6-2.7 · 2.7.008; 2.5 · 2.5.035]
 - **A save refused** (`isDeniedError`: a read-only folder, access denied)
@@ -955,15 +955,15 @@ IndexedDB themselves.
 
 - The storage layer and the files store: filestore (the tidy, the lock),
   readnames (names, moves, nothing read when nothing moves), savefast,
-  appendtwice, diskblob, bigfile, tagdisk, slowroute, sizecheck.
+  appendtwice, diskblob, detailsafe, bigfile, tagdisk, slowroute, sizecheck.
 - Several libraries: libs (the library last used, across a reload and in
   a new window), switchplaying, switchsend, libdel, copylib,
   copymissing; playlib (Playing's own library: another library's copy,
   its IDs, playing from it, passed by, the session, let go; also with
-  `STORE=opfs` and `STORE=desktop`); raillibs (the rail's headers, a
-  library removed while it plays); libpin (another library's PIN asked
+  `STORE=opfs` and `STORE=desktop`); raillibs (the rail's headers; a
+  library removed while playing); libpin (another library's PIN asked
   before Delete, Rename and Copy into it); edlibs (another library in
-  Edit Playlists' C and D, tracks copied in by dragging: slow, stopped,
+  Edit Playlists' C and D, tracks dragged in: slow, stopped,
   failed, no recording here) and edbring (whole playlists and folders:
   the menu, D's button, drags into A, already here, Stop), both also
   with `STORE=opfs` and `STORE=desktop`.
@@ -975,7 +975,7 @@ IndexedDB themselves.
 - The desktop app's libraries: desktoplibs (the question, found again,
   the wipe test, copies, the first library forgotten), denied, libtrash,
   copied, relink.
-- Use in place: inplace, inplaceedit, stuckpause, movetrash (Move to the Trash),
+- Use in place: inplace, inplaceedit, stuckpause, movetrash,
   moveempty (an older shell's questions), placefetch (a folder gone, in a
   shared library).
 - A full device and empty storage: full, fullowned, quota, notloaded,

@@ -293,16 +293,15 @@ A change here can reach these; read the other file's part first.
     lies stays there: the result is a `JoinedBlob` (`joinedFile`) and the
     shell copies the sound on disk (`fs_append_range`) into a `.p37part`
     renamed onto the file. Ogg and WebM are read whole.
-    [2.5 · 2.5.035, "New details are written"; 2.5 · 2.5.038]
-  - **Not while its track is in the player** (2.9.004): the track in
-    the main player (playing, or paused partway) or made ready ahead
-    while still next (`trackInThePlayer`) keeps its file. Its details are saved at once;
-    the file is written a few seconds after another item starts or the
-    track ends (`retagWaiting`, `retagWhenFreeSoon`). If
-    PujaPlayer closes first, the next start does (`retagAtStart`, 2.15.028). In
-    WebKit's browser storage, replacing the file took the player's copy
-    with it and the track ended early (report 2026-12-07-035308). The
-    previews and other windows aren't counted. [2.9 · 2.9.004]
+    [2.5 · 2.5.035, 2.5.038]
+  - **Not while its track is in the player** (2.9.004): playing, paused
+    partway, or made ready ahead while still next (`trackInThePlayer`).
+    Its details are saved at once; the file is written soon
+    after another item starts or the track ends (`retagWaiting`,
+    `retagWhenFreeSoon`), or at the next start (`retagAtStart`, 2.15.028).
+    In WebKit's storage, replacing the file ended the track early
+    (report 2026-12-07-035308). Previews and other windows don't count.
+    [2.9 · 2.9.004]
   - **Not written:** a recording used in place (its details live in the
     library and go into exported copies); one over `BIG_REWRITE_BYTES`
     (256 MB) in WebKit's browser storage, and an Ogg or WebM that big in
@@ -312,15 +311,20 @@ A change here can reach these; read the other file's part first.
     file see its old details. [1.x · 1.4.187, "Very big recordings";
     1.x · 1.4.199]
   - **Nor when the file already holds these details** (2.9.019,
-    `tagMetaInFile`): title, artist, album, track number and picture
-    compared with the file's own, and if nothing differs it's left as it
-    is, with no new revision. In a shared library every rewrite is a new
+    `tagMetaInFile`): title, artist, album, number and picture
+    compared with the file's own; if nothing differs it's left,
+    with no new revision. In a shared library every rewrite is a new
     revision sent whole, so a recording received with the details already
     in it (the same title chosen on another device) isn't rewritten and
     sent back. Exports and converting still write. [2.9 · 2.9.019]
+  - **One at a time, the sound checked** (2.17.002.1): a second write
+    of a track waits (`detailsWritingNow`); a file changed before the
+    copy is read afresh once (`rewriteFileTagsOnce`); an MP3's or M4A's
+    sound must be unchanged (`soundMark`), or the old file stays or is
+    put back; failures logged. [2.17 · 2.17.002.1]
   - **In WebKit's browser storage,** `putRewrittenAudio` reads the new file
-    into one piece before storing it, reads it back, and puts the old one
-    back if it's wrong (platforms.md). [1.x · 1.4.016]
+    into one piece, reads it back, and restores the old if it's
+    wrong (platforms.md). [1.x · 1.4.016]
   - **Where the sound lies** (`soundParts`, 2.17.001): an MP3's between
     its ID3v2 and ID3v1 tags (`mp3SoundRange`, the writer's rule), an M4A's
     in its `mdat`. `sameSound` compares two copies by its length and three
@@ -348,15 +352,14 @@ A change here can reach these; read the other file's part first.
 `PLAYABLE_SAMPLES` holds a tiny sample of each kind not every device plays
 (WAV, AIFF, FLAC, Ogg Opus, Ogg Vorbis, WebM Opus; about 17 KB).
 `checkPlayableHere` loads each from memory in a hidden, muted player:
-once on a device, from the start's list while nothing plays (if something
-does, the notice board calls it when it has stopped:
-`playableCheckAtStart`; screens.md, "Redraws"), again only when `playableHereKey` changes (the
+once on a device, at the start while nothing plays (else when it has
+stopped: `playableCheckAtStart`; screens.md, "Redraws"), again only when `playableHereKey` changes (the
 user agent, the shell's version, and the Mac's system version from shell
 2.7.8), or from Check library. The answers are kept per device (localStorage
 `37player.playable`) and logged. A track of a kind this device can't play
 counts as unplayable here (`trackCantPlay`), so playing it brings the
 can't-be-played dialog with Convert, before any silence; nothing is written
-into the track, since another device may play it. Each start also logs what
+into the track: another device may play it. Each start also logs what
 the player says it can decode (`logPlayableFormats`), which isn't trusted:
 macOS 12's WebKit says "probably" to WebM Opus and plays it silent.
 [2.6-2.7 · 2.7.013; 2.5 · 20 Nov, "The silent WebM, settled"]
@@ -942,15 +945,14 @@ Run the ones for what you changed (tests/README.md). With the converter in
 converted: a test that needs one kept sets `when: 'untouched'`.
 
 - Import: dropfolder, folderpl, analyzebar, placelook (the desktop app's
-  folder being listed: the count, the status bar, Stop), importlog, pickerhold, stopimport, samefile,
+  folder listed: count, bar, Stop), importlog, pickerhold, stopimport, samefile,
   openwith, dialogq, plmiss, idleimport.
-- Tags: id3read, tagdisk, webkitstore, sound.
+- Tags: id3read, tagdisk, detailsafe, webkitstore, sound.
 - What a file is: extfix, typedpath, playablehere.
 - Converting: conv, conv2 to conv6, convask, convkeep, convbroken,
   convbytes, convresume, convstall, convpieces, lazyconv, bigfile.
 - Waveforms and loudness: waveforms, checkwave, wav, long, m4apieces,
-  desktopmem, sizecheck, savefast, lengths (the length held against the
-  recording's own, with a decoder made to double it).
+  desktopmem, sizecheck, savefast, lengths (a decoder doubling the length).
 - Damaged files: damaged, dbl, zipwebkit.
 - Library cleanup: miss, missreplace, dup, table.
 - Check library: chksteps, chkdetails, checkwave, chkart, nativerate, sizecheck,

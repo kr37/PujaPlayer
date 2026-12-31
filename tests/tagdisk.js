@@ -84,13 +84,17 @@ const id3End = b=> b.slice(0, 3).toString('latin1') === 'ID3' ? 10 + ((b[6] << 2
   let r = await run('long.mp3', 'audio/mpeg', 'mp3a', 'New MP3');
   let {orig, got} = check('MP3', 'long.mp3', r, 'New MP3');
   ok(got.subarray(id3End(got)).equals(orig.subarray(id3End(orig))), 'MP3: the audio after the tag is the old file\'s, byte for byte');
-  ok(r.ranges === 1 && r.read < 65536 && r.biggestWrite < 65536, 'MP3: the audio was copied on disk, not read into the page (' + r.read + ' bytes read, biggest write ' + r.biggestWrite + ', ' + r.ranges + ' stretch copied)');
+  // (2.17.012: the write also reads nine samples of the sound, 64 KB each,
+  // to see that it came through: the old file's three, the new file's as
+  // built and as stored. The same for a file of any length.)
+  const SAMPLES = 9 * 65536;
+  ok(r.ranges === 1 && r.read < 65536 + SAMPLES && r.biggestWrite < 65536, 'MP3: the audio was copied on disk, not read into the page (' + r.read + ' bytes read, biggest write ' + r.biggestWrite + ', ' + r.ranges + ' stretch copied)');
   ok(!/read whole into the page/.test(r.log), 'and the playback log has no file read whole');
 
   // M4A with its index before the audio: the index's offsets move.
   r = await run('long.m4a', 'audio/mp4', 'm4aa', 'New M4A');
   check('M4A', 'long.m4a', r, 'New M4A');
-  ok(r.ranges >= 1 && r.ranges <= 2 && r.read < 262144 && r.biggestWrite < 262144, 'M4A: the audio was copied on disk, not read into the page (' + r.read + ' bytes read, biggest write ' + r.biggestWrite + ', ' + r.ranges + ' stretches copied)');
+  ok(r.ranges >= 1 && r.ranges <= 2 && r.read < 262144 + SAMPLES && r.biggestWrite < 262144, 'M4A: the audio was copied on disk, not read into the page (' + r.read + ' bytes read, biggest write ' + r.biggestWrite + ', ' + r.ranges + ' stretches copied)');
 
   // FLAC and WAV (2.5.037): their details are blocks or chunks of their own; the sound is copied as it lies.
   for(const [file, type, name] of [['long.flac', 'audio/flac', 'New FLAC'], ['long.wav', 'audio/wav', 'New WAV']]){

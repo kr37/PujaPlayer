@@ -216,6 +216,10 @@ A change here can reach these; read the other file's part first.
   18 Dec 2026), and the
   thing to run in a session after a change that reaches several areas.
   The full run stays for before a release, asked of kr37 first.
+- **The data-safety audit's measurements** (`tests/safety/`, 31 Dec 2026;
+  the audit is desktop/AUDIT-data-safety.md on `dev`): `rewritetwice.js`
+  and `renamequeued.js` (its F1) failed until 2.17.002.1 and pass since;
+  `detailsafe.js` is their test.
 - **Measuring, not testing** (`tests/timing/`, 1 Dec 2026): `run.sh` there
   measures what the page does left alone (timers fired, the main thread's
   time, requests) and how long its library-wide work takes, on a made-up
