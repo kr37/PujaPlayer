@@ -731,7 +731,8 @@ today (`main`), and whether a reviewer could meet it.
    written in, it says so first (`trackCopyIsRevision`), so what the
    shared library holds and what the document says agree, as old pages
    expect. Small.
-5. **Or: a shared library says what its pages must understand** (F2,
+5. **Built, 2.17.019** (the check; the number isn't raised. tests/newerdoc.js).
+   **Or: a shared library says what its pages must understand** (F2,
    and every later change of meaning). `SYNC_DOC_FORMAT` is written
    and never read: a page that meets a higher number than its own
    says "update PujaPlayer on this device" and doesn't sync. It only
@@ -804,7 +805,13 @@ today (`main`), and whether a reviewer could meet it.
 
 **Added after reading the builder's conversation**
 
-16. **An import's fill, and a copy between two libraries here, know a
+16. **Built in part, 2.17.018:** the import's fill compares with the
+    shared library's copy (`fillTrackAudio`; tests/importfill.js), and
+    a details write that fails has said so in the log since 2.17.010.
+    The copy between two libraries here stays on the listed size until
+    15: the library that takes the file has none of its own to compare
+    with, and reading the shared library's for each is the cost 15
+    removes. **An import's fill, and a copy between two libraries here, know a
     recording as joining does** (F11): by the revision where both
     have one, else by `sharedSameAsServer` or `sameSound`, not by the
     listed size. And a details write that fails says so in the log

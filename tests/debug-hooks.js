@@ -640,3 +640,5 @@ window.__slowTyping = ms=>{ const real = window.__typingWas || (window.__typingW
 // What a folder library's search offers a track that has no record (foundonce.js); forget: as if nothing had read the list of records yet.
 window.__findRecording = (id, size, ext, forget)=>{ if(forget) libStore.recordings = null; return libStore.findRecording(id, size, ext, {}).then(c=> c.map(x=> x.kind === "blob" ? "audio/" + x.name : x.path)); };
 window.__convertAsked = ids=> convertTracks(ids, {asked: true}); // as Library cleanup's Convert asks (convshort.js)
+// The shared library's list answered as if in form n (newerdoc.js); 0 puts it back.
+window.__stateFormat = n=>{ const real = window.__fetchWas || (window.__fetchWas = sharedFetch); sharedFetch = n ? async (cfg, q, o)=>{ const res = await real(cfg, q, o); if(!(q && q.op === "state" && res.ok && res.status !== 304)) return res; const doc = await res.json(); if(doc) doc.format = n; return new Response(JSON.stringify(doc), {status: res.status, headers: res.headers}); } : real; };

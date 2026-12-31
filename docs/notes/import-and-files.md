@@ -198,21 +198,23 @@ A change here can reach these; read that file's part first.
   difference). The very same file is left out; if that track has no
   artwork, the picture this one brings can be added. A file named like a
   track here but different has its tags read and its length taken from
-  its header (`getDurationViaAudioElement`), so the review shows what it
-  would become; a very different length (over twice, or under half)
+  its header (`getDurationViaAudioElement`) for the review; a very
+  different length (over twice, or under half)
   marks it as another track, imported without asking. A track of that
   name whose recording isn't on this device is said so, and one of the
   file's album (`sameAlbumName`; none is no match) and of its size, or
   its length within 2 s or 1% (`aboutSameLength`), is taken first and
   starts at Replace, one file to a track; the rest start at a separate
   track (kr37, 25 Dec 2026: "Dedication is often 1 verse or 2 verses,
-  and could very often be similar length"). Replaced by a file of exactly its size, it keeps
+  and could very often be similar length"). Replaced by its own recording, it keeps
   its details and its version mark (`fillTrackAudio`), so a shared
-  library neither sends nor fetches it. [2.13 · 2.13.035] **Nothing is
+  library neither sends nor fetches it: compared with the shared
+  library's copy as joining does (`sharedSameAsServer`); with none,
+  one of exactly its size. [2.13 · 2.13.035; 2.17 · 2.17.018] **Nothing is
   decoded before the review:** the waveform and loudness of a file that
   comes in are made after Import (report 2026-12-10-231334: a folder of
-  long teachings, all named like tracks a library listed, took 20-30
-  minutes to reach the review, 25-50 s each). [2.5 · 2.5.037; 2.9 · 2.9.045]
+  long teachings named like tracks here took 20-30
+  minutes to reach the review). [2.5 · 2.5.037; 2.9 · 2.9.045]
 - **The looking-through can be clicked away:** it goes on in the status
   bar ("Checking what to import: n of N…", `analyzingBar`), and clicking
   the bar brings the dialog back. Stop ends it with nothing imported.
@@ -475,8 +477,7 @@ page's layout"; 2.9.077):
   converted a 637.7 MB WAV and a 1.35 GB, 255:47 one from Library cleanup
   without trouble (report 2026-12-11-193853-433c16). The 500 MB of 2.2.010
   (`BIG_FILE_BYTES`) came from the desktop app reading its input whole,
-  before 2.2.039; 2.9.048's 1.1 GB for a computer's browser went by size on
-  the same mistaken idea. Asked for by a person, they get a warning first
+  before 2.2.039 (as did 2.9.048's 1.1 GB). Asked for by a person, they get a warning first
   (`convertLongBody`: held in memory, the device may stop responding or
   37 Player close; one at a time; not during a session) with Convert
   anyway / Convert only the shorter ones / Cancel, remembered for the

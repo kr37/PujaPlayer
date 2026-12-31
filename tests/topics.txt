@@ -333,3 +333,5 @@ detailsafe      import-and-files
 received        sync
 convshort       import-and-files
 foundonce       libraries
+importfill      sync,import-and-files
+newerdoc        sync

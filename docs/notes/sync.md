@@ -655,9 +655,9 @@ dialog.
 
 ### The guards against losing a library
 
-Built after report 2026-11-29-211719-bc7517 (desktop/PLAN-protections.md):
+After report 2026-11-29-211719-bc7517 (desktop/PLAN-protections.md):
 the droplet's disk filled, sync.php wrote `latest` empty, and kr37's Mac
-took version 0 for a shared library someone had emptied. Its merge removed
+took version 0 for an emptied shared library. Its merge removed
 2,790 of its 2,794 tracks.
 
 - **A shared library that goes back is never merged** (`sharedGetState`):
@@ -675,12 +675,12 @@ took version 0 for a shared library someone had emptied. Its merge removed
   `sharedBrakeCheck`): a round that would take more than 20 tracks from
   this device, or 5 or more that are a tenth of its tracks (playlists:
   more than 10, or 3 or more that are half), stops before anything is
-  applied or sent and asks (`askSharedBrake`), naming the version that
-  took them and the device that saved it: **Keep them, and put them back
+  applied or sent and asks (`askSharedBrake`), naming the version and
+  the device that saved it: **Keep them, and put them back
   in the shared library** (`syncBaseWithout`: merged as if this device had
   never known them), **Remove them here too** (an Undo step), or Decide
-  later (not syncing; "Not syncing" in the top bar). Never at joining, nor
-  for what a person deletes here. Held in memory only. [2.8 · 2.8.005]
+  later ("Not syncing" in the top bar). Never at joining or
+  for a person's own deleting. Held in memory only. [2.8 · 2.8.005]
 - **What a sync brings in is an Undo step** for 36 hours, a removed
   track's recording and artwork kept where they are (history-and-undo.md).
   Not on a device holding part or only receiving. [2.8 · 2.8.004]
@@ -733,10 +733,12 @@ shown paused (said again as the loop plays: 2.11.013); play resumes it.
 - **What Settings and the top bar say** fits the cause (`sharedFailText`):
   this device full; no answer ("Couldn't reach the shared library"); the
   server's error; Google Drive full, naming the account; went back; held by
-  the brake. A full device with files still to come from the shared library
-  says that's probably 37 Player's own doing and offers What's on this
-  device (`sharedStillToComeHere`, `storeFull`). [1.x · 1.4.064;
-  2.5 · 2.5.044]
+  the brake; a list in a newer form than this page knows
+  (`SYNC_DOC_FORMAT`: not synced; raised only a release after every
+  device checks, 2.17.019). A full
+  device with files still to come says that's probably 37 Player's own
+  doing and offers What's on this device (`sharedStillToComeHere`,
+  `storeFull`). [1.x · 1.4.064; 2.5 · 2.5.044]
 - **The background log** (`bgLog`, Settings → About; 2.9.052): sync's
   lines are in the device's background log, tagged with the library: each
   file sent or received, each save, errors, and a line every 10 minutes;
@@ -950,8 +952,7 @@ desktop/PLAN-nearby.md, step 4). Not on Drive.
 - **"Stop waiting"** for a sender that vanished (kr37, 13 Nov 2026):
   part of desktop/PLAN-sync-cleanup.md. [2.13 · 2.13.000,
   "Moved"]
-- **Housekeeping's lines still to come** (the rest of what was talked
-  through on 31 Oct 2026 is built): a daily Drive tidy by one device,
+- **Housekeeping's lines still to come:** a daily Drive tidy by one device,
   other Drive libraries included, and the shares' clean-up.
   [2.13 · 2.13.000, "Moved"]
 - **Each stored recording records the revision it is** (direction to
@@ -975,8 +976,7 @@ and a new library, `new-library.sh`).
   (part-test, part2, rev-test, hist-test, keepers-test, brake-test,
   doc-test).
 - Joining and two devices: share, e2e, fold, dup, emptyshared, reconcile,
-  samesound, sentsize, rejoin, copied, carry; readcode (a read-only join code;
-  the joining fixes).
+  samesound, sentsize, rejoin, copied, carry, importfill, newerdoc; readcode (a read-only join code).
 - Partial and review: part, choose, rev, rvopen.
 - Tracks not arrived: miss, missdel, missreplace, plmiss.
 - Leaving: leave, leaveunsent; engine/filled-test (a track deleted
