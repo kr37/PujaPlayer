@@ -246,7 +246,14 @@ in it, and from the change on each device keeps its own current.
    kept for the next start. Not built, for kr37: the editing device in a
    browser's storage still writes its own copy (the first question's "to
    consider").
-5. The other kinds' byte ranges.
+5. The other kinds' byte ranges. **Not built, for kr37 to say** (31 Dec):
+   read against the code, nothing would ask. The sound is compared at
+   joining and by the folder search, against a shared library's copy,
+   and a shared library holds only MP3 and M4A (`trackMatchesPolicy`,
+   2.5.060: every other kind is converted before it is sent). A rule
+   with no caller is code to keep true for nothing. Where it could
+   serve later: an import that knows a file already here by its sound
+   (`storedAudioMatches` goes by whole files), in any kind.
 
 ## The four questions, as decided
 

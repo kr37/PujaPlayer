@@ -31,22 +31,14 @@ when it finishes, and brings the rest up to date.
   desktop/STORE-LISTING.md. Left: kr37's answers there, a try on a real
   device, page 2.15.017 on `main`, then the upload. Google Play is another
   conversation's.
-- **In progress:** details travel alone (kr37, 30 Dec: "Build it as
-  recommended"; desktop/PLAN-details-alone.md), on `dev`, in the plan's
-  five steps. A recording is sent only when its sound changes, and each
-  device writes the details into its own copy. Touches the tag writers,
-  joining, the folder search, `idbPut`'s revisions, `sharedSameAudio`,
-  Check library's size and details steps. Built: step 1, the sound's
-  byte range (2.17.001), and step 3, this device's own size and details
-  (2.17.003: Check library's size step no longer makes other devices
-  fetch again), and step 2, joining and the folder search by sound
-  (2.17.004), and step 4 (2.17.005: a details write makes no new
-  revision, so nothing is sent; sync.php 2.17.005 to deploy with it;
-  2.17.006: a folder library writes the details that come into its own
-  files). Next: step 5, the other kinds' sound.
 - **Released:** #93, page 2.15.010, 28 Dec, on pujaplayer.com and in the
   installed apps. Before it: #92, 2.14.039.
-- **On `dev`, not yet on `main`:** 2.17.000, artists and albums
+- **On `dev`, not yet on `main`:** 2.17.001 to .006 (not .002), details
+  travel alone (desktop/PLAN-details-alone.md, steps 1 to 4): a title,
+  artist, album, number or picture changed is no new revision, so no
+  recording is sent, and a folder library writes what comes into its
+  own files; **sync.php 2.17.005 goes with it**; 2.17.002, Help's Copy,
+  then paste into iTunes; 2.17.000, artists and albums
   dragged out too, and Copy, for a finger (needs shell 2.17.0); 2.16.001, what Duplicates deletes is
   kept for ↶; 2.16.000, tracks dragged out of Library as
   files (needs shell 2.16.0); 2.15.028, an edit to tracks used in place
@@ -114,8 +106,20 @@ Agreed work. kr37 orders and numbers these.
   [2.13 · 23 Dec, "The Wi-Fi share: the audit of the connection"]
 
 - To try, 2.15.024: Check library's last check alone, on a library of one's
-  own kept as files, then on a shared one (the files it writes are sent, and
-  the other devices receive them). [2.15 · 2.15.020, 2.15.024]
+  own kept as files, then on a shared one (nothing is sent since 2.17.005:
+  each device runs its own). [2.15 · 2.15.020, 2.15.024]
+- Details travel alone (2.17.001 to .006, on `dev`). **To do:** run update
+  on test.pujaplayer.com, which brings sync.php 2.17.005 with the page.
+  **To try,** two devices in one shared library, one of them an app:
+  rename a big track on one; the other has the title in moments with
+  nothing downloaded, and (the app) its file in the folder says so once
+  nothing plays; the same with a picture; a recording over 48 MB sent
+  from two devices at once; Drive and pCloud, which no test reaches.
+  **To decide:** step 5, the other kinds' sound (nothing in sync would use
+  it: a shared library holds only MP3 and M4A); whether a device in a
+  browser's storage stops writing its own edits into its files too; the
+  folder search's 128 KB read per file found, on a slow line.
+  [desktop/PLAN-details-alone.md; 2.17 · 2.17.001 to 2.17.006]
 - To try, 2.15.028, an app: edit a track used in place, then OK, Copy and
   Move in turn. And edit the track that's playing, close PujaPlayer, open it:
   half a minute later its file has the edit, unless it's the current track
