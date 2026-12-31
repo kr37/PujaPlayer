@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.17.019">
+<meta name="app-version" content="2.17.020">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">PujaPlayer</title>
@@ -6757,15 +6757,16 @@ function idbPut(store, value){
   if((store==="audio" || store==="artwork") && root && root.library && value && !syncWritingFiles && !detailsWritingFiles){
     const tr = root.library.find(t=> t.id===value.id);
     if(tr){
-      const id = value.id, before = {audioRev: tr.audioRev, audioFrom: tr.audioFrom, artRev: tr.artRev};
+      const id = value.id, before = {audioRev: tr.audioRev, audioFrom: tr.audioFrom, artRev: tr.artRev, printDue: tr.printDue};
       let unpended = null;
       undo = ()=>{
         const t2 = root.library.find(t=> t.id===id);
-        if(t2) ["audioRev", "audioFrom", "artRev"].forEach(k=>{ if(before[k] === undefined) delete t2[k]; else t2[k] = before[k]; });
+        if(t2) ["audioRev", "audioFrom", "artRev", "printDue"].forEach(k=>{ if(before[k] === undefined) delete t2[k]; else t2[k] = before[k]; });
         if(unpended && typeof sharedPending!=="undefined" && sharedPending){ (store==="audio" ? sharedPending.audio : sharedPending.art)[id] = unpended; setTimeout(()=> sharedSavePending(), 0); }
       };
       if(store==="audio"){
         tr.audioRev = newFileRev();
+        tr.printDue = tr.audioRev; // its sound's print, made behind the scans (soundPrintsDue, 2.17.020)
         // Which device has this audio, so the others can say who they're waiting for.
         const sc = typeof sharedConfig === "function" ? sharedConfig() : null;
         if(sc) tr.audioFrom = sc.deviceName || ""; else delete tr.audioFrom;
@@ -36766,8 +36767,9 @@ async function bringInFill(qids){
     for(const [q, p] of pairs){
       const tr = findLibraryTrack(p), o = otherLibOf(q), x = o && o.byId.get(q);
       if(!tr || !x) continue;
-      const sized = tr.fileSize > 0 && x.fileSize > 0;
-      if(!have.has(p) && (!o.here || o.here.has(p)) && (sized ? tr.fileSize === x.fileSize : sharedRev(tr.audioRev) === sharedRev(x.audioRev))){
+      // (Where both say their sound's print, by that: 2.17.020.)
+      const sized = tr.fileSize > 0 && x.fileSize > 0, pt = trackPrint(tr), px = trackPrint(x);
+      if(!have.has(p) && (!o.here || o.here.has(p)) && (pt && px ? pt === px : sized ? tr.fileSize === x.fileSize : sharedRev(tr.audioRev) === sharedRev(x.audioRev))){
         const a = late(await playReadWithin(otherStoreGet("audio", q), BRING_IN_READ_MS));
         if(a && a.blob && findLibraryTrack(p)){
           await idbPutReceived("audio", {id: p, blob: bringInBlob(a.blob)});
@@ -41636,6 +41638,146 @@ async function sameSound(r1, r2, kind){
   }catch(err){ return false; }
   return true;
 }
+/* A revision names its sound (2.17.020; desktop/AUDIT-data-safety.md, F9
+   and fix 15; kr37, 31 Dec 2026: "I do prefer that we're really checking
+   that the audio is the same"). sameSound compares three samples and a
+   length; a recording repaired in place passes it, and each comparison
+   reads the shared library's copy (128 KB a recording at joining). So the
+   device that makes a revision reads its sound once, whole, and the track
+   carries the result: soundPrint {rev, is}, an ordinary field that travels
+   with the track and counts as no person's change
+   (SYNC_MEANING_TRACK_SKIP). It is good only for the revision it names
+   (trackPrint): a page that replaces the recording without knowing the
+   field leaves a stale one, which is ignored. "The same recording?" is
+   then this device's file read whole and one comparison, with nothing
+   fetched (sharedSameAsServer).
+   - The print: the sound alone (soundParts: the same whatever details are
+     written into the file), its length and a 128-bit mix of all of it
+     (soundHasher, after MurmurHash3's x86_128; no cryptography is meant:
+     it tells copies and damage apart, not forgeries, and it runs in every
+     webview, which crypto.subtle doesn't). "1." begins it: a later way of
+     making one gets another number and is simply another print.
+   - And the very file: with the print goes a mark of everything else in
+     the file the revision was made as (rest: its details, artwork and
+     the like) and that file's size. A file with the same sound, the same
+     rest and the listed size is the revision's own file ("bytes", as
+     where the shared library's copy was read); with the same sound only,
+     a copy with other details, and the file itself is asked what it
+     holds (printSays). A copy that becomes the revision (its details
+     written before it was first sent, trackCopyIsRevision) drops the
+     rest: every copy is then asked.
+   - Made for MP3 and M4A (SOUND_KINDS), by the device that made the
+     revision, after the background scans (soundPrintsDue; printDue, this
+     device's own field, says which). Recordings from before 2.17.020 have
+     none and are compared as before; filling those in is for a later
+     release, once no device is on a page that takes the new field for a
+     person's change (TODO.md). */
+function soundHasher(){
+  let h1 = 0x9747b28c | 0, h2 = 0x2f6c1d43, h3 = 0x85ebca6b | 0, h4 = 0xc2b2ae35 | 0, n = 0;
+  const c1 = 0x239b961b, c2 = 0xab0e9789 | 0, c3 = 0x38b34ae5, c4 = 0xa1e38b93 | 0, im = Math.imul;
+  const fmix = h=>{ h ^= h >>> 16; h = im(h, 0x85ebca6b | 0); h ^= h >>> 13; h = im(h, 0xc2b2ae35 | 0); return h ^ (h >>> 16); };
+  return {
+    // Whole blocks of 16 bytes; fewer than 16 are left over only in the last call.
+    add(bytes){
+      const blocks = bytes.length >>> 4;
+      const words = (bytes.byteOffset & 3) ? new Uint32Array(bytes.slice(0, blocks << 4).buffer) : new Uint32Array(bytes.buffer, bytes.byteOffset, blocks << 2);
+      for(let i = 0; i < words.length; i += 4){
+        let k1 = words[i], k2 = words[i + 1], k3 = words[i + 2], k4 = words[i + 3];
+        k1 = im(k1, c1); k1 = (k1 << 15) | (k1 >>> 17); k1 = im(k1, c2); h1 ^= k1; h1 = (h1 << 19) | (h1 >>> 13); h1 = (h1 + h2) | 0; h1 = (im(h1, 5) + 0x561ccd1b) | 0;
+        k2 = im(k2, c2); k2 = (k2 << 16) | (k2 >>> 16); k2 = im(k2, c3); h2 ^= k2; h2 = (h2 << 17) | (h2 >>> 15); h2 = (h2 + h3) | 0; h2 = (im(h2, 5) + 0x0bcaa747) | 0;
+        k3 = im(k3, c3); k3 = (k3 << 17) | (k3 >>> 15); k3 = im(k3, c4); h3 ^= k3; h3 = (h3 << 15) | (h3 >>> 17); h3 = (h3 + h4) | 0; h3 = (im(h3, 5) + 0x96cd1c35) | 0;
+        k4 = im(k4, c4); k4 = (k4 << 18) | (k4 >>> 14); k4 = im(k4, c1); h4 ^= k4; h4 = (h4 << 13) | (h4 >>> 19); h4 = (h4 + h1) | 0; h4 = (im(h4, 5) + 0x32ac3b17) | 0;
+      }
+      for(let i = blocks << 4; i < bytes.length; i++){ h1 = im(h1 ^ bytes[i], 0x01000193); h2 = (h2 + h1) | 0; h3 ^= h2; h4 = (h4 + h3) | 0; }
+      n += bytes.length;
+    },
+    end(){
+      h1 ^= n; h2 ^= n; h3 ^= n; h4 ^= n;
+      h1 = (h1 + h2 + h3 + h4) | 0; h2 = (h2 + h1) | 0; h3 = (h3 + h1) | 0; h4 = (h4 + h1) | 0;
+      h1 = fmix(h1); h2 = fmix(h2); h3 = fmix(h3); h4 = fmix(h4);
+      h1 = (h1 + h2 + h3 + h4) | 0; h2 = (h2 + h1) | 0; h3 = (h3 + h1) | 0; h4 = (h4 + h1) | 0;
+      return [h1, h2, h3, h4].map(h=> (h >>> 0).toString(16).padStart(8, "0")).join("");
+    }
+  };
+}
+const SOUND_PRINT_PIECE = 4 * 1048576; // (a multiple of 16: soundHasher)
+const SOUND_PRINT_CAN = new Uint8Array(new Uint32Array([1]).buffer)[0] === 1; // (soundHasher reads four bytes as a number, lowest first, as every device this runs on keeps them)
+// A file's print (above) and the mark of the rest of it, {is, rest}, or
+// null: a kind soundParts doesn't know, or a file whose sound couldn't be
+// found. rest is null where there is more of it than SOUND_REST_MAX.
+// Throws what a read throws.
+// stop(): asked between pieces; true gives it up (undefined comes back).
+const SOUND_REST_MAX = 32 * 1048576;
+async function soundPrintsOf(blob, kind, stop){
+  if(!blob || !blob.size || !SOUND_PRINT_CAN) return null;
+  kind = kind || (await sniffAudioFormat(blob)).kind;
+  if(!SOUND_KINDS.has(kind)) return null;
+  const r = blobReader(blob), parts = await soundParts(r, kind);
+  if(!parts) return null;
+  const length = parts.reduce((n, x)=> n + (x.end - x.start), 0);
+  if(!(length > 0)) return null;
+  const h = soundHasher();
+  for(let at = 0; at < length; at += SOUND_PRINT_PIECE){
+    if(stop && at && stop()) return undefined;
+    const to = Math.min(length, at + SOUND_PRINT_PIECE), piece = await soundBytes(r, parts, at, to);
+    if(piece.length !== to - at) return null;
+    h.add(piece);
+  }
+  const is = "1." + length.toString(36) + "." + h.end();
+  // Everything that isn't the sound, in the file's order.
+  let rest = null;
+  if(blob.size - length <= SOUND_REST_MAX){
+    const gaps = []; let at = 0;
+    for(const x of parts.slice().sort((a, b)=> a.start - b.start)){ if(x.start > at) gaps.push(await r.read(at, x.start)); at = Math.max(at, x.end); }
+    if(blob.size > at) gaps.push(await r.read(at, blob.size));
+    const all = gaps.length === 1 ? gaps[0] : concatUint8(gaps), hr = soundHasher();
+    if(all.length === blob.size - length){ hr.add(all); rest = all.length.toString(36) + "." + hr.end(); }
+  }
+  return {is, rest};
+}
+async function soundPrintOf(blob, kind, stop){ const p = await soundPrintsOf(blob, kind, stop); return p ? p.is : p; }
+// What goes into a track for a file's prints, made as revision rev.
+// own: the file is the one the revision lists (its size, its details).
+function soundPrintFor(rev, p, size, own){ return Object.assign({rev: sharedRev(rev), is: p.is}, own && p.rest ? {rest: p.rest, size} : {}); }
+// The print a track carries for the revision it has now (null: none, or one left from another revision).
+function trackPrint(t){ return t && t.soundPrint && t.soundPrint.is && t.soundPrint.rev === sharedRev(t.audioRev) ? String(t.soundPrint.is) : null; }
+// What a track's print says of a file: "bytes" (the revision's own file:
+// its sound, its size and everything else in it), "sound" (the same sound,
+// other details around it), "" (another sound), or null (the track has no
+// print for its revision, or the file's couldn't be made: not known).
+async function printSays(tr, file){
+  const pr = trackPrint(tr) ? tr.soundPrint : null;
+  if(!pr) return null;
+  const p = await soundPrintsOf(file).catch(()=> null);
+  if(!p) return null;
+  if(p.is !== pr.is) return "";
+  return pr.rest && p.rest === pr.rest && file.size === pr.size && file.size === tr.fileSize ? "bytes" : "sound";
+}
+// The prints this device owes (printDue: it made the revision), made one
+// at a time behind the background scans, which wait for playing and for an
+// import to end. True: stopped part-way, more to do.
+async function soundPrintsDue(){
+  const due = (root.library || []).filter(t=> t.printDue);
+  let made = 0, seen = 0;
+  for(const tr of due){
+    if(!scansFree()) break;
+    seen++;
+    const id = tr.id, rev = tr.audioRev;
+    if(tr.printDue !== sharedRev(rev) || convertQueue.includes(id)){ if(tr.printDue !== sharedRev(rev)) delete tr.printDue; continue; }
+    let print = null, failed = null;
+    let size = 0;
+    try{ const rec = await idbGet("audio", id); size = rec && rec.blob ? rec.blob.size : 0; print = size ? await soundPrintsOf(rec.blob, null, ()=> !scansFree()) : null; }catch(err){ failed = err; }
+    const t2 = findLibraryTrack(id);
+    if(!t2 || t2.audioRev !== rev) continue; // replaced meanwhile: its new revision is due
+    if(print === undefined){ seen--; break; } // playing began part-way through a long one: next time
+    if(failed){ console.warn("A recording's print:", failed); continue; } // (its file being written just then: at the next scans)
+    delete t2.printDue;
+    if(print){ t2.soundPrint = soundPrintFor(rev, print, size, size === t2.fileSize && !t2.sizeHere && !t2.tagsHere); made++; }
+  }
+  if(seen) await saveState().catch(()=>{});
+  if(made) bgLog(made + " recording" + (made === 1 ? "" : "s") + " made on this device: " + (made === 1 ? "its sound's print noted" : "their sounds' prints noted") + ", for comparing copies without fetching them");
+  return seen < due.length;
+}
 // What a file itself says of its details, as a track's fileTags says it
 // (librarySnapshot): for a copy taken over by its sound, whose details may
 // be anything.
@@ -41739,6 +41881,7 @@ function trackCopyIsRevision(tr, size){
   if(size > 0) tr.fileSize = size; else if(tr.sizeHere > 0) tr.fileSize = tr.sizeHere;
   if(tr.tagsHere) tr.fileTags = tr.tagsHere;
   delete tr.sizeHere; delete tr.tagsHere;
+  if(tr.soundPrint){ delete tr.soundPrint.rest; delete tr.soundPrint.size; } // (the same sound, in another file: printSays)
 }
 function librarySnapshot(track, artworkSize){
   return {name: track.name || null, artist: track.artist || null, album: track.album || null, trackNo: track.trackNo != null ? track.trackNo : null, art: artworkSize || null};
@@ -44417,6 +44560,11 @@ async function importOneAudioFile(file, precomputedAnalysis, precomputedTags){
   }
   const named = await fileNameAndKind(file);
   const track = {id, name, artist, album, trackNo, duration, peaks, hasArtwork, filename: named.name, fileType: named.kind || undefined, fileSize: file.size, fileModified: file.lastModified||null, sampleRate, channels, loudness: loudness || undefined, standardizeAttempts:0};
+  // Its sound's print, made here so that the track first goes to a shared
+  // library with it (soundPrintOf, 2.17.020): added later, it would be a
+  // change of its own, which a device on an older page takes for a person's.
+  const print = await soundPrintsOf(file).catch(()=> null);
+  if(print) track.soundPrint = soundPrintFor(null, print, file.size, true);
   track.fileTags = librarySnapshot(track, hasArtwork ? tags.artwork.bytes.length : null); // see effectiveTagMeta
   if(convertedFromAiff) track.fileTags = librarySnapshot({}, null); // the new WAV has no tags yet — written just below
   root.library.push(track);
@@ -44462,7 +44610,8 @@ async function fillTrackAudio(track, file){
   if(new Set(await storedAudioIds()).has(track.id)) return false;
   const cfg = sharedConfig();
   let how = null;
-  if(cfg && track.audioRev){ try{ how = await sharedSameAsServer(cfg, sharedAudioName(track), file); }catch(err){ how = null; } }
+  // (A track never replaced has no mark, and its copy there is "<id>.0": compared like any other, 2.17.020.)
+  if(cfg){ try{ how = await sharedSameAsServer(cfg, sharedAudioName(track), file, null, track); }catch(err){ how = null; } }
   if(how === "") return false; // the shared library's copy is another recording
   if(how === null && trackSizeHere(track) !== file.size) return false;
   await importReadCheck(file);
@@ -44992,7 +45141,7 @@ async function splitTrackInto(sourceTrack, cuts, pieces, opts){
       if(!peaks || isStandInPeaks(peaks)){ try{ peaks = (await analyzeAudio(m.blob)).peaks; }catch(err){ peaks = slicePeaks(sourceTrack.peaks, dur ? s.a / dur : 0, dur ? s.b / dur : 1); } }
       if(artworkBlob) await idbPut("artwork", {id, blob: artworkBlob});
       const track = {id, name: s.meta.name, artist: s.meta.artist, album: s.meta.album, trackNo: s.meta.trackNo,
-        duration: m.dur, peaks, hasArtwork: !!artworkBlob, filename: baseFilename + " - part " + (i + 1) + m.ext, fileSize: m.blob.size, fileModified: now,
+        duration: m.dur, peaks, hasArtwork: !!artworkBlob, filename: baseFilename + " - part " + (i + 1) + m.ext, fileSize: m.blob.size, fileModified: now, printDue: sharedRev(),
         sampleRate: m.sampleRate, channels: m.channels, standardizeAttempts: 0};
       // In step with its file, or, where they couldn't be written, a file with
       // none of its own: the library's are the ones (see effectiveTagMeta).
@@ -45214,7 +45363,7 @@ async function stitchTracks(job){
     let peaks = null;
     try{ const a = await analyzeAudio(made.blob); peaks = a && a.peaks; }catch(err){}
     const track = {id, name: f.name, artist: f.artist, album: f.album, trackNo: f.trackNo, duration: made.duration, peaks: peaks || slicePeaks(null, 0, 1), hasArtwork: !!art,
-      filename: sanitizeSegment(f.name) + made.ext, fileSize: made.blob.size, fileModified: Date.now(), sampleRate: made.rate, channels: made.channels, standardizeAttempts: 0};
+      filename: sanitizeSegment(f.name) + made.ext, fileSize: made.blob.size, fileModified: Date.now(), sampleRate: made.rate, channels: made.channels, standardizeAttempts: 0, printDue: sharedRev()};
     track.fileTags = tagged ? librarySnapshot(track, artBytes ? artBytes.length : null) : librarySnapshot({}, null); // (as a split's pieces)
     if(levels.volumeDb) track.volumeDb = levels.volumeDb;
     if(tracks.every(tr=> tr.bell)) track.bell = 1; // a double gong is a bell
@@ -51068,6 +51217,7 @@ async function scansRun(){
   let more = false;
   try{
     more = await measureMissingLoudness();
+    if(!more) more = await soundPrintsDue();
   }catch(err){ console.warn("The background scans:", err); }
   finally{ scans.running = false; }
   if(more) scans.wanted = true;
@@ -52337,7 +52487,7 @@ async function duplicateLibraryTrack(t){
   root.library.push({
     id:newId, name:(t.name||"Track")+" - copy", artist:t.artist||"", album:t.album||"",
     trackNo: t.trackNo!=null ? t.trackNo : null, duration:t.duration, peaks:t.peaks, hasArtwork:!!t.hasArtwork,
-    filename: t.filename || null, fileSize: rec.blob.size, sampleRate: t.sampleRate!=null?t.sampleRate:null, channels: t.channels!=null?t.channels:null, standardizeAttempts:0,
+    filename: t.filename || null, fileSize: rec.blob.size, sampleRate: t.sampleRate!=null?t.sampleRate:null, channels: t.channels!=null?t.channels:null, standardizeAttempts:0, printDue: sharedRev(),
     ...(t.loudness ? {loudness: {...t.loudness}} : {}), ...(t.volumeDb ? {volumeDb: t.volumeDb} : {}), ...(t.bell ? {bell: 1} : {})
   });
   await saveState();
@@ -61502,7 +61652,7 @@ async function rebuildFromStoredAudio(ids){
       const name = (tags && tags.title) || t("recoveredTrackName", {n: done});
       const track = {id, name, artist: (tags && tags.artist) || "", album: (tags && tags.album) || "", trackNo: tags && tags.trackNo!=null ? tags.trackNo : null,
         duration, peaks, hasArtwork, filename: (tags && tags.title ? sanitizeSegment(tags.title) : "recovered-" + id.slice(0, 8)) + "." + ext,
-        fileSize: rec.blob.size, fileModified: null, sampleRate, channels, loudness: loudness || undefined, standardizeAttempts: 0};
+        fileSize: rec.blob.size, fileModified: null, sampleRate, channels, loudness: loudness || undefined, standardizeAttempts: 0, printDue: sharedRev()};
       track.fileTags = librarySnapshot(track, null);
       root.library.push(track);
       added++;
@@ -65617,7 +65767,7 @@ async function fetchStarterTrack(){
 const SYNC_DOC_FORMAT = 1;
 // Kept on this device only: waveforms (fetched separately, per audio file)
 // and Standardize's own bookkeeping.
-const SYNC_LOCAL_TRACK_FIELDS = ["peaks", "peaksTried", "analysisCrashed", "standardizeAttempts", "standardizeLastError", "nativeRateChecked", "original", "sizeHere", "tagsHere"]; // (sizeHere, tagsHere: this device's own copy, trackSizeHere)
+const SYNC_LOCAL_TRACK_FIELDS = ["peaks", "peaksTried", "analysisCrashed", "standardizeAttempts", "standardizeLastError", "nativeRateChecked", "original", "sizeHere", "tagsHere", "printDue"]; // (sizeHere, tagsHere: this device's own copy, trackSizeHere; printDue: soundPrintsDue)
 // fileType (2.5.059): what kind of file was found inside, so it travels with
 // the file it describes.
 const SYNC_AUDIO_FIELDS = ["audioRev", "audioFrom", "filename", "fileType", "fileSize", "fileModified", "sampleRate", "channels", "duration", "loudness", "fileTags", "needsConvert"];
@@ -65653,7 +65803,7 @@ function syncEq(a, b){ return syncStable(a) === syncStable(b); }
 // without their order numbers. The same in sync.php (meaning_track,
 // meaning_node). Records made this way carry f: 2; older ones are treated
 // as not recorded, so Build list from history redoes them.
-const SYNC_MEANING_TRACK_SKIP = ["audioFrom", "loudness", "duration", "fileTags", "needsConvert", "fileModified", "sampleRate", "channels", "filename", "fileType", "fileSize", "addedAt", "changedAt"];
+const SYNC_MEANING_TRACK_SKIP = ["audioFrom", "loudness", "duration", "fileTags", "needsConvert", "fileModified", "sampleRate", "channels", "filename", "fileType", "fileSize", "addedAt", "changedAt", "soundPrint"];
 const SYNC_CHANGES_FORMAT = 2;
 function syncMeaningTrack(t){
   if(!t) return t;
@@ -70554,7 +70704,12 @@ function sharedServerReader(cfg, name, total, head){
 // size, where the caller has read them. Throws when the server's copy
 // couldn't be read. Joining (sharedAdoptSameFiles, sharedReconcileAudio)
 // and a folder library's search (sharedLinkKeptRecordings) all ask here.
-async function sharedSameAsServer(cfg, name, mine, head){
+// rt: the track as the shared library's list has it. Where it carries
+// its revision's print, this device's file is read whole and compared
+// with that, exactly, and nothing is fetched (printSays, 2.17.020).
+async function sharedSameAsServer(cfg, name, mine, head, rt){
+  const says = rt ? await printSays(rt, mine) : null;
+  if(says !== null) return says;
   const n = Math.min(AUDIO_MATCH_BYTES, mine.size), part = async (from, to)=> new Uint8Array(await mine.slice(from, to).arrayBuffer());
   if(!head) head = await sharedServerHead(cfg, name, 0, AUDIO_MATCH_BYTES);
   if(head.total === mine.size && sameAudioBytes(head.bytes.subarray(0, n), await part(0, n))){
@@ -70602,7 +70757,7 @@ async function sharedReconcileAudio(cfg, remoteDoc){
       // 1. The same recording: the same file, or (2.17.004) the same sound
       // with other details around it. This device's file stays as it is,
       // and says so (trackCopyIs).
-      const how = await sharedSameAsServer(cfg, remoteName, mine, head);
+      const how = await sharedSameAsServer(cfg, remoteName, mine, head, rt);
       if(how){
         SYNC_AUDIO_FIELDS.forEach(k=>{ if(rt[k] === undefined) delete lt[k]; else lt[k] = syncClone(rt[k]); });
         // (The very file the revision was made as holds what the revision
@@ -71232,10 +71387,16 @@ async function sharedLinkKeptRecordings(pending, cfg, listed){
       job.found = null; job.how = ""; job.why = null; job.unread = false;
       const name = job.id + "." + job.rev, cands = job.cands.filter(c=> !look.used.has(keyOf(c)));
       if(!cands.length) return;
-      if(!on || !on.has(name)){ job.found = cands.find(c=> c.size === job.tr.fileSize) || null; return; }
+      // (With a print, a file is known without the shared library's copy.)
+      const print = trackPrint(job.tr);
+      if(!on || !on.has(name)){
+        const other = new Set(); // (those the print says are another sound)
+        if(print){ for(const c of cands){ const says = await printSays(job.tr, c.file); if(says){ job.found = c; job.how = says; return; } if(says === "") other.add(c); } }
+        job.found = cands.find(c=> c.size === job.tr.fileSize && !other.has(c)) || null; return;
+      }
       try{
-        if(!job.head) job.head = await sharedServerHead(cfg, name, 0, AUDIO_MATCH_BYTES);
-        for(const c of cands){ job.how = await sharedSameAsServer(cfg, name, c.file, job.head); if(job.how){ job.found = c; return; } }
+        if(!job.head && !print) job.head = await sharedServerHead(cfg, name, 0, AUDIO_MATCH_BYTES);
+        for(const c of cands){ job.how = await sharedSameAsServer(cfg, name, c.file, job.head, job.tr); if(job.how){ job.found = c; return; } }
       }catch(err){ job.unread = true; return; }
       job.why = {why: "sound", detail: (cands[0].kind === "blob" ? "audio/" + cands[0].name : cands[0].path) + ", " + fmtBytes(cands[0].size)};
     };
@@ -71366,7 +71527,7 @@ async function sharedDownloadPendingHere(cfg){
       if(!rec || !rec.blob || !rec.blob.size || await audioLooksWrong(rec.blob)) continue;
       if(pending.audio[id] === undefined){ notOn.delete(id); continue; } // it came while this pass was looking (2.11.041): nothing is waiting for it
       delete pending.audio[id]; notOn.delete(id);
-      tr.audioRev = newFileRev(); trackCopyIsRevision(tr, rec.blob.size); tr.audioFrom = cfg.deviceName;
+      tr.audioRev = newFileRev(); tr.printDue = tr.audioRev; trackCopyIsRevision(tr, rec.blob.size); tr.audioFrom = cfg.deviceName;
       bgLog("“" + (tr.name || id) + "”: the shared library was waiting for this device to send a copy that never came; this device's own copy is used and sent instead");
       recovered = true;
     }
@@ -71933,7 +72094,7 @@ async function sharedAdoptSameFiles(cfg, remoteDoc){
       if(!rt || !onServer.has(name)) return;
       const rec = await idbGet("audio", lid).catch(()=> null), mine = rec && rec.blob;
       if(!mine || !mine.size) return;
-      const how = await sharedSameAsServer(cfg, name, mine);
+      const how = await sharedSameAsServer(cfg, name, mine, null, rt);
       if(!how) return;
       same.set(lid, sid);
       sizes.set(lid, {size: mine.size, tags: how === "bytes" && mine.size === rt.fileSize ? null : await fileOwnSnapshot(mine)});
@@ -78786,10 +78947,11 @@ function countPlaylistsIn(nodes){
 // never replaced matches the other shared library's copy (unmarked too, at
 // the same size) and isn't fetched again (kr37, 5 Dec 2026: "version marks
 // should be dropped during the copy"; reports 2026-12-06-051533-253c0a).
-const COPY_DROP_TRACK_FIELDS = ["peaksTried", "analysisCrashed", "standardizeAttempts", "standardizeLastError", "nativeRateChecked", "original", "addedAt", "audioFrom", "audioRev", "artRev"];
+const COPY_DROP_TRACK_FIELDS = ["peaksTried", "analysisCrashed", "standardizeAttempts", "standardizeLastError", "nativeRateChecked", "original", "addedAt", "audioFrom", "audioRev", "artRev", "soundPrint", "printDue"];
 function trackForCopy(tr){
-  const c = JSON.parse(JSON.stringify(tr));
+  const c = JSON.parse(JSON.stringify(tr)), print = trackPrint(tr);
   COPY_DROP_TRACK_FIELDS.forEach(k=> delete c[k]);
+  if(print) c.soundPrint = {rev: sharedRev(), is: print}; // its sound is what it was, under no mark (trackPrint)
   return c;
 }
 async function copyToLibrary(scope, target){
@@ -78944,8 +79106,8 @@ async function copyToLibraryNow(scope, target){
     plan.tracks.forEach(x=>{
       const o = theirs.get(x.id);
       if(!o) return;
-      const sized = o.fileSize > 0 && x.fileSize > 0;
-      const audio = !haveAudio.has(x.id) && (sized ? o.fileSize === x.fileSize : sharedRev(o.audioRev) === sharedRev(x.audioRev));
+      const sized = o.fileSize > 0 && x.fileSize > 0, po = trackPrint(o), px = trackPrint(x); // (both prints, where they have them: 2.17.020)
+      const audio = !haveAudio.has(x.id) && (po && px ? po === px : sized ? o.fileSize === x.fileSize : sharedRev(o.audioRev) === sharedRev(x.audioRev));
       const art = !!(x.hasArtwork && o.hasArtwork) && !haveArt.has(x.id) && sharedRev(o.artRev) === sharedRev(x.artRev);
       if(audio || art) fill.push({tr: x, theirs: o, audio, art});
     });

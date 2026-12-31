@@ -58,7 +58,7 @@ A change here can reach these; read that file's part first.
   library, once asked (`placeFetchFromShared`, 2.9.080).
 - **Files** (import-and-files.md): a shared library holds only MP3 and M4A
   (`trackMatchesPolicy`, `shareCheckConvert`); what a file is travels with
-  it (`SYNC_AUDIO_FIELDS`); a damaged recording is never sent
+  it (`SYNC_AUDIO_FIELDS`), and its sound's print (`soundPrint`); a damaged recording is never sent
   (`audioLooksWrong`; platforms.md, "A slice of a blob read from
   IndexedDB"). Sync knows a recording by its revision and size
   (`sharedSameAudio`; one coming from an offering counts as the same:
@@ -71,7 +71,7 @@ A change here can reach these; read that file's part first.
   (`rejoinSharedLibraryFresh`); the devices that keep backups travel in the
   document (`syncMergeKeepers`); a round that finds nothing new
   goes by the save's own hash of the library (`lastLibraryHash`), not the
-  backup's fingerprint, which leaves out much a sync carries (2.9.005).
+  backup's fingerprint (2.9.005).
 - **Screens** (screens.md): what a sync changes is redrawn through the gate
   (`redrawSoon`, `sharedRefreshSoon`); a round doesn't start while a dialog
   is open, and the questions a sync asks wait for the open dialog; the top
@@ -308,8 +308,9 @@ Comparing each with the base says who changed what.
   become one, otherwise this device's is kept as "Name (device)" ⚠. A
   matched track whose file, or its sound (`sharedSameAsServer`), is the
   same keeps this device's recording under the shared ID
-  (`sharedAdoptSameFiles`): nothing downloads.
-  [2.0-2.4 · 2.2.025; 2.17 · 2.17.004]
+  (`sharedAdoptSameFiles`): nothing downloads. With a print (`trackPrint`;
+  import-and-files.md), by that alone: nothing is read there.
+  [2.0-2.4 · 2.2.025; 2.17 · 2.17.004, 2.17.020]
 - **Two copies of one recording** (`sharedReconcileAudio`, with no base):
   (1) the same file or sound: take the shared revision, nothing moves; (2) the
   shared one never reached the server (`op=list`): this device's, sent;
@@ -320,7 +321,7 @@ Comparing each with the base says who changed what.
   can't be listed, the shared one. [1.x · 1.4.190]
 - **Other kinds converted first:** when this device's tracks will go up,
   any that aren't MP3 or M4A are offered for converting (`shareCheckConvert`),
-  and the join waits, so each goes up once, converted. [2.5 · 2.5.060]
+  and the join waits, so each goes up once. [2.5 · 2.5.060]
 - **Which device this is:** the join lists the installs that are this
   device (`cfg.installs`; each install's ID is `installId`, in localStorage
   and the desktop app's device.json). A library opened by another install
@@ -348,8 +349,7 @@ Comparing each with the base says who changed what.
   (`uploadMark`, 2.17.005), and answers how much it has, so a break
   carries on), to Drive by its resumable upload. A desktop recording is
   read from the disk a piece at a time, never held whole. The status bar
-  names the file, how much has gone and how much is left
-  ("12.34 GB to go.", `sharedBarToGo`: recordings only). [1.x · 1.4.187; 2.0-2.4 · 2.2.010, 2.2.011, 2.4.001;
+  names the file and how much is left (`sharedBarToGo`: recordings only). [1.x · 1.4.187; 2.0-2.4 · 2.2.010, 2.2.011, 2.4.001;
   2.9 · 2.9.003]
 - **Not sent:** a file the server refused as too big (413) until Sync now;
   a file this device can't read, said once in the log, the library
@@ -388,13 +388,12 @@ Comparing each with the base says who changed what.
   lists it and fetches it (`sharedTrackComing`), if the version last
   synced has the same recording. Bringing a version here
   (`sharedApplyDoc`) first takes off that list whatever has arrived since
-  the round made it, or a recording received meanwhile counts as a
-  different one and is fetched again (20 twice in a Choose, report
+  the round made it, or a recording received meanwhile is fetched again (report
   2026-12-04-040740-93ce86). [2.0-2.4 · 2.2.018; 2.8 · 2.8.020, 2.8.021]
 - **Recordings already here are used again:** a folder library first looks
   in its folder for each recording, by ID or by readable path, and links
-  one that matches the shared copy as joining does (with none there, one
-  of the size wanted: `sharedLinkKeptRecordings`), never one another
+  one that matches the shared copy or the print, as joining does (with
+  neither, one of that size: `sharedLinkKeptRecordings`), never one another
   track's has (2.17.017); artwork too. Once: what wasn't there
   (`sharedDiskMisses`, by ID, revision and size) is looked for again only
   at Sync now or when the window is back on screen

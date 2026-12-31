@@ -642,3 +642,8 @@ window.__findRecording = (id, size, ext, forget)=>{ if(forget) libStore.recordin
 window.__convertAsked = ids=> convertTracks(ids, {asked: true}); // as Library cleanup's Convert asks (convshort.js)
 // The shared library's list answered as if in form n (newerdoc.js); 0 puts it back.
 window.__stateFormat = n=>{ const real = window.__fetchWas || (window.__fetchWas = sharedFetch); sharedFetch = n ? async (cfg, q, o)=>{ const res = await real(cfg, q, o); if(!(q && q.op === "state" && res.ok && res.status !== 304)) return res; const doc = await res.json(); if(doc) doc.format = n; return new Response(JSON.stringify(doc), {status: res.status, headers: res.headers}); } : real; };
+// a recording's print (soundprint.js, 2.17.020): the print of a file, a track's, a track as it is copied to another library,
+// "the same as the shared library's?" as joining asks it, and how often the shared library's copy was read for it
+window.__print = {of: b=> soundPrintOf(b), track: id=> trackPrint(findLibraryTrack(id)), forCopy: id=> trackForCopy(findLibraryTrack(id)), heads: 0,
+  same: (id, blob, usePrint)=>{ const t = findLibraryTrack(id); return sharedSameAsServer(sharedConfig(), sharedAudioName(t), blob, null, usePrint ? t : null); }};
+{ const _h = sharedServerHead; sharedServerHead = function(){ window.__print.heads++; return _h.apply(this, arguments); }; }

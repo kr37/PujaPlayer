@@ -781,7 +781,15 @@ today (`main`), and whether a reviewer could meet it.
     It needs room for both for a while, which a phone may not have:
     then as now, and said. *Stores: in main. A reviewer who imports a
     file and chooses Replace meets the dialog, not the fault.*
-15. **A revision names its sound** (F9, and the cost 2.17.004 names).
+15. **Built, 2.17.020, for recordings made from now on**
+    (`soundPrintOf`, `printSays`; tests/soundprint.js): at import, and
+    for one replaced, converted, split or stitched. Joining, the
+    folder search, the import's fill and a fill from another library
+    go by it where a track has one. Not built: filling in the
+    recordings there are today, and what a disagreement between
+    devices does (below); those wait until no device is on a page
+    that takes the new field for a person's change (TODO.md).
+    **A revision names its sound** (F9, and the cost 2.17.004 names).
     The device that makes a revision hashes the sound once (it has the
     file) and the document carries it with the recording. "The same
     recording?" is then exact, costs no read of the shared library
@@ -805,13 +813,13 @@ today (`main`), and whether a reviewer could meet it.
 
 **Added after reading the builder's conversation**
 
-16. **Built in part, 2.17.018:** the import's fill compares with the
-    shared library's copy (`fillTrackAudio`; tests/importfill.js), and
-    a details write that fails has said so in the log since 2.17.010.
-    The copy between two libraries here stays on the listed size until
-    15: the library that takes the file has none of its own to compare
-    with, and reading the shared library's for each is the cost 15
-    removes. **An import's fill, and a copy between two libraries here, know a
+16. **Built, 2.17.018 and 2.17.020:** the import's fill compares with
+    the shared library's copy (`fillTrackAudio`; tests/importfill.js;
+    since 2.17.020 a track never replaced too, which .018 had left to
+    its size), and a details write that fails has said so in the log
+    since 2.17.010. The copy between two libraries here goes by the
+    prints where both tracks have one (2.17.020), else by the listed
+    size as before. **An import's fill, and a copy between two libraries here, know a
     recording as joining does** (F11): by the revision where both
     have one, else by `sharedSameAsServer` or `sameSound`, not by the
     listed size. And a details write that fails says so in the log

@@ -334,4 +334,5 @@ received        sync
 convshort       import-and-files
 foundonce       libraries
 importfill      sync,import-and-files
+soundprint      sync,import-and-files
 newerdoc        sync
