@@ -471,3 +471,8 @@ a device since. Delete what's done or no longer wanted; the rest moves up.
   joining process" and "Making a good plan" led to
   desktop/PLAN-library-backups-sync.md and weren't gone through line by
   line.
+
+### Audit data safety, then stability (31 Dec)
+- Report 2026-12-31-194038-4b8468: a library header's ⋯ menu closes at
+  each redraw as files arrive; the look for files here held the files'
+  lock 117 s.
