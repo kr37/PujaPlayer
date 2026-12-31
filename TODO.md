@@ -26,6 +26,12 @@ Kept current, not added to. A conversation that starts work puts its line
 under "In progress" and pushes it to `dev` at once; it takes the line out
 when it finishes, and brings the rest up to date.
 
+- **In progress:** the data-safety audit's fixes 1 to 3 (kr37, 31 Dec:
+  "go ahead with Fixes 1 - 3, and also part 2"), on `dev`: one details
+  write per track at a time, the sound checked after a write, a
+  recording read where it lies knows its file. Touches
+  `rewriteFileTagsIfPossible`, `putRewrittenAudio`, `renameRecordings`,
+  `DiskBlob`. Then the audit's part 2 (stability), a report.
 - **In progress:** the App Store (#1): the app's record is made in App
   Store Connect; the texts, privacy answers and screenshots are in
   desktop/STORE-LISTING.md. Left: kr37's answers there, a try on a real
