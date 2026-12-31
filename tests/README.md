@@ -529,6 +529,13 @@ with fixes 2 and 3.
   another road may not. The sound is the same in all.
 - `arrivewindow.js`: a picture put on one track while another track's
   recording is being stored as a received one gets no new revision.
+- `copyfill.js` (no pass or fail; about 20 s; 31 Dec, kr37's way from a
+  followed offering to a joined library): a recording with details
+  written into it on this device (another size than listed) is copied
+  by Copy to another library to a library that lists its track without
+  the recording. It prints what that library then holds: the file as
+  it was here, the listed size and version mark unchanged, off the
+  list to fetch, and its own size noted at its next details write.
 
 ## The converter test page (tests/convert/)
 
