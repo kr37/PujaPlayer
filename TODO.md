@@ -108,8 +108,8 @@ Agreed work. kr37 orders and numbers these.
 - To try, 2.15.024: Check library's last check alone, on a library of one's
   own kept as files, then on a shared one (nothing is sent since 2.17.005:
   each device runs its own). [2.15 · 2.15.020, 2.15.024]
-- Details travel alone (2.17.001 to .006, on `dev`). **To do:** run update
-  on test.pujaplayer.com, which brings sync.php 2.17.005 with the page.
+- Details travel alone (2.17.001 to .006, on `dev`; sync.php 2.17.005 on
+  both sites since 30 Dec, kr37).
   **To try,** two devices in one shared library, one of them an app:
   rename a big track on one; the other has the title in moments with
   nothing downloaded, and (the app) its file in the folder says so once
