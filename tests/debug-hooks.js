@@ -475,6 +475,7 @@ window.__follow = {info: ()=> followInfo, why: ()=> libraryReadOnlyWhy(), of: (i
   convert: (ids)=> convertTracks(ids), setup: ()=> backupInfo.setupDone, root: ()=> desktopRootOf(LIBRARY_ID), section: ()=> settingsSection, goSection: (id)=> goToSettingsSection(id), importFiles: (files)=> importFiles(files),
   // 2.12.010: keeping up (keepup.js)
   look: (why)=> followLook(why || "asked"), lookNow: ()=> followLookNow(), looking: ()=> followLooking, owed: ()=> followLookOwed, lookedAt: ()=> followLookedAt(), every: ()=> FOLLOW_LOOK_EVERY_MS, again: ()=> FOLLOW_LOOK_AGAIN_MS,
+  freed: ()=> followFreed, free: (why)=> followFree(why), leave: ()=> followLeaveAsked(), // 2.17.013: let go of its offering (followleave.js)
   ended: (f)=> followEnded(f), endedLine: (f)=> followEndedLine(f), line: ()=> housekeepingTable.find(l=> /followed offering/.test(l.name)).name,
   set: async (o)=>{ Object.assign(followInfo, o); Object.keys(o).forEach(k=>{ if(o[k] === null) delete followInfo[k]; }); await followSave(); }};
 // The peek (2.12.015): peek.js
