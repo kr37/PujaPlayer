@@ -26,7 +26,10 @@ Kept current, not added to. A conversation that starts work puts its line
 under "In progress" and pushes it to `dev` at once; it takes the line out
 when it finishes, and brings the rest up to date.
 
-- **In progress:** the App Store (#1): the app's record is made in App
+- **In progress:** a followed library let go of its offering (31 Dec; branch
+  `claude/project-thread-8xbykb`, then `dev`): Follow in the page, Settings →
+  The offering, its strings and Help.
+- **In progress too:** the App Store (#1): the app's record is made in App
   Store Connect; the texts, privacy answers and screenshots are in
   desktop/STORE-LISTING.md. Left: kr37's answers there, a try on a real
   device, then the upload (page 2.15.017 is on `main` since #94). Google Play is another
