@@ -486,6 +486,28 @@ Then the phone and the tablet each give in turn (`ROUNDS=1` leaves that
 out). `probe3.js` is what each page runs; following loads the page again
 in another library, so it keeps how far it is with its orders.
 
+## Measuring for the data-safety audit (tests/safety/)
+
+Not in `topics.txt` or `run-all.sh`: each shows a fault that
+desktop/AUDIT-data-safety.md found (31 Dec 2026), and ends with FAIL
+lines for as long as the fault is there. Once it is fixed, the script
+passes and can move up among the tests. With `./serve.sh` running:
+
+```
+cd tests/safety
+CHROME=/usr/bin/google-chrome node rewritetwice.js   # F1, about 40 s
+CHROME=/usr/bin/google-chrome node arrivewindow.js   # F3, about 10 s
+```
+
+- `rewritetwice.js`: through the stand-in shell, an MP3 and an M4A read
+  where they lie get a picture, and their details are written twice,
+  one after the other (sound) and both at once (the second copies its
+  stretch of sound out of the first one's result: the MP3's end is
+  lost, the M4A doesn't play, and the size is as expected). Needs
+  ffmpeg. `KEEP=1` keeps the files it made.
+- `arrivewindow.js`: a picture put on one track while another track's
+  recording is being stored as a received one gets no new revision.
+
 ## The converter test page (tests/convert/)
 
 A page to try ffmpeg.wasm (ffmpeg compiled for browsers) on real devices

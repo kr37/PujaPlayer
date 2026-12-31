@@ -20,7 +20,7 @@ kr37 types anything here, in any form. The next session files it below and
 says where it went.
 
 
-## Right now (30 Dec 2026)
+## Right now (31 Dec 2026)
 
 Kept current, not added to. A conversation that starts work puts its line
 under "In progress" and pushes it to `dev` at once; it takes the line out
@@ -31,11 +31,6 @@ when it finishes, and brings the rest up to date.
   desktop/STORE-LISTING.md. Left: kr37's answers there, a try on a real
   device, then the upload (page 2.15.017 is on `main` since #94). Google Play is another
   conversation's.
-- **In progress:** the new audit, part 1 (data safety), in a conversation
-  of its own ("Audit data safety, then stability", 31 Dec). A report only:
-  desktop/AUDIT-data-safety.md, written to `dev`; perhaps tests under
-  tests/. It reads `dev` as of ce7d0b1 (page 2.17.009) and changes no
-  code, so it is in nobody's way. ["A new audit", under Next]
 - **Released:** #94, page 2.17.002, 30 Dec, on pujaplayer.com. It was cut
   from `dev` as it stood at 2.17.002, so details travel alone's first
   step (2.17.001, which does nothing by itself) is in it and the rest is
@@ -46,7 +41,9 @@ when it finishes, and brings the rest up to date.
   and a folder library writes what comes into its own files. sync.php
   2.17.005, which goes with it, is on `main` and both sites already.
   kr37, 30 Dec: it stays on `dev` to be tried on his devices for a while
-  ("For kr37", below). Until it's released, on `main` a title changed on
+  ("For kr37", below). The data-safety audit (31 Dec,
+  desktop/AUDIT-data-safety.md): not to `main` yet; its F1 fixed, its F2
+  decided and a trial on real devices first. Until it's released, on `main` a title changed on
   a big recording in an app sends it whole (2.15.026).
 - **Builds** (Releases page): 127m (page 2.15.010, shell 2.15.1) follows
   `main` and is on the public home page since 28 Dec; kr37, 29 Dec: "127m
@@ -83,7 +80,7 @@ Agreed work. kr37 orders and numbers these.
 
 (Not numbered yet.) **Offerings over local Wi-Fi ("Nearby"), what's left** (built and released, #84 and #93): "What it holds…" on its rows (the picker, as on a cloud offering's); giving while another library is open, a bigger job that would make a followed one much more often reachable (kr37 met it 28 Dec; his to decide, "not this moment"). [desktop/PLAN-nearby.md, "Step 2, as built", "Decided"]
 
-(Not numbered yet.) **A new audit: data safety first, then stability** (kr37, 26 and 30 Dec 2026; in a conversation of its own, in Cowork as the earlier ones were, so that who reads the code didn't write it). A report for him under desktop/AUDIT-…, nothing changed; he chooses the fixes. Before the stores if it can be: what a reviewer there would meet is marked. **1. Data safety**, which no audit has asked: can anything damage a library, lose or overwrite a file, or wrongly decide two files are the same recording? Everything that writes, replaces, deletes or matches a library's files: details travel alone (2.17.003 to .007, on `dev` only; his "ambivalence about bringing" it in, and the audit says whether it goes to `main`), Check library's steps, Duplicates, Use in place, the Splitter and stitch, converting, Undo's and Roll back's files, the folder search, sending and receiving, backups and restore. **2. Stability**: the changes since desktop/AUDIT-timing.md (page 2.8.011; about 230 entries, 2.10 to 2.17) and the iPad and Android apps, which no audit saw, against NOTES.md's questions. Start with question 3: a question to the iPad's player with no limit stopped the seekbar for good (2.14.021), and its other calls (`iosNativeCmd`) and `desktopInvoke`'s have none still; perhaps a test that finds such waits. [2.14 · 2.14.021]
+(Not numbered yet.) **A new audit: data safety first, then stability** (part 1 is written, 31 Dec: desktop/AUDIT-data-safety.md, with fifteen fixes for kr37 to choose from; part 2 waits for his word, and for whether it measures on the Mac, the iPad and the Pixel) (kr37, 26 and 30 Dec 2026; in a conversation of its own, in Cowork as the earlier ones were, so that who reads the code didn't write it). A report for him under desktop/AUDIT-…, nothing changed; he chooses the fixes. Before the stores if it can be: what a reviewer there would meet is marked. **1. Data safety**, which no audit has asked: can anything damage a library, lose or overwrite a file, or wrongly decide two files are the same recording? Everything that writes, replaces, deletes or matches a library's files: details travel alone (2.17.003 to .007, on `dev` only; his "ambivalence about bringing" it in, and the audit says whether it goes to `main`), Check library's steps, Duplicates, Use in place, the Splitter and stitch, converting, Undo's and Roll back's files, the folder search, sending and receiving, backups and restore. **2. Stability**: the changes since desktop/AUDIT-timing.md (page 2.8.011; about 230 entries, 2.10 to 2.17) and the iPad and Android apps, which no audit saw, against NOTES.md's questions. Start with question 3: a question to the iPad's player with no limit stopped the seekbar for good (2.14.021), and its other calls (`iosNativeCmd`) and `desktopInvoke`'s have none still; perhaps a test that finds such waits. [2.14 · 2.14.021]
 
 (Not numbered yet.) **Free up space, what's left** (kr37, 17 and 26 Dec 2026; Undo's kept files done in 2.14.022): converted tracks' kept originals and audio not in the library on the same page (both are on Library cleanup now); in a folder library, the files already on the waiting list (`FILES_GRACE_MS`). [docs/notes/history-and-undo.md]
 
@@ -92,6 +89,12 @@ Agreed work. kr37 orders and numbers these.
 
 ## For kr37: to do, to try, to decide
 
+- **The data-safety audit, part 1** (31 Dec): desktop/AUDIT-data-safety.md.
+  To decide: which of its fifteen fixes; whether 2.17.003 to .007 go to
+  `main` once fixes 1 and 2 (two details writes of one long recording at
+  once cut its sound, on `main` too) and one of 4 to 6 (a device on the
+  released page in the same library) are in; the trial it lists; and
+  part 2. [2.17 · 31 Dec, "The data-safety audit, part 1"]
 - The Wi-Fi share audit's fixes (2.13.005 to 2.13.014; released, #83,
   its big files and sync.php 2.13.012 tried by kr37 on 24 Dec).
   To try (build 118d, F13): the Mac app left behind other windows for
