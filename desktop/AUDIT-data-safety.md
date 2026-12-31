@@ -784,6 +784,19 @@ today (`main`), and whether a reviewer could meet it.
     an import that knows a recording already here by its sound.
     Old revisions have none until something makes one. A change to
     the document, so after 5.
+    Added, from talking it through with kr37 on 31 Dec (a design, not
+    built): a device that joins and downloads makes none, they come in
+    the tracks' entries; one is made from a device's own file only
+    when it makes a revision or joins holding files of its own. For
+    the recordings there are today, a computer that holds one could
+    fill its fingerprint in while idle (never a phone or tablet, and
+    not counted as a person's change). kr37: "different devices would
+    validly come up with different fingerprints, indicating past
+    errors." So a device that finds another fingerprint than the entry
+    has doesn't overwrite it: it says so (the log, Library cleanup),
+    and the shared library's own copy of that revision, read once,
+    settles which is wrong. The filling in is then a check of the
+    whole library across its devices.
 
 **Added after reading the builder's conversation**
 
