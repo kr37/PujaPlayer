@@ -143,7 +143,10 @@ Agreed work. kr37 orders and numbers these.
   device: the one with audio is kept, and takes what it lacks from the
   others; and with copies in different formats. [2.15 · 2.15.019, 2.15.023]
 - To try, 2.15.011 on the test site: three devices take one offering from
-  the real Google, and what their logs say of the waits. [2.15 · 2.15.011]
+  the real Google, and what their logs say of the waits. A first log
+  (kr37's iPad, 30 Dec): refused after 25 of 51 recordings, sent before
+  the first wait was over; the waits themselves are still to see.
+  [2.15 · 2.15.011; desktop/PLAN-sharing.md, "Open"]
 - To try, a phone or the iPad app: a track whose recording isn't there yet
   is waited at, never passed by. [2.14 · 2.14.037]
 - To send, if wanted: docs/DRAFT-pcloud-request.md, a note to pCloud's

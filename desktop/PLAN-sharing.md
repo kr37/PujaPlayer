@@ -663,8 +663,16 @@ desktop/PLAN-nearby.md.
   count, not only the files; asking every five minutes during a hold
   didn't plainly lengthen it. Counted against the stand-in Google
   (tests/gentlefetch.js): 12 tracks, 37 requests then, 25 now; an hour
-  of refusals, 48 then, 3 now. Not yet tried at the real Google: that
-  is kr37's three devices taking one offering on the test site.
+  of refusals, 48 then, 3 now. **The first try at the real Google** (kr37's iPad app, 30 Dec, page
+  2.17.007, report 2026-12-31-040311-32b0fe: "Google held back."): a
+  followed offering of 51 tracks, 160 MB. The recordings came one at a
+  time, one about every 3 s, and after 25 of them (about 82 MB in 81 s)
+  Google refused; one request, and the log says "tried again in 5
+  minutes (refused 1 time since 9:01 PM)". So the pause alone doesn't
+  keep under Google's limit, whatever it is. The log was sent inside
+  the first wait: not yet known whether the tries got through by
+  themselves, how long the hold lasted, or whether other devices were
+  taking it then.
   Thought of and left: the waveforms inside the offering's own file (no
   request at all, and a waveform before the recording), which changes
   what a giver publishes. **Help doesn't tell a Center to take it on one
