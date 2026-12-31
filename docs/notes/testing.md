@@ -221,6 +221,10 @@ A change here can reach these; read the other file's part first.
   lines while its fault is there, so it is in no run, and becomes a test
   when its fix is in. `rewritetwice.js` and `renamequeued.js` (F1) failed
   until 2.17.010 and pass since; `detailsafe.js` is their test.
+- **The stability audit's measurement** (`tests/safety/noanswer.js`,
+  31 Dec 2026; desktop/AUDIT-stability.md): each of the shell's file
+  commands made silent in turn, and what the page does and says. It
+  prints; it has no pass or fail, and is in no run.
 - **Measuring, not testing** (`tests/timing/`, 1 Dec 2026): `run.sh` there
   measures what the page does left alone (timers fired, the main thread's
   time, requests) and how long its library-wide work takes, on a made-up

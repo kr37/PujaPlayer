@@ -500,6 +500,14 @@ CHROME=/usr/bin/google-chrome node arrivewindow.js   # F3, about 10 s
 CHROME=/usr/bin/google-chrome node renamequeued.js   # F1's second part, about 15 s
 ```
 
+`noanswer.js` is the stability audit's (desktop/AUDIT-stability.md): a
+measurement with no pass or fail. Each of the stand-in shell's file
+commands in turn stops answering for `WAIT` seconds (40) while a row is
+played, a title changed, Settings opened and a file's details written;
+it prints what came of each, what the screen and the logs said, and
+whether everything picked up when the answer came. About ten minutes
+for all nine; `CMDS=fs_write node noanswer.js` for one.
+
 `rewritetwice.js` and `renamequeued.js` failed until 2.17.010 (the audit's
 fix 1) and pass since; `../detailsafe.js` is the test that guards them,
 with fixes 2 and 3.
