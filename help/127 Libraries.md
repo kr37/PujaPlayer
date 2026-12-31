@@ -65,6 +65,8 @@ The desktop app keeps every library in a folder of its own on the computer, wher
 - **Copy into the library:** the library keeps its own copies; the originals stay as they are.
 - **Move into the library:** as Copy, then each original goes to the Trash (the Recycle Bin on Windows) once its copy is checked. So do files the library already has, identical to the byte, and the folders that leaves empty; a folder with anything else of yours in it stays. Nothing is deleted outright, and the review says what Move will do before it starts. On a drive with no Trash, the files stay where they are and the summary says so.
 
+**On Android,** the app asks the same, without Move. On an iPad or iPhone the recordings are always copied into the library, because the app may read a folder in Files only while it is open.
+
 **Choosing files** (Import / Export → **Choose audio files…**) asks the same, without Use in place: **Copy into the library**, or **Move into the library**, which takes only the files you chose to the Trash once their copies are checked. Their folder, and anything else in it, stays as it is. To use recordings where they are, choose their folder instead. Videos among them are offered for their sound, as from a folder, and stay where they are.
 
 Files dropped on PujaPlayer are always copied, and so are files picked in a browser. A folder on another drive (a USB stick, an external disk) suggests Copy, because tracks used in place can't play while their drive is unplugged: they say "on a drive that isn't connected" and come back when it is.

@@ -4,12 +4,11 @@ The desktop app for Mac, Windows and Linux, and the iPad and Android apps
 built from the same shell: the shell around the page, how
 the two talk, how recordings are served, the page's updates and the app's
 own, builds and channels, signing, the wry patch, the watch, closing, and
-what differs on each system. As of 2.8.011 (30 Nov 2026; shell 2.8.0). The
+what differs on each system. Written 30 Nov 2026, kept true since. The
 words in brackets say where the full entry is: a file in docs/history/ and
 the version or date to search for. "shell" is docs/history/shell.md, the
-shell's own log by shell version, which only the `desktop` branch keeps
-(until `desktop-notes` is merged into it, it's on that branch; `desktop`'s
-NOTES.md has the same entries). The shell's source is on `desktop`
+shell's own log by shell version, which only the `desktop` branch keeps.
+The shell's source is on `desktop`
 (`desktop/src-tauri`); the plans and reports behind it are
 desktop/PAGE-UPDATES.md (page updates), desktop/AUDIT-boundaries.md (every
 place the page and the shell talk, 20–28 Nov 2026), desktop/FILES-DESIGN.md
@@ -90,7 +89,7 @@ A change here can reach these; read the other file's part first.
   window, the menu, closing, the command list, p37lib), files.rs (roots,
   the file commands, serving recordings, silences), fileserver.rs (Linux's
   local server), pages.rs (page updates), updates.rs (the app's own),
-  device.rs, watch.rs, closing.rs, oauth.rs, mp3gain.rs. `desktop/copy-app.mjs`
+  device.rs, watch.rs, closing.rs, oauth.rs, mp3gain.rs, dragout.rs, outgoing.rs. `desktop/copy-app.mjs`
   puts the page, help.json, the converter (ffmpeg.wasm, no SIMD) and the
   starter track into dist/; on the app's address the page takes them from
   beside itself (`servedBesideApp`).
@@ -322,7 +321,11 @@ A change here can reach these; read the other file's part first.
   `TAURI_SIGNING_PRIVATE_KEY`); the same key signs the app's own updates.
 - **A build is made for one channel** (`P37_PAGE_CHANNEL`: m
   `page-latest`, d `page-test`); All settings' "Version to follow" changes
-  it (`setDesktopChannel`, channel.rs, shell 2.15.1). Each one's pages are
+  it (`setDesktopChannel`, channel.rs, shell 2.15.1). A **store build**
+  (`P37_STORE=1`, shell 2.15.2) follows `page-latest` always and has no such
+  row (kr37, 29 Dec 2026), and has no converter inside, since
+  ffmpeg has GPL parts: the page fetches it from pujaplayer.com (the shell's
+  `store`; page 2.15.012). Each one's pages are
   kept apart (`pages/latest`, `pages/test`).
 - **Checking:** about every 20 hours (looked at hourly, from a minute after
   the start) and when About's Check for updates asks (`p37_page_check`). The
@@ -445,8 +448,10 @@ A change here can reach these; read the other file's part first.
   checkout's own page, for one not yet pushed. The apps' Drive key comes
   from `GOOGLE_DRIVE_APPS_KEY` in the shell they're run from (above,
   "Offerings are read by the shell"). testing.md, "On a real phone
-  or tablet", says how to watch and drive what's on the device. Neither has
-  a release build or a store's signing yet. [shell · 2.10.3; 18 Dec 2026,
+  or tablet", says how to watch and drive what's on the device. The App
+  Store's archive is desktop/ios-store.sh's (shell 2.15.2): a store build
+  with `main`'s page and no converter, opened in Xcode's Organizer for kr37
+  to send. [shell · 2.10.3; 18 Dec 2026,
   "desktop/android-run.sh"]
 
 ### Signing
@@ -479,9 +484,8 @@ A change here can reach these; read the other file's part first.
   2.4 (zoom), 2.5 (Linux's server), 2.6 (Open with), 2.7 (the audit's
   calls), 2.8 (MP3s turned as served), 2.9 (printing the window), 2.10
   (Move's files to the Trash, `fs_trash`), 2.11 (Choose audio files… by
-  path, `fs_files_choose`), 2.12 (offerings read by the shell,
-  `p37_offering_read`; links are 2.12.1 and page 2.12.001, an optional
-  flag), 2.13 (the Wi-Fi share's two). A shell
+  path, `fs_files_choose`), 2.12 (offerings),
+  2.13 (the Wi-Fi share), 2.15 (pCloud), 2.16 (files dragged out), 2.17 (copied). A shell
   change the page doesn't call
   on moves only the third number. [2.0-2.4 · 2.3.000, "The minor version follows the shell"]
 - **The bridge** is what the shell can do that a page may need; 2 since
@@ -670,9 +674,14 @@ A change here can reach these; read the other file's part first.
   `alert()` did nothing in the app. Its `confirm()` returns a
   Promise: the page doesn't use `confirm()` (screens.md).
   [shell · 2.9.1; 2.9 · 2.9.001; report 2026-12-06-042753-82e043]
-- **Dragging a track out** of the Windows app to Explorer
-  (`addTrackDragOut`) carries its p37lib address; the shell answers it
-  whole. [2.6-2.7 · 2.7.014; shell · 2.7.11]
+- **Dragged out of Library, or copied** (`shellDragOut`, `shellCopyFiles`;
+  `fs_drag_out`, `fs_clip_files`, dragout.rs): the system's own drag (a copy
+  only) or clipboard, with the files (`trackFileAt`).
+  Artists, albums, and tracks of the same name go in artist /
+  album folders (`outFiles`), made of links or clones and kept a day
+  (outgoing.rs). The page takes none of them back
+  (`dragOutOn`, `pastedIsOurs`).
+  [2.16 · 2.16.000; 2.17 · 2.17.000]
 
 ### What differs on each system
 
@@ -883,16 +892,9 @@ A change here can reach these; read the other file's part first.
 
 ## Agreed, not built
 
-- **The audit's last fixes:** 20 (kr37's iPad test of the silent loop,
-  under way on 26 Nov: playback.md); N (playback in the shell), later, and
-  only if sound still stops. (17, C, bodies read in bigger pieces, came in
-  shell 2.8.1, with the picker.)
+- **The audit's last fix,** N (playback in the shell on a computer):
+  later, and only if sound still stops.
   [desktop/AUDIT-boundaries.md, "The fixes, in order"]
-- **Keeping the audit's checks going** (kr37, 23 Nov 2026): once its fixes
-  are done, a way to make sure its questions are asked of future features
-  and fixes; to discuss. The Wi-Fi share (WebRTC between devices) is a new
-  kind of crossing that would want them. [desktop/AUDIT-boundaries.md,
-  "Afterwards"]
 - **wry:** when a wry release has #1988, move to it (it needs Tauri 2.13
   or later) and drop our change 1; when one also has a sheet for WebKit's
   picker and bodies read in big pieces, `desktop/vendor/wry` and the
@@ -906,8 +908,7 @@ A change here can reach these; read the other file's part first.
   run a closed test (12 testers, 14 days). What's left before submitting,
   and why: desktop/PLAN-stores.md.
 - Ideas not decided (whether the app encourages a backup or a shared
-  library) and things to try on a device (the .rpm on Fedora, an m build
-  for the home page) are in TODO.md.
+  library) and things to try on a device are in TODO.md.
 
 ## Tests
 
@@ -943,4 +944,4 @@ Run the ones for what you changed (tests/README.md).
   `com.player37.app`) should reload the window and log it; the wipe test
   (the webview's storage, then the data folder too).
 
-<!-- names not in the page: carry_over, mac_bundle_name, offer_old_app_trash, app_name, GOOGLE_DRIVE_APPS_KEY, TAURI_P37_DRIVE_KEY, OpenPanelAnswer, WriteTimes, beginSheetModalForWindow, runModal, useHttpsScheme, fit_window, run_on_main_thread, body_bytes, SERVE_PIECE, mime_for_file, strip_type_suffix, TAURI_SIGNING_PRIVATE_KEY, P37_PAGE_CHANNEL, START_QUIET_MS, START_TOTAL_MS, watch_page, StartClock, P37_PAGE_BRANCH, can_update_itself, page_branch, workflow_run, APPLE_CERTIFICATE, on_web_content_process_terminate, ProcessFailed, windows_page_watch, linux_page_watch, p37_open_url, minimumSystemVersion, piece_of, android_home, hasFragileUserData, BusyService, bytes_http, save_out -->
+<!-- names not in the page: P37_STORE, carry_over, mac_bundle_name, offer_old_app_trash, app_name, GOOGLE_DRIVE_APPS_KEY, TAURI_P37_DRIVE_KEY, OpenPanelAnswer, WriteTimes, beginSheetModalForWindow, runModal, useHttpsScheme, fit_window, run_on_main_thread, body_bytes, SERVE_PIECE, mime_for_file, strip_type_suffix, TAURI_SIGNING_PRIVATE_KEY, P37_PAGE_CHANNEL, START_QUIET_MS, START_TOTAL_MS, watch_page, StartClock, P37_PAGE_BRANCH, can_update_itself, page_branch, workflow_run, APPLE_CERTIFICATE, on_web_content_process_terminate, ProcessFailed, windows_page_watch, linux_page_watch, p37_open_url, minimumSystemVersion, piece_of, android_home, hasFragileUserData, BusyService, bytes_http, save_out -->

@@ -42,7 +42,7 @@ async function device(b, name){
 async function taker(b, name, url){
   const ctx = await b.createBrowserContext();
   const p = await ctx.newPage(); await p.setViewport({width: 1300, height: 900});
-  await p.evaluateOnNewDocument((d, l)=>{ window.__noAutoConverter = true; window.__p37DriveApi = d; window.__p37DriveKey = 'test-key'; window.__p37OfferingBase = l; window.__pressWaitMs = 6000; window.__nextReadyMs = 300; window.__playableCheckMs = 600000; try{ localStorage.setItem('37player.playingAutoHide', '0'); }catch(e){} }, DRIVE, LINK_BASE);
+  await p.evaluateOnNewDocument((d, l)=>{ window.__noAutoConverter = true; window.__p37DriveApi = d; window.__p37DriveKey = 'test-key'; window.__p37OfferingBase = l; window.__pressWaitMs = 6000; window.__nextReadyMs = 300; window.__playableCheckMs = 600000; window.__offerPauseMs = 30; /* the pause between Google's files, 1.5 s in life (gentlefetch.js is its test) */ try{ localStorage.setItem('37player.playingAutoHide', '0'); }catch(e){} }, DRIVE, LINK_BASE);
   p.on('pageerror', e=> console.log(name, 'PAGE ERROR:', e.message));
   p.on('dialog', d=>{ console.log(name, 'ALERT:', d.message()); d.dismiss(); });
   await p.goto(url, {waitUntil: 'networkidle0'}); await sleep(700);
@@ -158,11 +158,13 @@ const SENTENCE = /This library is a read-only offering from elsewhere\./;
     ok(fi.token === tkR && fi.name === 'Retreat' && fi.from === 'IKRC' && fi.edition === 1 && fi.published === oR.d.published && fi.filledAt > 0 && !fi.problem, 'its own note: the link, the name, whose library, edition 1 and when it was published');
     const tC = await treeOf(C);
     ok(tC === giverTree, 'its tree is the offering\'s own, with the giver\'s IDs, and no Received folder:\n' + tC);
-    const libC = await C.evaluate(()=> window.__dbg.getRoot().library.map(t=> ({id: t.id, peaks: Array.isArray(t.peaks) && t.peaks.length > 10, from: t.audioFrom || null})));
-    ok(libC.map(t=> t.id).sort().join() === giverIds && libC.every(t=> t.peaks && !t.from), 'its tracks are the offering\'s, with the giver\'s IDs and their waveforms at once');
+    const libC = await C.evaluate(()=> window.__dbg.getRoot().library.map(t=> ({id: t.id, from: t.audioFrom || null})));
+    ok(libC.map(t=> t.id).sort().join() === giverIds && libC.every(t=> !t.from), 'its tracks are the offering\'s, with the giver\'s IDs');
     await waitFor(C, ()=>{ const x = window.__offerTake.pending(); return x && !Object.keys(x.audio).length && !Object.keys(x.art).length && !window.__offerTake.downloading(); }, 40000);
     const st = (await stored(C)).sort((a, b)=> a - b);
     ok(st.join() === sizes.join(), 'its recordings come after, whole: ' + st.join(', ') + ' bytes');
+    await waitFor(C, ()=> window.__dbg.getRoot().library.every(t=> (t.peaks || []).length > 10), 30000);
+    ok(await C.evaluate(()=> window.__dbg.getRoot().library.every(t=> (t.peaks || []).length > 10)) && !g.keyReads.some(r=> Object.values(oR.d.files.peaks).some(v=> r.includes(v[0]))), 'and each has its waveform, made on this device from the recording: Google wasn\'t asked for one');
     const reads = g.keyReads.filter(r=> r === 'GET /drive/v3/files/' + oR.f.id + '?alt=media').length;
     ok(reads === 1 && !g.keyReads.some(r=> /upload|permissions/.test(r)), 'the offering\'s own file is read once, and everything is read with the key (' + g.keyReads.length + ' reads, nobody signed in)');
     ok(await C.evaluate(()=> !window.__dbg.getRoot().settings.sharedLibrary), 'it is no shared library: nothing of it syncs or is sent');
@@ -360,7 +362,7 @@ const SENTENCE = /This library is a read-only offering from elsewhere\./;
       const ctx = await b.createBrowserContext();
       const Q = await ctx.newPage(); await Q.setViewport({width: 1300, height: 900});
       await Q.evaluateOnNewDocument((d, l, shell)=>{
-        window.__noAutoConverter = true; window.__p37DriveApi = d; window.__p37OfferingBase = l; window.__pressWaitMs = 6000;
+        window.__noAutoConverter = true; window.__p37DriveApi = d; window.__p37OfferingBase = l; window.__pressWaitMs = 6000; window.__offerPauseMs = 30;
         window.__p37DriveKey = 'the-website-key-is-no-use-here'; // the page's own key is refused: only the shell's reads
         window.__fakeShellNoPlace = true; window.__fakeShellAppendAt = true; window.__fakeShellOffering = {api: d, key: 'test-key'};
         window.__fakeShellLinks = true; window.__pieceBytes = 20000;

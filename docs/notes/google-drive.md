@@ -5,8 +5,7 @@ signing in through token.php, saving without a lock, sending and
 receiving, one Google account per library, a full Drive and Free up
 space, offerings, and what can go wrong there; then the other storage
 looked at
-(pCloud, Dropbox, iCloud, MEGA, OneDrive, S3). As of 2.8.011 (30 Nov
-2026). What a shared library is, merging, joining and the guards that
+(pCloud, Dropbox, iCloud, MEGA, OneDrive, S3). Written 30 Nov 2026, kept true since. What a shared library is, merging, joining and the guards that
 apply to both kinds are sync.md; this file is what only Drive does. The
 words in brackets say where the full entry is: a file in docs/history/
 and the version or date to search for; "as-of" is
@@ -271,8 +270,7 @@ isn't. A version this device saved keeps its file's ID in the base (`own`,
 
 ### Offerings
 
-Part of a library under a link, for other people to copy (TODO.md #15,
-steps 1 and 2; the whole picture and kr37's words: desktop/PLAN-sharing.md).
+Part of a library under a link, for other people to copy (the whole picture and kr37's words: desktop/PLAN-sharing.md).
 [2.11 · 2.11.037; 2.12 · 2.12.006]
 
 - **What one is:** one playlist, or one folder with all under it, or
@@ -445,7 +443,7 @@ steps 1 and 2; the whole picture and kr37's words: desktop/PLAN-sharing.md).
   site's key from the apps' page, so there every read of an offering
   goes through one shell command, `p37_offering_read`, with a key of the
   apps' own (desktop-app.md, "Other things the shell does"): the
-  offering's own file, a track's details and waveform, a file's details
+  offering's own file, a file's details
   (`offeringShellFetch`, which hands the page an ordinary answer, so
   `offeringKeyFetch`, `offeringAskDetails` and `offeringRead` are the
   same code as in a browser), and the recordings, which the shell writes
@@ -537,16 +535,8 @@ steps 1 and 2; the whole picture and kr37's words: desktop/PLAN-sharing.md).
   where it's sent. The details answering (`offeringAskDetails`) while
   the contents don't is Google holding back this network's downloads:
   the card says so ("Try again in a while, or from another network"), in
-  place of "check the connection" (2.11.043). **Open, and it bears on the whole design:** on 20 Dec
-  2026, with three devices of one household each taking the same 130 MB
-  offering within the hour, the key's read of a file's contents failed
-  for minutes at a time on each in turn (reports
-  2026-12-21-041308-562cde, -044315-a1aed3, -045833-cd1b5c); the last
-  says Google answered the details (HTTP 200) and answered the contents
-  with something a page may not read. Seen with curl from the Mac while it
-  lasted: HTTP 403, Google's "may be sending automated queries" page, no CORS
-  headers: it holds back downloads by nobody signed in, from one address
-  (desktop/PLAN-sharing.md, "What trying it showed" and "Open").
+  place of "check the connection" (2.11.043). (Met on 20 Dec and since:
+  desktop/PLAN-sharing.md, "What trying it showed", "Open".)
 - **Import now** (`offeringImport`) copies it into the open
   library, in one save:
   - what was offered goes into a top-level **Received** folder
@@ -557,8 +547,9 @@ steps 1 and 2; the whole picture and kr37's words: desktop/PLAN-sharing.md).
     file under another ID too (the same name, album, artist and length,
     the same size, the same first and last 64 KB: `offeringSameFile`),
     and the received playlists point at it;
-  - the others come in at once with their details and waveforms (read six
-    at a time), and their recordings and artwork go on the library's
+  - the others come in at once with their details (their waveforms
+    too, six at a time, where not Google's: `offeringFetchPeaks`), and
+    their recordings and artwork go on the library's
     list of what's still to come, the state record "offeringPending"
     (`offeringLoadPending`: `audio` and `art`, track ID → revision; the
     files' Drive IDs and sizes; which offering each is from);
@@ -587,18 +578,37 @@ steps 1 and 2; the whole picture and kr37's words: desktop/PLAN-sharing.md).
   can't be had leaves the part file for the next pass to carry on from,
   as with a shared library's. A recording that fails is passed by and the pass goes on;
   three in a row, a full device, or Google holding back the network's
-  downloads (then the rows say so: `offeringHeldSince`, cleared when one
+  downloads (then the rows say so: `offeringMissing`'s `held`, until one
   arrives) stop it till the next start of it
-  (2.11.041: the first of 45 failed once on a phone, and all 45 waited
-  three minutes for `housekeeping`'s turn). The first such failure of a
-  pass is asked about for the log (`offeringWhyUnread`).
+  (2.11.041). The failure that begins a
+  hold is asked about for the log (`offeringWhyUnread`).
+- **Google's files are asked for gently** (2.15.011; why and the counts: desktop/PLAN-sharing.md, "Open").
+  Only what is read from Google.
+  - **A pause before each read nobody pressed for**
+    (`offeringGoogleTurn`, 1.5 s): a file after a file, a 16 MB piece
+    after a piece.
+  - **After a refusal the passes wait 5 minutes, then 10, 20, 40, and 80
+    from then on** (`offeringHoldMet`, `offeringHoldSaid`). A try is one request: with a hold known, a read
+    that fails unread is the hold going on, and nothing asks why again.
+    The wait is the device's, for all its libraries, kept in
+    localStorage (`OFFERING_HOLD_KEY`: a restart asks nothing) and
+    forgotten 160 minutes after the last refusal (`offeringHoldNow`).
+    During it no look that nobody asked for is made either
+    (`offeringHoldWaiting`). An import, a
+    pressed track, Try again and Check in now ask at once and don't
+    lengthen it. A file that arrives ends the hold (`offeringHoldOver`);
+    the offering's own file read ends the wait (`offeringHoldEase`).
+    Tracks that aren't Google's go on arriving.
+  - **Fewer requests a track:** no waveform is read from Google; the
+    device makes it when the recording arrives (`sharedQueuePeaks`), so
+    a track shows none until then. Its artwork comes once Google's
+    recordings are all in.
 - **A file "not there" while its offering is open** (`offeringNotThere`
   reads the offering's own file, and it is open): the file is a mistake
   of the giver's, which "Open them again" mends, so it isn't given up. It
   waits an hour (`offeringMissingNow`) and is asked for again, for a week
   (`OFFERING_MISSING_GIVE_UP`); three such in a pass stop the pass, since
-  each asking counts toward Google's hold (2.12.003, report
-  2026-12-21-142834-0d85e9: 37 of 45 were marked as never coming).
+  each asking counts toward Google's hold (2.12.003).
   Taking the same offering again asks again for any of its tracks marked
   as not coming (`offeringImport`, 2.12.004).
 - **An offering that ends first** (`offeringNotThere`: a recording
@@ -637,7 +647,7 @@ steps 1 and 2; the whole picture and kr37's words: desktop/PLAN-sharing.md).
   one read of the offering's file → `followApply`): its tree is the
   offering's, the giver's IDs and all (no Received folder; a
   playlist offered alone is its one playlist), its tracks
-  with their waveforms at once (`offeringFetchPeaks`) and their
+  at once (`offeringFetchPeaks`) and their
   recordings after, the way an import's come (`offeringQueueTrack`, the
   list of what's still to come, `offeringDownloadPending`): by the key in
   a browser, by the shell's read in the apps. One that can't be read
@@ -679,12 +689,12 @@ steps 1 and 2; the whole picture and kr37's words: desktop/PLAN-sharing.md).
   (`offeringRead`), 3 s after a start of the followed library
   (`followLookInit`, as a shared library's first round), every 6 hours by
   housekeeping's line (heavy; its time is the record's `lookedAt`:
-  `followLookedAt`), and from Settings → The offering's "Look for a new
-  edition now" (`followLookNow`). The same edition: nothing. One that
+  `followLookedAt`), and from Settings → The offering's "Check in now" (`followLookNow`). The same edition: nothing. One that
   Google answered without the file (its hold, an error) counts as a
-  look: what's here stands, and Settings says why (`lookProblem`). One
+  look (so does one not asked during a wait): what's here stands, and
+  Settings says why (`lookProblem`). One
   that got no answer at all (a tablet just woken, a phone's app behind
-  its lock screen: found on the Pixel, 2.12.011) isn't a read: the next
+  its lock screen: 2.12.011) isn't a read: the next
   is 4 minutes on, then 8, 16… up to the 6 hours.
 - **Never while anything plays** (`playingHere`): then nothing is read
   and the look is owed (`followLookOwed`), as is an edition found while
@@ -902,41 +912,33 @@ wrong"; 2.8 · 2.8.006]
   use Google Drive?" hides 37player.com's shared libraries behind Yes, and
   "No" has no way back; the choices named for what they are, and a Back.
   [2.6-2.7 · 26 Nov; backups.md]
-- Things to try or decide (a sign-in trouble on an iPhone, the deleted
-  folder's message) are in TODO.md.
+- Things to try on a device are in TODO.md.
 
 ## Tests
 
 Run the ones for what you changed (tests/README.md).
 
 - **drive** (against a fake Google, tests/fake-google.js, and the real
-  token.php under `php -S`): token.php's return addresses, the desktop
-  app's included; signing in and making a library; backing out of a new
-  one; a second device joining in a WebKit without (De)CompressionStream;
-  changes both ways; two saves at once and a true tie; an access token
-  expiring; a revoked sign-in and signing in again; another account
-  refused; an old library learning its account; New library → Google
-  Drive; a full Drive; what each version changed; Free up space and
-  Current version only; the newest version in the trash (2.8.006); two
-  saves while the list is behind (2.8.007); versions deleted for good and
-  put up (2.8.008); joining while no versions are listed (2.8.009).
+  token.php under `php -S`): signing in, making and joining a library,
+  changes both ways and a true tie, a token expiring, a sign-in revoked,
+  another account refused, a full Drive, versions, Free up space, the
+  trash (tests/README.md has it whole).
 - **offering** (the same fake Google, which shares a file by link and
   answers the key's reads): making one (Export's third choice, from
   Playing too, the Offerings folder and file, only its files opened, "slow down" waited
   out, one interrupted, the list on two devices, Free up space, Turn
-  off); taking one (the link's page, the card, Import now with
-  waveforms at once and recordings after by the key, nothing fetched
-  twice, a whole message pasted, Google not answering, a tab standing
+  off); taking one (the link's page, the card, Import now with the
+  recordings after by the key and their waveforms made here, nothing fetched
+  twice, Google not answering and holding back, a tab standing
   aside, into a shared library and on, an ended offering); an app taking
-  it (the stand-in shell reading with its own key and writing to disk in
-  pieces, "Open in the 37 Player app", links handed over by the shell);
-  editions and expiry (2.12.006: "Changed since", Publish's question,
-  edition 2 in the same file, edition 3 closing what only earlier ones
-  listed, one failing part-way, one past its expiry closed by
-  housekeeping's line). Each check's history entry lists it whole.
+  it (the stand-in shell reading and writing to disk in
+  pieces, links handed over); editions and expiry (2.12.006).
+- **gentlefetch** (a fake Google of its own): 12 tracks' requests
+  counted, the pause, artwork last; a refusal, the doubling waits
+  through a reload, a pressed track, Google relenting.
 - **follow** (2.12.008; the same fake Google): the card's two ways;
   Follow making a library of its own with no welcome; the giver's tree
-  and IDs, waveforms at once, recordings after, the offering's file read
+  and IDs, recordings after, the offering's file read
   once; the rail's mark and line, the top bar; Edit Playlists, Library,
   an import and a conversion refused while it plays on; Import / Export
   and Settings as a followed library has them; a playlist copied out;
@@ -948,7 +950,7 @@ Run the ones for what you changed (tests/README.md).
   line six hours on; a look Google refused, and one with no connection
   tried again; edition 2 arriving by Settings' button (a track and
   a playlist added, one renamed, nothing here fetched again); never
-  while playing (not looked; found while its waveforms or its file were
+  while playing (not looked; found while its file was
   read; brought in at housekeeping's turn after; what was loaded still
   loaded); a track and what was loaded taken out; a recording replaced,
   the one here playing meanwhile; turned off, no longer there and there

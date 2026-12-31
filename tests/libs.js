@@ -30,6 +30,9 @@ const addPlaylist = (p, name)=> p.evaluate(async (name)=>{ const r = window.__db
   let A = await page(ctx, 'A');
   await A.goto(APP, {waitUntil:'networkidle0'}); await sleep(800); await settle(A);
   ok(await A.evaluate(()=> window.__lib.id()) === 'main', 'the first library is the original database');
+  // Even out loudness: on in every new library (2.15.016), read as saved, not only as open.
+  const level = P=> P.evaluate(async()=>{ await window.__dbg.saveState(); const s = window.__dbg.getRoot().settings; return s.levelMode + '/' + s.levelKind; });
+  ok(await level(A) === 'album/album', 'a new install evens out loudness, By album: ' + await level(A));
   // The open library's name is in the ☰ menu (2.9.063; the top bar's until then).
   const menuLib = P=> P.evaluate(async()=>{ document.getElementById('railToggle').click(); await new Promise(r=> setTimeout(r, 150)); const el = document.querySelector('#mainMenu .mm-item[data-act="library"] .mm-label'); const v = el ? el.textContent : null; document.getElementById('railToggle').click(); return v; });
   ok(await menuLib(A) === null, 'with one library, the ☰ menu shows no library');
@@ -49,6 +52,7 @@ const addPlaylist = (p, name)=> p.evaluate(async (name)=>{ const r = window.__db
   ok(setB.theme === 'dark' && setB.mc === false, 'display settings come with the device: ' + JSON.stringify(setB));
   ok(setB.pin === '', 'the PIN belongs to the other library');
   ok(await A.evaluate(()=> window.__lib.converter()), 'the converter downloaded in the first library is there in this one');
+  ok(await level(A) === 'album/album', 'and so does a new library: ' + await level(A));
   await addPlaylist(A, 'Poker Face');
   const top = {menu: await menuLib(A), title: await A.evaluate(()=> document.title)};
   ok(top.menu === 'Lady Gaga' && /Lady Gaga/.test(top.title), 'the ☰ menu and window title name the open library: ' + JSON.stringify(top));
@@ -75,6 +79,12 @@ const addPlaylist = (p, name)=> p.evaluate(async (name)=>{ const r = window.__db
   ok(await A.evaluate(()=> window.__lib.id()) === idB && await tree(A) === 'Poker Face', 'switched to the other library');
   await A.reload({waitUntil:'networkidle0'}); await sleep(800);
   ok(await A.evaluate(()=> window.__lib.id()) === idB, 'a reload keeps it');
+  // What a library already here has saved is kept: Off, and no choice at all (one from before 2.15.016 that joined).
+  for(const [was, set] of [['Off', ()=>{ window.__dbg.getRoot().settings.levelMode = 'off'; }], ['no choice', ()=>{ const s = window.__dbg.getRoot().settings; delete s.levelMode; delete s.levelKind; }]]){
+    await A.evaluate(set); const before = await level(A);
+    await A.reload({waitUntil:'networkidle0'}); await sleep(800);
+    ok(await level(A) === before && !/^album/.test(before), 'a library already here with ' + was + ' for loudness keeps it: ' + await level(A));
+  }
   ok(!(await A.evaluate(()=> sessionStorage.getItem('37player.library'))), 'and the window keeps no library of its own');
   await A.close();
   A = await page(ctx, 'A2');
@@ -98,6 +108,9 @@ const addPlaylist = (p, name)=> p.evaluate(async (name)=>{ const r = window.__db
     ok(j.id !== 'main' && j.cfg && j.cfg.code && j.cfg.deviceName === 'Test laptop 2', 'New library with a join code joins straight away');
     ok(j.name === 'Test', 'and takes the shared library\'s name: ' + j.name);
     ok(j.tree === 0, 'with nothing combined into it');
+    ok(await level(A) === 'album/album', 'a library that joined evens out loudness too: ' + await level(A));
+    await A.reload({waitUntil:'networkidle0'}); await sleep(800);
+    ok(await level(A) === 'album/album', 'and after a reload');
     await reloading(A, ()=> window.__lib.switchTo('main'));
     ok(!(await A.evaluate(()=> window.__dbg.getRoot().settings.sharedLibrary)), 'the first library stays unshared');
     // joining from a library that has tracks: offered a new library instead

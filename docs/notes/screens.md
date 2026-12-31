@@ -3,7 +3,7 @@
 How 37 Player looks and answers a press: the frame (top bar, three tabs,
 the PIN), the display settings, the vocabulary of colours and controls,
 the toolbars, the three screens, Settings and Help, dialogs, the status
-bar, redraws and translations. As of 2.8.011 (30 Nov 2026). The words in
+bar, redraws and translations. Written 30 Nov 2026, kept true since. The words in
 brackets say where the full entry is: a file in docs/history/ and the
 version or date to search for; "as-of" is docs/history/as-of-2026-11-30.md,
 which has what NOTES.md said about screens until this file was written.
@@ -530,7 +530,9 @@ A change here can reach these; read the other file's part first.
 - **Make playlist** (Browse's Tracks bar, `libMakePlaylist`): the selected
   tracks, or all of the selected albums' or artists'. [2.13.027]
 - **The mouse dragged over** Artists, Albums or Table selects
-  (`setupMouseDragSelect`). [2.13.033]
+  (`setupMouseDragSelect`). [2.13.033] Browse's tracks, and in the apps any
+  row already selected, are dragged out as files instead; **Copy** over each
+  list (`libCopyDef`) copies them (desktop-app.md). [2.17.000]
 - **Search** redraws when typing pauses. [2.0-2.4 · 2.2.035]
 - **Show → Kept originals** puts the current and original file under each
   name in Browse, and "c: …" over "o: …" in Table where they differ.
@@ -574,7 +576,8 @@ A change here can reach these; read the other file's part first.
   11 Dec 2026): the page's version, where it runs from (the desktop app's
   version), the converter's (`aboutConverterLine`), a d build's note that
   it's a test build (`aboutTestBuild`), the site of its own channel
-  (`aboutShowSite`), then Check for updates and Send feedback as plain
+  (`aboutShowSite`) with links to the privacy and support pages (the App
+  Store asks for the first; 2.15.012), then Check for updates and Send feedback as plain
   `.btn`s, like Settings → Library's Rename (2.9.054).
   In Settings only, the background log, folded (kr37, 11 Dec 2026;
   testing.md, "The logs").
@@ -587,7 +590,8 @@ A change here can reach these; read the other file's part first.
   between `HELP_TOPICS:BEGIN` and `END`, and those are the help
   (`ACTIVE_HELP_TOPICS`), wherever the page runs. It also still writes
   `help.json`, which the page no longer fetches (2.8.013). A body's
-  `{{setup-locally}}` is filled in at render. English only, by design.
+  `{{setup-locally}}` is filled in at render. English only, by design. A
+  picture (`help/pictures/`, under 40 KB) is written into the page.
 - **The page** (`renderHelpScreen`): the topics, then **About** (made by
   the app, `HELP_ABOUT_ID`, so it's there for people without the PIN),
   then Send feedback. Dialogs open a topic directly (`openHelpTopic`: the
@@ -706,7 +710,8 @@ A change here can reach these; read the other file's part first.
   conversions left unfinished (no minute's wait), the spare copy, the
   scans, the device's settings to the app, Drive's account note, an
   offering's recordings still to come (2.11.038), the
-  folders used in place tidied, the library's files tidied, and the newer
+  folders used in place tidied, details waiting for their files
+  (`retagAtStart`), the library's files tidied, and the newer
   app last, not before 90 s (`notBefore`; kr37 likes that it "doesn't just
   pop in your face the first instant"). **Each job has its own wait**
   (`wait`, from 10 s for the quick ones to 3 minutes for the files tidy;
@@ -803,9 +808,7 @@ A change here can reach these; read the other file's part first.
 - **The language** is the device's (`DEVICE_SETTING_KEYS`), from the
   browser's at first (`detectDefaultLanguage`), asked once at the first
   run, changed in ◐.
-- **Not translated:** Help, by design; and the two "Enter PIN" dialogs
-  (`requestAppMode`, `withPin`), whose words are written into the markup
-  although `enterPinTitle` exists (TODO.md).
+- **Not translated:** Help, by design.
 
 ## Decisions, and why
 
@@ -913,14 +916,8 @@ A change here can reach these; read the other file's part first.
 - **Very small windows keep play/pause, the track and next** (kr37, 6 Nov
   2026): at small heights the header folds and the player comes first.
   [1.x · 6 Nov, "very small windows"]
-- **Searching columns C and D** (kr37, 7 Nov 2026): a magnifying glass on
-  the plum bar opens a box over its words. Open: how to go back to just
-  the glass. [2.0-2.4 · 7 Nov]
 - **A watermark for Library's Show** naming what it shows, none for All
   (kr37, 7 Nov 2026). [2.0-2.4 · 7 Nov]
-- **Drag an album onto column A** to start a new playlist with its name,
-  at the place dropped (kr37, 6 Nov 2026). Touch drags from column C
-  aren't wired at all yet. [1.x · 6 Nov, "drag an album"]
 - **More in the rows' ⋯ menus** (built in 2.9.064 with the actions the
   rows had): Convert, Check for duplicates, and "Send this file with
   feedback" (kr37, 17–20 Nov and 13 Dec 2026). A track's Show in Finder /
@@ -931,10 +928,6 @@ A change here can reach these; read the other file's part first.
 - **The Mac app's menu bar:** Undo and Redo there only perhaps, since
   the buttons say on hover what they'd undo (kr37, 15 Nov 2026).
   [2.5 · 15 Nov, "the Mac app's menu bar"]
-- **The page's background work as a whole** (kr37, 26 Nov 2026): about a
-  dozen repeating timers wake the page a few times a second; an
-  inventory, then keep, slow or wake on an event (TODO.md, "Next").
-  [2.6-2.7 · 26 Nov]
 - **Not done:** in a browser, dialogs, Settings and Help don't follow
   Size. [2.0-2.4 · 2.4.000]
 

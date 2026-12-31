@@ -26,7 +26,9 @@ const clickText = (p, sel, src) => p.evaluate((sel, src)=>{ const re=new RegExp(
   let L = null;
   for(let i = 0; i < 80 && L == null; i++){ await sleep(250); L = await p.evaluate(()=>{ const t = window.__dbg.getRoot().library[0]; return t && t.loudness && t.loudness.i != null ? t.loudness.i : null; }); }
   ok(L != null, 'the starter track has its loudness measured: ' + L);
-  await p.evaluate(async()=>{ const r = window.__dbg.getRoot(); r.settings.levelMode = 'off'; r.settings.levelKind = 'album'; await window.__dbg.saveState(); window.__dbg.renderPlayer ? window.__dbg.renderPlayer() : null; });
+  const shows = ()=> p.evaluate(()=> document.getElementById('playingLevelMode').value);
+  ok(await shows() === 'album', 'a new install shows By album on Playing at once (it said Off until a restart, 2.15.016): ' + await shows());
+  await p.evaluate(async()=>{ const r = window.__dbg.getRoot(); r.settings.levelMode = 'off'; r.settings.levelKind = 'album'; document.getElementById('playingLevelMode')._update(); await window.__dbg.saveState(); window.__dbg.renderPlayer ? window.__dbg.renderPlayer() : null; });
   const bar = ()=> p.evaluate(()=> [...document.querySelectorAll('.ctx-bar .tb-btn, .ctx-bar .tb-sep')].filter(e=> e.offsetParent !== null).map(e=> e.classList.contains('tb-sep') ? '|' : e.textContent.trim() + (e.classList.contains('on') ? '*' : '')).join(' '));
   await clickText(p, '.tab, button', '^Playing$'); await sleep(300);
   let txt = await bar();

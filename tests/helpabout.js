@@ -27,6 +27,9 @@ const clickText = (p, sel, src) => p.evaluate((sel, src)=>{ const re=new RegExp(
   await p.evaluate(()=> document.getElementById('helpAboutRow').click()); await sleep(900);
   const inHelp = await about();
   ok(inHelp.ver === inSettings.ver && inHelp.run === inSettings.run && inHelp.conv === inSettings.conv && inHelp.upd && inHelp.link, 'it says what Settings says: version, where it runs from, converter, Check for updates, a link to its own site');
+  // The privacy and support pages, reachable from inside the app (2.15.012; Apple asks for it).
+  const links = await p.evaluate(()=> ['aboutPrivacy', 'aboutSupport'].map(id=>{ const a = document.querySelector('#helpAboutBody #' + id); return a ? a.textContent + ' ' + a.href : ''; }).join(', '));
+  ok(links === 'Privacy https://pujaplayer.com/privacy.html, Support https://pujaplayer.com/support.html', 'and links to the privacy and support pages (' + links + ')');
   ok(!inHelp.fb, 'without a second Send feedback (the one below the list serves)');
   ok(await p.evaluate(()=> document.querySelector('#helpTopicBody h2').textContent === 'About' && document.querySelector('#helpAboutRow').classList.contains('active')), 'headed and marked like any topic');
   // Another topic and back.

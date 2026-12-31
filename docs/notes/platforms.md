@@ -3,8 +3,7 @@
 The ways 37 Player runs and what each engine does differently: how the page
 tells them apart, the minimum requirements, older WebKit, WebKit, Safari,
 the iPad and iPhone, Chromium, Firefox, WebKitGTK, which kinds of audio
-play where, memory with long recordings, and old Macs. As of 2.8.011 (30
-Nov 2026; shell 2.8.0). The words in brackets say where the full entry is:
+play where, memory with long recordings, and old Macs. Written 30 Nov 2026, kept true since. The words in brackets say where the full entry is:
 a file in docs/history/ and the version or date to search for; "as-of" is
 docs/history/as-of-2026-11-30.md, which has what NOTES.md said about
 platforms until this file was written ("Platforms and browser quirks").
@@ -229,6 +228,20 @@ Safari on a Mac, iPads and iPhones, the Mac app; WebKitGTK too.
   export, a repair) are as they were: TODO.md. Not yet tried on an iPad,
   which received 637 MB on 11 Dec.
   [2.13 · 23 Dec, "The Wi-Fi share: the audit of the connection"; 2.13.005]
+- **Its storage process can end under the page** (reports
+  2026-12-15-221450-6e74ca and 2026-12-30-052620-61428f, -064709-653692: an
+  old iPad, Safari 16.6, storing hundreds of MB). WebKit's Networking
+  process holds IndexedDB, localStorage and every Blob's bytes. When it
+  goes, a copy being made comes out 0 bytes ("The object can not be found
+  here" in WebKit 2.52), and every read and write after says "Connection
+  to Indexed Database server lost" until the page is opened again; what
+  was stored is safe. Not a full device: `isStorageLostError`, and
+  `storageGone` asks the storage itself. A reload is enough
+  (`reopenApp`). Why it ends there isn't known. Copies piling up in it
+  was the guess; in WebKitGTK 2.52 a 2 GB import kept it level at 60 to
+  80 MB, pauses or a worker made no difference, and on 15 Dec it ended
+  during receiving, far slower than an import. So nothing was slowed
+  down. Killing that process reproduces all of it. [2.15 · 2.15.013]
 - **WebKit suspends a page whose window can't be seen** (macOS 27.3, the
   Mac's own log, 23 Dec): covered, minimised or behind a sleeping
   display, WebKit calls it "Background" and four minutes later suspends
@@ -359,6 +372,16 @@ Safari on a Mac, iPads and iPhones, the Mac app; WebKitGTK too.
   WebKit's bug with two Home Screen web apps (bugs.webkit.org 235243),
   nothing in the page. A restart of the iPad brought it back. One install
   per device.
+- **Closing another Home Screen web app may close PujaPlayer too** (not
+  confirmed; report 2026-12-28-190018-ded656, kp's iPad mini, Safari
+  installed): it stopped playing off screen as kp closed another app made
+  with Claude. The log has "the page was left" with no pause or error
+  before it: the page was closed in order, as when it's swiped away, not
+  ended for memory (which gives no `pagehide`), and it didn't reload
+  itself. If the other is a web app too, iPadOS probably closed both; no
+  report of just this was found. To settle it: was the other added from
+  Safari, and does closing an ordinary app do the same? Nothing known for
+  the page to do; the iPad app isn't a Safari web app.
 - **Safari's player says double for some .m4a files** (reports
   2026-12-22-064552-e7941f and 2026-12-23-200808-6db984, kp's iPad mini
   and iPhone, iOS 18.7): iTunes 8 AAC .m4a files (44.1 kHz, 2009) whose
@@ -610,6 +633,9 @@ pair and its speeds, in desktop/PLAN-wifi-share.md's table).
 - **Playlist files report as audio** (`.m3u8` as `audio/x-mpegurl`), so
   import leaves out playlist extensions first, then takes a file by its
   extension or an `audio/` type (`isImportableAudioFile`).
+- **Android 7's file picker names a recording by its title** ("Track 02",
+  no ".m4a"), and the app's web view gives it no type either; `pickFiles`
+  has such a file named by its content (`filesNamedByContent`). [2.15.021]
 - **A file that plays but won't decode here** (Apple Lossless in Safari,
   FLAC in Ogg, MP2, AC3, CAF, AMR…) gets its waveform and loudness through
   the converter (`analyzeWithConverter`).
@@ -758,10 +784,8 @@ What was seen on kr37's parents' Mac mini (Late 2012), 26–27 Nov 2026:
 - **A faster start on an old Mac,** if the white window stays long: less
   to parse before the first screen, or WebKit keeping the compiled code.
   Not agreed; measured only. [2.5 · 19 Nov, "The Mac mini's start-up"]
-- Open questions about devices (WebKit's Undo of a deleted track without
-  its audio, the Linux app's page process aborting in GStreamer, the
-  not-loaded guard on a full iPad, the .37p-only picker on an iPad) and
-  things to try are in TODO.md, "Still open?" and "For kr37".
+- Open questions about devices (the Linux app's page process aborting in GStreamer, the
+  not-loaded guard on a full iPad) and things to try are in TODO.md, "Still open?" and "For kr37".
 
 ## Tests
 
@@ -770,7 +794,7 @@ Run the ones for what you changed (tests/README.md).
 - WebKit's storage: webkitstore, zipwebkit, convbytes, dbl (pretending
   WebKit with `window.__p37WebKit`).
 - A full device and storage that comes back empty: full, quota,
-  notloaded, interrupted.
+  notloaded, interrupted, importstop.
 - Received files and crashes: pieces, dlcrash, crash.
 - Long recordings: long, wav, m4apieces, morepieces, convpieces,
   desktopmem, bigfile.

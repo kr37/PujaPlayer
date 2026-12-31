@@ -4,7 +4,7 @@ How a change is taken back: Undo and Redo (this device's own steps,
 including what a sync brought in), the History page (the list of steps and
 versions, Roll back the library, Bring back tracks or playlists), what each
 version of a shared library records about itself, and the files kept aside
-so a track comes back whole. As of 2.8.011 (30 Nov 2026; sync.php 2.8.008).
+so a track comes back whole. Written 30 Nov 2026, kept true since.
 The words in brackets say where the full entry is: a file in docs/history/
 and the version or date to search for. NOTES.md never had a section of its
 own on this; everything here comes from the entries tagged
@@ -76,7 +76,9 @@ A change here can reach these; read the other file's part first.
   when so. Greyed while Settings,
   Help, History, Review changes or Find duplicates is open
   (`updateUndoButtons`). Find duplicates keeps its own Undo button
-  (`dupUndo`). [1.x · 1.4.084, 1.4.097]
+  (`dupUndo`); once it's closed, ↶ undoes what was done there, since it
+  deletes as Library does (`dupRemoveTracks`, 2.16.001).
+  [1.x · 1.4.084, 1.4.097]
 - **A step is made after every save** (`doSaveState` → `undoNoteSaved`):
   the library is compared with a starting point (`undoBase`, from
   `undoDoc`: the tree, and tracks without their audio and artwork details,
@@ -93,7 +95,8 @@ A change here can reach these; read the other file's part first.
   without its waveform: `undoFullTrack`), and its recording, kept
   original, artwork and waveform stay where they are with a mark,
   `undotrash:<time>:<id>` with `kept: true` (`undoTrashPut`, from
-  `deleteLibraryTracks` and from a sync's removals). Undo takes the mark
+  `deleteLibraryTracks`, Duplicates and a sync's removals; a new way of
+  deleting tracks must do the same, never `idbDelete`). Undo takes the mark
   (`undoTrashTake`) and the track is whole again; with no mark, in a
   shared library, its recording and artwork are fetched again. After 36
   hours (`UNDO_TRASH_MS`) `undoTrashPurge` removes the files unless the
@@ -102,9 +105,9 @@ A change here can reach these; read the other file's part first.
   that added it, undone) is kept in that step the same way as it goes
   (`undoApply`, 2.12.025), so the other direction brings it back with
   its playlist entry. [1.x · 1.4.084; 2.8 · 2.8.004]
-- **Replaced recordings and artwork are steps** (2.5.012). The three places
+- **Replaced recordings and artwork are steps** (2.5.012). The places
   a person does it (`commitEditFields` in Edit track details, Edit several
-  tracks, Replace audio file) call `undoKeepFile` first: the file goes
+  tracks, Replace audio file, a picture taken in Duplicates) call `undoKeepFile` first: the file goes
   aside as `undotrash:<time>:<id>:<kind><token>` with the details that
   describe it (`UNDO_FILE_AUDIO`, or `hasArtwork`), and the next save's
   step carries it (`step.files`) even if nothing else changed. Undo and
@@ -122,7 +125,10 @@ A change here can reach these; read the other file's part first.
   one keeps its files until then. The steps that needed the files go, and
   all before them (`roomStepsLeft`): History walks back through the steps
   and can't have a gap. In a folder the files go at once (`delNow`), not
-  after the waiting list's day. [2.14 · 2.14.022]
+  after the waiting list's day. Recordings no track uses in the open
+  library aren't freed there, since they may be wanted back as tracks: a
+  line says how many and how big, with Show them, to Library cleanup's
+  Audio not in the library (2.15.014). [2.14 · 2.14.022]
 - **Undoing** (`undoApply`, which runs `undoPlan`): only records still as
   the step left them are put back; one changed since (on another device,
   say) stays. A track a playlist still uses is kept. The tree is rebuilt
@@ -134,7 +140,8 @@ A change here can reach these; read the other file's part first.
   holding part or only receiving gets from a sync, waveforms, loudness,
   tags written into files, conversions ("Keep the originals?" is for
   those), and Undo itself. Each moves the starting point.
-- **One action, one step:** deleting tracks with the playlists they leave
+- **One action, one step:** a .37p's tracks, saved as they arrive, and its
+  playlists (`importStep`, 2.15.015); deleting tracks with the playlists they leave
   empty goes in one save (`pendingTrackDeleteTidy`,
   `tidyTreeAfterTrackDelete`); a split that replaces its entry
   (`splitReplaceEntry`); a copy into another library is one step there.
@@ -433,20 +440,14 @@ A change here can reach these; read the other file's part first.
   artist holding one track. [2.5 · 14 Nov, "History redesign"]
 - **Not handled:** a split's two parts are just "added since" (nothing
   records what they came from). [same entry]
-- **The in-place limit inside the shell,** not only in the page's
-  `desktopInvoke` (raised while building Roll back). TODO.md, "Still
-  open?". [2.5 · 2.5.008]
-- **Bringing back a replaced recording** is a big feature on TODO.md's
-  list (11 Nov); since then Undo does it for 36 hours (2.5.012), and Bring
-  back's "Replace the current track with this" puts back an earlier
-  state's recording where the shared library still has it. What's still
-  wanted beyond that: not settled. [list 11 Nov]
-- **Help 128 and two comments say "the last 30" and "a day"** where the
-  code keeps 36 hours, however many (2.8.004; `UNDO_TRASH_MS` is
-  `UNDO_KEEP_MS`). The code is right. TODO.md, "Fixes and small changes".
-- **Things to try on a device** are in TODO.md, "For kr37"; in WebKit,
-  Undo of a deleted track once came back without its audio (TODO.md,
-  "Still open?").
+- **Bringing back a replaced recording:** Undo does it for 36 hours
+  (2.5.012), and Bring back's "Replace the current track with this" where
+  the shared library still has it. Enough as it is (kr37, 28 Dec 2026: "at
+  a good place"). [list 11 Nov]
+- **Help 128 says "the last 30"** where the code keeps 36 hours, however
+  many (2.8.004; `UNDO_TRASH_MS` is `UNDO_KEEP_MS`). The code is right.
+  TODO.md, "Fixes and small changes".
+- **Things to try on a device** are in TODO.md, "For kr37".
 
 ## Tests
 

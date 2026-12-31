@@ -31,8 +31,15 @@ time, with a real interactive button — that one piece needs actual
 JavaScript (feature detection, a click handler) that no static content,
 Markdown or hand-written HTML, can express on its own.
 
+A picture goes in the "pictures" folder beside these files and is named as
+usual in Markdown, on a line of its own: ![what it shows](pictures/name.png).
+It's written into the app itself, so Help shows it with no internet, and
+every byte of it is in the page: keep one under 40 KB (about 780 pixels
+wide, few colours), and with no one's name in it.
+
 Requires the `markdown` package: pip install markdown
 """
+import base64
 import json
 import os
 import re
@@ -86,6 +93,19 @@ def style_code_blocks(html):
     return re.sub(r"<pre>", f"<pre {CODE_BLOCK_STYLE}>", html)
 
 
+PICTURE_STYLE = 'style="display:block; width:560px; max-width:100%; height:auto; margin:14px 0; border:1px solid var(--line); border-radius:10px;"'
+PICTURE_MAX = 40 * 1024
+
+
+def embed_pictures(html):
+    def one(m):
+        data = (HELP_DIR / m.group(1)).read_bytes()
+        if len(data) > PICTURE_MAX:
+            raise ValueError(f"{m.group(1)} is {len(data) // 1024} KB (limit {PICTURE_MAX // 1024})")
+        return f'src="data:image/png;base64,{base64.b64encode(data).decode()}" {PICTURE_STYLE}'
+    return re.sub(r'src="(pictures/[\w-]+\.png)"', one, html)
+
+
 def compile_topic(path):
     text = path.read_text(encoding="utf-8")
     lines = text.splitlines()
@@ -94,7 +114,7 @@ def compile_topic(path):
     title = lines[0].strip()
     body_source = "\n".join(lines[1:]).strip()
     body_html = markdown.markdown(body_source, extensions=["extra"])
-    body_html = style_code_blocks(body_html)
+    body_html = embed_pictures(style_code_blocks(body_html))
     # A lone "{{setup-locally}}" line on its own gets wrapped in <p></p> by
     # Markdown like any other paragraph — but what the app substitutes in
     # its place is itself several paragraphs, which would nest <p> tags if

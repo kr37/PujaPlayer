@@ -4,8 +4,7 @@ Where a library is kept and how it's stored: the storage layer, several
 libraries on one device, libraries kept as files (in Chrome and Edge, and
 always in the desktop app), readable names, Use in place / Copy / Move,
 copying between libraries, taking a library off the list, a full device
-and storage that comes back empty. As of 2.8.011 (30 Nov 2026; shell
-2.8.0). The words in brackets say where the full entry is: a file in
+and storage that comes back empty. Written 30 Nov 2026, kept true since. The words in brackets say where the full entry is: a file in
 docs/history/ and the version or date to search for; "as-of" is
 docs/history/as-of-2026-11-30.md, which has what NOTES.md said about
 libraries until this file was written ("Where a library lives:
@@ -512,7 +511,7 @@ Chrome and Edge folder libraries, the desktop app's, and OPFS in tests.
   recordings and of those used in place, and "None needed from
   37 Player" under Backups. [2.0-2.4 · 2.0.002]
 
-### Use in place, Copy and Move (the desktop app)
+### Use in place, Copy and Move (the apps)
 
 - **Import / Export → Choose a folder…** (`desktopImportFolder`, 1.4.199)
   makes the folder a root on the shell's list (`in-<library>-<n>`) and
@@ -534,13 +533,12 @@ Chrome and Edge folder libraries, the desktop app's, and OPFS in tests.
   is taken (`placeTrashEmptied`) or looked through (`placeLeftInFolder`),
   and `placeIntoLibrary`'s `filesOnly` says so; Settings shows no Look for
   new files for such a folder, kept only while a recording that failed to
-  copy points into it. Videos among them are offered for their sound and
-  never moved, as from a folder. kr37, 18 Dec 2026: choosing files
-  "implies that we're not interested in the folder structure"; no Use in
-  place for files ("if we're adding complication, maybe best not to give
-  that option": it would be a second kind of folder used in place);
-  "dropping files is always just copy in - they could come from all
-  manner of locations". [2.11 · 2.11.000]
+  copy points into it. Videos among them: as from a folder. kr37, 18 Dec
+  2026: no Use in place for files, and dropped files are always copied in.
+  [2.11 · 2.11.000]
+- **On Android** (2.15.022) a folder can be used in place or copied, with
+  no Move (no Trash there). **On iOS** it's copied with no question: the
+  app may read a folder from Files only while it runs. [2.15 · 2.15.022]
 - **Used in place, a recording is a reference:** this window's store
   (`keepsPlaces`) writes it as `{$place, $at}` in any record (audio, a kept
   original, Undo's trash); it's never orphaned, renamed or deleted, and
@@ -556,8 +554,7 @@ Chrome and Edge folder libraries, the desktop app's, and OPFS in tests.
   library's own files, never the folder (2.9.076): each
   reference made the library's own file (the shell copies it into
   `music/`), read back at its size, and with Move the original taken away
-  (below). One that fails stays in place; the folder is forgotten
-  only when none is left. A conversion reading one of the folder's files
+  (below). One that fails stays in place; the folder is forgotten when none is left. A conversion reading one of the folder's files
   is waited for before the folder is forgotten (`convertReadingId`, held
   until its result and kept original are stored; `converterFree` on the
   notice board), and before Move deletes that file; an original kept meanwhile, itself a
@@ -580,19 +577,15 @@ Chrome and Edge folder libraries, the desktop app's, and OPFS in tests.
   through the shell's `fs_trash`, which takes a folder only when it holds
   nothing more (`only_empty`) and never deletes: where there's no Trash (a
   network drive) the file stays and is counted.
-  A file stored as the library's own at once, with no reference to copy (an
-  AIFF comes in as a WAV made from it), has its original taken afterwards
-  (`placeNoteTaken`, `placeTrashTaken`, 2.10.004). The review says it
+  A file stored as the library's own at once (an AIFF, made a WAV) has its
+  original taken afterwards (`placeNoteTaken`, `placeTrashTaken`). The review says it
   before ("With Move, …", `reviewMoveTrash`); nothing is asked after; what
-  went, how much space until the Trash is emptied, what stayed for want of
-  a Trash, and whatever else is still in the folder (a kind of file it
-  doesn't take, `placeLeftInFolder`; videos counted apart, since their
-  sound is offered next, 2.10.007) join the import's summary
+  went, what stayed, and what else is still in the folder
+  (`placeLeftInFolder`; videos counted apart) join the import's summary
   (`placeTrashReport`, `importDoneAdd`).
   A library's own folder inside the folder chosen isn't looked in
   (`placeListFiles`). **An older shell** (no `trash_files`) deletes the
-  originals and asks about the folders, as 2.9.079 did
-  (`fs_remove_if_empty`, `offerRemoveEmptiedFolders`).
+  originals and asks about the folders (`offerRemoveEmptiedFolders`).
 - **A folder used in place that can't be reached, in a shared library**
   (2.9.080): its tracks' recordings are in the shared library too. At the
   start, once `tidyPlaces` has found it unreachable, 37 Player asks once
@@ -605,6 +598,11 @@ Chrome and Edge folder libraries, the desktop app's, and OPFS in tests.
   `sharedPending` and arrive as the library's own recordings in place of
   the references; the folder keeps its `seen` list, so if the drive comes
   back Look for new files doesn't bring them in twice.
+- **After an edit to tracks used in place** (2.15.028, kr37, 30 Dec 2026)
+  a dialog says their files haven't changed (`inPlaceAfterEdit`,
+  `inPlaceAsk`), and offers to Copy or Move just those tracks into the
+  library, brought up to date (`inPlaceOwn`); an original in the player, or
+  used by another track, isn't taken. [2.15 · 2.15.028]
 - **The folders** are the library's state record `places` (root, its path,
   when added, and every file it gave the library and the track it became:
   `placeRemember`, `placeKnownPaths`). Settings → Library lists them
@@ -735,12 +733,13 @@ one with a PIN is asked for it first (`askOtherLibraryPin`, 2.11.022).
   revision. [1.x · 1.4.060]
 - **Knowing it's full:** `isQuotaError` knows the usual wordings, and an
   aborted transaction with no reason (Safari on a full iPad: `settleTx`
-  marks it `noReason`). `storage.estimate()` can't warn ahead: Safari
-  reported a 32.4 GB quota on a full disk. [1.x · 1.4.060, 1.4.061]
+  marks it `noReason`). `storage.estimate()` can't: Safari said 32.4 GB
+  on a full disk. [1.x · 1.4.060, 1.4.061] WebKit's storage closed
+  under the page isn't (`isStorageLostError`, platforms.md).
 - **The dialog stays until it's closed** (2.5.044): "Saving works again",
-  or "Still not saving". With files from the shared library still to come
-  (`sharedStillToComeHere`), it says the device is probably full of 37
-  Player's own doing and offers **What's on this device…** beside freeing
+  or "Still not saving". With shared files still to come
+  (`sharedStillToComeHere`), it says 37 Player probably filled the device
+  and offers **What's on this device…** beside freeing
   space; Settings says the same (`storeFull`). [2.5 · 2.5.044]
 - **Exports and backups** try a save first, and ask before building a file
   on a full device (`exportScope`). Receiving waits 2, 4, 8 … 30 minutes
@@ -783,8 +782,8 @@ one with a PIN is asked for it first (`askOtherLibraryPin`, 2.11.022).
 - **"Your library is ordinary files (this is good!)"** (`maybeFilesNotice`,
   2.2.022): once per library, a folder chosen in a browser that has
   tracks and isn't shared is told where it is and that there's no second
-  copy. Not in the apps (`filesNoticeWanted`; kr37, 25 Dec 2026:
-  "installed apps don't need to show the dialog"). [2.14 · 2.14.002]
+  copy. Not in the apps (`filesNoticeWanted`; kr37, 25 Dec 2026).
+  [2.14 · 2.14.002]
 - **Library cleanup's "Audio not in the library"** says the files are
   "stored with this library" (2.6.010), not "in this browser".
 
@@ -830,7 +829,7 @@ one with a PIN is asked for it first (`askOtherLibraryPin`, 2.11.022).
   in a folder… offered "Open that library", which refused, nothing
   changed; Import → Folder brings such a library's tracks in). Giving the folder a new ID would break its being found
   by anything that knows the old one. [as-of, "Opening a library folder
-  that's already there"; TODO.md, "For kr37"]
+  that's already there"]
 - **The desktop app: the place is the person's choice,**
   a folder in Music suggested (kr37, 5 Nov 2026).
   [1.x · 1.4.195]
@@ -944,8 +943,8 @@ leaves there for the active library is copied in (TODO #14 step 2; kr37,
   then Check library's size step (out of the start since 2.8.013)
   compares each file with its own record. [2.5 · 20 Nov, "The 8-second
   size check"]
-- Ideas not decided (two import modes; encouraging a backup in the
-  desktop app) are in TODO.md.
+- An idea not decided (encouraging a backup in the desktop app) is in
+  TODO.md.
 
 ## Tests
 
@@ -976,7 +975,7 @@ IndexedDB themselves.
 - The desktop app's libraries: desktoplibs (the question, found again,
   the wipe test, copies, the first library forgotten), denied, libtrash,
   copied, relink.
-- Use in place: inplace, stuckpause, movetrash (Move to the Trash),
+- Use in place: inplace, inplaceedit, stuckpause, movetrash (Move to the Trash),
   moveempty (an older shell's questions), placefetch (a folder gone, in a
   shared library).
 - A full device and empty storage: full, fullowned, quota, notloaded,

@@ -61,6 +61,7 @@ pcloud          pcloud             quick chrome    # not tried in WebKit or Fire
 offering        google-drive       quick
 follow          google-drive       quick
 keepup          google-drive
+gentlefetch     google-drive                   # its own site and fake Google (ports 8866 and 8876); needs ffmpeg
 moved           backups
 emptyshared     sync
 webkitstore     platforms
@@ -85,6 +86,7 @@ stopimport      import-and-files
 quota           libraries
 full            libraries
 notloaded       libraries
+importstop      import-and-files
 interrupted     backups
 dlcrash         sync
 pieces          sync
@@ -98,6 +100,8 @@ leave           sync
 dialogq         screens
 desktoplibs     desktop-app
 inplace         libraries          quick
+inplaceedit     libraries
+dragout         desktop-app
 switchplaying   libraries
 silencemp3      import-and-files
 libdel          libraries
@@ -119,6 +123,7 @@ logs            testing
 bkcheck         backups            nofirefox     # Playwright's file chooser in Firefox: a file chosen arrives as nothing chosen (real Firefox imports fine, kr37 18 Dec)
 split           import-and-files
 splitter        import-and-files
+splittags       import-and-files
 dbl             sync
 hist            history-and-undo
 rollback        history-and-undo
@@ -270,10 +275,13 @@ mainmenu        screens            quick
 rowmenu         screens            chrome        # a mouse's hover from Blink's settings flag
 cleanrow        import-and-files
 orphanrow       import-and-files
+dupbest         import-and-files
+dupundo         history-and-undo import-and-files
 diskfree        sync
 tabletouch      screens            chrome        # touch gestures
 fmtpage         screens
 chksteps        import-and-files
+chkdetails      import-and-files
 moveempty       libraries
 movetrash       libraries
 putbackgone     playback
@@ -315,3 +323,4 @@ meet            sync               nowebkit      # two pages of Playwright's Web
 nearby          sync               nowebkit      # as meet: two pages of Playwright's WebKit never connect
 nearby2         sync               nowebkit      # as nearby
 nearby3         sync,google-drive  nowebkit      # as nearby
+sound           import-and-files   quick

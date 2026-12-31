@@ -5,13 +5,15 @@
 // (fs_append_range), and the file isn't read back whole to be checked.
 // With an older app, the rest goes through the page piece by piece. The
 // files come out playable, with the new details (checked with ffprobe).
-// Through the stand-in shell.
+// Through the stand-in shell. Then all of it again with each file past the
+// limits of size (2.15.026, made 1 and 2 MB here): the same, since the app
+// copies the sound; left as it is by an older app, or with no room on the disk.
 //   node tagdisk.js
 const puppeteer = require('puppeteer-core'); const sleep = ms=>new Promise(r=>setTimeout(r,ms));
 const fs = require('fs'), path = require('path'), os = require('os'), {execFileSync} = require('child_process');
 const APP = process.env.APP || 'http://localhost:8861/37-player.html';
 const SHELL = fs.readFileSync(path.join(__dirname, 'fake-shell.js'), 'utf8');
-let fails = 0; const ok=(c,m)=>{ console.log((c?'ok   ':'FAIL ')+m); if(!c) fails++; };
+let fails = 0; const okAll=(c,m)=>{ console.log((c?'ok   ':'FAIL ')+m); if(!c) fails++; };
 const clickText = (p, sel, src) => p.evaluate((sel, src)=>{ const re=new RegExp(src); const el=[...document.querySelectorAll(sel)].find(e=>e.offsetParent!==null && re.test(e.textContent.trim())); if(el){ el.click(); return true; } return false; }, sel, src);
 const modalText = (p)=> p.evaluate(()=> [...document.querySelectorAll('.modal')].filter(m=> m.offsetParent !== null).map(m=> m.innerText).join(' | '));
 const waitModal = async (p, re, ms)=>{ for(let i = 0; i < (ms || 15000) / 200; i++){ const tx = await modalText(p).catch(()=> ''); if(re.test(tx)) return tx; await sleep(200); } return ''; };
@@ -29,11 +31,14 @@ const id3End = b=> b.slice(0, 3).toString('latin1') === 'ID3' ? 10 + ((b[6] << 2
 
 (async()=>{
   const b = await puppeteer.launch({executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--no-sandbox']});
+  for(const big of [false, true]){
+  const T = big ? '[past the limits] ' : '', ok = (c, m)=> okAll(c, T + m);
   const p = await (await b.createBrowserContext()).newPage(); await p.setViewport({width: 1300, height: 900});
   p.on('pageerror', e=> console.log('PAGE ERROR:', e.message));
   p.on('console', m=>{ if(/Could not rewrite tags/.test(m.text())) console.log('PAGE:', m.text()); });
   p.on('dialog', async d=> d.accept());
   await p.evaluateOnNewDocument((shell)=>{ window.__noAutoConverter = true; window.__fakeShellNoPlace = true; window.__diskBlobMin = 1048576; (0, eval)(shell); }, SHELL);
+  if(big) await p.evaluateOnNewDocument(()=>{ window.__bigRewriteBytes = 1048576; window.__bigFileBytes = 2 * 1048576; window.__fakeDiskFree = 50e9; });
   await p.goto(APP, {waitUntil: 'domcontentloaded'});
   await waitModal(p, /Where should your libraries live/);
   await clickText(p, '.modal button', '^Use this place$'); await sleep(1500);
@@ -96,8 +101,17 @@ const id3End = b=> b.slice(0, 3).toString('latin1') === 'ID3' ? 10 + ((b[6] << 2
 
   // An app from before 2.5.3: the same file, through the page piece by piece.
   r = await run('long.mp3', 'audio/mpeg', 'mp3b', 'Older app', true);
+  if(big){
+    ok(!r.rewrote && Buffer.from(r.b64, 'base64').equals(fs.readFileSync(path.join(tmp, 'long.mp3'))), 'MP3, older app: left as it is, since it would come through the page');
+    await p.evaluate(()=>{ window.__fakeDiskFree = 100e6; });
+    r = await run('long.mp3', 'audio/mpeg', 'mp3c', 'No room');
+    ok(!r.rewrote && Buffer.from(r.b64, 'base64').equals(fs.readFileSync(path.join(tmp, 'long.mp3'))) && /No room.*weren't written into its file/.test(r.log), 'MP3, no room on the disk for a second copy: left as it is, and the background log says so');
+    await p.close(); continue;
+  }
   ({orig, got} = check('MP3, older app', 'long.mp3', r, 'Older app'));
   ok(r.ranges === 0 && r.read > 2 * 1048576 && got.subarray(id3End(got)).equals(orig.subarray(id3End(orig))), 'MP3, older app: the rest went through the page, and came out the same (' + r.read + ' bytes read)');
+  await p.close();
+  }
 
   fs.rmSync(tmp, {recursive: true, force: true});
   console.log(fails ? fails + ' FAILED' : 'ALL OK'); await b.close();

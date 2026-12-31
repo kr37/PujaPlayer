@@ -105,7 +105,7 @@ window.IMPORT_ACCEPT_FOR_TEST = IMPORT_ACCEPT;
 window.backupInfoForTest = ()=> backupInfo;
 window.saveBackupInfoForTest = ()=> saveBackupInfo();
 // shared library as the backup (share.js)
-window.__share = {offer: (meta)=> offerNativeImport(meta, {}, {}, null, {backupRestore: true}), meta: ()=> buildNativeMeta({type: "library"}).meta,
+window.__share = {offer: (meta)=> offerNativeImport(meta, {}, {}, null, {backupRestore: true}), bring: (meta, audio, art)=> offerNativeImport(meta, audio, art, null, {}), meta: ()=> buildNativeMeta({type: "library"}).meta,
   prompt: ()=> libraryNeedsBackup() && !libraryProtected() && !sharedAboutToCover(), covered: sharedCoversLibrary, keepers: ()=> root.backupKeepers, keeperLines,
   noteKept: ()=>{ root.backupKeepers = Object.assign({}, root.backupKeepers, {[sharedConfig().deviceName]: Date.now()}); return saveState(); },
   label: ()=> document.getElementById("btnBackup").textContent, setup: ()=> backupInfo.setupDone};
@@ -177,13 +177,16 @@ window.__splitter = {open: openSplitter, state: ()=> spl, close: closeSplitter, 
   fineOf: async (id)=>{ const tr = findLibraryTrack(id); return splitFineAnalysis(tr, (await idbGet("audio", id)).blob, null, ()=> false); },
   quiet: splitFindQuiet, offset: async (id)=> mp3PlaybackOffset((await idbGet("audio", id)).blob), ensure: ensureConverter,
   cursor: (s)=> splitSetCursor(s), editItem: openEditItem, find: findNode};
+// every recording stored, as it's stored, and a tag writer that fails (splittags.js)
+window.__storePutWatch = (say)=>{ const st = libStore, orig = st.put, own = Object.prototype.hasOwnProperty.call(st, "put"); st.put = function(store, rec){ if(store === "audio") say(rec); return orig.apply(this, arguments); }; return ()=>{ if(own) st.put = orig; else delete st.put; }; };
+{ const real = writeTagsForKind; window.__failTags = (on)=>{ writeTagsForKind = on ? async ()=>{ throw new Error("a test's failure"); } : real; }; }
 // still sending audio (switchsend.js)
 window.__fakeSending = ()=>{ sharedUploading = true; sharedStatus.transfer = {kind: "up", done: 0, total: 1}; };
 window.__openWith = (files)=> openWithFiles(files);
 // automatic restore (restore.js)
 window.__ar = {send: ()=> autoRestoreSend(), on: ()=> autoRestoreOn(), entry: ()=> autoRestoreEntry(), backupInfo: ()=> backupInfo};
 window.__ops = {set: (text, key)=> setActiveOperationProgress(text, null, key), stop: (text, fn)=> setActiveOperationProgress(text, fn), clear: (key)=> clearActiveOperation(key)};
-window.__check = {run: ()=> checkLibrary(), runSteps: (ks)=> checkLibrary(new Set(ks)), recommended: async()=> [...(await checkLibraryRecommended())], standIn: (p)=> isStandInPeaks(p)};
+window.__check = {run: ()=> checkLibrary(), runSteps: (ks)=> checkLibrary(new Set(ks)), runBut: (k)=> checkLibrary(new Set(CHECK_LIBRARY_STEPS.filter(x=> x !== k))), recommended: async()=> [...(await checkLibraryRecommended())], standIn: (p)=> isStandInPeaks(p), lacking: detailsLacking, art: libraryArtworkFor}; // (lacking: chkdetails.js)
 // A recording's own length (2.12.019, lengths.js)
 window.__len = {own: (b, o)=> recordingOwnLength(b, o), disagree: (a, b)=> lengthsDisagree(a, b), measure: (b)=> measureAudio(b), lengthFor: (el, id)=> lengthFor(el, id), playing: ()=> playingLength(), el: ()=> audioEl};
 // added to the MP3 one above (pk2.js calls __pieces itself; replacing it broke pk2 from 1.4.108)
@@ -338,7 +341,7 @@ window.__early = {round: ()=> runSharedSync({}), full: ()=> runSharedSync({force
   // the base saved slowly at a round's end, so an edit can come meanwhile
   slowBase: (ms)=>{ if(!window.__baseWas) window.__baseWas = sharedSaveBase; const was = window.__baseWas; sharedSaveBase = ms ? async function(){ window.__baseWaiting = true; await new Promise(r=> setTimeout(r, ms)); window.__baseWaiting = false; return was.apply(this, arguments); } : was; }};
 // Requests outside the sync with the sync's limits (outlimits.js; 2.9.021)
-window.__outl = {drive: ()=> driveAvailable(), check: ()=> checkForUpdatesNow(), about: ()=>{ const el = document.createElement("span"); document.body.appendChild(el); return aboutConverterLine(el).then(()=>{ const t = el.textContent; el.remove(); return t; }); },
+window.__outl = {converterFrom: ()=> converterBaseUrl(), drive: ()=> driveAvailable(), check: ()=> checkForUpdatesNow(), about: ()=>{ const el = document.createElement("span"); document.body.appendChild(el); return aboutConverterLine(el).then(()=>{ const t = el.textContent; el.remove(); return t; }); },
   progress: (u)=> fetchWithProgress(u).then(b=> b.size), slog: ()=> logLines(BG_LOG).slice(), plog: ()=> logLines(PLAY_LOG).slice()};
 // Watches that count time awake, and locks waited on (sleptwatch.js; 2.9.022)
 window.__slept = {
@@ -399,6 +402,7 @@ window.__dlogs = {
 };
 // a track's details (mp3turnup.js: an iPad's "can't be turned down" note)
 window.__editTrack = (id)=> openEditLibraryTrack(findLibraryTrack(id));
+window.__bulkEdit = (ids)=> openBulkEditLibraryTracks(ids); window.__renameAlbum = (from)=> renameArtistOrAlbumAcrossTracks("album", from, root.library.filter(x=> x.album === from)); window.__retagWaiting = ()=> [...retagWaiting]; // inplaceedit.js, retagplaying.js
 
 // A new device starts with Playing's Auto-hide on (2.9.062); tests start with
 // it off, so nothing folds under a long test, unless they ask (railhide.js).
@@ -453,8 +457,8 @@ window.__offer = {make: (scope)=> offeringMake(scope), list: ()=> offeringsList(
   publish: (id)=> offeringPublish(id), ranOut: ()=> offeringCloseRanOut(), ranOutKey: ()=> OFFERING_RAN_OUT_KEY + LIBRARY_ID, expiresFrom: (lasts, from)=> offeringExpiresFrom(lasts, from),
   housekeepingLine: ()=> housekeepingTable.find(l=> /ran out/.test(l.name)).name, readAgain: ()=> offeringsChanged(), findLink: (text)=> offeringFindLink(text), draw: (shown)=>{ offeringsShown = shown; drawOfferings(); }};
 // Taking an offering (2.11.038): offering.js
-window.__offerFix = {sureWaits: (w)=>{ OFFERING_SURE_WAITS = w; }, missing: (again, giveUp)=>{ OFFERING_MISSING_AGAIN = again; OFFERING_MISSING_GIVE_UP = giveUp; }, closed: (ids)=> offeringClosedIds(sharedConfig(), ids), closedSeen: ()=> [...offeringClosedSeen.entries()], finish: (id, re)=> offeringFinish(id, re)}; // 2.12.003
-window.__offerTake = {open: (tk)=> offeringOpen(tk), parse: (x)=> offeringParseLink(x), pending: ()=> offeringPending, read: (tk)=> offeringRead(tk), down: ()=> offeringDownloadPending(), downloading: ()=> offeringDownloading,
+window.__offerFix = {hold: ()=> offeringHoldNow(), holdWaiting: ()=> offeringHoldWaiting(), holdKey: OFFERING_HOLD_KEY, holdSaid: ()=> offeringHoldSaid(), /* gentlefetch.js */ sureWaits: (w)=>{ OFFERING_SURE_WAITS = w; }, missing: (again, giveUp)=>{ OFFERING_MISSING_AGAIN = again; OFFERING_MISSING_GIVE_UP = giveUp; }, closed: (ids)=> offeringClosedIds(sharedConfig(), ids), closedSeen: ()=> [...offeringClosedSeen.entries()], finish: (id, re)=> offeringFinish(id, re)}; // 2.12.003
+window.__offerTake = {open: (tk)=> offeringOpen(tk), parse: (x)=> offeringParseLink(x), pending: ()=> offeringPending, read: (tk)=> offeringRead(tk), down: (pressed)=> offeringDownloadPending(pressed), downloading: ()=> offeringDownloading,
   atStart: ()=> OFFERING_AT_START, startToken: ()=> offeringStartToken(), missing: (id)=> offeringMissing(id), paste: ()=> openOfferingPaste(), linkOf: (tk)=> offeringLinkOf(tk), get: (store, id)=> idbGet(store, id),
   sharedPending: async()=>{ const p = await sharedLoadPending(); return {audio: Object.assign({}, p.audio), art: Object.assign({}, p.art)}; },
   note: (id)=> sharedMissingNote(sharedTrackMissing(id)),
@@ -616,3 +620,8 @@ window.__stitch = {busy: ()=> stitchWorking || stitchQueue.length > 0, convertin
 window.__personal = {fmt: fmtSilence, fromName: secondsOfSilenceName, itemFrom: itemFromPlaceholder, places: ()=> keptByPlaylist(PLACE_IN_KEY), speeds: ()=> keptByPlaylist(SPEEDS_KEY),
   now: ()=> ({id: currentItemId, at: audioEl.currentTime, rate: audioEl.playbackRate, paused: audioEl.paused}), queueList: (id)=> queueFirstItemOfPlaylist(findNode(id).node), play: (id)=> playItem(id), toggle: ()=> togglePlay(), silence: ()=> ({on: silenceState.active, at: silenceState.elapsedMs / 1000}), overlay: (id)=> openPlaylistOverlay(id)};
 window.__stitchConverter = ()=> ensureConverter();
+// The Duplicates page (dupbest.js, dupundo.js).
+window.__dbKeys = pre=> libStore.keys("state", pre);
+window.__dup = {room: async ()=>{ const r = await roomLook(libStore, root.library); return {items: r.items.length, bytes: r.bytes}; }, open: (albums)=> openDuplicatesPage(albums ? new Set(albums) : null), close: ()=> closeDuplicatesPage(),
+  now: ()=> ({main: dupState.mainId, takes: {...dupState.takes}, marks: {...dupState.marks}, seen: (dupCurrentGroup() || []).every(tr=> dupState.here.has(tr.id)), ids: (dupCurrentGroup() || []).map(tr=> tr.id)})};
+window.__sound = {mark: soundMark, same: sameSound, parts: soundParts, reader: blobReader, write: writeTagsForKind}; // sound.js

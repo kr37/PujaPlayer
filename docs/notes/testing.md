@@ -4,7 +4,7 @@ How 37 Player is tested, and how a problem on someone's device reaches us:
 the test copy and its servers, the tests by area, the runs in WebKit and
 Firefox, the playback and background logs, the watches that write into them, Send
 feedback and the reports repository, and what has been tried on real
-devices. As of 2.8.011 (30 Nov 2026). The words in brackets say where the
+devices. Written 30 Nov 2026, kept true since. The words in brackets say where the
 full entry is: a file in docs/history/ and the version or date to search
 for; "as-of" is docs/history/as-of-2026-11-30.md, which has what NOTES.md
 said about testing until this file was written.
@@ -141,6 +141,13 @@ A change here can reach these; read the other file's part first.
   down", a sharing call that fails and the key's reads failing; an
   appProperty set to null is taken away, as Drive does, 2.12.006), feedback (feedback.php on 8874, its mail
   caught by a stand-in sendmail).
+- **Google's pause and waits in the tests** (2.15.011): `__offerPauseMs`
+  shortens the 1.5 s between Google's files (offering.js, follow.js and
+  keepup.js set 30 ms), `__offerHoldFirstMs` and `__offerHoldMaxMs` the
+  waits after a refusal. gentlefetch.js needs none of `serve.sh`'s
+  servers: its page is on port 8866 and its fake Google on 8876, whose
+  list (keyAll) has every request made with the key, and which can
+  refuse after so many files (keyRefuseAfter).
 - **The test audio** is made by `make-fixtures.sh` with ffmpeg (about
   1.3 GB in tests/www, not in git; nothing copyrighted is kept): sine
   tones whose volume changes (a steady tone has a flat waveform, which the
@@ -395,6 +402,11 @@ does off screen has to be tried on the phone, with the playback log.
     (marked since); tablewrap and wrapalbum in WebKit, their numbers from
     before 100% became the start and before Playing's toolbar grew
     (repaired).
+  - **The whole run of 28 Dec 2026** (2.15.010, run 52435209146): eight
+    failures, none by the page. silenceshell, drive and conv, above; by
+    chance, on main as often or passing when run again: readagain (3 of 8
+    on both), hookin and follow in WebKit, sleptwatch in Firefox; place in
+    Firefox looked for Settings just as it opens (it waits now).
   - **The whole run in batches** (19 Dec 2026, run 50436202640): 34
     minutes in all, each job 17–34 minutes. WebKit 225 passed, 10 skipped,
     12 not; Firefox 205 passed, 34 skipped, 9 not. starter and wrapalbum
@@ -754,7 +766,7 @@ of them touches a 37 Player library.
   1486e37): what of PujaPlayer's makes WhatsApp's first press of record
   fail in Safari on an iPad (28 Dec 2026).
 - `pcloud-test.html`: pCloud's API from a page (3 Nov 2026), before pCloud
-  was put aside. [1.x · 1 Nov, "pCloud"]
+  was put aside for browsers; the apps have it (pcloud.md). [1.x · 1 Nov, "pCloud"]
 - `decode-test.html` (at the site's root): one recording's length three
   ways, the file's own, the player's and the decoder's (at the device's
   rate and at 44.1 kHz), with the device's audio rate, and again with the
@@ -864,10 +876,6 @@ were tried by hand. The details are in the entries.
   [1.x · 1.4.148, "Feedback of 31 Oct – 1 Nov"]
 - **A warning on every device** when no device has backed up the shared
   library for about 7 days. [1.x · 24 Oct, "Keeper warning"]
-- **The page's background work, as a whole** (kr37, 26 Nov 2026): an
-  inventory of the dozen repeating timers, measured on his MacBook and the
-  iPad, then each kept, slowed, woken by an event or paused while hidden.
-  [2.6-2.7 · 26 Nov, "Planned"; TODO.md, Next]
 - These are in TODO.md, with the open findings (the engines' failures).
 
 ## Tests

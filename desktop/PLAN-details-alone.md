@@ -1,7 +1,12 @@
 # Details travel alone: a recording is sent only when its sound changes
 
-A plan, 9 Dec 2026 ("Cleanup 9k"). Nothing here is built; kr37 decides
-the questions at the end first.
+A plan, 9 Dec 2026 ("Cleanup 9k"). Read again against the code on 30 Dec
+2026 (page 2.16.002): "How it works now" is as of that day, before any of
+this, and what the reading found is marked "found 30 Dec". **Decided the
+same day:** kr37, on the question "Build 'details travel alone', so a
+rename never sends a whole recording?", chose "Build it as recommended",
+which settles the four questions at the end as recommended there. Being
+built on `dev` in the order below; what is done is in docs/history/.
 
 ## Why
 
@@ -29,15 +34,29 @@ nothing big is sent for a few bytes of details.
   Its **picture** is a file of its own (`artRev`), sent on its own.
 - The device where they're edited also **writes them into the recording**
   (`rewriteFileTagsIfPossible` → `blobWithCurrentTags`), unless it's in
-  Playing's player (2.9.004), used in place, or too big. The picture goes
-  in too.
+  Playing's player (2.9.004: written once it has left it, after a close
+  too since 2.15.028), used in place, or too big. The picture goes in too.
 - **Every write of a recording is a new revision** (`idbPut` gives the
   track a new `audioRev`, with this device as `audioFrom`), and a new
   revision is sent whole and received whole by every device. A title
   edit on a 129 MB teaching is 129 MB up from the editing device and
-  129 MB down to each of the others. A big recording in Safari's storage
-  (over 256 MB) and a desktop file over 500 MB aren't rewritten at all
-  (1.4.187), so for those only the details travel already.
+  129 MB down to each of the others.
+- **Since 2.15.026 the apps write a recording of any size** (kr37, 30 Dec:
+  the files people take from the library's folder kept up to date), so
+  there a title on a 1 GB recording is 1 GB up and 1 GB down to every
+  device. Only in WebKit's browser storage is one over 256 MB still left
+  alone (1.4.187; an Ogg or WebM that big in the apps too,
+  `tooBigForDetails`): for those only the details travel already.
+- **The earlier revision stays in the shared library:** on the droplet
+  until `cleanup` no longer keeps a version that names it (30 days), on
+  Drive and pCloud until someone runs Free up space. Three titles tried on
+  a 1 GB recording are 4 GB there.
+- **The same day's other writes go the same way:** Check library's
+  eleventh step (2.15.020, .024) writes details into the files that lack
+  them, each one sent whole. A split's pieces and a stitched track have
+  theirs from the start (2.15.018, .027), so they go up once.
+- **The files are what people take:** a drag out of Library gives the
+  recording where it lies (2.16.000), as Finder or Explorer does.
 - When two devices edit the same track at once, each makes its own
   revision; one wins and the other is downloaded again (2.9.018 and
   2.9.019 made this safe, not cheap).
@@ -104,6 +123,40 @@ two devices' copies of one sound would differ in their details:
 - Backups (`audioChangedSinceBackup`) already notice a rewrite by the
   stored file's own revision mark: unchanged.
 
+Found 30 Dec, reading the code:
+
+- **What goes up under a revision's name is whichever copy gets there
+  first,** with the details that device's copy has by then: any device
+  holding the revision sends it (13 Nov), again when the shared library
+  has lost it. So the document's `fileSize` and `fileTags` say what the
+  recording was when its revision was made, and the shared copy may
+  differ by its details. Receiving already goes by the size the shared
+  library itself gives (`sharedReceive`). What must stop trusting the
+  document's size to the byte: joining's "the server's copy is damaged"
+  (`sharedReconcileAudio`, case 3: another size there, so this device's is
+  kept and sent).
+- **`fileTags` is needed twice:** the document's, with the recording (as
+  now, `SYNC_AUDIO_FIELDS`), is where a device that receives it starts;
+  this device's own says what its file holds since. `effectiveTagMeta`
+  then writes just the details changed since the recording was made, and
+  `tagMetaInFile` leaves a copy alone that has them already.
+- **Copies between libraries and from an offering** are told apart by
+  size where both give one (`bringInFill`, `copyToLibraryNow`): by the
+  revision, or the sound.
+- **Nearby needs nothing:** it already gives this device's own copy at
+  its own size (`nearbyFillFiles`) and checks what arrived against the
+  giver's bytes (`nearbyCheckArrived`). A details write waits while the
+  file is being read to be sent or given (`trackFileReaders`), as a
+  rename does.
+- **Check library's eleventh step becomes each device's own:** nothing it
+  writes is sent, so "on one device is enough" ends, and it can take a
+  file whose details differ, by this device's `fileTags`
+  (`detailsBehind`).
+- **Room on the disk on every device:** a big recording is written beside
+  the old one (2.15.026: its size and 500 MB free), now on each device
+  that receives the change. One without room leaves it and says so in its
+  log, as the editing device does.
+
 ## While devices run different versions
 
 The library document doesn't change shape, so old and new pages share a
@@ -138,6 +191,10 @@ in it, and from the change on each device keeps its own current.
 
 - Sending and receiving a whole recording for a title, artist, album,
   number or picture: the 129 MB race above becomes a few hundred bytes.
+- The earlier revisions kept in the shared library for each such edit.
+- A faulty write reaching everyone: the shared library's copy is never
+  rewritten for details, so a device's copy that a write spoiled is
+  fetched again as it was.
 - Two devices' rewrites racing to be the shared recording.
 - A phone or iPad uploading a big recording because someone tidied a
   title on it.
@@ -158,20 +215,45 @@ in it, and from the change on each device keeps its own current.
 
 ## Order of building
 
-1. The sound's byte range, MP3 and M4A, with its own tests.
+1. The sound's byte range, MP3 and M4A, with its own tests. **Built,
+   2.17.001** (`soundParts`, `soundMark`, `sameSound`).
 2. Joining and the folder search compare sounds; the folder-link fix.
 3. The per-device size and `fileTags`; Check library's size step.
 4. Details and pictures written without a new revision, here and on
    receiving.
 5. The other kinds' byte ranges.
 
-## For kr37 to decide
+## The four questions, as decided
+
+kr37, 30 Dec 2026: "Build it as recommended". What was recommended, by
+Claude that day: **build it.** Lifting the limit in
+the apps the same day (2.15.026) is what made the 1 GB case real, and the
+aim behind it (the files in a library's folder always say what the
+library says) is met here on every device, not only the one that edited.
+Each question, with the answer that stands:
 
 - Write received details into the files only in folder libraries (the
   ones people can see), or in a browser's storage too?
+  *Decided: folder libraries only,* which is every app and Chrome's
+  and Edge's folder libraries. In a browser's storage nobody can take a
+  file, an export writes the details as it goes, and a rewrite there is
+  the costly and risky kind (read whole into memory; WebKit's storage,
+  `putRewrittenAudio`). To consider with it: the editing device in a
+  browser's storage stops writing too, so there is one rule and no size
+  limit left in WebKit.
 - The picture written into each device's copy as well, or only the
   details (the picture travels and shows either way)?
+  *Decided: the picture too.* It's what iTunes and Music show for a
+  dragged file, and the cost is this device's disk only. Written once
+  both the recording and the picture are here.
 - Version: the third number as usual, or a middle number, since a page
   from before it keeps sending whole recordings for edits?
+  *Decided: the third number.* The middle one follows the shell, and
+  nothing here needs a new shell; old and new pages share a library
+  safely (above).
 - Before this or after it: "each stored recording records the revision it
   is" (sync.md, Agreed, not built), which (5) leans towards.
+  *Decided: with it.* Step 3 of the order above keeps this device's
+  own size and
+  `fileTags` beside each stored recording; the revision it is goes in
+  the same record, and the older idea is done.

@@ -12,6 +12,7 @@
 //  - Copy into the library (Settings → Library) makes them the library's own;
 //    Move at the import deletes the originals once copied;
 //  - a folder on another drive suggests Copy; a library's own folder is refused.
+//  - in the Android app the same without Move; in the iOS app always copied.
 //   node inplace.js
 const puppeteer = require('puppeteer-core'); const sleep = ms=>new Promise(r=>setTimeout(r,ms));
 const fs = require('fs'), path = require('path');
@@ -322,5 +323,40 @@ const closeModals = (p)=> p.evaluate(()=> document.querySelectorAll('.modal [dat
   ok(shown.shown.length === shown.n && shown.shown.every(x=> /^(lib-|in-)[^/]+\/.+\.(mp3|wav|m4a)$/i.test(x)) && !alerts.length, 'and each track\'s own file is shown (' + shown.shown.join(' | ') + ') ' + alerts.join(' / '));
   const goneSaid = await p.evaluate(async ()=>{ window.__fakeShown = []; await window.__rowMenu.showFile('no-such-track'); return (window.__fakeShown || []).length; });
   ok(goneSaid === 0 && alerts.some(a=> /isn't on this device/.test(a)), 'a track with no recording here says so (' + alerts.join(' / ') + ')');
+  // ---- On a phone or tablet (2.15.022): Android's app asks too, without
+  // Move (it has no Trash); iOS copies the folder in with no question.
+  const phone = async (ua)=>{
+    const m = await (await b.createBrowserContext()).newPage(); await m.setViewport({width: 1300, height: 900}); await m.setUserAgent(ua);
+    m.on('pageerror', e=> console.log('PAGE ERROR:', e.message)); m.on('dialog', d=> d.accept());
+    await m.evaluateOnNewDocument((shell)=>{ window.__noAutoConverter = true; window.__p37NativeAudio = true; (0, eval)(shell); }, SHELL);
+    await m.goto(APP, {waitUntil: 'networkidle0'}); await sleep(700);
+    for(const x of ['^English$', '^Start a library on this device$', '^No, just start$', '^Skip for now$', '^Finish$']){ await clickText(m, '.modal button', x); await sleep(300); }
+    await closeModals(m);
+    await m.evaluate(async()=>{ const r = window.__dbg.getRoot(); r.tree = []; r.library = []; delete r.settings.starterPlaylistId; await window.__dbg.saveState(); });
+    await putFile(m, 'storage/Music/Talks/Heart Jewel/01 Starter.mp3', STARTER);
+    return m;
+  };
+  const refsOf = (m)=> m.evaluate(async()=> ({n: window.__dbg.getRoot().library.length, refs: (await window.__disk.libStore().placeRefs()).size}));
+  const an = await phone('Mozilla/5.0 (Linux; Android 14; Pixel 6a) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36');
+  const qa = await importFolder(an, 'storage/Music/Talks', 'Use in place');
+  ok(/Use in place/.test(qa) && /Copy into the library/.test(qa) && !/Move into the library/.test(qa), 'Android: the question offers Use in place and Copy, not Move');
+  await waitFor(an, ()=> window.__dbg.getRoot().library.length === 1, null, 30000); await sleep(1500); await closeModals(an);
+  const ra = await refsOf(an);
+  ok(ra.n === 1 && ra.refs === 1 && !(await shellFiles(an)).some(f=> /^Music\/37 Player Libraries\/[^/]+\/music\/.*\.mp3$/.test(f)), 'and the recording is used in place, nothing copied (' + JSON.stringify(ra) + ')');
+  await an.evaluate(()=> window.__dbg.setMode('editing')); await sleep(300);
+  await an.evaluate(()=> document.getElementById('btnLibrary').click()); await sleep(300);
+  await clickText(an, '.library-pop-item', 'Manage|Libraries');
+  await waitFor(an, ()=> /Look for new files/.test((document.getElementById('placeFolders') || {}).textContent || ''), null, 8000);
+  const row = await an.evaluate(()=> (document.getElementById('placeFolders') || {}).textContent || '');
+  ok(/Look for new files/.test(row) && /Copy into the library/.test(row) && !/Move into the library/.test(row), 'its line in Settings has no Move either');
+  const io = await phone('Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148');
+  await io.evaluate(()=>{ window.__fakeShellPick = 'storage/Music/Talks'; window.__disk.openImportChoice(); }); await sleep(400);
+  await clickText(io, '.modal button', '^Choose a folder');
+  let asked = false;
+  for(let i = 0; i < 60; i++){ await sleep(250); if(/How should PujaPlayer take/.test(await modalText(io))) asked = true; if(await io.$('#folderImportGo')) break; }
+  await io.click('#folderImportGo').catch(()=>{});
+  await waitFor(io, async()=> window.__dbg.getRoot().library.length === 1 && (await window.__disk.libStore().placeRefs()).size === 0, null, 30000); await sleep(1000);
+  const ri = await refsOf(io);
+  ok(!asked && ri.n === 1 && ri.refs === 0 && (await shellFiles(io)).some(f=> /^Music\/37 Player Libraries\/[^/]+\/music\/.*\.mp3$/.test(f)), 'iOS: no question, and the recording is copied into the library (' + JSON.stringify(ri) + ')');
   console.log(fails ? fails + ' FAILED' : 'ALL OK'); await b.close();
 })();

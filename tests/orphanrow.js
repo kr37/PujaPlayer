@@ -32,7 +32,7 @@ const clickText = (p, sel, src) => p.evaluate((sel, src)=>{ const re=new RegExp(
     more: [...document.querySelectorAll('#orphanList > p')].filter(x=> x.offsetParent !== null).map(x=> x.textContent).join('|')}));
   let s = await state();
   console.log('at first:', s.rows.length, 'rows |', s.note.slice(0, 40), '|', s.more);
-  ok(s.rows.length === 40 && /^43 audio files/.test(s.note) && /Add 43 as tracks$/.test(s.note) && /and 3 more/.test(s.more), 'forty-three files: forty shown, "and 3 more"');
+  ok(s.rows.length === 40 && /^43 audio files/.test(s.note) && /Add 43 as tracksDelete all 43$/.test(s.note) && /and 3 more/.test(s.more), 'forty-three files: forty shown, "and 3 more"');
   await p.evaluate(()=>{ const rows = document.querySelectorAll('#orphanList .orphan-row'); rows.forEach(r=> r.__mark = 1); rows[20].scrollIntoView({block: 'center'}); });
   await sleep(300);
   const where = ()=> p.evaluate(()=> Math.round(document.querySelectorAll('#orphanList .orphan-row')[19].getBoundingClientRect().top));
@@ -42,7 +42,7 @@ const clickText = (p, sel, src) => p.evaluate((sel, src)=>{ const re=new RegExp(
   s = await state();
   ok(/Delete for good\?/.test(sure), 'a first press asks ("' + sure + '"), the second deletes');
   ok(s.rows.length === 40 && s.marked === 39 && s.rows.slice(0, 20).join() === was.slice(0, 20).join() && s.rows[20] === was[21] && !s.rows.includes(was[20]), 'its row is gone, the others are the very same rows, and the next file takes the last place (' + s.rows.length + ' rows, ' + s.marked + ' of them from before)');
-  ok(/^42 audio files/.test(s.note) && /Add 42 as tracks$/.test(s.note) && /and 2 more/.test(s.more), 'the sentence, its button and "and 2 more" go down by one (' + s.more + ')');
+  ok(/^42 audio files/.test(s.note) && /Add 42 as tracksDelete all 42$/.test(s.note) && /and 2 more/.test(s.more), 'the sentence, its button and "and 2 more" go down by one (' + s.more + ')');
   ok(Math.abs(await where() - y0) <= 2, 'the page hasn\'t moved');
   ok(!(await p.evaluate(()=> window.__dmg.get('orph21').then(()=> true, ()=> false))), 'and the file is deleted');
   await del(0); await del(0);
@@ -59,8 +59,35 @@ const clickText = (p, sel, src) => p.evaluate((sel, src)=>{ const re=new RegExp(
   s = await state();
   ok(s.rows.length === 38 && s.marked === 0 && /^38 audio files/.test(s.note) && await p.evaluate(()=> window.__dbg.getRoot().library.length) === lib0 + 1, 'Add it as a track: a track more, a file fewer, the section drawn again');
   await p.evaluate(()=> document.querySelectorAll('.modal [data-close]').forEach(x=> x.click()));
+  // Delete all (2.15.014): asks, with how many and their size; Cancel leaves
+  // them; a track's own recording is never among them, even one that became
+  // a track after the list was drawn; Free up space says what is there.
+  await p.click('#orphanDelAll'); await sleep(500);
+  let q = await p.evaluate(()=> document.querySelector('.modal-backdrop.show .modal')?.innerText || '');
+  ok(/38 audio files \([\d.]+ MB\) that no track in this library uses will be deleted/.test(q) && /can't be undone/.test(q), 'Delete all asks first (' + q.replace(/\n+/g, ' | ').slice(0, 130) + ')');
+  await clickText(p, '.modal button', '^Cancel$'); await sleep(300);
+  ok((await state()).rows.length === 38, 'Cancel: all still there');
+  await p.evaluate(()=>{ window.__dbg4.section('info'); }); await sleep(500);
+  await p.evaluate(()=> document.getElementById('freeRoom').click());
+  for(let i = 0; i < 40 && !(await p.$('#roomOrphans')); i++) await sleep(150);
+  q = await p.evaluate(()=> document.getElementById('roomOrphans')?.textContent || '');
+  ok(/Audio not in the library: 38 files, [\d.]+ MB/.test(q), 'Free up space says what is there (' + q + ')');
+  await p.evaluate(()=> document.querySelector('#roomOrphans button')?.click());
+  for(let i = 0; i < 60; i++){ if((await state()).rows.length === 38) break; await sleep(200); }
+  ok((await state()).rows.length === 38 && !(await p.evaluate(()=> document.querySelector('.modal-backdrop.show'))), 'Show them opens Library cleanup');
+  // One of them becomes a track behind the list's back.
+  await p.evaluate(()=>{ window.__dbg.getRoot().library.push({id: 'orph30', name: 'Kept', duration: 1, peaks: [0]}); });
+  await p.click('#orphanDelAll'); await sleep(500);
+  await clickText(p, '.modal button', '^Delete all 38$');
+  for(let i = 0; i < 100; i++){ if(/^None/.test((await state()).note)) break; await sleep(200); }
+  s = await state();
+  const kept = await p.evaluate(async()=>{ const has = id=> window.__dmg.get(id).then(()=> true, ()=> false); return [await has('orph30'), await has('orph31'), await has('orph04')]; });
+  ok(s.rows.length === 0 && /^None/.test(s.note) && kept.join() === 'true,false,true', 'Delete all: gone, all but the tracks\' own recordings (' + kept + ')');
+  // Four more, for the last ones one by one
+  await p.evaluate(async()=>{ for(let i = 1; i <= 4; i++) await window.__dmg.put('late' + i, new Blob([new Uint8Array(10240 * i)], {type: 'audio/mpeg'})); window.__dbg4.section('cleanup'); });
+  for(let i = 0; i < 60; i++){ if((await state()).rows.length === 4) break; await sleep(200); }
   // Down to the last one
-  for(let i = 0; i < 37; i++) await del(0);
+  for(let i = 0; i < 3; i++) await del(0);
   s = await state();
   ok(s.rows.length === 1 && /^1 audio file is stored/.test(s.note) && /Add it as a track$/.test(s.note), 'one left: "1 audio file", "Add it as a track"');
   await del(0);

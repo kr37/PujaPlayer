@@ -651,6 +651,37 @@ desktop/PLAN-nearby.md.
   recording or wait). And for a Center's several devices, the way that
   exists: one takes it from Drive and gives it on over local Wi-Fi.
   Google's thresholds aren't known, so it would be measured, not assumed.
+  **Built: 2.15.011** (28 Dec;
+  docs/notes/google-drive.md, "Google's files are asked for gently").
+  kr37, 28 Dec, of the write-up saying he was refused once: "Google
+  denied me pretty much every time, but eventually let all the files
+  through. But I was doing testing, which probably involved more hits."
+  The reports' logs agree (refusals on 20, 21 and 22 Dec): a hold lasted
+  between about 5 and 40 minutes; one device alone was refused after 6
+  files of 44; a 1.6 GB offering of 15 long recordings was refused after
+  5 or 6 of them on two devices, so the bytes or the 16 MB pieces may
+  count, not only the files; asking every five minutes during a hold
+  didn't plainly lengthen it. Counted against the stand-in Google
+  (tests/gentlefetch.js): 12 tracks, 37 requests then, 25 now; an hour
+  of refusals, 48 then, 3 now. Not yet tried at the real Google: that
+  is kr37's three devices taking one offering on the test site.
+  Thought of and left: the waveforms inside the offering's own file (no
+  request at all, and a waveform before the recording), which changes
+  what a giver publishes. **Help doesn't tell a Center to take it on one
+  device and give it on over local Wi-Fi** (kr37, 28 Dec: "3 just seems
+  so convoluted that I really don't want to suggest it", and "I just
+  don't think we need to be so desperate to solve people's sharing
+  problems"). The ways he listed for a Center's own devices: an ordinary
+  shared library on Drive, signed in on each (signed-in reads aren't
+  what Google holds back); or the read-only link "with patience - the
+  files will get there eventually", which is what the waits now do by
+  themselves. His third, for a truly massive one (receive signed in, or
+  import from a USB stick, then "hook up with a read-only share"), isn't
+  possible as built: a followed library fills only from its link
+  (`followApply` looks at its own tracks, and it refuses imports).
+  Letting it use recordings another library on the device already has
+  is not built and not asked for. He also wondered whether a pCloud
+  could give by link after all (its public links): not looked into.
 - **Many takers at once** is a trial, not something to build: nothing
   limits it (kr37, 27 Dec).
 - The shell's reading and the link opening the app, on the iPad and on

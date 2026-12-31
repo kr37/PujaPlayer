@@ -1,5 +1,6 @@
 // Stitch (2.14.019): tracks one after another in a playlist, and the
 // silences between them, into one new track; and silences of part of a second.
+// The new track's file has its details in it from the start (2.15.027, by ffprobe).
 //   node stitch.js        (needs only the http server of serve.sh, with ffmpeg/)
 const puppeteer = require('puppeteer-core'); const sleep = ms=>new Promise(r=>setTimeout(r,ms));
 const fs = require('fs'), path = require('path'), os = require('os'), {execFileSync} = require('child_process');
@@ -10,6 +11,8 @@ const until = async (p, fn, arg, tries = 80)=>{ for(let i = 0; i < tries; i++){ 
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'p37-stitch-')); process.on('exit', ()=> fs.rmSync(tmp, {recursive: true, force: true}));
 const tone = (name, f, d, ...enc)=>{ execFileSync('ffmpeg', ['-loglevel', 'error', '-y', '-f', 'lavfi', '-i', 'sine=f=' + f + ':d=' + d, ...enc, path.join(tmp, name)]); return {name, b64: fs.readFileSync(path.join(tmp, name)).toString('base64')}; };
 const FILES = [tone('a.mp3', 400, 4, '-ac', '2', '-b:a', '128k'), tone('b.mp3', 1000, 3, '-ac', '2', '-b:a', '192k', '-metadata', 'title=b'), tone('c.wav', 2000, 2), tone('d.mp3', 3000, 2, '-ac', '2', '-ar', '48000', '-b:a', '128k')];
+execFileSync('ffmpeg', ['-loglevel', 'error', '-y', '-f', 'lavfi', '-i', 'testsrc=size=64x64:d=1', '-frames:v', '1', path.join(tmp, 'art.jpg')]);
+const ART = fs.readFileSync(path.join(tmp, 'art.jpg')).toString('base64');
 (async()=>{
   const b = await puppeteer.launch({executablePath: process.env.CHROME || '/usr/bin/google-chrome', args:['--no-sandbox', ...(process.env.CHROME_ARGS||'').split(' ').filter(Boolean)]});
   const p = await b.newPage(); await p.setViewport({width:1300,height:900});
@@ -26,6 +29,16 @@ const FILES = [tone('a.mp3', 400, 4, '-ac', '2', '-b:a', '128k'), tone('b.mp3', 
   await until(p, ()=> window.__dbg.getRoot().library.length >= 4 && !document.getElementById('bulkImportStatus')); await sleep(600);
   for(const x of ['^OK$','^Close$','^Not now$','^Keep them$']){ await clickText(p,'.modal button',x); await sleep(200); }
   await until(p, ()=> window.__dbg.getRoot().library.every(t=> t.loudness));
+  // b and d have a picture: the first in a stitched track's parts is its own.
+  await p.evaluate(async b64=>{ for(const t of window.__dbg.getRoot().library) if(/^[bd]\./.test(t.filename)){ await window.__idbPut('artwork', {id: t.id, blob: new Blob([Uint8Array.from(atob(b64), c=> c.charCodeAt(0))], {type: 'image/jpeg'})}); t.hasArtwork = true; } await window.__dbg.saveState(); }, ART);
+  // What the stored file itself says, read by ffprobe, how often it was stored, and whether the library knows it's in step.
+  await p.evaluate(()=>{ window.__stored = []; window.__storePutWatch(r=> window.__stored.push(r.id)); });
+  const says = async file=>{
+    const r = await p.evaluate(async file=>{ const t = window.__dbg.getRoot().library.find(x=> x.filename === file), u = new Uint8Array(await (await window.__idbGet('audio', t.id)).blob.arrayBuffer()); let s = ''; for(let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return {b64: btoa(s), puts: window.__stored.filter(i=> i === t.id).length, step: !!t.fileTags && t.fileTags.name === t.name && t.fileTags.art > 0 && t.fileSize === u.length}; }, file);
+    const f = path.join(tmp, 'got-' + file.replace(/\W+/g, '-') + path.extname(file)); fs.writeFileSync(f, Buffer.from(r.b64, 'base64'));
+    const j = JSON.parse(execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format_tags:stream=codec_type', '-of', 'json', f]));
+    return {tags: j.format.tags || {}, art: j.streams.some(s=> s.codec_type === 'video'), puts: r.puts, step: r.step};
+  };
   // a, 0.5 s, b, stop, c, d; levels as measured, b with its own volume.
   await p.evaluate(async()=>{
     const r = window.__dbg.getRoot(), id = n=> r.library.find(t=> t.filename.startsWith(n + '.')).id;
@@ -70,6 +83,9 @@ const FILES = [tone('a.mp3', 400, 4, '-ac', '2', '-b:a', '128k'), tone('b.mp3', 
   }, file, at);
   let j = await listen('Joined.mp3', [2, 4.25, 6]);
   ok(j.name === 'Joined' && j.artist === 'Someone' && j.album === 'Whole' && j.no === 7, 'with the details typed');
+  let q = await says('Joined.mp3');
+  ok(q.tags.title === 'Joined' && q.tags.artist === 'Someone' && q.tags.album === 'Whole' && q.tags.track === '7' && q.art, 'and they, and the picture, are in its file (' + JSON.stringify(q.tags) + ')');
+  ok(q.puts === 1 && q.step, 'stored once, and the library knows its file is in step');
   ok(Math.abs(j.lib - 7.6) < 0.15 && Math.abs(j.player - j.lib) < 0.1 && Math.abs(j.sound - j.lib) < 0.1, 'its length is the parts\' together, for the library, the player and the decoder: ' + [j.lib, j.player, j.sound]);
   ok(j.spots[0].hz === 400 && j.spots[1].db < -70 && j.spots[2].hz === 1000, 'a, then silence, then b: ' + JSON.stringify(j.spots));
   ok(Math.abs(j.spots[0].db - j.spots[2].db - 6) <= 1 && j.vol === 0, 'the one whose own volume is −6 dB is that much softer in it');
@@ -89,6 +105,8 @@ const FILES = [tone('a.mp3', 400, 4, '-ac', '2', '-b:a', '128k'), tone('b.mp3', 
     ok(/c\.wav\|d\.mp3$/.test(await items()), 'only added to the library: the playlist is as it was');
     const file = name + (conv ? '.mp3' : '.wav'); j = await listen(file, [1, 3]);
     ok(Math.abs(j.lib - 4) < 0.15 && Math.abs(j.player - j.lib) < 0.12 && j.spots[0].hz === 2000 && j.spots[1].hz === 3000, (conv ? 'through the converter: ' : 'decoded, with no converter: ') + JSON.stringify(j));
+    q = await says(file);
+    ok(q.tags.title === name && q.art && q.puts === 1 && q.step, 'its file has its name and the picture too, stored once (' + JSON.stringify(q.tags) + ')');
   }
   console.log(fails ? fails + ' FAILED' : 'ALL OK'); await b.close(); process.exit(fails ? 1 : 0);
 })();

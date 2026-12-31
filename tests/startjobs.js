@@ -26,7 +26,7 @@ const dialog = p=> p.evaluate(()=> document.querySelector('.modal-backdrop.show 
 const settle = async p=>{ for(const x of ['^English$','^Start a library on this device$','^No, just start$','^Skip for now$','^Finish$']){ await clickText(p,'.modal button',x); await sleep(300); } await p.evaluate(()=> document.querySelector('.modal [data-close]')?.click()); await sleep(200); };
 const ran = p=> p.evaluate(()=> window.__startJobs.ran());
 const logLines = (p, re)=> p.evaluate((src)=> window.__bglog().map(l=> l.replace(/^.*?(AM|PM)  /, '').replace(/  \[\d+ MB\]$/, '')).filter(l=> new RegExp(src).test(l)), re.source);
-const ORDER = ["the folders used in place read ahead", "what this device can play", "the converter fetched", "conversions left unfinished", "the spare copy of the library", "the background scans", "the device's settings mirrored to the app", "Drive's account note", "an offering's recordings still to come", "the folders used in place tidied", "the library's files tidied", "the check for a newer app"];
+const ORDER = ["the folders used in place read ahead", "what this device can play", "the converter fetched", "conversions left unfinished", "the spare copy of the library", "the background scans", "the device's settings mirrored to the app", "Drive's account note", "an offering's recordings still to come", "the folders used in place tidied", "details waiting since last time", "the library's files tidied", "the check for a newer app"];
 // Each start's settings, from sessionStorage, so one page can be reloaded with others.
 const withSettings = async (p, o)=>{ await p.evaluate((o)=> sessionStorage.setItem('sj', JSON.stringify(o)), o); await p.reload({waitUntil: 'networkidle0'}); };
 (async()=>{
@@ -54,8 +54,8 @@ const withSettings = async (p, o)=>{ await p.evaluate((o)=> sessionStorage.setIt
   r = await ran(p);
   ok(JSON.stringify(r.map(x=> x[0])) === JSON.stringify(ORDER), 'all twelve ran, in the agreed order (' + r.map(x=> x[0]).join(' / ') + ')');
   ok(r.length > 1 && r[1][1] >= 20000 && r[1][1] < 22000, 'the second began 20 s after the draw (' + (r[1] && r[1][1]) + ' ms)');
-  ok(r.length === 12 && r[3][1] < 23000, 'conversions left unfinished come right after the converter, with no minute\'s wait (' + (r[3] && r[3][1]) + ' ms)');
-  ok(r.length === 12 && r[11][1] >= 25990, 'the newer-app check not before its own time (' + (r[10] && r[10][1]) + ' ms)');
+  ok(r.length === 13 && r[3][1] < 23000, 'conversions left unfinished come right after the converter, with no minute\'s wait (' + (r[3] && r[3][1]) + ' ms)');
+  ok(r.length === 13 && r[12][1] >= 25990, 'the newer-app check not before its own time (' + (r[10] && r[10][1]) + ' ms)');
   ok(r.every(x=> x[2] === 'done'), 'each ended (' + r.map(x=> x[2]).join(',') + ')');
   ok((await logLines(p, /^after the start: its jobs began 2\d\.\d s after the screen was drawn \(20 s with no press\)$/)).length === 1, 'the log says when they began, and why');
 

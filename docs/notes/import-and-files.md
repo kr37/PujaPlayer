@@ -3,8 +3,7 @@
 How recordings come into 37 Player and what happens to them as files:
 import, tags, what a track's file is, File conversion and the converter,
 waveforms and loudness as they're measured, damaged files, Library cleanup
-and Check library, Replace file, the Splitter, export. As of 2.8.011 (30
-Nov 2026; shell 2.8.0). The words in brackets say where the full entry is:
+and Check library, Replace file, the Splitter, export. The words in brackets say where the full entry is:
 a file in docs/history/ and the version or date to search for; "as-of" is
 docs/history/as-of-2026-11-30.md, which has what NOTES.md said about files
 until this file was written ("Import, files and conversion").
@@ -130,11 +129,11 @@ A change here can reach these; read the other file's part first.
   they're copied into the library. Dragged files keep the order the file
   manager gave; picked ones go by track number. [2.0-2.4 · 2.0.004]
 - **A .37p or .zip, or a folder, that 37 Player made:** it works out
-  whether it's a native archive (a backup or Native export, merged as
-  backups.md says) or a portable export, whose silence and stop files
+  whether it's a native archive (a backup or Native export, merged, or
+  carried on, as backups.md says) or a portable export, whose silence and stop files
   become silences and stops again.
-- **The desktop app's Choose a folder…:** Use in place, Copy or Move
-  (libraries.md). Only that import can be in place. Its **Choose audio
+- **The apps' Choose a folder…:** Use in place, Copy or Move
+  (libraries.md; Android has no Move). Only that is in place. Its **Choose audio
   files…** (shell 2.11.0) offers Copy or Move for the files chosen, by
   path; dropped files are copied in by their contents. [2.11 · 2.11.000]
 - **A file that can't be read isn't one that can't be played** (2.12.031;
@@ -299,15 +298,16 @@ A change here can reach these; read the other file's part first.
     the main player (playing, or paused partway) or made ready ahead
     while still next (`trackInThePlayer`) keeps its file. Its details are saved at once;
     the file is written a few seconds after another item starts or the
-    track ends (`retagWaiting`, `retagWhenFreeSoon`). In memory only: if
-    37 Player closes first, the next edit or an export writes it. In
+    track ends (`retagWaiting`, `retagWhenFreeSoon`). If
+    PujaPlayer closes first, the next start does (`retagAtStart`, 2.15.028). In
     WebKit's browser storage, replacing the file took the player's copy
     with it and the track ended early (report 2026-12-07-035308). The
     previews and other windows aren't counted. [2.9 · 2.9.004]
   - **Not written:** a recording used in place (its details live in the
-    library and go into exported copies); a desktop file over
-    `BIG_FILE_BYTES` (500 MB); a recording over `BIG_REWRITE_BYTES`
-    (256 MB) in WebKit's browser storage. The library's details, a
+    library and go into exported copies); one over `BIG_REWRITE_BYTES`
+    (256 MB) in WebKit's browser storage, and an Ogg or WebM that big in
+    the apps (`tooBigForDetails`). The other kinds have no limit there
+    since 2.15.026, given room on the disk. The library's details, a
     folder's file names and exports are current; other players reading the
     file see its old details. [1.x · 1.4.187, "Very big recordings";
     1.x · 1.4.199]
@@ -321,11 +321,10 @@ A change here can reach these; read the other file's part first.
   - **In WebKit's browser storage,** `putRewrittenAudio` reads the new file
     into one piece before storing it, reads it back, and puts the old one
     back if it's wrong (platforms.md). [1.x · 1.4.016]
-  - **No repair of M4As damaged by the writer before 1.1.089** since
-    2.9.047: every such file had been repaired, and only 37 Player's own
-    writer of September 2026 made them (kr37, 11 Dec 2026: "Every file that
-    was damaged by that has been fixed"). [2.9 · 2.9.047]
-  - The new file is a new revision: a shared library gets it again.
+  - **Where the sound lies** (`soundParts`, 2.17.001): an MP3's between
+    its ID3v2 and ID3v1 tags (`mp3SoundRange`, the writer's rule), an M4A's
+    in its `mdat`. `sameSound` compares two copies by its length and three
+    64 KB samples (`soundMark`). Not used yet.
 
 ### What a track's file is
 
@@ -598,7 +597,7 @@ Settings → Library cleanup, in order:
 
 - **Check library** (`checkLibrary`, "a fixer meant to grow as 37 Player
   changes"; new checks go at its end, in `CHECK_LIBRARY_STEPS`). Its box
-  in Library cleanup lists the ten steps, each line beginning with its
+  in Library cleanup lists the eleven steps, each line beginning with its
   switch, then its name, when it last ran on this device and
   "(recommended)" (`renderCheckLibrarySteps`); the recommended ones start
   switched on, a person's own choice lasts while the page is open
@@ -617,8 +616,7 @@ Settings → Library cleanup, in order:
   stand-in or failed loudness never replacing a real one, and counted as
   fixed only when what it was picked for is there; one still without a
   length, sample rate or loudness is counted on its own line
-  (`chkIncomplete`, 2.9.041; a WebM with no sample rate had been "fixed"
-  at every run, kr37's M6, 10 Dec); (4) what each
+  (`chkIncomplete`, 2.9.041); (4) what each
   track's file is, for tracks without a record (`recordTrackKind`); (5)
   what this device can play, tried again, and the tracks it can't, with
   Convert them now; (6) the size check (below); (7) a track marked with
@@ -629,9 +627,7 @@ Settings → Library cleanup, in order:
   it (2.8.027); (8) each track's sample rate read from the start of its
   file, once on each device (`rescanNativeSampleRates`; tracks added before
   1.2.018 had the sound card's; the header reader, `readNativeAudioParams`,
-  knows MP3, WAV, AIFF, FLAC, Ogg, M4A, and since 2.9.041 WebM and plain
-  AAC: a reading a piece at a time, as in the desktop app, takes the rate
-  from the header only, since the pieces are decoded at a fixed rate), and
+  knows MP3, WAV, AIFF, FLAC, Ogg, M4A, WebM and plain AAC), and
   conversion attempts an old browser's
   missing AAC encoder used up given back; (9) artwork over 300 KB made
   smaller as an import now makes it, saved under a new version (so a
@@ -640,12 +636,14 @@ Settings → Library cleanup, in order:
   recording's own (`recordingOwnLength`, reading the whole of an MP3
   without a header to trust), only those that disagree read again
   (`recheckStoredAudio`), and the summary names them with their lengths
-  before and after (2.12.019; recommended until it has run once here).
-  Until 2.9.040 a background scan
-  did (8), 40 at a time, reading each file whole in the desktop app; kr37,
-  10 Dec: the old tracks' fixes belong in Check library, "likely, there is
-  nobody in the world with that now". Otherwise it never touches names, artists, albums, artwork
-  or track numbers. The status names the stage, starting with which of
+  before and after (2.12.019; recommended until it has run once here);
+  (11) details the library has and a track's file lacks, or an edit never
+  written, written into it (`detailsLacking`, `writeLackingDetails`,
+  2.15.020); a value that only differs is left. In a shared library too,
+  though each file written is sent again whole (kr37, 30 Dec 2026: "just
+  write them"). Recommended only in a library kept as
+  files (`detailsBehind`). The library's own names, artists, albums and
+  track numbers are never touched. The status names the stage, starting with which of
   the chosen steps it is, "3 of 5 – " (2.9.042, kr37; `STAGES` counts the
   chosen ones since 2.9.078), the track and the task;
   Stop works; a summary at the end, with tracks still without a waveform
@@ -655,24 +653,25 @@ Settings → Library cleanup, in order:
   `sharedTrackMissing`): missing with nothing on its way; waiting to
   download; waiting for “X” to send them, one group per device. Remove all
   for the first and last only. Removing one takes only its row away, and
-  Remove all its group (the count, Remove all's number and the rows' "Used
-  in" kept up to date), so the rest stays where it was and nothing is
-  checked again (kr37, 16 Dec 2026: "It's disconcerting to have them all
-  disappear and have to get reoriented"). Tracks that can't be played does
-  the same since 2.12.028 (drawn again only when its last one goes), and
-  Audio not in the library since 2.14.008 for a Delete (`renderOrphanList`:
-  the next file not yet shown takes the last place); an Add draws it again.
+  Remove all its group, so the rest stays where it was (kr37, 16 Dec 2026). So do Tracks that can't
+  be played, and a Delete in Audio not in the library (`renderOrphanList`).
   [2.5 · 2.5.053; 2.9 · 2.9.073; 2.12 · 2.12.028; 2.14 · 2.14.008]
 - **Damaged files** (above). **Duplicates** (`findDuplicateGroups`,
   `openDuplicatesPage`; also on the Library page): two tracks of one album
-  with different track numbers are never one group; the copy suggested
-  for keeping has artwork, a number and full details, then the most use.
+  with different track numbers are never one group. The best package is
+  chosen to begin with: kept is a copy that plays here, then one on its
+  way (`dupAudioRank`), then the nearest to the preferred format
+  (`dupFormatRank`, 2.15.023: a good MP3 or M4A, lossless, a poor one, the
+  rest; type, sample rate, channels, bitrate), then details and use; what
+  it lacks comes from the copies to be deleted (`dupFillTakes`), a number
+  only from its own album. Keeping a copy with no audio here while deleting
+  one that has it asks first (`dupConfirmNoAudio`).
 - **Convert to the preferred format** (above). **Tracks that can't be
   played**, with Convert and Check again (`recheckStoredAudio` with
   today's decoders). **Converter** (on this device or not, its size) and
   the kept originals. **Audio not in the library** (`orphanAudioIds`): each
-  file from its own tags, with Add or Delete (under its words on a phone);
-  recordings Undo keeps aside aren't listed.
+  file from its own tags, with Add or Delete, and Add all or Delete all;
+  not what Undo keeps aside or a .37p is bringing in (`importingAudio`).
 - **Find or replace… and Replace file:** where a track's recording is
   missing or unusable (the can't-be-played dialogs, Library cleanup's rows)
   the button is **Find or replace…** (`replaceMissingBtn`, `wireMissingReplace`);
@@ -735,8 +734,13 @@ the track playable here).
   (`mp3PlaybackOffset`, about 25 ms).
 - **Each piece** copies the original's `loudness` and `volumeDb`; its
   waveform comes from the detailed one (`peaksFromFine`) or the original's
-  (`slicePeaks`); its `fileTags` is empty, so the library's details are the
-  ones. [1.x · 1.4.079, 1.4.086, 1.4.127]
+  (`slicePeaks`). [1.x · 1.4.079, 1.4.086, 1.4.127]
+- **Its details are in its file from the start** (2.15.018): name, artist,
+  album, number and picture, written as the piece is made (`detailsIntoNew`;
+  `splitTagAround` for one cut by copying bytes, still never read whole),
+  before it's stored, so a shared library gets it once. If they can't be,
+  `fileTags` stays empty and the next edit or an export writes them.
+  [2.15 · 2.15.018]
 
 ### Stitch
 
@@ -745,7 +749,8 @@ new track (`stitchTracks`): MP3s of one rate by their frames, copied, with
 a Xing header (`stitchMp3`); else the converter; else a WAV. A silence is
 that much silence. The parts keep their levels beside each other
 (`stitchLevels`: only turned down); the artwork is the first track's that
-has any. One save, so one Undo. [2.14 · 2.14.019]
+has any. Its details are in its file from the start, as a piece's are
+(2.15.027). One save, so one Undo. [2.14 · 2.14.019]
 
 ### Export
 
@@ -827,8 +832,7 @@ happens by itself. [1.x · 1.4.194; 2.0-2.4 · 2.2.010]
   the default since 1.3.054. [2.5 · 2.5.060 (6), (7)]
 - **Stereo and 44.1 kHz for a re-encoded file** (1.3.055): at a constant
   bitrate stereo costs nothing, and alike tracks suit a gapless player
-  later. Gapless playing itself isn't wanted for now: sessions have
-  silences and stops between items. [1.x · 1.3.048, "Gapless"]
+  later (not wanted now: sessions have silences between items). [1.x · 1.3.048, "Gapless"]
 - **Apple Lossless converted where it's imported** (kr37, 13 Nov 2026):
   it plays in WebKit but not in Chrome, Edge or the Windows app. Weighed:
   every receiving device converting it (the same file converted on several
@@ -893,12 +897,9 @@ happens by itself. [1.x · 1.4.194; 2.0-2.4 · 2.2.010]
   ones he expects to delete). [2.5 · 2.5.053, 2.5.054]
 - **Import's pickers log what happened** (kr37, 29 Nov 2026: "being able
   to log it is a help"). Putting the Files picker in the page was left
-  then, as a guard against something never seen [2.6-2.7 · 2.7.039]; it
-  was seen on 2 Dec (three reports from kr37's MacBook during a catch-up),
-  and every picker is in the page since 2.8.015, with sending and
-  receiving waiting while one is open (kr37, 2 Dec: "The page should be
-  responsive to the user, and background processes of syncing should
-  behave themselves"). [2.8 · 2.8.015]
+  then [2.6-2.7 · 2.7.039]; what it guards against was seen on 2 Dec, and
+  every picker is in the page since 2.8.015, with sending and receiving
+  waiting while one is open (kr37's rule). [2.8 · 2.8.015]
 - **The looking-through has Stop and goes to the status bar** (kr37, 12
   Nov 2026). Not done (he wasn't sure it helps): Escape offering to go on
   with the files looked through so far. [2.0-2.4 · 2.2.037]
@@ -908,9 +909,8 @@ happens by itself. [1.x · 1.4.194; 2.0-2.4 · 2.2.010]
   [2.6-2.7 · 2.6.000]
 - **Waveforms in their own record** (kr37, 18 Nov 2026, his option A, for
   the list's size: 22 MB with 2,803 tracks, written at every save).
-  Reading them after the screen is drawn was measured and closed: 0.0 s
-  on the Mac mini. [2.5 · 2.5.044; 2.5 · 19 Nov, "The Mac mini's start-up,
-  measured"]
+  Reading them after the screen is drawn gains nothing. [2.5 · 2.5.044;
+  2.5 · 19 Nov, "The Mac mini's start-up, measured"]
 
 ## Agreed, not built
 
@@ -931,8 +931,9 @@ happens by itself. [1.x · 1.4.194; 2.0-2.4 · 2.2.010]
   it only with a check of what Chrome and Safari do); a smaller,
   audio-only converter build; converting on the server.
   [1.x · 24 Oct, "Left from 24 Oct 2026"; 1.x · 1.3.048]
-- Other kinds turned up without Web Audio: playback.md. Ideas (two import
-  modes, import codes, playlists exported as folders) are in TODO.md.
+- Other kinds turned up without Web Audio: playback.md. Import codes:
+  offerings' links do that (kr37, 28 Dec 2026: "at a good place").
+  Playlists exported as folders: an idea in TODO.md.
 
 ## Tests
 
@@ -943,7 +944,7 @@ converted: a test that needs one kept sets `when: 'untouched'`.
 - Import: dropfolder, folderpl, analyzebar, placelook (the desktop app's
   folder being listed: the count, the status bar, Stop), importlog, pickerhold, stopimport, samefile,
   openwith, dialogq, plmiss, idleimport.
-- Tags: id3read, tagdisk, webkitstore.
+- Tags: id3read, tagdisk, webkitstore, sound.
 - What a file is: extfix, typedpath, playablehere.
 - Converting: conv, conv2 to conv6, convask, convkeep, convbroken,
   convbytes, convresume, convstall, convpieces, lazyconv, bigfile.
@@ -952,10 +953,8 @@ converted: a test that needs one kept sets `when: 'untouched'`.
   recording's own, with a decoder made to double it).
 - Damaged files: damaged, dbl, zipwebkit.
 - Library cleanup: miss, missreplace, dup, table.
-- Check library: chksteps, checkwave, chkart, nativerate, sizecheck,
-  chkincomplete (a track read again that still lacks a detail goes on its
-  own line, not among the fixed), lengths (the tenth step).
-- Stitch: stitch. The Splitter: split, splitter, splreplay, mp3crc (needs `lame`).
+- Check library: chksteps, chkdetails, checkwave, chkart, nativerate, sizecheck,
+  chkincomplete, lengths (the tenth step).
+- Stitch: stitch. The Splitter: split, splitter, splittags (the pieces' files, by ffprobe), splreplay, mp3crc (needs `lame`).
 - Export: exportfile, silencemp3; big files: diskblob, bigfile.
-- names (no top-level name declared twice: 2.5.037's `sameBytes` once
-  replaced the tag writers' own).
+- names (no top-level name declared twice; 2.5.037).
