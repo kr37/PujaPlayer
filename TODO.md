@@ -26,9 +26,7 @@ Kept current, not added to. A conversation that starts work puts its line
 under "In progress" and pushes it to `dev` at once; it takes the line out
 when it finishes, and brings the rest up to date.
 
-- **In progress:** a followed library let go of its offering (31 Dec;
-  `claude/project-thread-8xbykb`): Follow, Settings → The offering.
-- **Also:** the App Store (#1): the app's record is made in App
+- **In progress:** the App Store (#1): the app's record is made in App
   Store Connect; the texts, privacy answers and screenshots are in
   desktop/STORE-LISTING.md. Left: kr37's answers there, a try on a real
   device, then the upload (page 2.15.017 is on `main` since #94). Google Play is another
@@ -88,8 +86,6 @@ Agreed work. kr37 orders and numbers these.
 
 (Not numbered yet.) **Free up space, what's left** (kr37, 17 and 26 Dec 2026; Undo's kept files done in 2.14.022): converted tracks' kept originals and audio not in the library on the same page (both are on Library cleanup now); in a folder library, the files already on the waiting list (`FILES_GRACE_MS`). [docs/notes/history-and-undo.md]
 
-(Not numbered yet.) **A followed library let go of its offering** (kr37, 31 Dec): being built, "Right now". Until then: Copy to another library into a joined one (tests/safety/copyfill.js).
-
 (Not numbered yet.) **Are the details inside the files, always?** (kr37, 30 Dec 2026: "with the aim to keep the files that people could pull from Explorer always up to date, but checking what the implications of that are, since we avoided that for certain circumstances"). Known places where a file's own details aren't the library's: a recording used in place (an edit to one says so and offers Copy or Move, 2.15.028); over 256 MB in WebKit's browser storage (`BIG_REWRITE_BYTES`; in the apps only an Ogg or a WebM, since 2.15.026); kinds with no writer (raw AAC). Look for others. For files that lack details already there is Check library's eleventh step (2.15.020), run by hand. Since 2.17.006 a folder library's files follow what other devices change, with no recording sent (desktop/PLAN-details-alone.md); not in a browser's storage, and not for files a device had before it joined (Check library's step). [docs/notes/import-and-files.md, "Tags"]
 
 
@@ -118,6 +114,10 @@ Agreed work. kr37 orders and numbers these.
   an evening still syncs (its log has rounds all through).
   [2.13 · 23 Dec, "The Wi-Fi share: the audit of the connection"]
 
+- To try, 2.17.013: the Surface's followed library disconnected (Settings →
+  The offering), then joined to Drive: nothing already there should come
+  again. Then an offering turned off, and what its followers say. To decide
+  (asked 31 Dec): whether one that ran out lets go by itself too. [2.17 · 2.17.013]
 - To try, 2.15.024: Check library's last check alone, on a library of one's
   own kept as files, then on a shared one (nothing is sent since 2.17.005:
   each device runs its own). [2.15 · 2.15.020, 2.15.024]

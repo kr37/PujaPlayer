@@ -10,9 +10,9 @@
 // brought in, and housekeeping makes it at its first turn after playing
 // stops; what was loaded is still loaded, unless the edition no longer has
 // it. A recording replaced: what's here plays until the new one arrives.
-// An offering turned off: kr37's words, on the rail, the top bar, the
-// dialog and Settings, from another library too; what's here stays and
-// plays; not looked for again until next opened. One no longer there: said,
+// An offering turned off: kr37's words, once, and the library is an ordinary
+// one from then on (2.17.013); what's here stays and plays; not looked for
+// again. One no longer there: said,
 // what hadn't arrived marked as not coming, still looked for, and there
 // again when it comes back. One that ran out: known from its date, settled
 // by one look.
@@ -411,46 +411,29 @@ const SENTENCE = /This library is a read-only offering from elsewhere\./;
     ok(await sizeOf(C, ids.loud) === 600000 && !(pend.has && pend.has[ids.loud]), 'then the new recording arrives and takes its place');
 
     // ================= Turned off: kr37's words; what's here stays =================
-    const OFF = /Access to this library has been terminated by the offerer\. No more updates will arrive\. What is here stays\./;
+    const OFF = /Access to this library has been terminated by the offerer\. No more updates will arrive\. .* is an ordinary library of your own now\./;
     await A.evaluate((id)=> window.__offer.end(id, 'off'), oR.f.id);
     await waitFor(A, ()=> !window.__offer.running(), 30000);
     ok(docOf(oR.f.id).ended > 0, 'the giver turns the offering off');
     how = await C.evaluate(()=> window.__follow.look('asked'));
     await sleep(500);
-    let en = await C.evaluate(()=> ({e: window.__follow.info().ended, toast: document.getElementById('toast')?.textContent || '', bar: document.getElementById('btnBackup').textContent, tip: document.getElementById('btnBackup').title, tracks: window.__dbg.getRoot().library.length, ent: window.__lib.list().list.find(l=> l.id === window.__lib.id()).follows}));
-    ok(how === 'ended' && en.e && en.e.how === 'off' && OFF.test(en.toast), 'the next look finds it turned off, and says so in kr37\'s words: ' + en.toast);
-    ok(en.bar === 'Offering ended' && OFF.test(en.tip) && en.ent.ended && en.ent.ended.how === 'off', 'the top bar\'s button reads "Offering ended", and the device\'s list knows');
-    r = await railNow(C);
-    ok(r.notes.length === 2 && /^A read-only offering from “IKRC”\. Edition 5, /.test(r.notes[0]) && OFF.test(r.notes[1]), 'the rail says it under what the library is: ' + r.notes.join(' / '));
+    let en = await C.evaluate(()=> ({info: window.__follow.info(), freed: window.__follow.freed(), toast: document.getElementById('toast')?.textContent || '', edit: window.__follow.canEdit(), tracks: window.__dbg.getRoot().library.length, ent: window.__lib.list().list.find(l=> l.id === window.__lib.id()).follows || null}));
+    ok(how === 'ended' && !en.info && en.freed && en.freed.why === 'off' && OFF.test(en.toast), 'the next look finds it turned off, says so in kr37\'s words, and that it is an ordinary library now (2.17.013): ' + en.toast);
+    ok(en.edit && !en.ent, 'it can be changed, and the device\'s list no longer says it follows anything');
+    ok(!(await railNow(C)).notes.length, 'the rail says nothing of an offering');
     await C.screenshot({path: 'shots/keepup-ended.png'});
-    await C.evaluate(()=> document.getElementById('btnBackup').click());
-    m = await waitModal(C, SENTENCE, 8000);
-    ok(OFF.test(m.replace(/\n+/g, ' ')) && !/It looks for a new edition/.test(m), 'its dialog says so too, and no longer that it looks for editions');
-    await clickText(C, '.modal button', '^OK$'); await sleep(400);
     ok(en.tracks === 1 && await sizeOf(C, ids.loud) === 600000, 'it keeps what it has');
     await C.evaluate(()=> window.__play('i2'));
     await waitFor(C, ()=> !window.__st().paused && window.__st().t > 0.2, 15000);
     ok(!(await pos(C)).paused, 'and plays it');
     await C.evaluate(()=> document.getElementById('btnPlay').click());
     await waitFor(C, ()=> window.__st().paused, 5000);
-    // final: not looked for again by housekeeping
-    await C.evaluate((ago)=> window.__follow.set({lookedAt: Date.now() - ago}), 7 * HOUR);
-    n0 = await ranCount(C); g.keyReads.length = 0;
+    // final: not looked for again, by housekeeping or a start
+    g.keyReads.length = 0;
     await C.evaluate(()=> window.__housekeeping.turn());
-    ok(!(await ranLine(C, n0)).length && !g.keyReads.length, 'turned off is final: seven hours on, housekeeping doesn\'t look');
-    // but once when it's next opened, quietly
-    t0 = Date.now();
-    await C.reload({waitUntil: 'networkidle0'});
-    await waitFor(C, (t0)=> window.__follow && window.__follow.info() && window.__follow.info().lookedAt > t0, 15000, t0);
-    await sleep(500);
-    en = await C.evaluate(()=> ({e: window.__follow.info().ended, toast: document.getElementById('toast')?.textContent || '', bar: document.getElementById('btnBackup').textContent, said: window.__bglog().filter(l=> /a followed offering has ended/.test(l)).length}));
-    ok(g.keyReads.length === 1 && g.keyReads[0] === READ_R && en.e.how === 'off' && en.bar === 'Offering ended' && !en.toast && en.said === 1 && !(await modal(C)), 'opened again: one look, the same answer, said once only');
-    await C.evaluate(()=> document.getElementById('btnSettings').click()); await sleep(500);
-    await C.evaluate(()=>{ const n = [...document.querySelectorAll('.settings-nav-item')].find(x=> /^The offering$/.test(x.textContent.trim())); n.click(); }); await sleep(400);
-    st = await C.evaluate(()=> document.getElementById('settingsContent').innerText);
-    ok(OFF.test(st.replace(/\n+/g, ' ')) && !/It looks for a new edition/.test(st) && /Last looked: /.test(st), 'Settings → The offering says it ended: ' + st.replace(/\n+/g, ' | ').slice(0, 300));
-    ok(await C.evaluate(()=> document.getElementById('followShareLine').offsetParent === null && document.getElementById('followCopyMsg').offsetParent === null && document.getElementById('followCopy').offsetParent !== null), 'and no longer offers its link for passing on (2.12.012): the line and "Link with instructions" are away, the link itself stays');
-    await C.evaluate(()=> document.getElementById('settingsClose')?.click()); await sleep(300);
+    await C.reload({waitUntil: 'networkidle0'}); await sleep(2500);
+    en = await C.evaluate(()=> ({info: window.__follow.info(), toast: document.getElementById('toast')?.textContent || '', said: window.__bglog().filter(l=> /a followed offering has ended/.test(l)).length}));
+    ok(!g.keyReads.length && !en.info && !en.toast && en.said === 1 && !(await modal(C)), 'turned off is final: neither housekeeping nor a start looks again, and it was said once only');
 
     // ================= "Apart": no longer there, there again, ran out =================
     g.keyHoldParent = AU; // its one recording never arrives while this is set
@@ -521,7 +504,7 @@ const SENTENCE = /This library is a read-only offering from elsewhere\./;
     g.keyReads.length = 0;
     await pressHead(C, 'Retreat'); await sleep(900);
     r = await railNow(C);
-    ok(r.notes.length === 2 && OFF.test(r.notes[1]), 'from the taker\'s own library, the followed library\'s header says it has ended: ' + r.notes.join(' / '));
+    ok(!r.notes.length, 'from the taker\'s own library, the one that was turned off is a library like any other: ' + r.notes.join(' / '));
     await pressHead(C, 'Apart'); await sleep(900);
     r = await railNow(C);
     ok(r.notes.length === 2 && RAN.test(r.notes[1]), 'and the other that it ran out: ' + r.notes.join(' / '));
