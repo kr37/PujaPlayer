@@ -93,7 +93,9 @@ Agreed work. kr37 orders and numbers these.
 
 - **The data-safety audit, part 1** (31 Dec): desktop/AUDIT-data-safety.md.
   Fixes 1 to 3 are built (2.17.010 to .012; on `main` as 2.17.002.1, #95).
-  Fix 4 too (2.17.014). To decide: which of the other twelve. kr37,
+  Fix 4 too (2.17.014). To decide: which of the other twelve (kr37,
+  31 Dec, on 14: Replace is hardly used on a library that matters; if
+  built, the old library kept until the new one is in). kr37,
   31 Dec: "I'd like to go ahead with Details only travel" (to `main`). To try: the trial it lists (begun 31 Dec, well: eight
   68 MB recordings, through a followed offering). [2.17 · 31 Dec, "The data-safety audit, part 1"]
 - **The audit, part 2: stability** (31 Dec): desktop/AUDIT-stability.md.
