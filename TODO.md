@@ -110,10 +110,9 @@ Agreed work. kr37 orders and numbers these.
   each device runs its own). [2.15 · 2.15.020, 2.15.024]
 - Details travel alone (2.17.001 to .006, on `dev`; sync.php 2.17.005 on
   both sites since 30 Dec, kr37).
-  **To try,** two devices in one shared library, one of them an app:
-  rename a big track on one; the other has the title in moments with
-  nothing downloaded, and (the app) its file in the folder says so once
-  nothing plays; the same with a picture; a recording over 48 MB sent
+  Tried by kr37, 30 Dec, renames between the Mac app and an iPad in a
+  Drive library: only the details went, and the Mac wrote its file
+  (report 2026-12-31-025719-99d1ca). **To try** still: a picture; a recording over 48 MB sent
   from two devices at once; Drive and pCloud, which no test reaches.
   **To decide:** step 5, the other kinds' sound (nothing in sync would use
   it: a shared library holds only MP3 and M4A); whether a device in a
