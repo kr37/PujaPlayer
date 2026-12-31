@@ -479,3 +479,5 @@ a device since. Delete what's done or no longer wanted; the rest moves up.
 - Report 2026-12-31-213923-ec4edc: a library let go of its offering and
   joined to the giver's shared library keeps both of each playlist the
   offering had left tracks out of (those with no recording).
+- `conv` in WebKit hung once at its import (#96's first run; fine when
+  run again): unexplained.
