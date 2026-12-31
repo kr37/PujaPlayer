@@ -32,11 +32,10 @@ when it finishes, and brings the rest up to date.
   device, then the upload (page 2.15.017 is on `main` since #94). Google Play is another
   conversation's.
 - **Released:** #95, page 2.17.002.1, 31 Dec: the audit's fixes 1 to 3
-  alone, fitted to `main` (`dev` has them as 2.17.010 to .012). Before
-  it: #94, page 2.17.002, 30 Dec, on pujaplayer.com. It was cut
-  from `dev` as it stood at 2.17.002, so details travel alone's first
-  step (2.17.001, which does nothing by itself) is in it and the rest is
-  not. Before it: #93, 2.15.010.
+  alone, fitted to `main`. Before it: #94, page 2.17.002, 30 Dec, on
+  pujaplayer.com, cut from `dev` at 2.17.002: details travel alone's
+  first step (2.17.001, which does nothing by itself) is in it, the
+  rest not. Before it: #93, 2.15.010.
 - **On `dev`, not yet on `main`:** 2.17.003 to .007, details travel alone
   (desktop/PLAN-details-alone.md, steps 2 to 4): a title, artist, album,
   number or picture changed is no new revision, so no recording is sent,
@@ -83,9 +82,11 @@ Agreed work. kr37 orders and numbers these.
 
 (Not numbered yet.) **Offerings over local Wi-Fi ("Nearby"), what's left** (built and released, #84 and #93): "What it holds…" on its rows (the picker, as on a cloud offering's); giving while another library is open, a bigger job that would make a followed one much more often reachable (kr37 met it 28 Dec; his to decide, "not this moment"). [desktop/PLAN-nearby.md, "Step 2, as built", "Decided"]
 
-(Not numbered yet.) **A new audit: data safety first, then stability** (kr37, 26 and 30 Dec 2026; in a conversation of its own, so that who reads the code didn't write it). **Both parts are written** (31 Dec): desktop/AUDIT-data-safety.md (can anything damage a library, lose or overwrite a file, or wrongly decide two files are the same recording; sixteen fixes, 1 to 3 built) and desktop/AUDIT-stability.md (the changes since desktop/AUDIT-timing.md and the iPad and Android apps, against NOTES.md's questions; nine fixes). Reports, nothing changed but those three fixes; what a store would meet is marked. What's left is kr37's choice of fixes ("For kr37", below). [2.17 · 31 Dec, both entries]
+(Not numbered yet.) **A new audit: data safety first, then stability** (kr37, 26 and 30 Dec 2026; in a conversation of its own, so that who reads the code didn't write it). **Both parts are written** (31 Dec): desktop/AUDIT-data-safety.md (sixteen fixes, 1 to 3 built and released) and desktop/AUDIT-stability.md (nine fixes); what a store would meet is marked. What's left is kr37's choice of fixes ("For kr37", below). [2.17 · 31 Dec, both entries]
 
 (Not numbered yet.) **Free up space, what's left** (kr37, 17 and 26 Dec 2026; Undo's kept files done in 2.14.022): converted tracks' kept originals and audio not in the library on the same page (both are on Library cleanup now); in a folder library, the files already on the waiting list (`FILES_GRACE_MS`). [docs/notes/history-and-undo.md]
+
+(Not numbered yet.) **A followed library let go of its offering** (kr37, 31 Dec: "it seems we could allow people to disconnect their followed libraries from the offering"): it becomes a library of one's own, the giver's track IDs and version marks kept, so it can join the giver's shared library with nothing downloaded (his Surface: 48 GB taken over Wi-Fi, to be joined to Drive). To settle: the words, the warning, backups from then on. Until then: Copy to another library into a joined one (tests/safety/copyfill.js).
 
 (Not numbered yet.) **Are the details inside the files, always?** (kr37, 30 Dec 2026: "with the aim to keep the files that people could pull from Explorer always up to date, but checking what the implications of that are, since we avoided that for certain circumstances"). Known places where a file's own details aren't the library's: a recording used in place (an edit to one says so and offers Copy or Move, 2.15.028); over 256 MB in WebKit's browser storage (`BIG_REWRITE_BYTES`; in the apps only an Ogg or a WebM, since 2.15.026); kinds with no writer (raw AAC). Look for others. For files that lack details already there is Check library's eleventh step (2.15.020), run by hand. Since 2.17.006 a folder library's files follow what other devices change, with no recording sent (desktop/PLAN-details-alone.md); not in a browser's storage, and not for files a device had before it joined (Check library's step). [docs/notes/import-and-files.md, "Tags"]
 
@@ -93,14 +94,11 @@ Agreed work. kr37 orders and numbers these.
 ## For kr37: to do, to try, to decide
 
 - **The data-safety audit, part 1** (31 Dec): desktop/AUDIT-data-safety.md.
-  To decide: which of its sixteen fixes; whether 2.17.003 to .007 go to
-  `main` once fixes 1 and 2 (two details writes of one long recording at
-  once cut its sound, and a file renamed in mid-write can take another
-  track's: on `main` too, where every details write is sent whole) and one of 4 to 6 (a device on the
-  released page in the same library) are in; the trial it lists.
-  **Fixes 1 to 3 are built** (2.17.010 to .012 on `dev`; on `main` as
-  2.17.002.1, #95, kr37's word on a card, 31 Dec). To try:
-  a change to many long recordings on a real device. [2.17 · 31 Dec, "The data-safety audit, part 1"]
+  Fixes 1 to 3 are built (2.17.010 to .012; on `main` as 2.17.002.1, #95).
+  To decide: which of the other thirteen; whether 2.17.003 to .007 go to
+  `main` once one of 4 to 6 (a device on the released page in the same
+  library) is in. To try: the trial it lists (begun 31 Dec, well: eight
+  68 MB recordings, through a followed offering). [2.17 · 31 Dec, "The data-safety audit, part 1"]
 - **The audit, part 2: stability** (31 Dec): desktop/AUDIT-stability.md.
   The page and the three devices' logs are in good order. To decide:
   which of its nine fixes; 1 and 2 are the Android app's, and matter
