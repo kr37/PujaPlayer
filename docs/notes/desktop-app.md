@@ -530,14 +530,10 @@ A change here can reach these; read the other file's part first.
   [2.6-2.7 · 2.7.006, 2.7.016; shell · 2.7.3, 2.7.10]
 - **Only recorded, never acted on:** nothing reloads or restarts because
   the page went quiet.
-- **How long writes take** (shell 2.8.1, page 2.8.017): the Mac's wry says
-  how long it took to read each body on the main thread
-  (`p37-body-read-us`), and `fs_write` counts its writes with that and the
-  rest of the command (`WriteTimes`), handed over at the next `p37_watch`
-  (`writes`). The page adds its own time from each write's ask to its answer
-  and logs one line every five minutes while writes go on, and once they
-  stop (`desktopWritesNote`), only for 16 MB or more or an answer of a
-  second or more. Measured on kr37's MacBook
+- **How long writes take** (shell 2.8.1, page 2.8.017): the Mac's wry
+  times each body's reading, `fs_write` the rest (`WriteTimes`, handed over
+  at the next `p37_watch`), the page each answer; one log line every five
+  minutes while writes go on (`desktopWritesNote`). Measured on kr37's MacBook
   (3 Dec 2026), writes don't hold up the window (10 ms each), so the shell
   receiving recordings itself isn't needed. [2.8 · 2.8.017,
   "The writes' times, first measured"]
@@ -551,9 +547,7 @@ A change here can reach these; read the other file's part first.
   [2.6-2.7 · 2.7.005; shell · 2.7.2, 2.7.13, 2.7.14] **Android** (shell
   2.17.1): MainActivity.kt answers `onRenderProcessGone`, which had ended
   the whole app. The app's player plays on, and the page alone is made
-  again: at once on screen; off screen when next opened, memory being
-  short. The same question after a third; `PageEnds` keeps the log's line.
-  On the iPad nothing is logged (desktop/AUDIT-stability.md, S3).
+  again: at once on screen, else when next opened. `PageEnds` logs it.
 - **The start's watch:** before its library opens the page waits on the
   shell several times; after 8 s "37 Player is taking long to start" names
   the step (`startWatchBegin`, `startStepIs`), and the log has each wait.
