@@ -707,4 +707,14 @@ Topics: desktop-app, playback
 - **Now** while the player is held (a stop or a track waited at: no limit; a pause: 30 minutes) the media session says "playing" for 0.3 s every nine minutes (`keepShown`, `sayPlaying`), and nothing plays. Saying "playing" all through a stop was not chosen: the lock screen would show Pause where Play is wanted.
 - **The version:** 2.17.6 in tauri.conf.json and the iOS project's Info.plist (nothing else changes there).
 - **Stability:** 6.
+- **Tests:** none by machine. Tried on the Pixel 6a, 1 Jan: 2.17.1's page crashes, playing, at a stop, on and off screen, and three in two minutes: the sound went on each time, in the same process. The stop: awake and on its cable, the card was there 36 minutes in; unplugged, it was gone within 14 (2.17.7).
+
+### Shell 2.17.7 · 1 Jan 2027 · Android: the player's card is there when a sleeping device is woken
+Topics: desktop-app, playback
+- **Found** by kr37 on the Pixel 6a with 2.17.6, unplugged and locked at a stop: "I already don't see the card on the lock screen", 14 minutes after the cable came out.
+- **Why** (from the source of Android's SystemUI, MediaTimeoutListener): its ten minutes are also kept as a time that counts sleep, looked at when the screen wakes ("We dozed too long"). 2.17.6's nine minutes stand still while the device sleeps.
+- **Now** the "playing" of 0.3 s is also said when the screen comes on, while the player is held (`screenOn`): said before Android's look it starts the ten minutes again, said after it the card comes back. A device kept awake by a wake lock at every stop, or by alarms, was not chosen: it costs battery through a stop of hours, and Android holds alarms back in deep sleep.
+- A press of Pause in that moment, when nothing plays, is taken as Play.
+- **The version:** 2.17.7 in tauri.conf.json and the iOS project's Info.plist.
+- **Stability:** 6.
 - **Tests:** none by machine; when this was written not yet built or tried.

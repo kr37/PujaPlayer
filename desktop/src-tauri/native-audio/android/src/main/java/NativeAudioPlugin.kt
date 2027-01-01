@@ -53,9 +53,11 @@ import android.content.pm.PackageManager
 import android.content.pm.ServiceInfo
 import android.os.IBinder
 import android.app.PendingIntent
+import android.content.BroadcastReceiver
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
 import android.net.Uri
 import android.os.Build
 import android.os.Environment
@@ -556,6 +558,7 @@ object P37 {
     if (ctx != null) return
     val app = c.applicationContext
     ctx = app
+    app.registerReceiver(screenOn, IntentFilter(Intent.ACTION_SCREEN_ON)) // (only the system sends it)
     val renderers = object : DefaultRenderersFactory(app) {
       override fun buildAudioSink(context: Context, enableFloatOutput: Boolean, enableAudioTrackPlaybackParams: Boolean): AudioSink =
         DefaultAudioSink.Builder(context).setAudioProcessors(arrayOf<AudioProcessor>(gain)).build()
@@ -799,17 +802,24 @@ object P37 {
   // after a player says "paused" its card leaves the lock screen, and only
   // "playing" starts that clock again. So while the player is held here, it
   // says "playing" for a moment every nine minutes. Both clocks stand still
-  // while the device sleeps, so this one is always first.
+  // while the device sleeps, but on waking Android counts the sleep too, and
+  // takes the card away then. So it's said again when the screen comes on
+  // (shell 2.17.7), which brings the card back, or comes before it goes.
   private const val SHOWN_MS = 9 * 60_000L
   private const val MOMENT_MS = 300L
   private var showing = false // the clock runs: not begun again by a change made while paused, as Android's isn't
   private val show = object : Runnable {
     override fun run() {
       if (!holding || exo.playWhenReady) { showing = false; return }
+      main.removeCallbacks(shown)
       sessionPlayer.sayPlaying(true)
       main.postDelayed(shown, MOMENT_MS)
+      main.removeCallbacks(this)
       main.postDelayed(this, SHOWN_MS)
     }
+  }
+  private val screenOn = object : BroadcastReceiver() {
+    override fun onReceive(c: Context?, i: Intent?) { if (showing) show.run() }
   }
   private val shown = Runnable { sessionPlayer.sayPlaying(false) }
   private fun keepShown() {
@@ -1011,7 +1021,8 @@ class SessionPlayer(p: Player) : ForwardingPlayer(p) {
   override fun hasPreviousMediaItem() = true
 
   override fun play() = P37.fromOutside("lock screen: play" + if (P37.isPlaying()) " (already playing: ignored)" else "") { if (!P37.isPlaying()) P37.resume() }
-  override fun pause() = P37.fromOutside("lock screen: pause") { P37.pause() }
+  // (Pressed in the moment "playing" is only said, when nothing plays: Play was meant.)
+  override fun pause() { if (says) play() else P37.fromOutside("lock screen: pause") { P37.pause() } }
   override fun setPlayWhenReady(playWhenReady: Boolean) { if (playWhenReady) play() else pause() }
   override fun seekToNext() = P37.fromOutside("lock screen: next") { P37.step(1) }
   override fun seekToNextMediaItem() = seekToNext()
