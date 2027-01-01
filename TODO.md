@@ -33,6 +33,8 @@ when it finishes, and brings the rest up to date.
   conversation's.
 - **In progress:** the stability audit's fixes 1 to 3, the apps' shell
   (2.17.1 to .3, #97 into `desktop`): left, tries on the Pixel and iPad.
+- **In progress:** the full run's batches side by side on GitHub in
+  Chrome, `noanswer` whole in it (`dev`; tests/, tests-engines.yml).
 - **Released:** #96, page 2.17.014, 31 Dec: details travel alone
   (2.17.003 to .007, desktop/PLAN-details-alone.md: a title, artist,
   album, number or picture changed is no new revision, so no recording
@@ -97,10 +99,9 @@ Agreed work. kr37 orders and numbers these.
   [2.17 · 31 Dec, "The data-safety audit, part 1"]
 - **The audit, part 2: stability** (31 Dec): desktop/AUDIT-stability.md.
   kr37, 1 Jan: build them all. Built: 1 to 4 in the shell (#97), 4 to
-  9 in the page (2.17.025, .026). Left, from 6's measuring in the Mac app:
-  converting 255:47 holds its MP3 twice (911 MB); the scripts
-  (kr37's Mac, dev-alt/audit-fix6-scripts) into tests/timing;
-  sending (.028) untried on a real host, Drive, the iPad. To try: #97 on the Pixel and iPad. [2.17 · 31 Dec, "The stability audit, part 2"]
+  9 in the page (2.17.025, .026). Left from 6:
+  converting 255:47 holds its MP3 twice (911 MB);
+  sending (.028) untried on a real host, Drive, the iPad. [2.17 · 31 Dec, "The stability audit, part 2"]
 - **Tests that fail on `dev`** (the full run of 31 Dec: 308 of 313):
   `meet` (the by-hand connection, here); `dragout` now and then.
   Firefox: `drive`, on `main` too (1 Jan).
