@@ -454,6 +454,16 @@ Trials by hand, which no fix needs but 1 and 2 would be surer for:
   playing, `adb shell am kill` won't do it (the app is in use); ending
   the "sandboxed_process" of the app by its number does. Does the sound
   stop? Does the app come back by itself?
+  **Tried, 31 Dec 2026** (the Pixel 6a, Android 17, app 2.15.5, page
+  2.17.021, nothing playing: a Play key didn't start it). `kill` is
+  refused without root; the WebView's own `Page.crash`, by its DevTools
+  socket, ends the page's process. 28 ms later: "Render process's crash
+  wasn't handled by all associated webviews, triggering application
+  crash"; the app's process was gone within 0.7 s, the home screen in
+  front, no media session, and nothing of the app came back in two
+  minutes. So S1 is as read, for a crash. Still untried: while playing
+  (the player is in the process that ends), and Android ending the page
+  for memory, which reports itself differently.
 - **The iPad, a recording of hours:** replace one, with Xcode's memory
   gauge or the low-memory records read after.
 
