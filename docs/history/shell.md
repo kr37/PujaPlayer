@@ -717,4 +717,4 @@ Topics: desktop-app, playback
 - A press of Pause in that moment, when nothing plays, is taken as Play.
 - **The version:** 2.17.7 in tauri.conf.json and the iOS project's Info.plist.
 - **Stability:** 6.
-- **Tests:** none by machine; when this was written not yet built or tried.
+- **Tests:** none by machine. Tried by kr37 on the Pixel 6a, 1 Jan, unplugged and carried about: at a stop from 9:32 AM, the card was on the lock screen at 1:48 PM and its Play went on to the next track (report 2027-01-01-204906-6337c7).
