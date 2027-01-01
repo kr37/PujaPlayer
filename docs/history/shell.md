@@ -643,3 +643,19 @@ Topics: desktop-app, screens
 - **The version:** 2.17.0 in tauri.conf.json and the iOS project's Info.plist.
 - **Stability:** 3 and 6 (the folders are made off the main thread; the clipboard on it, a tenth of a second at the most); no step can panic.
 - **Tests:** `cargo test`, 134: `folders_are_made_and_the_same_name_twice_is_kept_apart` (and an edit in the library afterwards doesn't reach what went out), `where_no_link_can_be_made_the_files_go_as_they_are`, `only_folders_of_ours_a_day_old_are_removed`; on Windows also `the_clipboards_list_of_files`. **Tried in the Linux app itself,** on a virtual screen: an artist with two albums dragged onto another program, which got one folder with both albums and all three files; Copy and Ctrl+C read back by another program, the same. **Not tried:** the Mac's and Windows' halves, compiled by their builds only; a library on another drive.
+
+### Shell 2.17.1 · 1 Jan 2027 · Android: the app stays, and plays on, when its page's process ends
+Topics: desktop-app, playback
+- **Asked:** kr37, 1 Jan, of the stability audit's fix 1 (desktop/AUDIT-stability.md on `dev`, S1): "Please go ahead with fix 1." With it, fix 3's record line, for Android.
+- **What was wrong:** the page runs in a process of its own, which can crash, or which Android may end for memory. Nothing answered Android's question about it (`onRenderProcessGone`), so Android ended the whole app, the player with it: on kr37's Pixel 6a, 31 Dec, sound stopped within a second.
+- **Now** (MainActivity.kt, `onPageProcessGone`): the dead web view is taken out, and the page alone is made again in the same screen. The player lives in the app's process and isn't touched, so a puja goes on. On screen the page comes back at once. Off screen it waits until PujaPlayer is next opened: memory was most likely short, and the player needs no page to go through its playlist (a track with no recording here is waited at, as always, and fetched once there is a page).
+- **The audit's two choices** were to start afresh at once, or to play on and start the app afresh later. This is the second, better: the app never needs starting afresh.
+- **A page that dies at every start:** the third end within two minutes asks "PujaPlayer's window keeps stopping" (Reload / Quit), as on a computer, in nine languages (`page_ended.xml`, the page's own words), by the device's language, since there is no page to ask.
+- **The log** (`PageEnds`, NativeAudioPlugin.kt): "the page's process ended on screen (it crashed); playing goes on" and "the page made again", among the player's lines, which the new page puts in its playback log. Kept on disk too until a page has it, for when the app itself goes first. The new page gets only the lines the one before hadn't had.
+- **wry, patched a fourth time** (PATCHED-FOR-37-PLAYER.md): `onRenderProcessGone` asks the activity, and `remakeWebView` makes another web view from the attributes wry keeps. Not `recreate()`: the plugins would keep the old activity.
+- **Lost with the page:** whatever it was in the middle of (an import, a conversion); its notification is taken away.
+- **Not done:** the playback service taking up the track again after the whole app ended. With this the app no longer ends by this road; what is left is Android ending the app itself, which is the audit's fix 2.
+- **Needs page 2.17.023** for one thing: a page made again while the player is paused or at a stop shows the player's place, not an older one.
+- **The version:** 2.17.1 in tauri.conf.json and the iOS project's Info.plist.
+- **Stability:** 1 (the point of it); 3 (no wait added); 7 (it's logged); 8.
+- **Tests:** wry checked for Android (`cargo check`), and the new Kotlin compiled against Android 17's classes with stand-ins for the libraries. **Not built whole, and not tried on a phone yet.** To try: `Page.crash` by the web view's DevTools socket, on screen and off, playing, at a stop, and three times over.

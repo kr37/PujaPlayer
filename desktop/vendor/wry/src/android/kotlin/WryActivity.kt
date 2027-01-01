@@ -43,6 +43,16 @@ abstract class WryActivity : AppCompatActivity() {
 
     open fun onWebViewCreate(webView: WebView) { }
 
+    // 37 Player's patch (PATCHED-FOR-37-PLAYER.md, 4): the page's process
+    // ended. True: dealt with (the web view is dead: taken out and destroyed,
+    // and another made with remakeWebView). False: Android ends the app.
+    open fun onPageProcessGone(webView: WebView, crashed: Boolean): Boolean = false
+
+    // 37 Player's patch: another web view in the same activity, made as the
+    // first was, a moment later (setWebView, then onWebViewCreate). False if
+    // there is nothing to make it from.
+    fun remakeWebView(): Boolean = Rust.onWebviewRemake(this)
+
     fun requestPermissions(permissions: Array<String>, listener: (Boolean?) -> Unit) {
         permissionListener = listener
         permissionLauncher.launch(permissions)

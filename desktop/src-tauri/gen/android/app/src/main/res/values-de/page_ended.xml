@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- MainActivity's question when the page keeps ending: the page's own words (pageEndedTitle and the rest), for when there is no page to say them. -->
+<resources>
+    <string name="page_ended_title">Das Fenster von PujaPlayer hält immer wieder an</string>
+    <string name="page_ended_body">Seine Seite hat in zwei Minuten dreimal angehalten und wurde deshalb nicht von selbst neu gestartet. Laden Sie sie neu oder beenden Sie PujaPlayer.</string>
+    <string name="page_ended_reload">Neu laden</string>
+    <string name="page_ended_quit">Beenden</string>
+</resources>

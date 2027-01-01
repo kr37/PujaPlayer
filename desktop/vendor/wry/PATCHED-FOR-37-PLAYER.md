@@ -53,9 +53,25 @@ the shell's `fs_write` refuses rather than writing a short piece. The time
 the read took goes in `p37-body-read-us`, for the shell's count of how long
 writes take (files.rs, `WriteTimes`).
 
+## 4. Android: the page's process ending is answered (shell 2.17.1)
+
+`src/android/kotlin/RustWebViewClient.kt` has `onRenderProcessGone`, which
+asks the activity (`onPageProcessGone` in `WryActivity.kt`: false unless
+overridden, and then Android ends the app, as before). The activity can have
+another web view made in place (`remakeWebView`, by the new native call
+`onWebviewRemake` in `binding.rs` and `remake_webview` in `mod.rs`), from the
+attributes wry already keeps for an activity made again by a change of
+configuration. What is done with it is in the app's `MainActivity.kt`.
+
+**Why:** wry answers nothing, so when the page's process crashed or Android
+ended it for memory, the whole app went, a playing puja with it
+(desktop/AUDIT-stability.md on `dev`, S1; tried on kr37's Pixel 6a, 31 Dec
+2026). Making the activity again instead (`recreate()`, which wry supports)
+would leave the plugins holding the old one.
+
 ## Leaving it
 
 When a wry release answers on the main thread itself, shows the picker as a
-sheet and reads bodies in big pieces, remove the `[patch.crates-io]` entry
+sheet, reads bodies in big pieces and answers `onRenderProcessGone`, remove the `[patch.crates-io]` entry
 and this folder. Until then, carry these changes to a newer wry: copy the
-new release here, then make the three changes again where the code is marked.
+new release here, then make the four changes again where the code is marked.

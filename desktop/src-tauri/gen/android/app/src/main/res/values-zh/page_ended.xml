@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- MainActivity's question when the page keeps ending: the page's own words (pageEndedTitle and the rest), for when there is no page to say them. -->
+<resources>
+    <string name="page_ended_title">PujaPlayer 的窗口一再停止</string>
+    <string name="page_ended_body">它的页面在两分钟内停止了三次，因此没有自动重新启动。请重新载入，或退出 PujaPlayer。</string>
+    <string name="page_ended_reload">重新载入</string>
+    <string name="page_ended_quit">退出</string>
+</resources>

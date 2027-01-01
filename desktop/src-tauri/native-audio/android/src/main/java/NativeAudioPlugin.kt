@@ -531,6 +531,7 @@ object P37 {
   private var speed = 1f // tracks only
   private val log = ArrayDeque<Pair<Int, String>>()
   private var logSeq = 0
+  private var logTaken = 0 // the last line a page has had
   private val clock = SimpleDateFormat("HH:mm:ss", Locale.ROOT)
 
   fun ready() = ctx != null && has
@@ -583,6 +584,7 @@ object P37 {
       }
     })
     sessionPlayer = SessionPlayer(exo)
+    PageEnds.fromBefore(app)
   }
 
   // The media service, started by a controller's connection to it (Media3
@@ -654,7 +656,10 @@ object P37 {
     o.put("rate", speed.toDouble())
     o.put("logTo", logSeq)
     val lines = JSArray()
-    if (since != Int.MAX_VALUE) for ((n, s) in log) if (n > since) lines.put(s)
+    if (since != Int.MAX_VALUE) {
+      for ((n, s) in log) if (n > since) lines.put(s)
+      if (PageEnds.taken()) logTaken = logSeq
+    }
     o.put("log", lines)
     return o
   }
@@ -830,7 +835,65 @@ object P37 {
     while (log.size > 300) log.removeFirst()
   }
 
+  // A page made again asks for the lines from the first: only those the page before hadn't had.
+  fun logForNewPage() { while (log.isNotEmpty() && log.first().first <= logTaken) log.removeFirst() }
+
   fun isPlaying() = playing()
+}
+
+// The page's process ending (MainActivity, onPageProcessGone; shell 2.17.1):
+// a line for the playback log, and how often it happened lately. The line is
+// one of the player's own, which the page made again takes; kept on disk too
+// until it has, in case the app itself goes first (found at its next start).
+// On the main thread.
+object PageEnds {
+  private const val WITHIN_MS = 120_000L // as watch.rs: RELOADS_WITHIN_MS, RELOADS_AT_MOST
+  private const val AT_MOST = 2
+  private var ctx: Context? = null
+  private val recent = ArrayList<Long>()
+  private var dead = false // no page now: nobody takes the lines
+  private var kept = false // lines on disk that no page has had
+
+  private fun prefs() = ctx?.getSharedPreferences("p37-page-ends", Context.MODE_PRIVATE)
+  private fun lines() = (prefs()?.getString("lines", "") ?: "").split("\n").filter { it.isNotEmpty() }
+
+  fun ended(c: Context, crashed: Boolean, offScreen: Boolean) {
+    ctx = c.applicationContext
+    dead = true
+    val now = SystemClock.elapsedRealtime()
+    recent.removeAll { now - it >= WITHIN_MS }
+    recent.add(now)
+    val what = "the page's process ended " + (if (offScreen) "off screen" else "on screen") +
+      (if (crashed) " (it crashed)" else " (Android ended it, most likely for memory)") +
+      (if (P37.isPlaying()) "; playing goes on" else "")
+    P37.note(what)
+    val at = SimpleDateFormat("d MMM HH:mm:ss", Locale.ENGLISH).format(Date())
+    prefs()?.edit()?.putString("lines", (lines() + "$at $what").takeLast(20).joinToString("\n"))?.apply()
+    kept = true
+  }
+
+  // Whether the page is made again without asking.
+  fun byItself() = recent.size <= AT_MOST
+  fun forget() = recent.clear()
+
+  fun madeAgain(ok: Boolean) {
+    P37.logForNewPage()
+    P37.note(if (ok) "the page made again" else "the page couldn't be made again")
+    dead = !ok
+  }
+
+  // The app's start: what no page was told before the app itself ended.
+  fun fromBefore(c: Context) {
+    ctx = c.applicationContext
+    for (s in lines()) { P37.note("before this start: $s"); kept = true }
+  }
+
+  // The page took the player's lines. False: it is the one that ended (its last ask, answered after it), so they're still to be told.
+  fun taken(): Boolean {
+    if (dead) return false
+    if (kept) { kept = false; prefs()?.edit()?.remove("lines")?.apply() }
+    return true
+  }
 }
 
 // The player as the media session sees it: its buttons go to P37, as the

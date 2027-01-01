@@ -1,5 +1,6 @@
 package com.pujaplayer.app
 
+import android.app.AlertDialog
 import android.content.Intent
 import android.os.Bundle
 import android.util.Log
@@ -9,6 +10,7 @@ import android.webkit.WebView
 import androidx.activity.enableEdgeToEdge
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import com.player37.nativeaudio.PageEnds
 
 class MainActivity : TauriActivity() {
   override fun onCreate(savedInstanceState: Bundle?) {
@@ -76,6 +78,59 @@ class MainActivity : TauriActivity() {
   override fun onStart() {
     super.onStart()
     offScreen = false
+    if (pageGone) pageAgain()
+  }
+
+  // The page's process ended: it crashed, or Android ended it for memory
+  // (shell 2.17.1; desktop/AUDIT-stability.md on dev, S1). Unanswered, Android
+  // ended the whole app, and a puja stopped in the middle of a prayer (tried
+  // on kr37's Pixel 6a, 31 Dec 2026). The app's player lives in this process,
+  // not the page's, so it plays on untouched, and the page alone is made
+  // again: at once if PujaPlayer is on screen, else when it's next opened,
+  // since memory was most likely short and the player needs no page to go on
+  // through its playlist (a stop waits, as does a recording not here yet).
+  // The new page takes up the player where it is (the page's iosNativeSync).
+  private var pageGone = false
+  private var asking: AlertDialog? = null
+
+  override fun onPageProcessGone(webView: WebView, crashed: Boolean): Boolean {
+    Log.i("p37", "the page's process ended (crashed: $crashed, off screen: $offScreen)")
+    made = null
+    (webView.parent as? ViewGroup)?.removeView(webView)
+    webView.destroy()
+    // What the page was busy with went with it: its notification too.
+    com.player37.nativeaudio.BusyService.say(applicationContext, null)
+    PageEnds.ended(applicationContext, crashed, offScreen)
+    if (isFinishing || isDestroyed) return true
+    pageGone = true
+    if (!offScreen) pageAgain()
+    return true
+  }
+
+  // Made again by itself, but after a third end within two minutes the person
+  // is asked, as on a computer (page_process_ended in lib.rs), so a page that
+  // dies at every start isn't made again without end.
+  private fun pageAgain() {
+    if (asking != null) return
+    if (PageEnds.byItself()) { makePage(); return }
+    asking = AlertDialog.Builder(this).setCancelable(false)
+      .setTitle(R.string.page_ended_title).setMessage(R.string.page_ended_body)
+      .setPositiveButton(R.string.page_ended_reload) { _, _ -> asking = null; PageEnds.forget(); makePage() }
+      .setNegativeButton(R.string.page_ended_quit) { _, _ -> asking = null; finishAndRemoveTask(); Runtime.getRuntime().exit(0) }
+      .show()
+  }
+
+  private fun makePage() {
+    pageGone = false
+    val made = remakeWebView()
+    PageEnds.madeAgain(made)
+    Log.i("p37", "the page made again: $made")
+  }
+
+  override fun onDestroy() {
+    asking?.dismiss()
+    asking = null
+    super.onDestroy()
   }
 
   private fun keepShownOffScreen() {
@@ -110,6 +165,9 @@ class MainActivity : TauriActivity() {
   // when it was opened again).
   @Deprecated("Called by Tauri's own Back handling")
   override fun onBackPressed() {
+    // (Tauri asks the first web view whether the page can go back; one made
+    // after it, above, is asked here.)
+    made?.let { if (it.canGoBack()) { it.goBack(); return } }
     moveTaskToBack(true)
   }
 

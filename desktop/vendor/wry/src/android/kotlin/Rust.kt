@@ -30,6 +30,8 @@ object Rust {
 
     @JvmStatic external fun onFirstActivityCreateWry()
     @JvmStatic external fun onWebviewDestroy(activity: WryActivity, webviewId: String)
+    // 37 Player's patch (PATCHED-FOR-37-PLAYER.md, 4)
+    @JvmStatic external fun onWebviewRemake(activity: WryActivity): Boolean
 
     @JvmStatic external fun ipc(webviewId: String, url: String, message: String)
 
