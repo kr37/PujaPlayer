@@ -46,7 +46,7 @@ when it finishes, and brings the rest up to date.
   `main` a title changed on a big recording in an app sends it whole
   (2.15.026). Behind it on `dev`: 2.17.015 to .021, the audit's other
   fixes (kr37, 31 Dec: "happy for all of the first audit's fixes to
-  proceed"), and .022, words; sync.php changed in .020.
+  proceed"); .022, words. sync.php changed in .020.
 - **Builds** (Releases page): 127m (page 2.15.010, shell 2.15.1) follows
   `main` and is on the public home page since 28 Dec; kr37, 29 Dec: "127m
   works on all devices". 134m (page 2.17.002, shell 2.17.0, for dragging
