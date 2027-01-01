@@ -44,7 +44,7 @@ when it finishes, and brings the rest up to date.
   (desktop/AUDIT-data-safety.md), its fixes 1 to 4 and a trial on his
   Mac and Surface: it goes to `main` with #96 (open: `dev` at 2.17.014). Until then, on
   `main` a title changed on a big recording in an app sends it whole
-  (2.15.026). Behind it on `dev`: 2.17.015 to .021, the audit's other
+  (2.15.026). Behind it on `dev`: 2.17.015 to .022, the audit's other
   fixes (kr37, 31 Dec: "happy for all of the first audit's fixes to
   proceed"); sync.php changed in .020 (one name).
 - **Builds** (Releases page): 127m (page 2.15.010, shell 2.15.1) follows
