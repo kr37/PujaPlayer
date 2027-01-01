@@ -224,11 +224,19 @@ Safari on a Mac, iPads and iPhones, the Mac app; WebKitGTK too.
   only on a refusal, so a file whose data is longer than it says is still
   found, and never in Chromium, where slices of stored recordings can end
   the page. A slice is only read there, never stored. An export's and a
-  backup's file reads each recording the same way for its checksum
+  backup's file reads each recording for its checksum a piece at a time
   (`blobCrc32` in `buildZipBlob`, 2.17.024: until then the Mac app and
   Safari exported nothing from a library with one recording of 116 MB,
   "Export failed: The I/O read operation failed.", report
-  2027-01-01-061815-c56d6d). Other reads of a whole stored recording
+  2027-01-01-061815-c56d6d), and in WebKit 8 MB at a time, each slice
+  read by itself, not as one stream (2.17.026): WebKit doesn't let go of
+  a stream's reads while the stream runs, so a backup by hand took the
+  Mac app's page to the size of its biggest recording (1.4 GB for a WAV
+  of 255:47; 152 MB read in slices). And in WebKit a file or a piece sent
+  to sync.php goes as bytes, not as a Blob (`sharedFetch`, up to
+  `WEBKIT_BODY_BYTES_MAX`): each 16 MB Blob sent left 8.4 MB in WebKit's
+  network process until the app was quit (both measured in the Mac app,
+  1 Jan 2027: desktop/AUDIT-stability.md, S6). Other reads of a whole stored recording
   (analysing and measuring, the Splitter, a repair) are as they were:
   TODO.md. Not yet tried on an iPad, which received 637 MB on 11 Dec.
   [2.13 · 23 Dec, "The Wi-Fi share: the audit of the connection"; 2.13.005]

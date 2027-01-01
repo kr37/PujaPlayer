@@ -99,7 +99,8 @@ const clickText = (p, sel, src) => p.evaluate((sel, src)=>{ const re=new RegExp(
       const table = []; for(let n = 0; n < 256; n++){ let c = n; for(let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; table[n] = c >>> 0; }
       const crcOf = (u8)=>{ let c = -1; for(const x of u8) c = (c >>> 8) ^ table[(c ^ x) & 255]; return (c ^ -1) >>> 0; };
       const realAB = Blob.prototype.arrayBuffer; window.__buffers = [];
-      Blob.prototype.arrayBuffer = function(){ if(this.size > window.__refuseOver){ window.__buffers.push(this.size); return Promise.reject(new DOMException('The I/O read operation failed.', 'NotReadableError')); } return realAB.call(this); };
+      window.__slices = []; // (the sizes read by arrayBuffer() that weren't refused, in turn)
+      Blob.prototype.arrayBuffer = function(){ if(this.size > window.__refuseOver){ window.__buffers.push(this.size); return Promise.reject(new DOMException('The I/O read operation failed.', 'NotReadableError')); } window.__slices.push(this.size); return realAB.call(this); };
       const entry = async (zip)=>{ // the recording's entry, read from the file itself
         const u8 = new Uint8Array(await realAB.call(zip)), dv = new DataView(u8.buffer), name = new TextEncoder().encode('audio/t1');
         for(let at = 0; at + 30 < u8.length; at++){
@@ -111,17 +112,19 @@ const clickText = (p, sel, src) => p.evaluate((sel, src)=>{ const re=new RegExp(
         }
         return null;
       };
-      const run = async (over)=>{ window.__refuseOver = over; window.__refuseAfter = 0; window.__buffers.length = 0; window.__streams.length = 0;
+      const run = async (over)=>{ window.__refuseOver = over; window.__refuseAfter = 0; window.__buffers.length = 0; window.__streams.length = 0; window.__slices.length = 0;
         let zip = null, error = null; try{ zip = await window.__bigread.nativeZip(); }catch(err){ error = (err && err.name) + ': ' + (err && err.message); }
-        const buffers = window.__buffers.slice(), streams = window.__streams.slice(); window.__refuseOver = Infinity;
-        return {error, buffers, streams: streams.length, skipped: window.__bigread.skipped(), entry: zip ? await entry(zip) : null}; };
+        const buffers = window.__buffers.slice(), streams = window.__streams.slice(), slices = window.__slices.slice(); window.__refuseOver = Infinity;
+        return {error, buffers, streams: streams.length, whole: streams.filter(n=> n >= 10500).length, slices: slices.filter(n=> n === 1000 || n === 500).length, skipped: window.__bigread.skipped(), entry: zip ? await entry(zip) : null}; };
       return {want: crcOf(bytes), refused: await run(3000), free: await run(Infinity)};
     });
     console.log(tag + JSON.stringify(e));
     const whole10 = x=> x && x.size === 10500 && x.same && x.crc === e.want;
     if(wk){
       ok(!e.refused.error && whole10(e.refused.entry), tag + 'an export with a recording past what one read may be: made, the recording in it whole, its checksum right' + (e.refused.error ? ' (' + e.refused.error + ')' : ''));
-      ok(e.refused.buffers.length === 0 && e.refused.streams > 2, tag + 'no read of it by arrayBuffer() was asked for; it was read in slices (' + e.refused.streams + ' reads)');
+      // (2.17.026: in WebKit its checksum is read a slice at a time by arrayBuffer(), never as one stream, which WebKit holds whole in the page.)
+      ok(e.refused.buffers.length === 0 && e.refused.slices >= 11, tag + 'no read of it whole by arrayBuffer() was asked for; it was read in slices (' + e.refused.slices + ' reads of a slice)');
+      ok(e.refused.whole === 0 && e.free.whole === 0 && e.free.slices >= 11, tag + 'and never as one stream, refused or not (' + e.free.slices + ' reads of a slice with nothing refused)');
       ok(e.refused.skipped.length === 0, tag + 'and nothing was left out of the file');
     } else {
       ok(/NotReadableError/.test(e.refused.error || '') && !e.refused.entry, tag + 'an export refused its read: the error, as before');

@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.17.025">
+<meta name="app-version" content="2.17.026">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">PujaPlayer</title>
@@ -64493,9 +64493,28 @@ function crc32(bytes){ return (crc32Step(0^(-1), bytes)^(-1))>>>0; }
 // failed: The I/O read operation failed." (report
 // 2027-01-01-061815-c56d6d). (No stream(): an old browser, read whole as
 // before.)
+// In WebKit not as one stream but 8 MB at a time, each slice read by
+// itself (2.17.026; desktop/AUDIT-stability.md, S6 and fix 6). Measured
+// in the Mac app, 1 Jan 2027, a backup by hand of a library with a WAV
+// of 255:47 (1,354 MB): WebKit doesn't let go of a stream's reads while
+// the stream runs, so this one call took the page to 1,364 MB, the
+// recording's own size, and the backup to 1,413 MB (freed some 44 s
+// after). The same checksum read in slices of 8 MB: 152 MB. A file
+// shorter than it says is still found (a slice comes back short).
+const CRC_READ_PART = 8 * 1048576;
 async function blobCrc32(blob){
   if(typeof blob.stream !== "function"){ const all = new Uint8Array(await blob.arrayBuffer()); return {crc: crc32(all), bytes: all.length}; }
   let crc = 0^(-1);
+  if(WEBKIT_ENGINE){
+    const step = Math.min(CRC_READ_PART, WEBKIT_READ_PART);
+    let at = 0;
+    while(at < blob.size){
+      const want = Math.min(step, blob.size - at), part = new Uint8Array(await blob.slice(at, at + want).arrayBuffer());
+      crc = crc32Step(crc, part); at += part.length;
+      if(part.length < want) break;
+    }
+    return {crc: (crc^(-1))>>>0, bytes: at};
+  }
   const bytes = await blobReadThrough(blob, value=>{ crc = crc32Step(crc, value); });
   return {crc: (crc^(-1))>>>0, bytes};
 }
@@ -67328,6 +67347,7 @@ async function fetchWithLimits(url, init, how){
    with "update PujaPlayer" (sharedFailKind), and nothing here changes. It
    can't help the pages before it; it is for the next kind. */
 const SHARED_KINDS = ["server", "gdrive", "pcloud", "offering"];
+const WEBKIT_BODY_BYTES_MAX = 64 * 1048576; // (sharedFetch: a body up to this goes as bytes in WebKit)
 function sharedKindUnknown(cfg){ return !!cfg && cfg.kind != null && cfg.kind !== "" && !SHARED_KINDS.includes(cfg.kind); }
 async function sharedFetch(cfg, params, init){
   // A file of the desktop app's read where it lies goes as real bytes (whole
@@ -67339,6 +67359,16 @@ async function sharedFetch(cfg, params, init){
   if(cfg.kind === "gdrive") return driveFetch(cfg, params, init || {});
   if(cfg.kind === "pcloud") return pcloudFetch(cfg, params, init || {}); // (by the shell; a file on disk stays there, 2.15.001)
   if(sharedKindUnknown(cfg)){ const e = new Error("the shared library is kept somewhere this version doesn't know (" + String(cfg.kind).slice(0, 40) + "): nothing asked, nothing synced"); e.kindUnknown = true; throw e; }
+  // In WebKit a file or a piece of one goes as bytes, not as a Blob
+  // (2.17.026; desktop/AUDIT-stability.md, S6 and fix 6). Measured in the
+  // Mac app, 1 Jan 2027, against the tests' server: each 16 MB piece sent
+  // as a Blob through fetchWithLimits left about 8.4 MB in WebKit's
+  // network process, which it kept until the app was quit (889 MB after
+  // 1.7 GB sent); the same pieces sent as bytes left nothing, the page at
+  // 96 MB. Which part of fetchWithLimits' re-wrapped answer does it wasn't
+  // found. A file is sent whole only below 48 MB and otherwise in pieces
+  // of 16 MB, so the page holds one of those for the length of a request.
+  if(WEBKIT_ENGINE && init && init.body && (isDiskBlob(init.body) || init.body instanceof Blob) && init.body.size > 0 && init.body.size <= WEBKIT_BODY_BYTES_MAX) init = Object.assign({}, init, {body: await init.body.arrayBuffer()});
   if(init && isDiskBlob(init.body)) init = Object.assign({}, init, {body: await realBlob(init.body)});
   init = init || {};
   // A join code that only reads (2.12.018): nothing that writes is sent at

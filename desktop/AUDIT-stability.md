@@ -233,6 +233,53 @@ Android player has no such hold.
   a conversion under way starts again. On Android it is S1.
 - **How likely.** Only with recordings of hours. kr37's teachings are
   that.
+- **Measured since, 1 Jan 2027** (fix 6): the Mac app built apart, under
+  an ID and folders of its own beside kr37's, page 2.17.024 and shell
+  2.17.0, a folder library, recordings of 255:47 (an MP3 of 368 MB, two
+  mono WAVs of 1,354 MB), each step driven by a script in the page and
+  the page's process sampled twice a second. In MB: the page before, at
+  its highest, a minute after; seconds.
+
+  | Step | Before | Highest | After | s |
+  |---|---|---|---|---|
+  | An empty library | 80 | 80 | 125 | 8 |
+  | Import the MP3, its waveform, loudness and print | 97 | 191 | 128 | 89 |
+  | Import the WAV, the same | 107 | 164 | 116 | 118 |
+  | Play, seek, play, stop | 116 | 140 | 125 | 68 |
+  | Title and album changed | 126 | 165 | 127 | 11 |
+  | Those written into the WAV | 127 | 146 | 128 | 20 |
+  | The WAV replaced with another | 129 | 405 | 160 | 79 |
+  | **Back up now (1.6 GB)** | 160 | **1,413** | 143 | 28 |
+  | **Shared, everything sent (1.7 GB)** | 102 | 394 | 90 | 33 |
+  | **The WAV converted to MP3** | 77 | **911** | about 100 | 620 |
+
+  The app's own process never passed 77 MB. WebKit's network process
+  stayed under 90 MB but in sending (18 to 889, and 888 a minute later)
+  and for 25 s at the end of converting (375). What holds it:
+  - **The backup:** `blobCrc32`, through the one stream of
+    `blobReadThrough`. WebKit doesn't let go of a stream's reads while
+    it runs, so the page grows to the recording's size (that call alone:
+    1,364 MB; `realBlob` alone: 236 MB). Freed some 44 s after. The same
+    checksum read in slices of 8 MB: 152 MB. A longer recording would go
+    higher, which may be kr37's 1.9 GB; not shown. **Fixed, 2.17.026.**
+  - **Sending:** each 16 MB piece handed to `fetchWithLimits` as a Blob
+    leaves about 8.4 MB in the network process, kept until the app is
+    quit. The same pieces sent by a plain `fetch` leave almost nothing,
+    and so does `fetchWithLimits` given bytes. It comes with the answer
+    that function wraps again; which line, not found. Against the tests'
+    server on the Mac, not a real host. **Fixed, 2.17.026** (bytes).
+  - **Converting:** the converter keeps the whole MP3 as it grows (about
+    540 MB at the end), `core.FS.readFile` then copies it out and the
+    page makes a Blob of it: the step from 540 to 911. It grows with the
+    recording's length. Taking the result out in pieces should take most
+    of the step away. **Not built or tried.**
+  - **Replacing** stayed under the mark (276 MB over its start): 8 MB
+    pieces waiting to be collected, by a look near the top.
+  - Importing, analysing, playing and writing details hold no recording.
+  How this differed from use: the window was hidden (the page told it
+  was seen; WebKit still slowed its timers, so the seconds are rough),
+  the player muted, and the app started again before sending and before
+  converting. The scripts are on kr37's Mac in /tmp/pp-stab/scripts.
 
 ### S7. A details write that the shell never answers holds that track's file for good (question 3)
 
@@ -446,8 +493,14 @@ Marked **(store)** where a store would meet it.
 6. **Measure the page's memory with a recording of hours** (S6):
    replacing it, its waveform and loudness, its details written, its
    sending, in WebKit and on the iPad; then a test with a ceiling, as
-   `tests/desktopmem.js` has for reads. **Being measured, 1 Jan 2027,**
-   in a separate build of the Mac app beside kr37's own.
+   `tests/desktopmem.js` has for reads. **Measured in the Mac app,
+   1 Jan 2027** (S6, "Measured since"): the backup by hand and sending
+   are fixed in 2.17.026; converting a recording of hours is left (the
+   result taken out of the converter in pieces). No ceiling in a test:
+   the two things found are WebKit's own (a stream's reads kept, a Blob
+   sent kept by the network process) and Chrome, which the tests run,
+   does neither; bigread and desktopmem check instead that WebKit's way
+   round is the one taken. The iPad itself: not measured.
 7. **A guard from the measuring script** (question 3; TODO.md's
    "perhaps a test that finds such waits"): `noanswer.js` with three
    commands and its table as checks (the save says so by 35 s, Play by
