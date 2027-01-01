@@ -539,15 +539,15 @@ Marked **(store)** where a store would meet it.
    kept by the network process, bytes read kept by the page) and
    Chrome, which the tests run, does none of it; bigread and netlimits
    check that WebKit's way round is the one taken. The iPad itself: not
-   measured. The measuring scripts are on kr37's Mac
-   (dev-alt/audit-fix6-scripts), not yet in tests/timing.
+   measured. The measuring scripts: tests/timing/macmem.
 7. **A guard from the measuring script** (question 3; TODO.md's
    "perhaps a test that finds such waits"): `noanswer.js` with three
    commands and its table as checks (the save says so by 35 s, Play by
    12 s, everything picks up), in the suite. A new wait that says
-   nothing would fail it. **Built, 2.17.025, but not in the suite**
-   (kr37, 1 Jan 2027: it takes three and a half minutes, and the full
-   run is long enough): `tests/run-all.sh noanswer`, by name only.
+   nothing would fail it. **Built, 2.17.025; in the suite since 1 Jan
+   2027 with all nine commands** (`noanswer`, `noanswer2`; kr37: the
+   whole of it, and the full run side by side on GitHub instead of a
+   shorter test).
 8. **A details write that has waited a minute says so by name** (S7), as
    a wait for the lock does (`lockWait`). **Built, 2.17.025**
    (`detailsSlowWatch`; checked in `noanswer`).

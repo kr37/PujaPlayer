@@ -184,7 +184,9 @@ A change here can reach these; read the other file's part first.
 
 - `CHROME=<Chrome or Chromium> LANG=C.UTF-8 ./run-all.sh name …` runs the
   named tests; `--topic sync` (or `sync,playback`) one topic's batch;
-  `--quick` the quick set; with no names, the whole list (the full run). It builds
+  `--quick` the quick set; `--part 3/10` every tenth test from the third
+  (GitHub runs the ten at once, "On GitHub" below; two fixed ports, so
+  never two runs on one machine); with no names, the whole list. It builds
   the test copy, starts both servers, runs the merge engine's eight tests
   in plain Node (filled-test, rev-test, part-test, part2, keepers-test,
   hist-test, brake-test, doc-test), then each browser test with two new join codes as
@@ -226,11 +228,12 @@ A change here can reach these; read the other file's part first.
 - **The stability audit's measurement** (`tests/safety/noanswer.js`,
   31 Dec 2026; desktop/AUDIT-stability.md): each of the shell's file
   commands made silent in turn, and what the page does and says. It
-  prints; it has no pass or fail, and is in no run. Its table for three
-  commands is also a test, `noanswer` (2.17.025), of three and a half
-  minutes, so marked `named` in topics.txt: run only by name, in no full
-  run, batch or topic (kr37, 1 Jan 2027: the full run is long enough;
-  now and then is enough). A wait that says nothing would fail it.
+  prints; it has no pass or fail, and is in no run. Its table is also
+  two tests in the full run, `noanswer` and `noanswer2` (2.17.025; all
+  nine commands since 1 Jan 2027, kr37: the whole of it, and the run's
+  length is cured side by side, below). A wait that says nothing fails.
+- `tests/timing/macmem/`: a long recording's memory in the Mac app (the
+  stability audit's fix 6; its README).
 - **Measuring, not testing** (`tests/timing/`, 1 Dec 2026): `run.sh` there
   measures what the page does left alone (timers fired, the main thread's
   time, requests) and how long its library-wide work takes, on a made-up
@@ -328,7 +331,11 @@ does off screen has to be tried on the phone, with the playback log.
   batches of topics, each a job of its own, side by side, about 20–30
   minutes each (sync and google-drive; import-and-files and platforms;
   screens and playback; libraries and desktop-app; backups,
-  history-and-undo and testing); tests named by hand run as one job. Free on GitHub's
+  history-and-undo and testing); tests named by hand run as one job.
+  With engines: chrome the same workflow is **the full run in Chrome**, ten
+  parts side by side and a job that gathers them (1 Jan 2027, kr37:
+  "parallelizing the tests is what we should be doing"; one after another
+  it had passed two hours). Free on GitHub's
   standard Linux machines (a public repository). A sound device is made
   first (PulseAudio's null sink): without one, audio never left 0 s. The
   summary shows each test's line, and the log what each failing test said;

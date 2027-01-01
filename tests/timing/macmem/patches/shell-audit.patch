@@ -1,0 +1,60 @@
+diff --git a/desktop/src-tauri/src/files.rs b/desktop/src-tauri/src/files.rs
+index 5ebac43..6e1b365 100644
+--- a/desktop/src-tauri/src/files.rs
++++ b/desktop/src-tauri/src/files.rs
+@@ -1148,7 +1148,8 @@ pub async fn fs_files_choose(app: tauri::AppHandle, id: String, title: String, f
+         use tauri_plugin_dialog::DialogExt;
+         let mut d = app.dialog().file().set_title(title);
+         if !exts.is_empty() { let e: Vec<&str> = exts.iter().map(|x| x.as_str()).collect(); d = d.add_filter(filter, &e); }
+-        let Some(picked) = d.blocking_pick_files() else { return Ok(None) };
++        let audit = std::env::var_os("P37_AUDIT_PICK").and_then(|f| fs::read_to_string(f).ok());
++        let picked = match audit { Some(p) => p.lines().filter(|l| !l.trim().is_empty()).map(|l| tauri_plugin_dialog::FilePath::Path(PathBuf::from(l.trim()))).collect(), None => { let Some(x) = d.blocking_pick_files() else { return Ok(None) }; x } };
+         let mut paths = vec![];
+         for p in picked { if let Ok(x) = p.into_path() { if let Ok(r) = fs::canonicalize(&x) { if r.is_file() { paths.push(r); } } } }
+         let Some(base) = common_folder(&paths) else { return Ok(None) };
+diff --git a/desktop/src-tauri/src/lib.rs b/desktop/src-tauri/src/lib.rs
+index cb7aec5..6f1c999 100644
+--- a/desktop/src-tauri/src/lib.rs
++++ b/desktop/src-tauri/src/lib.rs
+@@ -462,6 +462,7 @@ fn p37_page_progress(pages: tauri::State<'_, Arc<pages::Pages>>) { pages.note_pr
+ // Once a day (a minute after starting, then hourly to see if a day has
+ // passed), quietly: a newer page is downloaded and the page told.
+ fn check_pages_daily(app: &tauri::AppHandle, pages: Arc<pages::Pages>) {
++    if std::env::var_os("P37_AUDIT_NO_UPDATES").is_some() { return; }
+     if !pages.enabled() { return; }
+     let app = app.clone();
+     std::thread::spawn(move || loop {
+@@ -884,6 +885,14 @@ pub fn run() {
+             if let Some(w) = app.get_webview_window("main") { linux_page_watch(&w); }
+             watch_page(app.handle(), pages.clone(), first.clone());
+             check_pages_daily(app.handle(), pages.clone());
++            // (audit: runs a script from a file as the app's own, which WebKit counts as a press)
++            if let Some(f) = std::env::var_os("P37_AUDIT_EVAL") {
++                let h = app.handle().clone();
++                std::thread::spawn(move || loop {
++                    std::thread::sleep(std::time::Duration::from_millis(500));
++                    if let Ok(js) = std::fs::read_to_string(&f) { let _ = std::fs::remove_file(&f); if let Some(w) = h.webview_windows().values().next() { let _ = w.eval(js); } }
++                });
++            }
+             // The README at the top of the app's folder in the Files app (shell 2.10.5), off the main thread.
+             #[cfg(target_os = "ios")]
+             { let h = app.handle().clone(); std::thread::spawn(move || files::keep_top_readme(&h)); }
+diff --git a/desktop/vendor/wry/src/wkwebview/class/wry_web_view_ui_delegate.rs b/desktop/vendor/wry/src/wkwebview/class/wry_web_view_ui_delegate.rs
+index 72d4703..584d121 100644
+--- a/desktop/vendor/wry/src/wkwebview/class/wry_web_view_ui_delegate.rs
++++ b/desktop/vendor/wry/src/wkwebview/class/wry_web_view_ui_delegate.rs
+@@ -163,6 +163,14 @@ define_class!(
+         answer.give(None);
+         return;
+       };
++      // (audit: a chooser answers itself with the file named in this file)
++      if let Some(f) = std::env::var_os("P37_AUDIT_PICK") {
++        if let Ok(path) = std::fs::read_to_string(f) {
++          let url = NSURL::fileURLWithPath(&objc2_foundation::NSString::from_str(path.trim()));
++          answer.give(Some(&NSArray::from_retained_slice(&[url])));
++          return;
++        }
++      }
+       let open_panel = NSOpenPanel::openPanel(mtm);
+       open_panel.setCanChooseFiles(true);
+       let allow_multi = unsafe { open_panel_params.allowsMultipleSelection() };

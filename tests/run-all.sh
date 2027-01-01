@@ -3,20 +3,27 @@
 #   CHROME=/usr/bin/google-chrome ./run-all.sh          (the full run: over an hour; ask kr37 first)
 #   ./run-all.sh --quick                                 (the quick set, about 15 minutes)
 #   ./run-all.sh --topic sync                            (one topic's batch; several: --topic sync,playback)
+#   ./run-all.sh --part 3/8                              (the third of eight even parts of the full run: every eighth test,
+#                                                         for running the parts side by side, each on a machine of its own)
 #   ./run-all.sh miss play stoplock                      (just these)
 # Which tests there are, each one's topic and the quick set: topics.txt.
 cd "$(dirname "$0")"
 
-# The list from topics.txt: name, topic, marks; comments, "apart" and "named"
-# (run only when named) left out.
-listed() { grep -v -E '^\s*(#|$)' topics.txt | awk '$3 != "apart" && $4 != "apart" && $3 != "named" && $4 != "named"'; }
+# The list from topics.txt: name, topic, marks; comments and "apart" left out.
+listed() { grep -v -E '^\s*(#|$)' topics.txt | awk '$3 != "apart" && $4 != "apart"'; }
 case "$1" in
   --quick) TESTS=$(listed | awk '$3 == "quick" || $4 == "quick" {print $1}') ;;
   --topic)
     [ -n "$2" ] || { echo "usage: $0 --topic <topic>[,<topic>…]"; exit 2; }
     TESTS=$(listed | awk -v want=",$2," 'index(want, "," $2 ",") {print $1}')
     [ -n "$TESTS" ] || { echo "no tests for topic \"$2\" in topics.txt"; exit 2; } ;;
-  --*) echo "usage: $0 [--quick | --topic <topic>[,<topic>…] | test …]"; exit 2 ;;
+  --part)
+    # Every Nth test from the Ith on, so each part has its share of every
+    # topic and of the long tests, which stand together in topics.txt.
+    I=${2%/*}; N=${2#*/}
+    [[ "$2" =~ ^[0-9]+/[0-9]+$ ]] && [ "$I" -ge 1 ] && [ "$I" -le "$N" ] || { echo "usage: $0 --part <i>/<n>"; exit 2; }
+    TESTS=$(listed | awk -v i="$I" -v n="$N" '(NR - 1) % n == i - 1 {print $1}') ;;
+  --*) echo "usage: $0 [--quick | --topic <topic>[,<topic>…] | --part <i>/<n> | test …]"; exit 2 ;;
   "") TESTS=$(listed | awk '{print $1}') ;;
   *) TESTS="$*" ;;
 esac

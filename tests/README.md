@@ -23,7 +23,22 @@ CHROME=/usr/bin/google-chrome ./run-all.sh            # everything, over an hour
 CHROME=/usr/bin/google-chrome ./run-all.sh --quick    # the quick set, about 15 minutes
 CHROME=/usr/bin/google-chrome ./run-all.sh --topic sync   # one topic's batch (several: sync,playback)
 CHROME=/usr/bin/google-chrome ./run-all.sh miss play  # some
+CHROME=/usr/bin/google-chrome ./run-all.sh --part 3/10    # the third of ten even parts of everything
 ```
+
+**Everything, side by side** (1 Jan 2027): one test after another the
+full run takes over two hours. On GitHub it runs as ten parts at once, each
+every tenth test on a machine of its own, and a last job ("chrome · all
+the parts") says how many passed and names what didn't:
+
+```
+gh api -X POST repos/kr37/PujaPlayer/actions/workflows/tests-engines.yml/dispatches -f ref=dev -f 'inputs[engines]=chrome'
+```
+
+(or Actions, "Tests in WebKit and Firefox", Run workflow, engines:
+chrome; with `tests` filled in, those tests as one job). The tests use two
+fixed ports, so two runs can't share a machine: side by side means a
+machine each.
 
 `run-all.sh` builds the test copy, starts the two servers, makes a fresh
 shared library for each test and prints one line per test, with how long it
@@ -463,6 +478,20 @@ CHROME=/usr/bin/google-chrome ./joinprobe.sh 5   # does Chrome end the page afte
   rough stand-in for a slow device, not a model of one. Run again after a
   fix, the same numbers show what it changed.
 
+### A long recording's memory, in the Mac app (tests/timing/macmem/)
+
+The stability audit's fix 6 (desktop/AUDIT-stability.md, S6; 1 Jan 2027):
+what the page and WebKit's other processes hold while a recording of four
+and a quarter hours is imported, played, given new details, replaced,
+backed up, sent and converted, in a build of the desktop app with a name,
+an identifier and a home folder of its own beside the real one. Its
+README says how it is set up (in /tmp/pp-stab on a Mac with the desktop
+app's build tools; about 2 GB of recordings made by ffmpeg), what each
+script does, and the traps. Run again after a change to how a big file is
+read, sent or written: the figures to compare are in the report. Nothing
+here runs in the tests, and Chrome can't stand in: what it found was
+WebKit's own.
+
 ### Nearby, across real devices (tests/timing/nearby/)
 
 `node trial.js wk` (or `chrome`, `pixel`, `ipad`), with `CHROME` set: this
@@ -517,14 +546,15 @@ it prints what came of each, what the screen and the logs said, and
 whether everything picked up when the answer came. About ten minutes
 for all nine; `CMDS=fs_write node noanswer.js` for one.
 
-`tests/run-all.sh noanswer` is the same for three commands (fs_stat,
-fs_write, fs_rename) with its table as checks: Play gives up and says so
-by 12 s or starts, the save says "Still saving" by 35 s and the log
-names the command, a details write that waits says so by name, nothing
-piles up, and everything picks up within 8 s of the answer. Three and a
-half minutes, so it is marked `named` in topics.txt and runs only when
-named, in no full run. Run it after a change to saving, the player's
-start or the shell's commands, and now and then.
+The tests `noanswer` and `noanswer2` (in `tests/`) are the same with its
+table as checks, for all nine commands: Play gives up and says so by 12 s
+or starts, the save says "Still saving" by 35 s and the log names the
+command, a details write that waits says so by name, nothing piles up,
+and everything picks up within 8 s of the answer. `noanswer` is the four
+commands something waits on (fs_stat, fs_read, fs_write, fs_rename; four
+and a half minutes), `noanswer2` the five nothing waits on (five and a
+half): two tests, so each is under run-all.sh's ten minutes. Both are in
+the full run (kr37, 1 Jan 2027).
 
 `rewritetwice.js` and `renamequeued.js` failed until 2.17.010 (the audit's
 fix 1) and pass since; `../detailsafe.js` is the test that guards them,

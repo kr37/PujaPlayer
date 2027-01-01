@@ -11,6 +11,16 @@
 # batch's name. The quick set runs on every pull request instead
 # (tests-quick.yml). Free: standard Linux machines, public repository. The
 # screenshots and each test's output are kept as an artifact for a week.
+#
+# And the full run in Chrome, side by side (1 Jan 2027, kr37: "parallelizing
+# the tests is what we should be doing"): one machine after another it had
+# grown past two hours, longer than a conversation's own machine may run
+# one command. With "engines" set to chrome, run-all.sh's --part i/10 runs
+# on ten machines at once, each every tenth test, and a last job puts their
+# lines together and names what didn't pass. It stays in this file, not one
+# of its own, because a workflow can only be started by hand from a branch
+# once main has a file of its name.
+#   gh api -X POST repos/<owner>/<repo>/actions/workflows/tests-engines.yml/dispatches -f ref=dev -f 'inputs[engines]=chrome'
 name: Tests in WebKit and Firefox
 on:
   workflow_dispatch:
@@ -19,12 +29,19 @@ on:
         description: "Tests to run, by name (empty: every batch)"
         required: false
         default: ""
-# A newer push to the same pull request replaces a run still going.
+      engines:
+        description: "webkit firefox (before a merge), chrome (the full run, ten parts side by side), or all three"
+        type: choice
+        options: ["webkit firefox", "chrome", "chrome webkit firefox"]
+        default: "webkit firefox"
+# A newer run of the same kind on the same branch replaces one still going
+# (Chrome's full run and the other engines' don't replace each other).
 concurrency:
-  group: engines-${{ github.event.pull_request.number || github.ref }}
+  group: engines-${{ github.event.pull_request.number || github.ref }}-${{ github.event.inputs.engines }}
   cancel-in-progress: true
 jobs:
   tests:
+    if: github.event.inputs.engines != 'chrome'
     strategy:
       fail-fast: false
       matrix:
@@ -87,3 +104,88 @@ jobs:
             tests/engine-${{ matrix.engine }}.txt
             tests/shots/
           retention-days: 7
+  # The full run in Chrome (the tests' own browser, through Puppeteer as
+  # run-all.sh runs them anywhere), in ten even parts, each a job.
+  chrome:
+    if: contains(github.event.inputs.engines, 'chrome')
+    strategy:
+      fail-fast: false
+      matrix:
+        part: ${{ fromJSON(github.event.inputs.tests != '' && '[0]' || '[1,2,3,4,5,6,7,8,9,10]') }}
+    name: chrome · ${{ matrix.part == 0 && 'named' || format('part {0} of 10', matrix.part) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: What the tests need
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg php-cli pulseaudio > /dev/null
+          cd tests
+          npm install --no-audit --no-fund
+          ./make-fixtures.sh
+          test -f www/ffmpeg/VERSION || { echo "::error::the converter (ffmpeg.wasm) didn't download"; exit 1; }
+      - name: A sound device
+        run: |
+          pulseaudio -D --exit-idle-time=-1
+          pactl load-module module-null-sink sink_name=silent
+          pactl set-default-sink silent
+      - name: Run the tests in Chrome, part ${{ matrix.part }}
+        run: |
+          cd tests
+          set -o pipefail
+          if [ "${{ matrix.part }}" != 0 ]; then WHICH="--part ${{ matrix.part }}/10"; else WHICH="${{ github.event.inputs.tests }}"; fi
+          CHROME=$(which google-chrome) LANG=C.UTF-8 ./run-all.sh $WHICH 2>&1 | tee chrome-${{ matrix.part }}.txt || true
+          echo "### chrome · part ${{ matrix.part }}" >> "$GITHUB_STEP_SUMMARY"
+          sed 's/^/    /' chrome-${{ matrix.part }}.txt | grep -v -E '^\s*$' >> "$GITHUB_STEP_SUMMARY" || true
+          for t in $(grep -E '^[a-z0-9-]+ +' chrome-${{ matrix.part }}.txt | grep -v -E 'ALL OK|skipped' | awk '{print $1}'); do
+            echo "::group::$t"; grep -v -E 'ALSA lib|^\[pid=' "shots/$t.out" | grep -E '^(FAIL|PAGE ERROR|console)|Error|rror:|^[a-zA-Z]+\.[a-zA-Z]+: |at .*\.js:[0-9]+' | head -40 || true; grep -v -E 'ALSA lib|^\[pid=' "shots/$t.out" | tail -12 || true; echo "::endgroup::"
+          done
+          ! grep -E '^[a-z0-9-]+ +' chrome-${{ matrix.part }}.txt | grep -v -E 'ALL OK|skipped'
+      - name: Keep its lines for the last job
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lines-chrome-${{ matrix.part }}
+          path: tests/chrome-${{ matrix.part }}.txt
+          retention-days: 7
+      - name: Keep the output
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: chrome-part-${{ matrix.part }}
+          path: tests/shots/
+          retention-days: 7
+  # One place to read the whole run: how many passed, each part's time,
+  # and every test that didn't pass with what it said. Fails if any did,
+  # or if a part left no lines at all.
+  chrome-all:
+    needs: chrome
+    if: always() && contains(github.event.inputs.engines, 'chrome')
+    name: chrome · all the parts
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: lines-chrome-*
+          path: lines
+          merge-multiple: true
+      - name: The whole run
+        run: |
+          WANT=${{ github.event.inputs.tests != '' && '1' || '10' }}
+          GOT=$(ls lines/chrome-*.txt 2>/dev/null | wc -l)
+          cat lines/chrome-*.txt > all.txt 2>/dev/null || true
+          # (The merge engine's tests run in every part: counted once.)
+          grep -E '^[a-z0-9-]+ +' all.txt | sort -u -k1,1 > tests.txt || true
+          {
+            echo "### The full run in Chrome: $(grep -c 'ALL OK' tests.txt) of $(grep -c '' tests.txt) passed, in $GOT of $WANT parts"
+            echo
+            for f in $(ls lines/chrome-*.txt | sort -t- -k2 -n); do echo "    $(basename $f .txt | sed 's/chrome-/part /'): $(grep -c -E '^[a-z0-9-]+ +' $f) lines, $(tail -1 $f)"; done
+            echo
+            if grep -v -E 'ALL OK|skipped' tests.txt > bad.txt; then echo "Didn't pass:"; echo; sed 's/^/    /' bad.txt; else echo "Every test passed."; fi
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+          [ "$GOT" = "$WANT" ] && [ ! -s bad.txt ]
