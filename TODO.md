@@ -112,8 +112,6 @@ Agreed work. kr37 orders and numbers these.
   an evening still syncs (its log has rounds all through).
   [2.13 · 23 Dec, "The Wi-Fi share: the audit of the connection"]
 
-- To decide, 2.17.013 (asked 31 Dec): whether a followed offering that ran out
-  lets go of its library by itself too, as one turned off does. [2.17 · 2.17.013]
 - To try, 2.15.024: Check library's last check alone, on a library of one's
   own kept as files, then on a shared one (nothing is sent since 2.17.005:
   each device runs its own). [2.15 · 2.15.020, 2.15.024]

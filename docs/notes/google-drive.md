@@ -740,7 +740,7 @@ ordinary local libraries"):
   for; one still being read doesn't come in.
 - **By a press** (`followLeaveAsked`, past the PIN, asked): Settings → The
   offering, and `followExplain`'s dialog. What was to come still arrives.
-- **By itself** only when turned off: at its look, or at a start where an
+- **By itself** only when turned off (kr37, 1 Jan 2027): at its look, or at a start where an
   earlier version had noted it (`followFreeOff`). So a library that isn't
   open is let go of when it next is.
 - From then on it needs a backup in a browser's storage, and File
