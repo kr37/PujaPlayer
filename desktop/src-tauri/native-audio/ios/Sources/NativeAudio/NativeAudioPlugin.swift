@@ -315,6 +315,13 @@ class NativeAudioPlugin: Plugin {
     DispatchQueue.main.async { invoke.resolve(self.stateNow(since: since)) }
   }
 
+  // A line of the shell's for the log (shell 2.17.3: the page's process ended).
+  @objc public func say(_ invoke: Invoke) throws {
+    struct Args: Decodable { let text: String }
+    let args = try invoke.parseArgs(Args.self)
+    DispatchQueue.main.async { self.note(args.text); invoke.resolve() }
+  }
+
   @objc public func pause(_ invoke: Invoke) throws {
     DispatchQueue.main.async { self.pause(); invoke.resolve(self.stateNow(since: Int.max)) }
   }

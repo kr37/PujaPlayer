@@ -670,3 +670,13 @@ Topics: desktop-app, playback
 - **The version:** 2.17.2 in tauri.conf.json and the iOS project's Info.plist.
 - **Stability:** 1 (the point of it); 4 (one timer, only after a pause); 5; 8.
 - **Tests:** not built and not tried when this was written. To try: a stop of over 20 minutes with the phone locked and other apps used, then Play on the lock screen; whether the service is still in the foreground after 10 minutes (`dumpsys activity services`), and no longer 30 minutes after a pause.
+
+### Shell 2.17.3 · 1 Jan 2027 · iPad and iPhone: the page's process ending is logged, and doesn't loop
+Topics: desktop-app
+- **Asked:** kr37, 1 Jan, of the stability audit: "I'm happy for you to build everything". The rest of its fix 3 (desktop/AUDIT-stability.md on `dev`, S3); Android's is in 2.17.1.
+- **What was wrong:** the page is made again there when iOS ends its process, but nothing said so, and the rule against a loop never acted: it is kept by the watch, which runs only on computers.
+- **Now** (`page_process_ended`): without a watch the ends are kept there, and said in the app's player's log (`ios_native::note`, the Swift plugin's `say`), which the page made again takes into its playback log. A third within two minutes asks "PujaPlayer's window keeps stopping", with Reload alone, since an app there isn't quit.
+- **Not kept on disk,** as Android's is: the page is made again at once, and takes the line within a second of its start.
+- **The version:** 2.17.3 in tauri.conf.json and the iOS project's Info.plist.
+- **Stability:** 3 (no reload without end); 7 (it's logged).
+- **Tests:** none yet: not compiled, not tried on an iPad.
