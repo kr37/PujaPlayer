@@ -36,6 +36,8 @@ when it finishes, and brings the rest up to date.
   `claude/project-thread-r91d96`, from `desktop`; touches the vendored wry,
   MainActivity and the Kotlin player, and in the page how it takes up the
   app's player at a start (`iosNativeSync`, `restoreSession`).
+- **In progress:** an export past WebKit's 100 MB read (`buildZipBlob`),
+  on `dev`: the audit conversation.
 - **Released:** #95, page 2.17.002.1, 31 Dec: the audit's fixes 1 to 3
   alone, fitted to `main`. Before it: #94, page 2.17.002, 30 Dec, cut
   from `dev` at 2.17.002: details travel alone's first step (2.17.001)
@@ -87,7 +89,7 @@ Agreed work. kr37 orders and numbers these.
 
 (Not numbered yet.) **Offerings over local Wi-Fi ("Nearby"), what's left** (built and released, #84 and #93): "What it holds…" on its rows (the picker, as on a cloud offering's); giving while another library is open, a bigger job that would make a followed one much more often reachable (kr37 met it 28 Dec; his to decide, "not this moment"). [desktop/PLAN-nearby.md, "Step 2, as built", "Decided"]
 
-(Not numbered yet.) **A new audit: data safety first, then stability** (kr37, 26 and 30 Dec 2026; in a conversation of its own, so that who reads the code didn't write it). **Both parts are written** (31 Dec): desktop/AUDIT-data-safety.md (sixteen fixes, 1 to 3 built and released) and desktop/AUDIT-stability.md (nine fixes); what a store would meet is marked. What's left is kr37's choice of fixes ("For kr37", below). [2.17 · 31 Dec, both entries]
+(Not numbered yet.) **A new audit: data safety first, then stability** (kr37, 26 and 30 Dec 2026): both parts are written (31 Dec), desktop/AUDIT-data-safety.md and desktop/AUDIT-stability.md. What's left: "For kr37", below. [2.17 · 31 Dec, both entries]
 
 (Not numbered yet.) **Free up space, what's left** (kr37, 17 and 26 Dec 2026; Undo's kept files done in 2.14.022): converted tracks' kept originals and audio not in the library on the same page (both are on Library cleanup now); in a folder library, the files already on the waiting list (`FILES_GRACE_MS`). [docs/notes/history-and-undo.md]
 
@@ -97,19 +99,17 @@ Agreed work. kr37 orders and numbers these.
 ## For kr37: to do, to try, to decide
 
 - **The data-safety audit, part 1** (31 Dec): desktop/AUDIT-data-safety.md.
-  Built: fixes 1 to 3 (on `main`, #95), 4 (2.17.014), 8 to 11, 16, 5,
-  15 and 14 (2.17.015 to .021). Left: 12 (not needed, 3 is built), 13
-  (the shell's), and 15's second half (old recordings' prints filled in by
-  idle computers; a disagreement said and settled), once no device is
-  on a page before 2.17.020. kr37, 31 Dec: "I'd like to go ahead with Details only
-  travel" (#96). Tried 31 Dec, well: Mac to Surface, eight 68 MB files.
+  Built: fixes 1 to 3 (`main`, #95), 4 (2.17.014), 8 to 11, 16, 5, 15
+  and 14 (2.17.015 to .021). Left: 13 (the shell's), and 15's second
+  half (old recordings' prints; a disagreement said and settled), once
+  no device is on a page before 2.17.020. Tried by kr37, 31 Dec, well;
+  #96 waits for his merge.
   [2.17 · 31 Dec, "The data-safety audit, part 1"]
 - **The audit, part 2: stability** (31 Dec): desktop/AUDIT-stability.md.
-  The page and the three devices' logs are in good order. To decide:
-  which of its nine fixes; 1 and 2 are the Android app's, and matter
-  for a puja (the page's process ended by Android ends the app and its
-  player; a stop of over ten minutes with the phone locked). To try: its
-  three trials by hand. [2.17 · 31 Dec, "The stability audit, part 2"]
+  Fix 1 is being built (kr37, 31 Dec; "Right now"). To decide: the other
+  eight; 2 is the Android app's too (a stop of over ten minutes, the
+  phone locked). To try: that stop on the Pixel; the iPad, a recording
+  of hours. [2.17 · 31 Dec, "The stability audit, part 2"]
 - **Tests that fail on `dev`** (the full run of 31 Dec: 308 of 313):
   `meet` (the by-hand connection, here); `dragout` now and then.
   [2.17 · 2.17.012, "The full suite, once"]
@@ -479,8 +479,7 @@ a device since. Delete what's done or no longer wanted; the rest moves up.
 
 ### Audit data safety, then stability (31 Dec)
 - Report 2026-12-31-194038-4b8468: a library header's ⋯ menu closes at
-  each redraw as files arrive; two jobs waited 117 s for the files'
-  lock while the look for files here ran.
+  each redraw as files arrive.
 - Report 2026-12-31-213923-ec4edc: a library let go of its offering and
   joined to the giver's shared library keeps both of each playlist the
   offering had left tracks out of (those with no recording).
