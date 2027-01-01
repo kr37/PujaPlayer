@@ -102,8 +102,8 @@ Agreed work. kr37 orders and numbers these.
   (kr37's Mac, dev-alt/audit-fix6-scripts) into tests/timing;
   sending (.028) untried on a real host, Drive, the iPad. To try: #97 on the Pixel and iPad. [2.17 · 31 Dec, "The stability audit, part 2"]
 - **Tests that fail on `dev`** (the full run of 31 Dec: 308 of 313):
-  `meet` (the by-hand connection, here); `dragout` now and then. In
-  Firefox, `drive`, on `main` too (1 Jan: B's chooser).
+  `meet` (the by-hand connection, here); `dragout` now and then.
+  Firefox: `drive`, on `main` too (1 Jan).
   [2.17 · 2.17.012, "The full suite, once"]
 - The Wi-Fi share audit's fixes (2.13.005 to 2.13.014; released, #83,
   its big files and sync.php 2.13.012 tried by kr37 on 24 Dec).
