@@ -33,22 +33,18 @@ when it finishes, and brings the rest up to date.
   conversation's.
 - **In progress:** the Android app stays when its page's process ends
   (shell 2.17.1, a pull request into `desktop`): left, a try on the Pixel.
-- **Released:** #95, page 2.17.002.1, 31 Dec: the audit's fixes 1 to 3
-  alone, fitted to `main`. Before it: #94, page 2.17.002, 30 Dec, cut
-  from `dev` at 2.17.002: details travel alone's first step (2.17.001)
-  is in it, the rest not.
-- **On `dev`, not yet on `main`:** 2.17.003 to .007, details travel alone
-  (desktop/PLAN-details-alone.md, steps 2 to 4): a title, artist, album,
-  number or picture changed is no new revision, so no recording is sent,
-  and a folder library writes what comes into its own files. sync.php
-  2.17.005, which goes with it, is on `main` and both sites already.
-  kr37, 31 Dec, after the data-safety audit
-  (desktop/AUDIT-data-safety.md), its fixes 1 to 4 and a trial on his
-  Mac and Surface: it goes to `main` with #96 (open: `dev` at 2.17.014). Until then, on
-  `main` a title changed on a big recording in an app sends it whole
-  (2.15.026). Behind it on `dev`: 2.17.015 to .021, the audit's other
+- **Released:** #96, page 2.17.014, 31 Dec: details travel alone
+  (2.17.003 to .007, desktop/PLAN-details-alone.md: a title, artist,
+  album, number or picture changed is no new revision, so no recording
+  is sent, and a folder library writes what comes into its own files),
+  a followed library let go of its offering (.013), and the data-safety
+  audit's fixes 1 to 4, after kr37's trial on his Mac and Surface.
+  Before it: #95, page 2.17.002.1, the audit's fixes 1 to 3 alone.
+- **On `dev`, not yet on `main`:** 2.17.015 to .021, the audit's other
   fixes (kr37, 31 Dec: "happy for all of the first audit's fixes to
-  proceed"); .022, words. sync.php changed in .020.
+  proceed"; sync.php changed in .020); .022, words; .023, a page made
+  again takes up the app's player; .024, an export past 100 MB in
+  WebKit.
 - **Builds** (Releases page): 127m (page 2.15.010, shell 2.15.1) follows
   `main` and is on the public home page since 28 Dec; kr37, 29 Dec: "127m
   works on all devices". 134m (page 2.17.002, shell 2.17.0, for dragging
