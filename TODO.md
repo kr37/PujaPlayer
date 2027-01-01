@@ -33,6 +33,8 @@ when it finishes, and brings the rest up to date.
   conversation's.
 - **In progress:** the stability audit's shell fixes (2.17.1 to .6, #97
   into `desktop`): left, a 20-minute stop on the Pixel.
+- **In progress:** room for a long conversion's result at its first
+  write (branch claude/project-thread-nsfqzk, measured on kr37's Mac).
 - **Released:** #96, page 2.17.014, 31 Dec: details travel alone
   (2.17.003 to .007, desktop/PLAN-details-alone.md: a title, artist,
   album, number or picture changed is no new revision, so no recording
