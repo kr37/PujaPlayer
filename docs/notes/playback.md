@@ -488,7 +488,10 @@ silence, or a track not routed, plays on. [2.6-2.7 · 2.7.012, 2.7.020]
   The files' places are whole paths, so one moved is told too: a track's
   file after an edit (`renameRecordings`' `moved`), and the whole list
   when a page starts while the player plays on, since the start renames a
-  renamed library's folder (2.14.038).
+  renamed library's folder (2.14.038). Such a page takes up the player
+  where it is, paused or at a stop too (`putBack`, 2.17.023): what the
+  start puts back is the place last saved, which can be many items old
+  when the page's process had ended and the player went on alone.
   The page keeps the list
   until its key (`iosNativeKey`) changes, so whatever changes which file
   a track plays must be in the key. A recording arriving from the shared

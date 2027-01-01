@@ -537,11 +537,9 @@ A change here can reach these; read the other file's part first.
   (`writes`). The page adds its own time from each write's ask to its answer
   and logs one line every five minutes while writes go on, and once they
   stop (`desktopWritesNote`), only for 16 MB or more or an answer of a
-  second or more. First measured on kr37's MacBook (3 Dec, report
-  2026-12-04-003849): 798 writes, 1.9 GB in five minutes of a catch-up,
-  each answered in 10 ms on average and 40 ms at most, its bodies all
-  whole (none read as a stream). So writes don't hold up the window, and
-  the shell receiving recordings itself isn't needed. [2.8 · 2.8.017,
+  second or more. Measured on kr37's MacBook
+  (3 Dec 2026), writes don't hold up the window (10 ms each), so the shell
+  receiving recordings itself isn't needed. [2.8 · 2.8.017,
   "The writes' times, first measured"]
 - **The page's process ending** (WebKit's page process crashing, or the
   system ending it for memory) is logged and the window reloaded; a third
@@ -550,7 +548,12 @@ A change here can reach these; read the other file's part first.
   `on_web_content_process_terminate`; Windows: WebView2's `ProcessFailed`
   (`windows_page_watch`; WebView2 itself gone goes straight to the
   dialog); Linux: WebKitGTK's `web-process-terminated` (`linux_page_watch`).
-  [2.6-2.7 · 2.7.005; shell · 2.7.2, 2.7.13, 2.7.14]
+  [2.6-2.7 · 2.7.005; shell · 2.7.2, 2.7.13, 2.7.14] **Android** (shell
+  2.17.1): MainActivity.kt answers `onRenderProcessGone`, which had ended
+  the whole app. The app's player plays on, and the page alone is made
+  again: at once on screen; off screen when next opened, memory being
+  short. The same question after a third; `PageEnds` keeps the log's line.
+  On the iPad nothing is logged (desktop/AUDIT-stability.md, S3).
 - **The start's watch:** before its library opens the page waits on the
   shell several times; after 8 s "37 Player is taking long to start" names
   the step (`startWatchBegin`, `startStepIs`), and the log has each wait.
@@ -944,4 +947,4 @@ Run the ones for what you changed (tests/README.md).
   `com.player37.app`) should reload the window and log it; the wipe test
   (the webview's storage, then the data folder too).
 
-<!-- names not in the page: P37_STORE, carry_over, mac_bundle_name, offer_old_app_trash, app_name, GOOGLE_DRIVE_APPS_KEY, TAURI_P37_DRIVE_KEY, OpenPanelAnswer, WriteTimes, beginSheetModalForWindow, runModal, useHttpsScheme, fit_window, run_on_main_thread, body_bytes, SERVE_PIECE, mime_for_file, strip_type_suffix, TAURI_SIGNING_PRIVATE_KEY, P37_PAGE_CHANNEL, START_QUIET_MS, START_TOTAL_MS, watch_page, StartClock, P37_PAGE_BRANCH, can_update_itself, page_branch, workflow_run, APPLE_CERTIFICATE, on_web_content_process_terminate, ProcessFailed, windows_page_watch, linux_page_watch, p37_open_url, minimumSystemVersion, piece_of, android_home, hasFragileUserData, BusyService, bytes_http, save_out -->
+<!-- names not in the page: onRenderProcessGone, PageEnds, P37_STORE, carry_over, mac_bundle_name, offer_old_app_trash, app_name, GOOGLE_DRIVE_APPS_KEY, TAURI_P37_DRIVE_KEY, OpenPanelAnswer, WriteTimes, beginSheetModalForWindow, runModal, useHttpsScheme, fit_window, run_on_main_thread, body_bytes, SERVE_PIECE, mime_for_file, strip_type_suffix, TAURI_SIGNING_PRIVATE_KEY, P37_PAGE_CHANNEL, START_QUIET_MS, START_TOTAL_MS, watch_page, StartClock, P37_PAGE_BRANCH, can_update_itself, page_branch, workflow_run, APPLE_CERTIFICATE, on_web_content_process_terminate, ProcessFailed, windows_page_watch, linux_page_watch, p37_open_url, minimumSystemVersion, piece_of, android_home, hasFragileUserData, BusyService, bytes_http, save_out -->
