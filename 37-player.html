@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.17.030">
+<meta name="app-version" content="2.17.031">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">PujaPlayer</title>
@@ -43548,10 +43548,39 @@ function converterWorkerMain(){
   // OUT_WHOLE_MAX it is read a piece at a time into a Blob, which the
   // browser keeps, not this worker, and the page uses as it is: 98 MB, the
   // same bytes. A caller that wants the bytes themselves (the pieces
-  // measured for a waveform) says `whole`. What this doesn't touch is the
-  // memory while converting: the converter's file is one array, copied
-  // whole into a larger one as it fills (desktop/AUDIT-stability.md, S6).
+  // measured for a waveform) says `whole`. The memory while converting is
+  // roomForOut's, below (desktop/AUDIT-stability.md, S6).
   const OUT_WHOLE_MAX = 16 * 1024 * 1024, OUT_PART = 8 * 1024 * 1024;
+  // Room for the result, once (2.17.031). The converter's own file is one
+  // array; each time it is full the converter makes one an eighth larger
+  // and copies the whole file across, and the old arrays stay until the
+  // browser collects them: in the Mac app a WAV of 255:47 took the page
+  // to between 1.4 and 1.8 GB (five runs) converting to an MP3 of 368 MB,
+  // and to 1.1 GB with this (two runs), the same bytes. When the page can
+  // say about how big the result will be (`outExpect`: a constant bitrate
+  // and a known length), the file gets that much after its first write, so
+  // nothing is copied as it grows. (After, not before: the converter's
+  // first write to an empty file puts an array of its own in the file's
+  // place, and room given before it is lost at once.) Too little, and it
+  // grows from there as before; no room to be had, the same. `held` in
+  // the answer is the file's array at the end: the room, if it was kept.
+  let outRoom = null, outRoomGiven = 0;
+  function roomForOut(){
+    if(roomForOut.done) return;
+    roomForOut.done = true;
+    core.FS.writeFile("/out/p37room", new Uint8Array(1));
+    const ops = core.FS.lookupPath("/out/p37room").node.stream_ops, write = ops.write, M = core.FS.filesystems.MEMFS;
+    core.FS.unlink("/out/p37room");
+    if(!M || !M.expandFileStorage) return;
+    ops.write = function(stream){
+      const n = write.apply(this, arguments), node = stream.node;
+      if(outRoom && node.name === outRoom.name && !node.p37room && node.usedBytes > 0 && node.parent && node.parent.name === "out"){
+        node.p37room = true;
+        try{ M.expandFileStorage(node, outRoom.bytes); outRoomGiven = node.contents ? node.contents.length : 0; }catch(e){}
+      }
+      return n;
+    };
+  }
   function takeOut(path, data){
     const size = core.FS.stat(path).size, max = data.outWholeMax || OUT_WHOLE_MAX;
     if(data.whole || size <= max){ const bytes = core.FS.readFile(path); return {out: bytes.buffer.byteLength === bytes.byteLength ? bytes.buffer : bytes.slice().buffer, parts: 0}; }
@@ -43596,18 +43625,20 @@ function converterWorkerMain(){
         head = Array.from(b, x=> x.toString(16).padStart(2, "0")).join("");
       }catch(e){ head = "error " + (e && e.name || e); }
       readsFromAddress();
+      outRoom = data.outName && data.outExpect > (data.outWholeMax || OUT_WHOLE_MAX) ? {name: data.outName, bytes: data.outExpect} : null; outRoomGiven = 0;
+      if(outRoom) try{ roomForOut(); }catch(e){}
       core.FS.mount(core.FS.filesystems.WORKERFS, {files}, "/in");
-      let ret, out = null, parts = 0;
+      let ret, out = null, parts = 0, held = 0;
       try{
         core.exec(...data.args);
         ret = core.ret;
         core.reset();
         if(data.outName){
-          try{ if(ret === 0) ({out, parts} = takeOut("/out/" + data.outName, data)); }
+          try{ if(ret === 0){ try{ held = core.FS.lookupPath("/out/" + data.outName).node.contents.length; }catch(e){} ({out, parts} = takeOut("/out/" + data.outName, data)); } }
           finally{ try{ core.FS.unlink("/out/" + data.outName); }catch(e){} }
         }
-      } finally { core.FS.unmount("/in"); }
-      self.postMessage({type: "done", ret, out, parts, head, log: logLines.slice(-80)}, out instanceof ArrayBuffer ? [out] : []);
+      } finally { core.FS.unmount("/in"); outRoom = null; }
+      self.postMessage({type: "done", ret, out, parts, room: outRoomGiven, held, head, log: logLines.slice(-80)}, out instanceof ArrayBuffer ? [out] : []);
     }catch(err){
       self.postMessage({type: "error", message: String(err && err.message || err), log: logLines.slice(-80)});
     }
@@ -43747,13 +43778,16 @@ async function converterConvert(blob, sourceName, onFraction, target){
   const head = ["-hide_banner", "-nostdin", "-y", "-i", "/in/" + file.name, "-map_metadata", "0"];
   const shape = formatArgs(target, info);
   converterOnTime = (secs)=>{ if(onFraction && info.duration) onFraction(Math.min(0.99, secs / info.duration)); };
+  // About how big the result will be, where that can be said (a bitrate
+  // and a length): the worker gives its file that room at once (roomForOut).
+  const outExpect = kind.lossy && target.kbps && info.duration > 0 ? Math.ceil(info.duration * target.kbps * 125 * 1.02) + 1024 * 1024 : 0;
   try{
     let res = null;
     if(info.hasPicture){
-      res = await converterAsk({type: "run", file, outName, args: head.concat(["-map", "0:a:0", "-map", "0:v:0", "-c:v", "copy", "-disposition:v", "attached_pic"], shape, ["/out/" + outName])});
+      res = await converterAsk({type: "run", file, outName, outExpect, args: head.concat(["-map", "0:a:0", "-map", "0:v:0", "-c:v", "copy", "-disposition:v", "attached_pic"], shape, ["/out/" + outName])});
       if(res.ret !== 0) res = null; // a picture this format can't hold: without it
     }
-    if(!res) res = await converterAsk({type: "run", file, outName, args: head.concat(["-map", "0:a:0", "-vn"], shape, ["/out/" + outName])});
+    if(!res) res = await converterAsk({type: "run", file, outName, outExpect, args: head.concat(["-map", "0:a:0", "-vn"], shape, ["/out/" + outName])});
     if(res.ret !== 0 || !res.out){
       const last = (res.log || []).filter(l=> /error|invalid|unsupported|not/i.test(l)).slice(-1)[0];
       throw new Error(last ? last.trim().slice(0, 160) : "ffmpeg couldn't convert it");

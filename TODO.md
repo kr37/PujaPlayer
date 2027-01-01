@@ -33,8 +33,6 @@ when it finishes, and brings the rest up to date.
   conversation's.
 - **In progress:** the stability audit's shell fixes (2.17.1 to .6, #97
   into `desktop`): left, a 20-minute stop on the Pixel.
-- **In progress:** room for a long conversion's result at its first
-  write (branch claude/project-thread-nsfqzk, measured on kr37's Mac).
 - **Released:** #96, page 2.17.014, 31 Dec: details travel alone
   (2.17.003 to .007, desktop/PLAN-details-alone.md: a title, artist,
   album, number or picture changed is no new revision, so no recording
@@ -46,7 +44,7 @@ when it finishes, and brings the rest up to date.
   fixes (kr37, 31 Dec: "happy for all of the first audit's fixes to
   proceed"; sync.php changed in .020); .022, words; .023, a page made
   again takes up the app's player; .024, an export past 100 MB in
-  WebKit; .025 to .028 and .030, the stability audit's fixes 4 to 8, the page's.
+  WebKit; .025 to .028, .030 and .031, the stability audit's fixes 4 to 8, the page's.
 - **Builds** (Releases page): 127m (page 2.15.010, shell 2.15.1) follows
   `main` and is on the public home page since 28 Dec; kr37, 29 Dec: "127m
   works on all devices". 134m (page 2.17.002, shell 2.17.0, for dragging
@@ -100,8 +98,8 @@ Agreed work. kr37 orders and numbers these.
 - **The audit, part 2: stability** (31 Dec): desktop/AUDIT-stability.md.
   kr37, 1 Jan: build them all. Built: 1 to 4 in the shell (#97), 4 to
   9 in the page (2.17.025, .026). Left from 6: converting 255:47
-  still reaches 1.7 GB while it runs (the converter's file copied as
-  it grows; .030 took only the end's step away: V2 in its entry);
+  still reaches 1.1 GB (.030, .031; a limit, platforms.md, "Memory and
+  long recordings": kr37, 1 Jan, not a high priority);
   sending (.028) untried on a real host, Drive, the iPad. [2.17 · 31 Dec, "The stability audit, part 2"]
 - **Tests that fail on `dev`** (GitHub's run of 1 Jan, side by side):
   endwatch, pausesync there, once; here `meet`, `dragout` now and then.

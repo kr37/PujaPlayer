@@ -20,7 +20,8 @@ A change here can reach these; read the other file's part first.
   error more readily (the `p37stuck` mark).
 - **Files** (import-and-files.md): WebKit's storage of slices
   (`webkitOwnBytes`, `putRewrittenAudio`) and the doubled files it made
-  (`looksDoubled`); an export's read of each file (`blobCrc32`); the converter's build without SIMD; Apple Lossless
+  (`looksDoubled`); an export's read of each file (`blobCrc32`); the converter's build without SIMD, and what its result
+  holds in memory (`roomForOut`, `takeOut`); Apple Lossless
   converted at import; what this device can play (`checkPlayableHere`);
   the waveform and loudness made a piece at a time (below, Memory).
 - **Undo** (history-and-undo.md): in WebKit's browser storage a kept file
@@ -696,6 +697,23 @@ pair and its speeds, in desktop/PLAN-wifi-share.md's table).
   that tried (`loudness.tooLong`), so a device with a bigger budget tries
   again and the result syncs. [as-of, "Long recordings and memory" (1.4.108,
   1.4.114, 1.4.116); 2.5 · 2.5.035]
+- **Converting a long recording: a limit** (measured in the Mac app,
+  1 Jan 2027, a WAV of 255:47 to an MP3 of 368 MB; desktop/AUDIT-stability.md,
+  S6). The converter (ffmpeg.wasm) keeps its whole result in memory until
+  the end. Two things keep that to about one copy: the result's file is
+  given its expected size right after the converter's first write
+  (`roomForOut` in `converterWorkerMain`, 2.17.031: the converter's own
+  way is one array copied whole into one an eighth larger each time it
+  fills), where the page can say the size beforehand (a bitrate and a
+  length: MP3, AAC); and past 16 MB the result leaves the worker 8 MB at
+  a time as a Blob (`takeOut`, 2.17.030). The page still reached about
+  1.1 GB at its highest (1.4 to 1.8 GB before), so a recording of hours
+  may not convert on a phone or tablet: kr37, 1 Jan 2027, "it's fine if
+  people with limited devices can't do certain things with ridiculously
+  large files ... this doesn't need to be a high priority". Not built:
+  the result kept outside the worker as it is written (two ways tried,
+  docs/history/2.17.md, "2.17.030"), and a word to the person before a
+  conversion that is likely too big for the device.
 - **A background analysis that closed the page** is remembered
   (`guardedAnalysis`, localStorage `37player.analyzing`) and that track
   skipped by that version (`analysisCrashed`). A page that leaves in

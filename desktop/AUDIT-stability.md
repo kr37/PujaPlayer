@@ -341,10 +341,41 @@ Android player has no such hold.
     Blob: both halve the converting part or better, with the same bytes,
     but in both the page then sat at 1,100 to 1,250 MB for up to a
     minute after the MP3 was stored and dropped by itself, which A and B
-    did not do and which isn't explained (the details written into the
-    new file and its sound print happen around then). **Left:** V2 is
-    the one to build on, once that later peak is found, and with more
-    than one run of each. The diffs: docs/history/2.17.md, "2.17.030".
+    did not do (the details written into the new file and its sound
+    print happen around then). The diffs: docs/history/2.17.md,
+    "2.17.030".
+
+    **Built, 2.17.031: room for the result, once.** Simpler than V1 and
+    V2: where the page can say about how big the result will be (a
+    bitrate and a length), the converter's file is given that much right
+    after its first write, so it is one array from then on and is never
+    copied (`roomForOut`). Measured the same afternoon, the same job,
+    against five runs of the code as it was (B above, B twice more, and
+    two runs of a first version of this whose room was lost at once,
+    given before the first write, which the converter answers by putting
+    an array of its own in the file's place):
+
+    | The page, MB | as it was, five runs | **with the room, two runs** |
+    |---|---|---|
+    | highest while converting | 1,366 to 1,682 | **990, 1,097** |
+    | **highest of all** | **1,366 to 1,758** (the middle one 1,488) | **1,082, 1,097** |
+    | a minute after the job | 95 to 109 (one run 1,228) | 106, 107 |
+    | the converter's own run, s | 355 to 417 | 415, 416 |
+
+    The room given, 376,743,136 bytes, was the file's one array at the
+    end in both runs; the MP3 is the same byte for byte in every run of
+    the day, and an AAC of 15 minutes too. About a quarter off the
+    highest point, and the two groups don't overlap; two runs are few.
+    **The rise after the MP3 is stored is not V1's or V2's:** it came in
+    one run of the code as it was (1,248 MB, still there five minutes
+    later) and in one of the two runs with the room (830 MB for half a
+    minute), and not in the others. Something after storing sometimes
+    holds the whole MP3 for a while; what, isn't found. **Left as a
+    limit** (kr37, 1 Jan: "it's fine if people with limited devices
+    can't do certain things with ridiculously large files"): about
+    1.1 GB for a recording of four hours is still more than a phone or
+    tablet may give a page (docs/notes/platforms.md, "Memory and long
+    recordings").
   - **Replacing** stayed under the mark (276 MB over its start): 8 MB
     pieces waiting to be collected, by a look near the top.
   - Importing, analysing, playing and writing details hold no recording.
@@ -570,8 +601,9 @@ Marked **(store)** where a store would meet it.
    2.17.026 and sending in 2.17.028 (a first fix, .026, made the page
    grow instead and was taken out, .027), each measured again in the
    app on the whole job. Converting: the result is taken out in pieces
-   (2.17.030: the step at the end gone, the highest point not lower;
-   what is left is above, under "Converting"). No ceiling in a test:
+   (2.17.030: the step at the end gone) and its file is given its room
+   once (2.17.031: the highest point a quarter lower, about 1.1 GB;
+   left as a limit, above, under "Converting"). No ceiling in a test:
    what was found is WebKit's own (a stream's reads kept, a Blob sent
    kept by the network process, bytes read kept by the page) and
    Chrome, which the tests run, does none of it; bigread and netlimits

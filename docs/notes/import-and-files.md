@@ -431,7 +431,7 @@ screens.md, "A page's layout".
   place (WORKERFS). In the desktop app a file on disk goes to the worker
   as an address (`converterInput`), and `lazyInput` serves ffmpeg's reads
   4 MB at a time with synchronous Range requests; if the first probe
-  fails, `converterLazyOff` and the file is read whole (logged). Past 16 MB the output leaves in pieces, as a Blob (2.17.030).
+  fails, `converterLazyOff` and the file is read whole (logged). The output: platforms.md, "Memory and long recordings".
   [2.0-2.4 · 2.2.039]
 - **One queue** (`convertTracks` → `runConvertQueue`), one window at a time
   (lock `37player-convert`). It waits while anything plays
