@@ -324,6 +324,12 @@ const st = p=> p.evaluate(()=> window.__st());
   await p.reload({waitUntil: 'domcontentloaded'});
   ok(await waitFor(p, ()=>{ const N = window.__nat; return N.items.length && N.items.every(x=> x.kind !== 'track' || !x.path || !/^old folder/.test(x.path)) && N.items[1].path && N.playing && window.__st().cur === 'W0'; }, 15000), 'after a start of the page the player playing on is given the list afresh, and plays on (' + await pathOf(1) + ')');
   ok(!(await p.evaluate(()=> window.__nat.calls.some(c=> c.cmd === 'p37_native_play' || c.cmd === 'pause'))), 'without stopping it or starting it again');
+  // What the page took up is the player's track, not one loaded afresh: Previous and the waveform reach it (2.17.029).
+  await waitFor(p, ()=> !window.__st().paused, 4000);
+  await p.evaluate(()=>{ window.__nat.pos = 20; }); await sleep(1200);
+  await p.evaluate(()=>{ window.__nat.calls = []; document.getElementById('btnPrev').click(); }); await sleep(600);
+  n = await nat(p);
+  ok(n.calls.includes('seek=0') && n.id === 'W0' && n.playing, 'a page made again while a track plays: Previous goes to its start in the player too (' + JSON.stringify(n.calls) + ')');
   // The page ended while the player played on, and made again once the player had come to rest further on, paused
   // (2.17.023): it takes up the player's place, not the older one saved here, which Play would have started again.
   await p.evaluate(()=> window.__dbg.saveState()); await sleep(800);

@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.17.028">
+<meta name="app-version" content="2.17.029">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">PujaPlayer</title>
@@ -80531,6 +80531,7 @@ function iosNativeElement(el){
     return Promise.race([iosNativeCmd("release").catch(()=>{}), new Promise(r=> setTimeout(r, 400))]).then(()=> protoPlay.apply(me, args));
   };
   // fresh: loaded here since the player last had it (a press to play it again from the start, say): Play starts it afresh, not resumes.
+  // Cleared too when the player turns out to be playing it already (a page made again): then it's the player's own track.
   // putBack: loaded by the start (restoreSession), not by anybody here.
   const st = {src: "", item: null, pos: 0, at: 0, dur: NaN, playing: false, ended: false, rs: 0, adopt: null, fresh: false, putBack: false};
   el._p37native = st;
@@ -80620,7 +80621,7 @@ function iosNativeElement(el){
     const was = st.playing;
     st.pos = n.position || 0; st.at = performance.now();
     if(n.duration > 0 && n.duration !== st.dur){ st.dur = n.duration; fire("durationchange"); }
-    if(n.playing && !was){ mainWantsPlaying = true; st.playing = true; fire("play"); fire("playing"); }
+    if(n.playing && !was){ mainWantsPlaying = true; st.playing = true; st.fresh = false; fire("play"); fire("playing"); }
     else if(!n.playing && was){ mainWantsPlaying = false; st.playing = false; fire("pause"); }
     if(st.playing || was) fire("timeupdate");
   };

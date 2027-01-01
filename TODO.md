@@ -32,7 +32,8 @@ when it finishes, and brings the rest up to date.
   device, then the upload (page 2.15.017 is on `main` since #94). Google Play is another
   conversation's.
 - **In progress:** the stability audit's fixes 1 to 3, the apps' shell
-  (2.17.1 to .3, #97 into `desktop`): left, tries on the Pixel and iPad.
+  (2.17.1 to .6, #97 into `desktop`): page crashes tried well on the Pixel,
+  1 Jan; left, the 20-minute stop there with .6.
 - **In progress:** a long conversion's result out in pieces (branch
   claude/project-thread-nsfqzk, being measured on kr37's Mac).
 - **Released:** #96, page 2.17.014, 31 Dec: details travel alone
