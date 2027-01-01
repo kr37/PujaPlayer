@@ -79,7 +79,7 @@ const corr = (x, y)=>{ const n = Math.min(x.length, y.length); let mx = 0, my = 
     await window.__dbg.saveState();
     const rec = await D.idbGet('audio', 'bigsend');
     window.__fakeShellReadBytes = 0;
-    // (What each file sent to sync.php is handed to the request as: 2.17.026.)
+    // (What each file sent to sync.php is handed to the request as: 2.17.027.)
     window.__putBodies = []; const realFetch = window.fetch;
     window.fetch = function(url, init){ if(init && init.method === 'PUT' && /[?&]op=file(&|$)/.test(String(url)) && /kind=audio/.test(String(url))) window.__putBodies.push(init.body instanceof ArrayBuffer ? 'bytes' : init.body instanceof Blob ? 'a Blob' : typeof init.body); return realFetch.apply(this, arguments); };
     await window.__dbg3.join(u, c, 'Mac');
@@ -90,8 +90,8 @@ const corr = (x, y)=>{ const n = Math.min(x.length, y.length); let mx = 0, my = 
   ok(sent.diskBlob && /Big send/.test(after.log) && !/not sending/.test(after.log), 'the desktop app (as the Mac) sent the recording, read where it lies (' + after.log.split('\n').filter(l=> /Big send|sent|sending/.test(l)).slice(-3).join(' / ') + ')');
   ok(after.read > bytes.length * 0.9 && after.read < bytes.length * 1.5, 'reading it through once to send it, not once more to check it (' + after.read + ' bytes read, file ' + bytes.length + ')');
 
-  // As bytes, not as a Blob (2.17.026): in the Mac app each piece sent as a Blob left half its size in WebKit's network process for good.
-  ok(after.bodies.length > 0 && after.bodies.every(x=> x === 'bytes'), 'as the Mac, a recording goes to the request as bytes, not as a Blob (' + JSON.stringify(after.bodies) + ')');
+  // Not as bytes (2.17.027): tried in 2.17.026 for what a Blob leaves in WebKit's network process, and the Mac app's page then kept the bytes itself, 2.4 GB for 1.7 GB sent.
+  ok(after.bodies.length > 0 && after.bodies.every(x=> x === 'a Blob'), 'as the Mac, a recording goes to the request as a Blob, not read into the page as bytes (' + JSON.stringify(after.bodies) + ')');
 
   fs.rmSync(tmp, {recursive: true, force: true});
   console.log(fails ? fails + ' FAILED' : 'ALL OK'); await b.close();

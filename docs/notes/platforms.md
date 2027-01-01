@@ -232,11 +232,12 @@ Safari on a Mac, iPads and iPhones, the Mac app; WebKitGTK too.
   read by itself, not as one stream (2.17.026): WebKit doesn't let go of
   a stream's reads while the stream runs, so a backup by hand took the
   Mac app's page to the size of its biggest recording (1.4 GB for a WAV
-  of 255:47; 152 MB read in slices). And in WebKit a file or a piece sent
-  to sync.php goes as bytes, not as a Blob (`sharedFetch`, up to
-  `WEBKIT_BODY_BYTES_MAX`): each 16 MB Blob sent left 8.4 MB in WebKit's
-  network process until the app was quit (both measured in the Mac app,
-  1 Jan 2027: desktop/AUDIT-stability.md, S6). Other reads of a whole stored recording
+  of 255:47; 152 MB read in slices). Measured in the Mac app,
+  1 Jan 2027 (desktop/AUDIT-stability.md, S6), and again after: 139 MB.
+  Not solved there: each 16 MB piece sent to sync.php as a Blob leaves
+  8.4 MB in WebKit's network process until the app is quit. Sending it
+  as bytes instead (2.17.026) made the page keep them, 2.4 GB for
+  1.7 GB sent, and was taken out (2.17.027). Other reads of a whole stored recording
   (analysing and measuring, the Splitter, a repair) are as they were:
   TODO.md. Not yet tried on an iPad, which received 637 MB on 11 Dec.
   [2.13 · 23 Dec, "The Wi-Fi share: the audit of the connection"; 2.13.005]

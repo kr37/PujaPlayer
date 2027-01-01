@@ -261,13 +261,21 @@ Android player has no such hold.
     it runs, so the page grows to the recording's size (that call alone:
     1,364 MB; `realBlob` alone: 236 MB). Freed some 44 s after. The same
     checksum read in slices of 8 MB: 152 MB. A longer recording would go
-    higher, which may be kr37's 1.9 GB; not shown. **Fixed, 2.17.026.**
+    higher, which may be kr37's 1.9 GB; not shown. **Fixed, 2.17.026,**
+    and measured again in the same app: 139 MB at its highest, the
+    backup's file whole byte for byte.
   - **Sending:** each 16 MB piece handed to `fetchWithLimits` as a Blob
     leaves about 8.4 MB in the network process, kept until the app is
     quit. The same pieces sent by a plain `fetch` leave almost nothing,
     and so does `fetchWithLimits` given bytes. It comes with the answer
     that function wraps again; which line, not found. Against the tests'
-    server on the Mac, not a real host. **Fixed, 2.17.026** (bytes).
+    server on the Mac, not a real host. **Not fixed.** 2.17.026 sent
+    each piece as bytes, on a trial of 40 pieces in 5 s that had stayed
+    at 96 MB. Measured whole, the same 1.7 GB then took the page itself
+    to 2,369 MB (the bytes aren't let go while the sending runs), the
+    network process at 108 MB at most and 8 MB after; everything arrived
+    whole. Worse for an iPad than what it replaced, so it was taken out
+    in 2.17.027.
   - **Converting:** the converter keeps the whole MP3 as it grows (about
     540 MB at the end), `core.FS.readFile` then copies it out and the
     page makes a Blob of it: the step from 540 to 911. It grows with the
@@ -494,13 +502,15 @@ Marked **(store)** where a store would meet it.
    replacing it, its waveform and loudness, its details written, its
    sending, in WebKit and on the iPad; then a test with a ceiling, as
    `tests/desktopmem.js` has for reads. **Measured in the Mac app,
-   1 Jan 2027** (S6, "Measured since"): the backup by hand and sending
-   are fixed in 2.17.026; converting a recording of hours is left (the
-   result taken out of the converter in pieces). No ceiling in a test:
-   the two things found are WebKit's own (a stream's reads kept, a Blob
-   sent kept by the network process) and Chrome, which the tests run,
-   does neither; bigread and desktopmem check instead that WebKit's way
-   round is the one taken. The iPad itself: not measured.
+   1 Jan 2027** (S6, "Measured since"): the backup by hand is fixed in
+   2.17.026. Left: what sending leaves in WebKit's network process (a
+   first fix made the page grow instead and was taken out, 2.17.027),
+   and converting a recording of hours (the result taken out of the
+   converter in pieces). No ceiling in a test: what was found is
+   WebKit's own (a stream's reads kept, a Blob sent kept by the network
+   process, bytes read kept by the page) and Chrome, which the tests
+   run, does none of it; bigread checks that the backup reads in
+   slices. The iPad itself: not measured.
 7. **A guard from the measuring script** (question 3; TODO.md's
    "perhaps a test that finds such waits"): `noanswer.js` with three
    commands and its table as checks (the save says so by 35 s, Play by
