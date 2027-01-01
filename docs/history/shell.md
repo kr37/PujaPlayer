@@ -680,3 +680,13 @@ Topics: desktop-app
 - **The version:** 2.17.3 in tauri.conf.json and the iOS project's Info.plist.
 - **Stability:** 3 (no reload without end); 7 (it's logged).
 - **Tests:** none yet: not compiled, not tried on an iPad.
+
+### Shell 2.17.4 · 1 Jan 2027 · The apps' player tells the page when something changes
+Topics: desktop-app, playback
+- **Asked:** kr37, 1 Jan: "I'm happy for you to build everything in the stability audit". The apps' half of its fix 4 (desktop/AUDIT-stability.md on `dev`, S4); the page's is 2.17.025, on `dev`.
+- **What was wrong:** the page asked the player where it was twice a second all day, playing or not.
+- **Now:** the iPad's and Android's players say when something other than the clock changes: playing or paused, another item, the playlist's end, a track waited at, a failure, a place moved to. Changes at one go are told once. The player tells the shell by a channel (`tellChanges`, set at the start by `tell_page`, native-audio/src/lib.rs), which sends the page "p37-native-changed", with nothing in it; the page then looks. `events` in the player's state says it does so, and a page that doesn't see it asks as before. An older page ignores both.
+- **Swift:** `changed`, by the properties themselves (`didSet`), so no place that changes one can forget it. **Kotlin:** from `holdNow`, which every such change passes, and a move.
+- **The version:** 2.17.4 in tauri.conf.json and the iOS project's Info.plist.
+- **Stability:** 4 and 5 (the point of it); 3 (an event lost costs up to 5 s, the page's own look).
+- **Tests:** the plugin's Rust checked for Android (`cargo check`). The page's side: tests/iosnative.js, with a stand-in. Not tried on a device when this was written.

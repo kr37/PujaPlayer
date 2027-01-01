@@ -97,6 +97,7 @@ import app.tauri.annotation.PermissionCallback
 import app.tauri.PermissionState
 import app.tauri.annotation.InvokeArg
 import app.tauri.annotation.TauriPlugin
+import app.tauri.plugin.Channel
 import app.tauri.plugin.Invoke
 import app.tauri.plugin.JSArray
 import app.tauri.plugin.JSObject
@@ -172,6 +173,11 @@ class AskArgs {
   var ask: Boolean = false
 }
 
+@InvokeArg
+class TellArgs {
+  lateinit var handler: Channel
+}
+
 @TauriPlugin(permissions = [
   Permission(strings = ["android.permission.READ_MEDIA_AUDIO"], alias = "audio"),
   Permission(strings = ["android.permission.READ_EXTERNAL_STORAGE"], alias = "storage"),
@@ -197,6 +203,14 @@ class NativeAudioPlugin(private val activity: Activity) : Plugin(activity) {
       P37.play(a.items.toList(), a.index, a.position, a.playing)
       invoke.resolve()
     }
+  }
+
+  // Where the player's changes are told (the plugin's Rust half, at the start).
+  @Command
+  fun tellChanges(invoke: Invoke) {
+    val a = invoke.parseArgs(TellArgs::class.java)
+    P37.main.post { P37.tellPage = { a.handler.send(JSObject()) } }
+    invoke.resolve()
   }
 
   @Command
@@ -556,6 +570,7 @@ object P37 {
       .build()
     exo.addListener(object : Player.Listener {
       override fun onPlaybackStateChanged(state: Int) {
+        if (state == Player.STATE_READY) changed() // (its length is known now)
         if (state == Player.STATE_ENDED && has && !atEnd) {
           if (cur?.kind == "silence") note("silence over")
           go(index + 1, play = true)
@@ -658,6 +673,7 @@ object P37 {
     o.put("active", has)
     o.put("rate", speed.toDouble())
     o.put("logTo", logSeq)
+    o.put("events", tellPage != null)
     val lines = JSArray()
     if (since != Int.MAX_VALUE) {
       for ((n, s) in log) if (n > since) lines.put(s)
@@ -778,7 +794,17 @@ object P37 {
 
   fun holds() = holding
 
+  // Something other than the clock changed (shell 2.17.4): told once for all
+  // that changes at one go. One too many only makes the page look once more.
+  var tellPage: (() -> Unit)? = null
+  private val tell = Runnable { try { tellPage?.invoke() } catch (e: Exception) { android.util.Log.i("p37", "tell the page: $e") } }
+  private fun changed() {
+    main.removeCallbacks(tell)
+    main.post(tell)
+  }
+
   private fun holdNow() {
+    changed()
     main.removeCallbacks(rest)
     if (!has) { holding = false; return }
     if (exo.playWhenReady) { holding = true; return }
@@ -825,6 +851,7 @@ object P37 {
     val d = duration()
     if (d > 0 && to >= d - 0.05) { go(index + 1, play = true); return }
     exo.seekTo((max(0.0, to) * 1000).toLong())
+    changed()
   }
 
   fun step(dir: Int) {

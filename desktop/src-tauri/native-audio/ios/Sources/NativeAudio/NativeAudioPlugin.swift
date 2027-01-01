@@ -124,6 +124,7 @@ struct NativeState: Encodable {
   let heldFor: Double  // seconds
   let active: Bool  // holds the app's audio session
   let rate: Double  // the speed tracks play at
+  let events: Bool  // it tells its changes (tellChanges)
   let logTo: Int  // the number of the last log line
   let log: [String]  // the lines after the number asked for
 }
@@ -146,19 +147,19 @@ class NativeAudioPlugin: Plugin {
   private var gen = 0  // each start or stop of the node; a completion from an older one is ignored
   private var items: [NativeItem] = []
   private var index = 0
-  private var cur: NativeItem?
-  private var has = false
-  private var playing = false
-  private var atEnd = false
+  private var cur: NativeItem? { didSet { if cur?.id != oldValue?.id { changed() } } }
+  private var has = false { didSet { if has != oldValue { changed() } } }
+  private var playing = false { didSet { if playing != oldValue { changed() } } }
+  private var atEnd = false { didSet { if atEnd != oldValue { changed() } } }
   private var lastPos: Double = 0  // the track's place, kept by the clock (for a restart of the engine)
   private var silenceDone: Double = 0
   private var silenceSince: Date?
   private var holdUntil: Date?  // the engine runs until then while nothing plays (distantFuture: a stop)
   private var clock: Timer?
-  private var failedId: String?
+  private var failedId: String? { didSet { if failedId != oldValue { changed() } } }
   // Waiting at a track that can't be played: never passed by (kr37, 27 Dec 2026: "Never messing with the
   // order of prayers"). The page fetches it or says why (its iosNativeHeld).
-  private var held = 0
+  private var held = 0 { didSet { if held != oldValue { changed() } } }
   private var holds = 0
   private var heldWhy: String?
   private var heldPlay = false
@@ -169,6 +170,10 @@ class NativeAudioPlugin: Plugin {
   private var logSeq = 0
   private var commandsOn = false
   private var sessionActive = false
+  // Told when something other than the clock changes (shell 2.17.4), once for
+  // all that changes at one go: the shell passes it to the page, which looks.
+  private var tellPage: Channel?
+  private var telling = false
   private weak var web: WKWebView?
   private var edge: UIColor?  // the page's top bar's color, for the strips above and below it
   private var deviceLook: DeviceLook?  // in the window: hears the device turn light or dark
@@ -286,6 +291,24 @@ class NativeAudioPlugin: Plugin {
     }
   }
 
+  // Where the player's changes are told (the plugin's Rust half, at the start).
+  @objc public func tellChanges(_ invoke: Invoke) throws {
+    struct Args: Decodable { let handler: Channel }
+    let args = try invoke.parseArgs(Args.self)
+    DispatchQueue.main.async { self.tellPage = args.handler }
+    invoke.resolve()
+  }
+
+  private func changed() {
+    guard tellPage != nil, !telling else { return }
+    telling = true
+    DispatchQueue.main.async {
+      self.telling = false
+      let nothing: JsonObject = [:]
+      self.tellPage?.send(nothing)
+    }
+  }
+
   @objc public func update(_ invoke: Invoke) throws {
     let args = try invoke.parseArgs(UpdateArgs.self)
     DispatchQueue.main.async {
@@ -396,7 +419,7 @@ class NativeAudioPlugin: Plugin {
     return NativeState(
       has: has, id: c?.id, kind: c?.kind, index: index, position: position(), duration: duration(),
       playing: playing, atEnd: atEnd, failed: failedId, held: held, heldWhy: heldWhy, heldPlay: heldPlay,
-      heldFor: held > 0 ? Date().timeIntervalSince(heldAt) : 0, active: sessionActive, rate: Double(speed), logTo: logSeq, log: lines)
+      heldFor: held > 0 ? Date().timeIntervalSince(heldAt) : 0, active: sessionActive, rate: Double(speed), events: tellPage != nil, logTo: logSeq, log: lines)
   }
 
   private func name(_ it: NativeItem?) -> String {
@@ -721,6 +744,7 @@ class NativeAudioPlugin: Plugin {
 
   private func seek(_ to: Double) {
     guard has, let c = cur, !atEnd else { return }
+    changed()
     if c.kind == "track", file != nil {
       let d = duration()
       if to >= d - 0.05 { trackDone(); return }
