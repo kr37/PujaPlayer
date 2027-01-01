@@ -246,7 +246,7 @@ A change here can reach these; read the other file's part first.
   on the system's WebKit and shows which reads of a big stored recording
   it refuses, and that `blobReadThrough` gets through them (2.13.005;
   desktop/AUDIT-wifi-share.md). `bigread` is the same in the suite, with
-  the refusal pretended, and an export made under it (2.17.023).
+  the refusal pretended, and an export made under it (2.17.024).
 - **One file, one name space:** every function in 37-player.html is in the
   same scope, so a new helper with an existing name silently replaces the
   old one. `names` fails if the page declares a top-level name twice

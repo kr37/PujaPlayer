@@ -225,7 +225,7 @@ Safari on a Mac, iPads and iPhones, the Mac app; WebKitGTK too.
   found, and never in Chromium, where slices of stored recordings can end
   the page. A slice is only read there, never stored. An export's and a
   backup's file reads each recording the same way for its checksum
-  (`blobCrc32` in `buildZipBlob`, 2.17.023: until then the Mac app and
+  (`blobCrc32` in `buildZipBlob`, 2.17.024: until then the Mac app and
   Safari exported nothing from a library with one recording of 116 MB,
   "Export failed: The I/O read operation failed.", report
   2027-01-01-061815-c56d6d). Other reads of a whole stored recording

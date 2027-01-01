@@ -15,7 +15,7 @@
 // - a file that ends early with no error is still found short;
 // - slices refused too: the error comes out, as before;
 // - not WebKit: a refused read is an error, as before, and nothing is sliced;
-// - an export (2.17.023; report 2027-01-01-061815-c56d6d: "Export failed:
+// - an export (2.17.024; report 2027-01-01-061815-c56d6d: "Export failed:
 //   The I/O read operation failed." for a library with one recording of
 //   116 MB, the Mac app): arrayBuffer() made to refuse as stream() does, the
 //   library exported: the recording is in the file whole, with its right

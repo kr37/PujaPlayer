@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.17.023">
+<meta name="app-version" content="2.17.024">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">PujaPlayer</title>
@@ -64418,7 +64418,7 @@ function crc32(bytes){ return (crc32Step(0^(-1), bytes)^(-1))>>>0; }
 // A Blob's checksum, and how many bytes of it really read: read through as
 // a stream (blobReadThrough), a piece at a time, so a file is never in the
 // page whole for it, and WebKit's refusal of one read past about 100 MB
-// is gone round as a received file's is. Until 2.17.023 an export read
+// is gone round as a received file's is. Until 2.17.024 an export read
 // each file once more with arrayBuffer() for this: on a Mac (the app and
 // Safari) a library with one recording of 116 MB exported nothing, "Export
 // failed: The I/O read operation failed." (report
@@ -65592,6 +65592,7 @@ async function restoreSession(){
         const url = await getAudioUrl(ctx.item.refId);
         if(url){
           loadPlayerSource(audioEl, ctx.item.refId, await playerSourceFor(ctx.item.refId, url));
+          if(audioEl._p37native) audioEl._p37native.putBack = true;
           applySpeed();
           applyLevel(audioEl, ctx.item.refId, true);
           if(IN_DESKTOP_APP) playLog("put back “" + ((findLibraryTrack(ctx.item.refId) || {}).name || "?") + "”" + (isDesktopHttpUrl(url) ? ", from the app's local address" : /^blob:/.test(url) ? ", from memory" : isP37libUrl(url) ? ", from the app's file address" : ""), libOfId(sess.currentItemId));
@@ -80413,7 +80414,8 @@ function iosNativeElement(el){
     return Promise.race([iosNativeCmd("release").catch(()=>{}), new Promise(r=> setTimeout(r, 400))]).then(()=> protoPlay.apply(me, args));
   };
   // fresh: loaded here since the player last had it (a press to play it again from the start, say): Play starts it afresh, not resumes.
-  const st = {src: "", item: null, pos: 0, at: 0, dur: NaN, playing: false, ended: false, rs: 0, adopt: null, fresh: false};
+  // putBack: loaded by the start (restoreSession), not by anybody here.
+  const st = {src: "", item: null, pos: 0, at: 0, dur: NaN, playing: false, ended: false, rs: 0, adopt: null, fresh: false, putBack: false};
   el._p37native = st;
   const fire = type=> el.dispatchEvent(new Event(type));
   const def = (k, get, set)=> Object.defineProperty(el, k, {configurable: true, get, set: set || (()=>{})});
@@ -80423,7 +80425,7 @@ function iosNativeElement(el){
   let vol = 1, muted = false, rate = 1, co = null;
   def("src", ()=> st.src, v=>{
     st.src = String(v || ""); st.item = currentItemId != null ? String(currentItemId) : null;
-    st.playing = false; st.ended = false; st.rs = 0; st.pos = 0; st.at = performance.now();
+    st.playing = false; st.ended = false; st.rs = 0; st.pos = 0; st.at = performance.now(); st.putBack = false;
     const n = native();
     st.fresh = !(st.adopt && st.adopt === st.item);
     if(!st.fresh && n && n.id === st.item){ st.pos = n.position || 0; st.dur = n.duration || NaN; }
@@ -80589,7 +80591,9 @@ async function iosNativeSync(){
     iosNative.endSeen = false;
     // Something else queued here and not played yet: the player, paused where it
     // was, knows nothing of it until Play, and isn't followed back (2.14.021).
-    if(n.id !== String(currentItemId) && !n.playing && st.fresh && !st.playing && st.item === String(currentItemId)) return;
+    // But what only the start put back here (putBack) isn't somebody's choice: the player was going before
+    // this page was (the one before it ended), and where it is now is the place (2.17.023).
+    if(n.id !== String(currentItemId) && !n.playing && st.fresh && !st.putBack && !st.playing && st.item === String(currentItemId)) return;
     if(n.held){ await iosNativeTell(n.id); await iosNativeHeld(n); return; }
     if(n.playing) iosNative.heldTried = null;
     // (Also the track waited at, started from the lock screen once it had come: nothing is loaded here for it yet.)

@@ -405,7 +405,10 @@ Android player has no such hold.
 
 Marked **(store)** where a store would meet it.
 
-1. **Android: answer when the page's process ends** (S1). In the
+1. **Android: answer when the page's process ends** (S1). **Built, shell
+   2.17.1 and page 2.17.023** (kr37, 1 Jan 2027: "Please go ahead with
+   fix 1"): the second of the two below, but the page alone is made
+   again, not the app; not yet tried on a phone. In the
    vendored wry's web view client, or the shell's activity:
    `onRenderProcessGone` answered, a line kept for the next start's log,
    and the app started afresh by its own hand when nothing plays (what
@@ -420,7 +423,8 @@ Marked **(store)** where a store would meet it.
    a pause or a playlist's end, by the plugin's own hand, since Media3
    won't for more than 10 minutes. Before building: the trial below, so
    it's known what the phone does today.
-3. **The iPad and Android: a record of the page's process ending** (S3):
+3. **The iPad and Android: a record of the page's process ending** (S3;
+   Android's built with 1, the iPad's not):
    a line for the next start's log ("the page's process ended at …; the
    page was reloaded"), and the iPad's "no loop" rule made to act (it
    needs only a list of the last ends kept where the watch isn't).

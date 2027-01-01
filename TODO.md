@@ -31,11 +31,8 @@ when it finishes, and brings the rest up to date.
   desktop/STORE-LISTING.md. Left: kr37's answers there, a try on a real
   device, then the upload (page 2.15.017 is on `main` since #94). Google Play is another
   conversation's.
-- **In progress:** the Android app stays when its page's process ends (the
-  stability audit's fix 1, and its record line from fix 3): branch
-  `claude/project-thread-r91d96`, from `desktop`; touches the vendored wry,
-  MainActivity and the Kotlin player, and in the page how it takes up the
-  app's player at a start (`iosNativeSync`, `restoreSession`).
+- **In progress:** the Android app stays when its page's process ends
+  (shell 2.17.1, a pull request into `desktop`): left, a try on the Pixel.
 - **Released:** #95, page 2.17.002.1, 31 Dec: the audit's fixes 1 to 3
   alone, fitted to `main`. Before it: #94, page 2.17.002, 30 Dec, cut
   from `dev` at 2.17.002: details travel alone's first step (2.17.001)
@@ -259,7 +256,7 @@ Agreed work. kr37 orders and numbers these.
   (`measureAudio`, `decodeBlobToBuffer`, `measureTrackLoudness`), the
   Splitter (`splitByDecoding`, `splitFineAnalysis`), details written
   into a music export's files (`buildMusicEntries`; the export's own
-  read is done, 2.17.023), a repair (`repairDamagedAudio`),
+  read is done, 2.17.024), a repair (`repairDamagedAudio`),
   and naming a format's fault (`describeFormatProblem`). Not looked at
   one by one: some may already be kept from big files by their own
   limits. [2.13 · 2.13.005]

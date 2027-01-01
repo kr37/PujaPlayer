@@ -320,6 +320,15 @@ const st = p=> p.evaluate(()=> window.__st());
   await p.reload({waitUntil: 'domcontentloaded'});
   ok(await waitFor(p, ()=>{ const N = window.__nat; return N.items.length && N.items.every(x=> x.kind !== 'track' || !x.path || !/^old folder/.test(x.path)) && N.items[1].path && N.playing && window.__st().cur === 'W0'; }, 15000), 'after a start of the page the player playing on is given the list afresh, and plays on (' + await pathOf(1) + ')');
   ok(!(await p.evaluate(()=> window.__nat.calls.some(c=> c.cmd === 'p37_native_play' || c.cmd === 'pause'))), 'without stopping it or starting it again');
+  // The page ended while the player played on, and made again once the player had come to rest further on, paused
+  // (2.17.023): it takes up the player's place, not the older one saved here, which Play would have started again.
+  await p.evaluate(()=> window.__dbg.saveState()); await sleep(800);
+  await p.evaluateOnNewDocument(()=>{ Object.assign(window.__nat, {index: 1, pos: 7, playing: false}); });
+  await p.reload({waitUntil: 'domcontentloaded'});
+  ok(await waitFor(p, ()=> window.__st().cur === 'W1' && window.__st().paused && !window.__nat.playing, 15000), 'a page made again with the player paused further on shows the player\'s place (' + (await st(p)).cur + ')');
+  await sleep(800);
+  await p.evaluate(()=> document.getElementById('btnPlay').click());
+  ok(await waitFor(p, ()=>{ const N = window.__nat; return N.playing && N.items[N.index].id === 'W1' && N.pos >= 7; }, 4000), 'and Play goes on from there (' + JSON.stringify(await p.evaluate(()=>{ const N = window.__nat; return [N.items[N.index].id, N.pos]; })) + ')');
 
   const web = await p.evaluate(()=> ({n: window.__webPlays, ids: window.__webPlayIds || [], ka: window.__st().ka}));
   ok(web.ids.every(id=> id === 'edPreviewAudio'), 'no sound of WebKit\'s own on Playing, only the preview asked for (' + JSON.stringify(web) + ')');
