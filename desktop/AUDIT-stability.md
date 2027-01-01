@@ -275,7 +275,35 @@ Android player has no such hold.
     to 2,369 MB (the bytes aren't let go while the sending runs), the
     network process at 108 MB at most and 8 MB after; everything arrived
     whole. Worse for an iPad than what it replaced, so it was taken out
-    in 2.17.027.
+    in 2.17.027. **Fixed, 2.17.028,** another way, each way first tried
+    on the whole 1.7 GB from a freshly started app (MB: before, highest,
+    a minute after, five minutes after):
+
+    | Way | Page | Network process |
+    |---|---|---|
+    | As it was (2.17.027) | 76 / 202 / 76 / 77 | 6 / 866 / 866 / 866 |
+    | Bytes (2.17.026) | 77 / 2,427 / 2,266 / – | 6 / 107 / 6 / – |
+    | The browser's own answer for a file sent | 77 / 203 / 76 / 76 | 6 / 141 / 6 / 6 |
+    | The wrapped answer read to its end, its reader cancelled | 77 / 203 / 76 / 76 | 6 / 921 / 891 / 890 |
+    | One 16 MB buffer used again for the bytes | 76 / 292 / 110 / 110 | 6 / 73 / 6 / 6 |
+    | **The answer read whole, handed on as a plain Response** | 77 / 203 / 76 / 76 | 6 / 174 / 18 / 18 |
+
+    The last is what 2.17.028 does in WebKit (`fetchWithLimits`, for a
+    file or piece sent): it keeps the 60 s limit on an answer that
+    stalls (tried in the app: given up after 60.2 s, said in the log),
+    which the browser's own answer would lose. With it in the page, the
+    1.7 GB shared for real: the page 89 / 145 / 91 / 91, the network
+    process 33 / 169 / 34 / 33. And files sent whole, 30 of 20 MB: the
+    network process 33 / 274 / 35 / 35, where 2.17.025 left 634 MB (all
+    of what was sent: so whole files were kept too, not only pieces).
+    Everything arrived byte for byte. The buffer used again is the only
+    way in which the network process writes nothing to the disk (a Blob
+    sent is written there once more, 1.7 GB for 1.7 GB, which bears on
+    the iPad's disk-writing reports); tried once, on pieces only, and it
+    still makes reads WebKit must collect: a later step, on the iPad.
+    Not tried: a real host over HTTPS, Google Drive's uploads (the same
+    branch), Safari, the iPad. Why the wrapped answer makes WebKit keep
+    the Blob isn't known.
   - **Converting:** the converter keeps the whole MP3 as it grows (about
     540 MB at the end), `core.FS.readFile` then copies it out and the
     page makes a Blob of it: the step from 540 to 911. It grows with the
@@ -287,7 +315,7 @@ Android player has no such hold.
   How this differed from use: the window was hidden (the page told it
   was seen; WebKit still slowed its timers, so the seconds are rough),
   the player muted, and the app started again before sending and before
-  converting. The scripts are on kr37's Mac in /tmp/pp-stab/scripts.
+  converting.
 
 ### S7. A details write that the shell never answers holds that track's file for good (question 3)
 
@@ -503,14 +531,16 @@ Marked **(store)** where a store would meet it.
    sending, in WebKit and on the iPad; then a test with a ceiling, as
    `tests/desktopmem.js` has for reads. **Measured in the Mac app,
    1 Jan 2027** (S6, "Measured since"): the backup by hand is fixed in
-   2.17.026. Left: what sending leaves in WebKit's network process (a
-   first fix made the page grow instead and was taken out, 2.17.027),
-   and converting a recording of hours (the result taken out of the
-   converter in pieces). No ceiling in a test: what was found is
-   WebKit's own (a stream's reads kept, a Blob sent kept by the network
-   process, bytes read kept by the page) and Chrome, which the tests
-   run, does none of it; bigread checks that the backup reads in
-   slices. The iPad itself: not measured.
+   2.17.026 and sending in 2.17.028 (a first fix, .026, made the page
+   grow instead and was taken out, .027), each measured again in the
+   app on the whole job. Left: converting a recording of hours (the
+   result taken out of the converter in pieces). No ceiling in a test:
+   what was found is WebKit's own (a stream's reads kept, a Blob sent
+   kept by the network process, bytes read kept by the page) and
+   Chrome, which the tests run, does none of it; bigread and netlimits
+   check that WebKit's way round is the one taken. The iPad itself: not
+   measured. The measuring scripts are on kr37's Mac
+   (dev-alt/audit-fix6-scripts), not yet in tests/timing.
 7. **A guard from the measuring script** (question 3; TODO.md's
    "perhaps a test that finds such waits"): `noanswer.js` with three
    commands and its table as checks (the save says so by 35 s, Play by

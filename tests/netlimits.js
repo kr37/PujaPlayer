@@ -15,6 +15,9 @@ const server = http.createServer((req, res)=>{
   if(req.url === '/stalls'){ res.writeHead(200, Object.assign({'Content-Type': 'application/octet-stream'}, cors)); res.write(Buffer.alloc(1000, 1)); return; } // a start, then nothing
   if(req.url === '/slow'){ res.writeHead(200, Object.assign({'Content-Type': 'application/octet-stream'}, cors)); let n = 0; const t = setInterval(()=>{ res.write(Buffer.alloc(1000, 2)); if(++n === 6){ clearInterval(t); res.end(); } }, 1000); return; }
   if(req.url === '/upload'){ let got = 0; req.on('data', d=> got += d.length); req.on('end', ()=> setTimeout(()=>{ res.writeHead(200, Object.assign({'Content-Type': 'application/json'}, cors)); res.end(JSON.stringify({got})); }, 4000)); return; }
+  // A file sent (2.17.028): answered as sync.php answers a piece, or with an answer that begins and never ends.
+  if(req.url === '/up?op=file'){ req.on('data', ()=>{}); req.on('end', ()=> setTimeout(()=>{ res.writeHead(409, Object.assign({'Content-Type': 'application/json', 'X-Sync-Version': '9.9', 'Access-Control-Expose-Headers': 'X-Sync-Version'}, cors)); res.end(JSON.stringify({have: 1234})); }, 300)); return; }
+  if(req.url === '/upstall?op=file'){ req.on('data', ()=>{}); req.on('end', ()=>{ res.writeHead(200, Object.assign({'Content-Type': 'application/json'}, cors)); res.write('{"have":'); }); return; }
   res.writeHead(404, cors); res.end();
 });
 (async()=>{
@@ -51,5 +54,29 @@ const server = http.createServer((req, res)=>{
   // One read slowly: the limit runs only while a read waits.
   r = await p.evaluate(async()=>{ const res = await window.__net.fetchWithLimits('http://127.0.0.1:8879/slow', {}); const rd = res.body.getReader(); let n = 0; for(;;){ const x = await rd.read(); if(x.done) break; n += x.value.length; await new Promise(z=> setTimeout(z, 3000)); } return n; });
   ok(r === 6000, 'an answer read slowly (3 s between reads, longer than the quiet limit) comes whole (' + r + ')');
+  // As WebKit (2.17.028): the answer to a file sent is read whole in fetchWithLimits and handed on as a plain
+  // Response, since the re-wrapped one made the Mac app's network process keep what was sent. The status, the
+  // headers and the words come through, and an answer that stalls is still given up and said.
+  const w = await (await b.createBrowserContext()).newPage();
+  w.on('pageerror', e=> console.log('PAGE ERROR:', e.message)); w.on('dialog', d=> d.dismiss());
+  await w.evaluateOnNewDocument(()=>{ window.__netSmallMs = 2000; window.__netQuietMs = 2500; window.__p37WebKit = true; });
+  await w.goto('http://localhost:8861/37-player.html', {waitUntil: 'networkidle0'}); await sleep(500);
+  const up = (path, size)=> w.evaluate(async(path, size)=>{
+    const t0 = performance.now(), real = window.ReadableStream; let wrapped = 0;
+    window.ReadableStream = function(...a){ wrapped++; return new real(...a); }; // (the re-wrapped answer is a ReadableStream of the page's making)
+    try{
+      const res = await window.__net.fetchWithLimits('http://127.0.0.1:8879' + path, {method: 'POST', body: new Blob([new Uint8Array(size)])});
+      return {ok: true, status: res.status, version: res.headers.get('X-Sync-Version'), json: JSON.stringify(await res.json()), wrapped, ms: Math.round(performance.now() - t0)};
+    }catch(err){ return {ok: false, error: String(err && err.message || err), given: !!(err && err.netGivenUp), wrapped, ms: Math.round(performance.now() - t0)}; }
+    finally{ window.ReadableStream = real; }
+  }, path, size);
+  r = await up('/up?op=file', 200000);
+  ok(r.ok && r.status === 409 && r.version === '9.9' && r.json === '{"have":1234}', 'as WebKit, a file sent: the answer\'s status, headers and words come through (' + JSON.stringify(r) + ')');
+  ok(r.wrapped === 0, 'and it is not the re-wrapped stream (' + r.wrapped + ' streams made)');
+  r = await up('/upstall?op=file', 200000);
+  ok(!r.ok && r.given && /nothing more for 3 s/.test(r.error) && r.ms >= 2400 && r.ms < 6000, 'as WebKit, an answer to a file sent that stalls is given up after the quiet limit (' + JSON.stringify(r) + ')');
+  ok(/a request was given up \(nothing more for 3 s\): http:\/\/127\.0\.0\.1:8879\/upstall/.test((await w.evaluate(()=> window.__slog())).join('\n')), 'and the log says why');
+  r = await up('/up?op=file', 1000);
+  ok(r.ok && r.json === '{"have":1234}' && r.wrapped === 1, 'as WebKit, a small request is watched as before (' + JSON.stringify(r) + ')');
   console.log(fails ? fails + ' FAILED' : 'ALL OK'); await b.close(); server.close();
 })();

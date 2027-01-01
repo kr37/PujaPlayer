@@ -44,7 +44,7 @@ when it finishes, and brings the rest up to date.
   fixes (kr37, 31 Dec: "happy for all of the first audit's fixes to
   proceed"; sync.php changed in .020); .022, words; .023, a page made
   again takes up the app's player; .024, an export past 100 MB in
-  WebKit; .025 to .027, the stability audit's fixes 4 to 8, the page's.
+  WebKit; .025 to .028, the stability audit's fixes 4 to 8, the page's.
 - **Builds** (Releases page): 127m (page 2.15.010, shell 2.15.1) follows
   `main` and is on the public home page since 28 Dec; kr37, 29 Dec: "127m
   works on all devices". 134m (page 2.17.002, shell 2.17.0, for dragging
@@ -98,9 +98,9 @@ Agreed work. kr37 orders and numbers these.
 - **The audit, part 2: stability** (31 Dec): desktop/AUDIT-stability.md.
   kr37, 1 Jan: build them all. Built: 1 to 4 in the shell (#97), 4 to
   9 in the page (2.17.025, .026). Left, from 6's measuring in the Mac app:
-  sending leaves half of each piece in WebKit's network process until
-  quit (as bytes the page grew instead: out again, .027); converting
-  255:47 holds its MP3 twice (911 MB); the iPad itself unmeasured. To try: #97 on the Pixel and iPad. [2.17 · 31 Dec, "The stability audit, part 2"]
+  converting 255:47 holds its MP3 twice (911 MB); the measuring
+  scripts (kr37's Mac, dev-alt/audit-fix6-scripts) into tests/timing;
+  sending, .028, untried on a real host, Drive, the iPad. To try: #97 on the Pixel and iPad. [2.17 · 31 Dec, "The stability audit, part 2"]
 - **Tests that fail on `dev`** (the full run of 31 Dec: 308 of 313):
   `meet` (the by-hand connection, here); `dragout` now and then.
   [2.17 · 2.17.012, "The full suite, once"]

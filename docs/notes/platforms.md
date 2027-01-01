@@ -234,10 +234,14 @@ Safari on a Mac, iPads and iPhones, the Mac app; WebKitGTK too.
   Mac app's page to the size of its biggest recording (1.4 GB for a WAV
   of 255:47; 152 MB read in slices). Measured in the Mac app,
   1 Jan 2027 (desktop/AUDIT-stability.md, S6), and again after: 139 MB.
-  Not solved there: each 16 MB piece sent to sync.php as a Blob leaves
-  8.4 MB in WebKit's network process until the app is quit. Sending it
-  as bytes instead (2.17.026) made the page keep them, 2.4 GB for
-  1.7 GB sent, and was taken out (2.17.027). Other reads of a whole stored recording
+  A file or a piece sent (sync.php's, Drive's) left itself in WebKit's
+  network process until the app was quit, half of each 16 MB piece and
+  all of a file sent whole, when its answer was the stream
+  `fetchWithLimits` wraps again. So in WebKit that answer is read whole
+  there, under the same quiet limit, and handed on as a plain Response
+  (2.17.028; 1.7 GB sent: the network process back where it began, the
+  page at 145 MB). Sending the piece as bytes instead (2.17.026) made
+  the page keep them, 2.4 GB, and was taken out (2.17.027). Other reads of a whole stored recording
   (analysing and measuring, the Splitter, a repair) are as they were:
   TODO.md. Not yet tried on an iPad, which received 637 MB on 11 Dec.
   [2.13 · 23 Dec, "The Wi-Fi share: the audit of the connection"; 2.13.005]
