@@ -80,15 +80,17 @@ const clickText = (p, sel, src) => p.evaluate((sel, src)=>{ const re=new RegExp(
   ok(d.outs.startsWith('blob of ' + Math.ceil(d.mp3 / 30000)), 'a result past the limit is taken out in pieces, as a Blob (' + d.outs + ' for ' + d.mp3 + ' bytes)');
   ok(d.sum === c.sum && d.mp3 === c.mp3 && /mpeg/.test(d.type) && Math.abs(d.duration - made.secs) < 0.3, 'and it is the same MP3, byte for byte (' + d.duration + ' s)');
 
-  // 4. Room for the result at its first write (2.17.031), where its size
+  // 4. Room for the result after its first write (2.17.031), where its size
   // can be said beforehand: the converter's file never has to grow, so it
   // is never copied. The room is the size and a little over; a small
   // result (steps 1 and 2) is given none.
   const room = (o)=> +((o.outs.match(/room (\d+) for (\d+)/) || [])[1] || 0);
   ok(!room(a) && !room(c), 'a small result is given no room beforehand');
-  ok(room(d) >= d.mp3 && room(d) < d.mp3 * 1.1 + 1100000, 'a result past the limit gets its room at the first write: ' + room(d) + ' bytes for ' + d.mp3 + ', so the file never grows');
+  const held = (o)=> +((o.outs.match(/held (\d+)/) || [])[1] || 0);
+  ok(room(d) >= d.mp3 && room(d) < d.mp3 * 1.1 + 1100000, 'a result past the limit gets its room after the first write: ' + room(d) + ' bytes for ' + d.mp3);
+  ok(held(d) === room(d), 'and the file is still that one array at the end, so it never grew and was never copied (' + held(d) + ')');
   const e = await conv({format: 'aac', kbps: 128});
-  ok(room(e) >= e.mp3 && /mp4/.test(e.type) && Math.abs(e.duration - made.secs) < 0.3, 'and so does an AAC, which ffmpeg writes and then moves about (' + e.outs + '; ' + e.duration + ' s, ' + e.type + ')');
+  ok(room(e) >= e.mp3 && held(e) === room(e) && /mp4/.test(e.type) && Math.abs(e.duration - made.secs) < 0.3, 'and so does an AAC, which ffmpeg writes and then moves about (' + e.outs + '; ' + e.duration + ' s, ' + e.type + ')');
 
   await b.close();
   console.log(fails ? fails + ' FAILED' : 'ALL OK');

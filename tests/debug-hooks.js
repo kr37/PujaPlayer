@@ -248,7 +248,7 @@ window.__rejoin = {idbDelete, storedAudioIds, absent: ()=> [...sharedAudioAbsent
 window.__vol = {set: (v)=> setMainVolume(v), get: ()=> mainVolume, gain: ()=> mainVolumeGain()};
 // the converter reading a file by its address (lazyconv.js); and how each result came out of it: as bytes, or a Blob made of so many pieces (2.17.030)
 window.__convOuts = [];
-{ const _ca = converterAsk; converterAsk = async function(m){ const r = await _ca(m); if(m && m.outName) window.__convOuts.push((r && r.out ? (r.out instanceof Blob ? "blob of " + r.parts : "bytes") : "none") + (r && r.room ? ", room " + r.room + " for " + (r.out.size || r.out.byteLength) : "")); return r; }; }
+{ const _ca = converterAsk; converterAsk = async function(m){ const r = await _ca(m); if(m && m.outName) window.__convOuts.push((r && r.out ? (r.out instanceof Blob ? "blob of " + r.parts : "bytes") : "none") + (r && r.room ? ", room " + r.room + " for " + (r.out.size || r.out.byteLength) + ", held " + r.held : "")); return r; }; }
 window.__lazy = {start: ()=> converterStart(), convert: (b, n, f, t)=> converterConvert(b, n, f, t), input: (b, n)=> converterInput(b, n), off: ()=> converterLazyOff, setOff: (v)=>{ converterLazyOff = v; }, stop: ()=> converterStop(), log: ()=> (typeof PLAY_LOG !== "undefined" ? logLines(PLAY_LOG) : null)};
 // Settings → About → Check for updates (shellupd.js)
 window.__updates = {check: ()=> checkForUpdatesNow()};

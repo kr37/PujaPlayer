@@ -43558,9 +43558,12 @@ function converterWorkerMain(){
   // browser collects them: in the Mac app a WAV of 255:47 took the page
   // past 1.6 GB while it converted to an MP3 of 368 MB. When the page can
   // say about how big the result will be (`outExpect`: a constant bitrate
-  // and a known length), the file gets that much at its first write, so
-  // nothing is copied as it grows. Too little, and it grows from there as
-  // before; no room to be had, the same.
+  // and a known length), the file gets that much after its first write, so
+  // nothing is copied as it grows. (After, not before: the converter's
+  // first write to an empty file puts an array of its own in the file's
+  // place, and room given before it is lost at once.) Too little, and it
+  // grows from there as before; no room to be had, the same. `held` in
+  // the answer is the file's array at the end: the room, if it was kept.
   let outRoom = null, outRoomGiven = 0;
   function roomForOut(){
     if(roomForOut.done) return;
@@ -43570,12 +43573,12 @@ function converterWorkerMain(){
     core.FS.unlink("/out/p37room");
     if(!M || !M.expandFileStorage) return;
     ops.write = function(stream){
-      const node = stream.node;
-      if(outRoom && node.name === outRoom.name && !node.p37room && node.parent && node.parent.name === "out"){
+      const n = write.apply(this, arguments), node = stream.node;
+      if(outRoom && node.name === outRoom.name && !node.p37room && node.usedBytes > 0 && node.parent && node.parent.name === "out"){
         node.p37room = true;
         try{ M.expandFileStorage(node, outRoom.bytes); outRoomGiven = node.contents ? node.contents.length : 0; }catch(e){}
       }
-      return write.apply(this, arguments);
+      return n;
     };
   }
   function takeOut(path, data){
@@ -43625,17 +43628,17 @@ function converterWorkerMain(){
       outRoom = data.outName && data.outExpect > (data.outWholeMax || OUT_WHOLE_MAX) ? {name: data.outName, bytes: data.outExpect} : null; outRoomGiven = 0;
       if(outRoom) try{ roomForOut(); }catch(e){}
       core.FS.mount(core.FS.filesystems.WORKERFS, {files}, "/in");
-      let ret, out = null, parts = 0;
+      let ret, out = null, parts = 0, held = 0;
       try{
         core.exec(...data.args);
         ret = core.ret;
         core.reset();
         if(data.outName){
-          try{ if(ret === 0) ({out, parts} = takeOut("/out/" + data.outName, data)); }
+          try{ if(ret === 0){ try{ held = core.FS.lookupPath("/out/" + data.outName).node.contents.length; }catch(e){} ({out, parts} = takeOut("/out/" + data.outName, data)); } }
           finally{ try{ core.FS.unlink("/out/" + data.outName); }catch(e){} }
         }
       } finally { core.FS.unmount("/in"); outRoom = null; }
-      self.postMessage({type: "done", ret, out, parts, room: outRoomGiven, head, log: logLines.slice(-80)}, out instanceof ArrayBuffer ? [out] : []);
+      self.postMessage({type: "done", ret, out, parts, room: outRoomGiven, held, head, log: logLines.slice(-80)}, out instanceof ArrayBuffer ? [out] : []);
     }catch(err){
       self.postMessage({type: "error", message: String(err && err.message || err), log: logLines.slice(-80)});
     }
