@@ -222,6 +222,11 @@ Agreed work. kr37 orders and numbers these.
 
 ## Fixes and small changes
 
+- **A file save dialog for Settings → Backups → Back up now** (kr37,
+  1 Jan 2027). In the Mac app the file lands in Downloads unasked (a
+  download, `downloadBlob`; Exports too); kr37 took "Choose a folder…"
+  under Check my backup files for where it saves. The shell's to ask
+  (as `saveOutOnAndroid` does on Android). [backups.md, "Backups by hand"]
 - A report from a computer's app says "in a browser tab" and no shell
   version (`setupEnvironment` names only the phone and tablet apps; still
   so on 28 Dec, report 2026-12-29-054015-9ae0a1). kr37 sent one titled
