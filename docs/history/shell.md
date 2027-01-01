@@ -659,3 +659,14 @@ Topics: desktop-app, playback
 - **The version:** 2.17.1 in tauri.conf.json and the iOS project's Info.plist.
 - **Stability:** 1 (the point of it); 3 (no wait added); 7 (it's logged); 8.
 - **Tests:** wry checked for Android (`cargo check`), and the new Kotlin compiled against Android 17's classes with stand-ins for the libraries. **Not built whole, and not tried on a phone yet.** To try: `Page.crash` by the web view's DevTools socket, on screen and off, playing, at a stop, and three times over.
+
+### Shell 2.17.2 · 1 Jan 2027 · Android: a stop is held as long as it lasts
+Topics: desktop-app, playback
+- **Asked:** kr37, 1 Jan, of the stability audit's S2 (desktop/AUDIT-stability.md on `dev`): "some centers will be using Android tablets … if fixable without too much complexity, that's preferable"; then, of the whole audit, "I'm happy for you to build everything". Its fix 2.
+- **What was wrong:** Media3 keeps the player's service in the foreground 10 minutes after playing pauses, its own most, and a stop is a pause to it. After that Android may freeze or end the app, and the lock screen's Play has no player behind it.
+- **Now** (NativeAudioPlugin.kt): `holdNow` keeps count, and `P37Service.onUpdateNotification` tells Media3 to stay in the foreground while it holds. At a stop, or a track waited at, without limit; after a pause or the playlist's end, 30 minutes: as on the iPad. Then `letGo`, with a line in the log. Only what has played is held, not a playlist only queued.
+- **What it costs:** the notification can't be swiped away meanwhile, and the app stays in memory. Nothing runs: no wake lock, no clock but the one for the 30 minutes (which stands still while the phone sleeps deeply, so they can come out longer).
+- **Android 17's advice** is to let go after a pause. A stop isn't the person's pause: the playlist waits for its next press of Play.
+- **The version:** 2.17.2 in tauri.conf.json and the iOS project's Info.plist.
+- **Stability:** 1 (the point of it); 4 (one timer, only after a pause); 5; 8.
+- **Tests:** not built and not tried when this was written. To try: a stop of over 20 minutes with the phone locked and other apps used, then Play on the lock screen; whether the service is still in the foreground after 10 minutes (`dumpsys activity services`), and no longer 30 minutes after a pause.

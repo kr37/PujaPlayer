@@ -19,7 +19,9 @@
 //    turned up as well as down. Loud moments clip, as the page's do.
 //  - A media service (P37Service, Media3's MediaSessionService) holds the
 //    player: the notification and the lock screen's controls, and the
-//    service in the foreground while it plays. Their buttons come here
+//    service in the foreground while it plays, and held there as the iPad
+//    holds its player (shell 2.17.2, `holdNow`): without limit at a stop, 30
+//    minutes after a pause or the playlist's end. Their buttons come here
 //    through SessionPlayer, the same code as the page's buttons: Play goes
 //    on past a stop, previous first goes back to an item's start, ±10 s.
 //  - Audio focus: a call or another app's sound pauses (ExoPlayer's own
@@ -560,6 +562,7 @@ object P37 {
         }
       }
       override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) {
+        holdNow()
         when (reason) {
           Player.PLAY_WHEN_READY_CHANGE_REASON_AUDIO_FOCUS_LOSS -> note("interrupted (a call, another app's sound…)" + if (playWhenReady) "" else ": paused")
           Player.PLAY_WHEN_READY_CHANGE_REASON_AUDIO_BECOMING_NOISY -> note("headphones or speaker gone: paused")
@@ -714,6 +717,7 @@ object P37 {
       cur = items.lastOrNull()
       exo.playWhenReady = false
       note("end of the playlist")
+      holdNow()
       return
     }
     atEnd = false
@@ -755,6 +759,31 @@ object P37 {
         note("at the stop “${it.title ?: "Stop"}”: waits for Play")
       }
     }
+    holdNow()
+  }
+
+  // The service kept in the foreground while nothing plays (shell 2.17.2;
+  // desktop/AUDIT-stability.md on dev, S2). Media3 lets go 10 minutes after a
+  // pause, a stop here being one, and allows no more; then Android may freeze
+  // or end the app, and the lock screen's Play has no player behind it. As on
+  // the iPad: at a stop, or a track waited at, without limit; else 30 minutes.
+  // Only what has played is held: a playlist only queued isn't.
+  private const val HOLD_MS = 30 * 60_000L
+  private var holding = false
+  private val rest = Runnable {
+    holding = false
+    note("nothing played for 30 minutes: the app may rest")
+    P37Service.letGo()
+  }
+
+  fun holds() = holding
+
+  private fun holdNow() {
+    main.removeCallbacks(rest)
+    if (!has) { holding = false; return }
+    if (exo.playWhenReady) { holding = true; return }
+    val waits = !atEnd && (held > 0 || cur?.kind == "stop")
+    if (holding && !waits) main.postDelayed(rest, HOLD_MS)
   }
 
   // Waits at a track that can't be played, paused, as at a stop, until Play tries it again. The page
@@ -772,6 +801,7 @@ object P37 {
     exo.playWhenReady = false
     exo.setMediaSource(silence(it, 24L * 3600 * 1_000_000, "?"), 0)
     exo.prepare()
+    holdNow()
   }
 
   fun resume() {
@@ -819,6 +849,8 @@ object P37 {
     cur = null
     items = emptyList()
     atEnd = false
+    holdNow()
+    P37Service.letGo()
   }
 
   // The lock screen's and the notification's buttons, and a headset's.
@@ -930,7 +962,23 @@ class SessionPlayer(p: Player) : ForwardingPlayer(p) {
 // The media service: the session (notification, lock screen) around the player.
 @OptIn(UnstableApi::class)
 class P37Service : MediaSessionService() {
+  companion object {
+    private var here: P37Service? = null
+
+    // Held no longer (P37.holdNow): said to Media3, which won't ask again by itself.
+    fun letGo() {
+      val s = here ?: return
+      s.session?.let { s.onUpdateNotification(it, false) }
+    }
+  }
+
   private var session: MediaSession? = null
+
+  // Media3 asks this at each change, and once more when its 10 minutes after
+  // a pause are up, to leave the foreground: not while P37 holds it.
+  override fun onUpdateNotification(session: MediaSession, startInForegroundRequired: Boolean) {
+    super.onUpdateNotification(session, startInForegroundRequired || P37.holds())
+  }
 
   override fun onCreate() {
     super.onCreate()
@@ -940,11 +988,13 @@ class P37Service : MediaSessionService() {
       b.setSessionActivity(PendingIntent.getActivity(this, 0, it, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT))
     }
     session = b.build()
+    here = this
   }
 
   override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaSession? = session
 
   override fun onDestroy() {
+    here = null
     session?.release()
     session = null
     super.onDestroy()
