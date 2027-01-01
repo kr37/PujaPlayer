@@ -658,7 +658,7 @@ Topics: desktop-app, playback
 - **Needs page 2.17.023** for one thing: a page made again while the player is paused or at a stop shows the player's place, not an older one.
 - **The version:** 2.17.1 in tauri.conf.json and the iOS project's Info.plist.
 - **Stability:** 1 (the point of it); 3 (no wait added); 7 (it's logged); 8.
-- **Tests:** wry checked for Android (`cargo check`), and the new Kotlin compiled against Android 17's classes with stand-ins for the libraries. **Not built whole, and not tried on a phone yet.** To try: `Page.crash` by the web view's DevTools socket, on screen and off, playing, at a stop, and three times over.
+- **Tests:** wry checked for Android (`cargo check`), and the new Kotlin compiled against Android 17's classes with stand-ins for the libraries. Built whole with 2.17.2 on kr37's Mac. **Not tried on a phone yet.** To try: `Page.crash` by the web view's DevTools socket, on screen and off, playing, at a stop, and three times over.
 
 ### Shell 2.17.2 · 1 Jan 2027 · Android: a stop is held as long as it lasts
 Topics: desktop-app, playback
@@ -669,7 +669,7 @@ Topics: desktop-app, playback
 - **Android 17's advice** is to let go after a pause. A stop isn't the person's pause: the playlist waits for its next press of Play.
 - **The version:** 2.17.2 in tauri.conf.json and the iOS project's Info.plist.
 - **Stability:** 1 (the point of it); 4 (one timer, only after a pause); 5; 8.
-- **Tests:** not built and not tried when this was written. To try: a stop of over 20 minutes with the phone locked and other apps used, then Play on the lock screen; whether the service is still in the foreground after 10 minutes (`dumpsys activity services`), and no longer 30 minutes after a pause.
+- **Tests:** the whole Android app builds with it on kr37's Mac (1 Jan, no errors), and Media3 1.8.0's compiled code shows its 10 minutes' end going through `onUpdateNotification`. Not tried on a phone yet. To try: a stop of over 20 minutes with the phone locked and other apps used, then Play on the lock screen; whether the service is still in the foreground after 10 minutes (`dumpsys activity services`), and no longer 30 minutes after a pause.
 
 ### Shell 2.17.3 · 1 Jan 2027 · iPad and iPhone: the page's process ending is logged, and doesn't loop
 Topics: desktop-app
