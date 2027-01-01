@@ -516,6 +516,15 @@ it prints what came of each, what the screen and the logs said, and
 whether everything picked up when the answer came. About ten minutes
 for all nine; `CMDS=fs_write node noanswer.js` for one.
 
+`tests/run-all.sh noanswer` is the same for three commands (fs_stat,
+fs_write, fs_rename) with its table as checks: Play gives up and says so
+by 12 s or starts, the save says "Still saving" by 35 s and the log
+names the command, a details write that waits says so by name, nothing
+piles up, and everything picks up within 8 s of the answer. Three and a
+half minutes, so it is marked `named` in topics.txt and runs only when
+named, in no full run. Run it after a change to saving, the player's
+start or the shell's commands, and now and then.
+
 `rewritetwice.js` and `renamequeued.js` failed until 2.17.010 (the audit's
 fix 1) and pass since; `../detailsafe.js` is the test that guards them,
 with fixes 2 and 3.

@@ -7,8 +7,9 @@
 # Which tests there are, each one's topic and the quick set: topics.txt.
 cd "$(dirname "$0")"
 
-# The list from topics.txt: name, topic, marks; comments and "apart" left out.
-listed() { grep -v -E '^\s*(#|$)' topics.txt | awk '$3 != "apart" && $4 != "apart"'; }
+# The list from topics.txt: name, topic, marks; comments, "apart" and "named"
+# (run only when named) left out.
+listed() { grep -v -E '^\s*(#|$)' topics.txt | awk '$3 != "apart" && $4 != "apart" && $3 != "named" && $4 != "named"'; }
 case "$1" in
   --quick) TESTS=$(listed | awk '$3 == "quick" || $4 == "quick" {print $1}') ;;
   --topic)

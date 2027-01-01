@@ -33,9 +33,8 @@ when it finishes, and brings the rest up to date.
   conversation's.
 - **In progress:** the stability audit's fixes 1 to 3, the apps' shell
   (2.17.1 to .3, #97 into `desktop`): left, tries on the Pixel and iPad.
-- **In progress:** the stability audit's fixes 4 (the page's half), 5,
-  7 and 8, on `dev`: the device's record, details writes' waits, the
-  app's player's look; tests/noanswer.js. 6 and 9: measured on the Mac.
+- **In progress:** the stability audit's fix 6, measured on kr37's Mac
+  (the page's memory with a recording of hours), then its test.
 - **Released:** #96, page 2.17.014, 31 Dec: details travel alone
   (2.17.003 to .007, desktop/PLAN-details-alone.md: a title, artist,
   album, number or picture changed is no new revision, so no recording
@@ -47,7 +46,7 @@ when it finishes, and brings the rest up to date.
   fixes (kr37, 31 Dec: "happy for all of the first audit's fixes to
   proceed"; sync.php changed in .020); .022, words; .023, a page made
   again takes up the app's player; .024, an export past 100 MB in
-  WebKit.
+  WebKit; .025, the stability audit's fixes 5, 7, 8 and 4's page half.
 - **Builds** (Releases page): 127m (page 2.15.010, shell 2.15.1) follows
   `main` and is on the public home page since 28 Dec; kr37, 29 Dec: "127m
   works on all devices". 134m (page 2.17.002, shell 2.17.0, for dragging
@@ -99,8 +98,9 @@ Agreed work. kr37 orders and numbers these.
   no device is on a page before 2.17.020. Tried by kr37, 31 Dec, well.
   [2.17 · 31 Dec, "The data-safety audit, part 1"]
 - **The audit, part 2: stability** (31 Dec): desktop/AUDIT-stability.md.
-  kr37, 1 Jan: build them all ("Right now"). To try: a stop of over ten
-  minutes on the Pixel, locked; the iPad, a recording of hours. [2.17 · 31 Dec, "The stability audit, part 2"]
+  kr37, 1 Jan: build them all. Built: 1 to 3 (#97), 5, 7 to 9, 4's
+  page half (2.17.025). Left: 4's players' half (Swift, Kotlin), 6. To
+  try: a stop of over ten minutes on the Pixel, locked. [2.17 · 31 Dec, "The stability audit, part 2"]
 - **Tests that fail on `dev`** (the full run of 31 Dec: 308 of 313):
   `meet` (the by-hand connection, here); `dragout` now and then.
   [2.17 · 2.17.012, "The full suite, once"]

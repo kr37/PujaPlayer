@@ -56,7 +56,8 @@ A change here can reach these; read the other file's part first.
   GStreamer. A quirk found in the app may be the engine's, not the shell's.
 - **Testing** (testing.md): the shell's watch writes into the playback log,
   and so does how long its writes took; feedback reports come from the app
-  through feedback.php; a crash is read with the build's symbols.
+  through feedback.php; a crash is read with the build's symbols. A
+  log's count goes to device.json late.
 - **Version numbers** (NOTES.md): a page that calls on something new in
   the shell moves the minor number, the page's and the shell's together.
 - **The start** (screens.md, "Redraws"): the folders used in place read
@@ -300,7 +301,9 @@ A change here can reach these; read the other file's part first.
   Library table's columns, storage kind, automatic restore, Drive sign-in,
   the playback and background logs) puts back any key missing from
   localStorage and logs it, and sends them all a second after any change
-  (`p37_device_put`). A shell leaves out a key it doesn't know and keeps
+  (`p37_device_put`); a log's count changed in place waits up to ten
+  minutes, or for the page to be left (`deviceMirrorNow`; 2.17.025). A
+  shell leaves out a key it doesn't know and keeps
   the rest (the background log until shell 2.9.3, so a wiped webview lost
   it); shell 2.5.3 refused the whole write for one, so a key a shell
   refuses is dropped and the rest sent again (`deviceMirrorRefused`).

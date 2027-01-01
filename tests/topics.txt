@@ -10,6 +10,9 @@
 #   nowebkit   the same, in WebKit only
 #   apart   not run by run-all.sh: not a test of the app in a browser
 #           (tests/README.md says how each runs)
+#   named   run only when named (./run-all.sh <name>), in no full run, batch
+#           or topic's run: minutes of waiting on real clocks, with when to
+#           run it after the #
 # test            topic              marks
 e2e             sync               quick
 convresume      import-and-files
@@ -296,6 +299,7 @@ saveout         desktop-app
 busy            desktop-app
 devicewords     screens
 leavesend       sync
+devicequiet     desktop-app
 dlgfast         screens
 emptyplay       screens
 fullowned       libraries
@@ -337,3 +341,4 @@ foundonce       libraries
 importfill      sync,import-and-files
 soundprint      sync,import-and-files
 newerdoc        sync
+noanswer        desktop-app        named   # a change to saving, the player's start or the shell's commands; and now and then

@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.17.024">
+<meta name="app-version" content="2.17.025">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">PujaPlayer</title>
@@ -2877,7 +2877,23 @@ let deviceMirrorTimer = null;
 // still held two log lines of 14 Nov). Such a key is left out and the rest
 // sent again.
 const deviceMirrorRefused = new Set();
+/* A log's count changed in place is sent at most every ten minutes
+   (2.17.025; desktop/AUDIT-stability.md, S5 and fix 5). "checked: nothing
+   new …, 24 times, the last at …" changes its count at every check of a
+   shared library, and each change sent all these values a second later:
+   device.json, 150 to 220 KB, written whole every three minutes by an
+   app nobody was using, about 100 MB a day (measured on kr37's MacBook
+   and Pixel). The browser's own storage has the count at once, as before;
+   only the copy in the app's data folder waits, and it goes at once with
+   any new line or any other value, and when the page is left
+   (deviceMirrorNow). So device.json can be one count and one "the last
+   at" behind, by ten minutes at most, and only if the page's own storage
+   is lost in those minutes. */
+const DEVICE_MIRROR_COUNT_MS = window.__deviceCountMs || 600000;
+let deviceMirrorCountOnly = false; // a log is saving nothing but a count changed in place (deviceLogSave)
+let deviceMirrorLast = 0, deviceMirrorHeld = false;
 function deviceMirrorSend(){
+  clearTimeout(deviceMirrorTimer); deviceMirrorTimer = null; deviceMirrorHeld = false; deviceMirrorLast = Date.now();
   const values = {};
   for(const k of DEVICE_MIRROR_KEYS){ if(deviceMirrorRefused.has(k)) continue; try{ const v = localStorage.getItem(k); if(v !== null) values[k] = v; }catch(err){} }
   window.__TAURI__.core.invoke("p37_device_put", {values}).catch(err=>{ // an older app has no device.json: nothing to do
@@ -2885,15 +2901,26 @@ function deviceMirrorSend(){
     if(m && DEVICE_MIRROR_KEYS.includes(m[1]) && !deviceMirrorRefused.has(m[1])){ deviceMirrorRefused.add(m[1]); deviceMirrorSend(); }
   });
 }
-function deviceMirrorSoon(){
+function deviceMirrorSoon(countOnly){
   if(!window.__TAURI__ || !window.__TAURI__.core) return;
-  clearTimeout(deviceMirrorTimer);
+  if(countOnly){
+    if(deviceMirrorTimer) return; // what is already on its way carries it
+    deviceMirrorHeld = true;
+    deviceMirrorTimer = setTimeout(deviceMirrorSend, Math.max(1000, deviceMirrorLast + DEVICE_MIRROR_COUNT_MS - Date.now()));
+    return;
+  }
+  clearTimeout(deviceMirrorTimer); deviceMirrorHeld = false;
   deviceMirrorTimer = setTimeout(deviceMirrorSend, 1000);
 }
+// The page is being left: a count held back goes now (its timer would
+// never run). Nothing else is sent here that wasn't before: a page left
+// with its storage just emptied under it must not write that over the
+// app's copy (tests/desktop.js, desktoplibs.js).
+function deviceMirrorNow(){ if(deviceMirrorTimer && deviceMirrorHeld) deviceMirrorSend(); }
 if(window.__TAURI_INTERNALS__){
   const set = Storage.prototype.setItem, remove = Storage.prototype.removeItem;
   // (And a library's own small values, into its folder: libraryMirrorKeys.)
-  const mirrored = (k)=>{ if(DEVICE_MIRROR_KEYS.includes(k)) deviceMirrorSoon(); else { try{ if(libraryMirrorKeys().includes(k)) libraryMirrorSoon(); }catch(err){} } };
+  const mirrored = (k)=>{ if(DEVICE_MIRROR_KEYS.includes(k)) deviceMirrorSoon(deviceMirrorCountOnly); else { try{ if(libraryMirrorKeys().includes(k)) libraryMirrorSoon(); }catch(err){} } };
   Storage.prototype.setItem = function(k, v){ set.call(this, k, v); if(this === window.localStorage) mirrored(k); };
   Storage.prototype.removeItem = function(k){ remove.call(this, k); if(this === window.localStorage) mirrored(k); };
   // An app that had none yet gets the current values: the start's list
@@ -33940,12 +33967,19 @@ let saveSlowTimer = null;
 const SAVE_SLOW_MS = 30000, SAVE_VERY_SLOW_MS = 120000;
 function saveWaitingOn(){
   let what = saveStep || "its turn";
+  const on = appCallWaitedOn();
+  if(on) what += "; " + on;
+  return what;
+}
+// The command of the app's shell that has gone longest without an answer,
+// as the logs name it ("the app's fs_rename for 41 s"); "" when none has.
+function appCallWaitedOn(){
   try{
     let oldest = null;
     for(const c of desktopCallsUnderWay) if(!oldest || c.at < oldest.at) oldest = c;
-    if(oldest) what += "; the app's " + oldest.cmd + " for " + Math.round((Date.now() - oldest.at) / 1000) + " s";
+    if(oldest) return "the app's " + oldest.cmd + " for " + Math.round((Date.now() - oldest.at) / 1000) + " s";
   }catch(err){}
-  return what;
+  return "";
 }
 function saveSlowCheck(){
   if(!saveAsked.length){ clearInterval(saveSlowTimer); saveSlowTimer = null; }
@@ -42473,6 +42507,36 @@ const detailsWritingNow = new Map(); // track → a promise that ends with the w
    details not written, and only the console said so), or, where two
    tracks of one title had exchanged numbers, the other track's file. */
 let renamesHeldBack = false; // a rename pass left a track to its details write
+/* A details write that has taken a minute says so (2.17.025;
+   desktop/AUDIT-stability.md, S7 and fix 8). A save that waits shows
+   "Still saving" and names what it waits for, and a wait for a lock
+   writes a line (lockWait), but a details write whose read, copy or
+   rename got no answer from the app said nothing anywhere: its track's
+   file kept its old details, the sender waited behind it
+   (detailsWritingNow), and the logs had no word of either. Now, after a
+   minute awake, one line names the track and the app's command that has
+   gone longest unanswered, and a second says when it ended. The same for
+   a write that waits behind another of its track. Nothing waits
+   differently. One timer, and only while a write is under way. */
+const DETAILS_SLOW_MS = window.__detailsSlowMs || 60000;
+function detailsSlowWatch(libraryId, behind){
+  const began = awakeNow(), beganAt = Date.now();
+  let said = false, timer = null;
+  const named = ()=>{ const tr = findLibraryTrack(libraryId); return "“" + ((tr && tr.name) || "?") + "”: "; };
+  const look = ()=>{
+    timer = null;
+    const left = DETAILS_SLOW_MS - (awakeNow() - began);
+    if(left > 0){ timer = setTimeout(look, Math.min(15000, left + 50)); return; }
+    said = true;
+    const secs = Math.round(DETAILS_SLOW_MS / 1000), on = appCallWaitedOn();
+    try{ bgLog(named() + (behind ? "its new details have waited " + secs + " s so far for another write of its file to end" : "its details have been going into its file for " + secs + " s so far") + (on ? " (" + on + ")" : "")); }catch(err){}
+  };
+  timer = setTimeout(look, Math.min(15000, DETAILS_SLOW_MS));
+  return ()=>{
+    if(timer){ clearTimeout(timer); timer = null; }
+    if(said) try{ bgLog(named() + (behind ? "the other write of its file ended after " : "the write of its details ended after ") + Math.round((Date.now() - beganAt) / 1000) + " s"); }catch(err){}
+  };
+}
 async function rewriteFileTagsIfPossible(libraryId, opts){
   // Its file moved or replaced between the reading and the copy
   // (diskFileStill, 2.17.011): once more, after whatever holds the
@@ -42484,9 +42548,12 @@ async function rewriteFileTagsIfPossible(libraryId, opts){
 }
 // again: a file found changed is told as "changed", not as a failure.
 async function rewriteFileTagsOnce(libraryId, opts, again){
-  while(detailsWritingNow.has(libraryId)) await detailsWritingNow.get(libraryId);
+  if(detailsWritingNow.has(libraryId)){
+    const came = detailsSlowWatch(libraryId, true);
+    try{ while(detailsWritingNow.has(libraryId)) await detailsWritingNow.get(libraryId); }finally{ came(); }
+  }
   const save = ()=> opts && opts.noSave ? null : saveState();
-  let release = null; const gate = new Promise(res=>{ release = res; });
+  let release = null, ended = null; const gate = new Promise(res=>{ release = res; });
   try{
     const track = findLibraryTrack(libraryId);
     if(!track) return false;
@@ -42505,6 +42572,7 @@ async function rewriteFileTagsOnce(libraryId, opts, again){
     // And the sender doesn't begin reading a file while it's written
     // (detailsWritingNow: it waits for this to end).
     detailsWritingNow.set(libraryId, gate);
+    ended = detailsSlowWatch(libraryId, false);
     const rec = await idbGet("audio", libraryId);
     if(!rec) return false;
     const blob = rec.blob;
@@ -42590,6 +42658,7 @@ async function rewriteFileTagsOnce(libraryId, opts, again){
     try{ const tr = findLibraryTrack(libraryId); bgLog("“" + ((tr && tr.name) || "?") + "”: its new details weren't written into its file: " + ((err && err.message) || err)); }catch(e){}
     return false;
   }finally{
+    if(ended) ended();
     if(detailsWritingNow.get(libraryId) === gate) detailsWritingNow.delete(libraryId);
     release();
     // A file the rename pass left to this write, and nothing was written
@@ -66692,7 +66761,7 @@ function deviceLogMerge(log, stored){
   return all.length > log.max ? all.slice(-log.max) : all;
 }
 function deviceLog(key, max, elId){
-  const log = {key, max, elId, entries: [], pending: new Map(), timer: null};
+  const log = {key, max, elId, entries: [], pending: new Map(), timer: null, added: false};
   log.entries = deviceLogRead(log);
   return log;
 }
@@ -66705,9 +66774,13 @@ function deviceLogAdd(log, text, lib){
   log.entries.push(e);
   if(log.entries.length > log.max) log.entries.splice(0, log.entries.length - log.max);
   log.pending.set(e.i, e);
+  log.added = true;
   deviceLogLater(log);
   return e;
 }
+// A line changed in place (a count: bgLogCounted). A save of nothing but
+// such changes goes to the app's device.json at most every ten minutes
+// (deviceMirrorSoon).
 function deviceLogChanged(log, e){ log.pending.set(e.i, e); deviceLogLater(log); }
 // Saved 0.3 s later, so a burst of lines is one write.
 function deviceLogLater(log){
@@ -66719,7 +66792,9 @@ function deviceLogSave(log){
   if(log.pending.size){
     const merged = deviceLogMerge(log, deviceLogRead(log));
     const write = list=>{ try{ localStorage.setItem(log.key, JSON.stringify(list)); return true; }catch(err){ return false; } };
-    if(!write(merged)) write(merged.slice(-Math.floor(log.max / 2))); // storage nearly full: the newer half
+    deviceMirrorCountOnly = !log.added; log.added = false;
+    try{ if(!write(merged)) write(merged.slice(-Math.floor(log.max / 2))); } // storage nearly full: the newer half
+    finally{ deviceMirrorCountOnly = false; }
     log.pending.clear();
     log.entries = merged;
   }
@@ -66793,7 +66868,7 @@ function bgLogDevice(msg){ return deviceLogAdd(BG_LOG, msg + logMem()); }
   // before 2.9.016 the 0.3 s wait lost even "app left the screen", so a
   // session just stopped (kr62, 8 Dec). A page the browser keeps to come
   // back to (its back/forward cache) says so, and its return is logged.
-  window.addEventListener("pagehide", e=>{ playLog("the page was left: closed, reloaded, or the browser went to another page" + (e.persisted ? " (kept to come back to)" : "")); playLogFlush(); });
+  window.addEventListener("pagehide", e=>{ deviceMirrorNow(); playLog("the page was left: closed, reloaded, or the browser went to another page" + (e.persisted ? " (kept to come back to)" : "")); playLogFlush(); });
   window.addEventListener("pageshow", e=>{ if(e.persisted) playLog("the page came back as it was, by the browser's Back or Forward"); });
   // Chrome's Memory Saver throws away a tab left in the background and loads
   // it again when it's chosen: to the person, much like a crash (2.9.014).
@@ -80571,7 +80646,7 @@ async function iosNativeSnapshot(){
 }
 async function iosNativeSync(){
   if(!iosNativeOn() || document.hidden || iosNative.busy || iosNative.pending) return; // (off screen: iosNativeSnapshot, every 5 s)
-  iosNative.busy = true;
+  iosNative.busy = true; iosNative.looked = Date.now();
   try{
     let n;
     try{ n = await iosNativeAnswer(iosNativeCmd("state", iosNative.logTo), "where it is"); }catch(err){ return; }
@@ -80615,7 +80690,39 @@ async function iosNativeSync(){
       await iosNativeAnswer(iosNativeCmd("rate", v), "a speed").catch(()=>{});
     }
     await iosNativeTell(currentItemId);
-  } finally { iosNative.busy = false; }
+  } finally {
+    iosNative.busy = false;
+    if(iosNative.again){ iosNative.again = false; setTimeout(iosNativeSync, 0); } // (the player said it changed during this look)
+  }
+}
+/* How often the page looks at the app's player (2.17.025;
+   desktop/AUDIT-stability.md, S4 and fix 4). It looked twice a second
+   whenever the app was on screen, whether or not anything played or was
+   queued: on kr37's Pixel, in front with nothing pressed, that kept the
+   page's thread busy 2.6% of the time. Now:
+   - a player with nothing in it (`has` false) is looked at every 5 s.
+     Only this page gives it something (p37_native_play), and looks at
+     once when it does; a page made again beside a player that plays on
+     knows nothing of it yet (no state), so it looks as before.
+   - a shell whose player says when it changes (its answer carries
+     `events`, and it sends "p37-native-changed" at each change: play or
+     pause, another item, the end, a track waited at, a place moved to
+     from the lock screen) is looked at at once at each of those, and
+     between them twice a second only while it plays, for the time and
+     the seekbar; paused, every 5 s, in case a word was lost. No shell
+     says so yet (shell 2.17.3): until one does, a player with something
+     in it is looked at twice a second as before.
+   The clock itself is the one there was. */
+const IOS_NATIVE_IDLE_MS = 5000;
+function iosNativeTick(){
+  const s = iosNative.state;
+  const idle = !!s && (!s.has || (!!s.events && !s.playing && !s.held));
+  if(idle && Date.now() - (iosNative.looked || 0) < IOS_NATIVE_IDLE_MS) return;
+  iosNativeSync();
+}
+function iosNativeChanged(){
+  if(!iosNativeOn()) return;
+  if(iosNative.busy) iosNative.again = true; else iosNativeSync();
 }
 /* The app's player waits at a track it can't play (shell 2.14.10, `held`: a
    number, new each time it comes to wait): it has no recording here, or one
@@ -80664,8 +80771,9 @@ async function iosNativeTell(at){
 }
 // Only in the iOS app: a computer or a browser starts no clock for it (Stability #4).
 if(window.__p37NativeAudio){
-  setInterval(iosNativeSync, 500);
+  setInterval(iosNativeTick, 500);
   document.addEventListener("visibilitychange", ()=>{ if(!document.hidden) iosNativeSync(); });
+  try{ if(window.__TAURI__ && window.__TAURI__.event) window.__TAURI__.event.listen("p37-native-changed", iosNativeChanged); }catch(err){}
 }
 // The iOS app: kr37's iPad drew only its left half after the Google sign-in
 // dialog (16 Dec 2026), and later after each trip to another app. The log

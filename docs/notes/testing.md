@@ -35,7 +35,10 @@ A change here can reach these; read the other file's part first.
   tests pass against a shell that no longer exists. The shell's watch
   writes into the playback log, and big files moved into the background
   log; a Mac crash is read with the build's
-  symbols (desktop-app.md, "Reading a Mac crash").
+  symbols (desktop-app.md, "Reading a Mac crash"). The logs' saving
+  (`deviceLogSave`) tells the device's record which saves are only a
+  count changed in place: those go to device.json ten minutes apart
+  (`deviceMirrorSoon`, 2.17.025).
 - **Sync** (sync.md): the merge engine's tests run on the block between
   `SYNC-MERGE:BEGIN` and `SYNC-MERGE:END`, pulled out of the page by
   `tests/engine/extract-engine.py`, which also names the functions it
@@ -223,7 +226,11 @@ A change here can reach these; read the other file's part first.
 - **The stability audit's measurement** (`tests/safety/noanswer.js`,
   31 Dec 2026; desktop/AUDIT-stability.md): each of the shell's file
   commands made silent in turn, and what the page does and says. It
-  prints; it has no pass or fail, and is in no run.
+  prints; it has no pass or fail, and is in no run. Its table for three
+  commands is also a test, `noanswer` (2.17.025), of three and a half
+  minutes, so marked `named` in topics.txt: run only by name, in no full
+  run, batch or topic (kr37, 1 Jan 2027: the full run is long enough;
+  now and then is enough). A wait that says nothing would fail it.
 - **Measuring, not testing** (`tests/timing/`, 1 Dec 2026): `run.sh` there
   measures what the page does left alone (timers fired, the main thread's
   time, requests) and how long its library-wide work takes, on a made-up
@@ -637,7 +644,10 @@ locks, backups and files in the background log.
   then "the lock “…” came after N s". The window's own holders are noted
   as they hold one (`lockHeld`, the skip-a-turn locks too). Nothing waits
   differently; what to do about a lock that shows up is decided from the
-  lines. [2.9 · 2.9.022]
+  lines. [2.9 · 2.9.022] A details write does the same (`detailsSlowWatch`,
+  2.17.025): "its details have been going into its file for 60 s so far
+  (the app's fs_rename for 60 s)", then "the write of its details ended
+  after N s"; and a write waiting behind another of its track.
 - **A slow press** (2.8.029; the timing audit's fix 3, finding 2.9: a
   browser had nothing like the shell's "didn't respond", so an iPad's
   report couldn't show Play taking 20 s). A press of Play, Pause, Next,

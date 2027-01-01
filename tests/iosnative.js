@@ -38,7 +38,7 @@ function fakeNative(){
     if(N.pos >= len) go(N.index + 1, 0, true);
   }, 100);
   N.resume = ()=>{ if(N.atEnd) return; if(N.held) go(N.index, 0, true); else if(cur().kind === 'stop') go(N.index + 1, 0, true); else N.playing = true; };
-  const st = ()=>{ const it = cur(); return {has: N.has, id: it ? it.id : null, kind: it ? it.kind : null, index: N.index, position: N.pos, duration: it ? (it.kind === 'track' ? N.trackLen : it.seconds || 0) : 0, playing: N.playing, atEnd: N.atEnd, failed: null, held: N.held, heldWhy: N.heldWhy, heldPlay: !!N.heldPlay, heldFor: N.held ? (performance.now() - N.heldAt) / 1000 : 0, active: N.active, logTo: N.seq, log: []}; };
+  const st = ()=>{ const it = cur(); return {has: N.has, events: !!N.events, id: it ? it.id : null, kind: it ? it.kind : null, index: N.index, position: N.pos, duration: it ? (it.kind === 'track' ? N.trackLen : it.seconds || 0) : 0, playing: N.playing, atEnd: N.atEnd, failed: null, held: N.held, heldWhy: N.heldWhy, heldPlay: !!N.heldPlay, heldFor: N.held ? (performance.now() - N.heldAt) / 1000 : 0, active: N.active, logTo: N.seq, log: []}; };
   const orig = window.__TAURI_INTERNALS__.invoke;
   const inv = async (cmd, args, opts)=>{
     if(cmd === 'p37_shell_info'){ const r = await orig(cmd, args, opts); r.native_audio = true; return r; }
@@ -48,7 +48,7 @@ function fakeNative(){
       const c = args.cmd;
       if(c !== 'state' && c !== 'relayout') N.calls.push({cmd: c, value: args.value});
       if(c === 'state' && N.hang){ N.hang--; return new Promise(()=>{}); }
-      if(c === 'state'){ const s = st(); s.log = N.log.filter(x=> x[0] > (args.value || 0)).map(x=> x[1]); return s; }
+      if(c === 'state'){ N.asks = (N.asks || 0) + 1; const s = st(); s.log = N.log.filter(x=> x[0] > (args.value || 0)).map(x=> x[1]); return s; }
       if(c === 'pause') N.playing = false;
       if(c === 'resume'){ N.active = true; N.resume(); }
       if(c === 'release'){ N.playing = false; N.active = false; N.releasedAt = performance.now(); }
@@ -97,6 +97,10 @@ const st = p=> p.evaluate(()=> window.__st());
   });
   await sleep(800);
   ok(await p.evaluate(()=> !!document.getElementById('audioEl')._p37native), 'the main player is the stand-in');
+  // How often the page looks at the player (2.17.025; the stability audit's fix 4).
+  let looks = await p.evaluate(()=> window.__nat.asks); await sleep(4000);
+  looks = await p.evaluate(()=> window.__nat.asks) - looks;
+  ok(looks <= 2, 'a player with nothing in it is looked at every 5 s, not twice a second (' + looks + ' looks in 4 s)');
 
   // Play: the app's player gets the playlist from the item.
   await p.evaluate(()=> window.__play('a'));
@@ -329,6 +333,20 @@ const st = p=> p.evaluate(()=> window.__st());
   await sleep(800);
   await p.evaluate(()=> document.getElementById('btnPlay').click());
   ok(await waitFor(p, ()=>{ const N = window.__nat; return N.playing && N.items[N.index].id === 'W1' && N.pos >= 7; }, 4000), 'and Play goes on from there (' + JSON.stringify(await p.evaluate(()=>{ const N = window.__nat; return [N.items[N.index].id, N.pos]; })) + ')');
+
+  // A player that says when it changes (its answers carry `events`, and it sends "p37-native-changed"): looked
+  // at at once at its word, and between its words twice a second only while it plays (2.17.025).
+  await p.evaluate(()=>{ window.__nat.events = true; }); await sleep(800);
+  await p.evaluate(()=>{ window.__nat.playing = false; window.__fakeEmit('p37-native-changed'); });
+  ok(await waitFor(p, ()=> window.__st().paused, 400), 'a player that says when it changes: paused on the lock screen, the page shows it at once');
+  looks = await p.evaluate(()=> window.__nat.asks); await sleep(3000);
+  looks = await p.evaluate(()=> window.__nat.asks) - looks;
+  ok(looks <= 1, 'paused, it is looked at every 5 s, not twice a second (' + looks + ' looks in 3 s)');
+  await p.evaluate(()=>{ window.__nat.playing = true; window.__fakeEmit('p37-native-changed'); });
+  ok(await waitFor(p, ()=> !window.__st().paused, 400), 'Play on the lock screen: the page shows it at once, not at its next look');
+  looks = await p.evaluate(()=> window.__nat.asks); await sleep(2000);
+  looks = await p.evaluate(()=> window.__nat.asks) - looks;
+  ok(looks >= 3, 'playing, it is looked at twice a second, for the time and the seekbar (' + looks + ' looks in 2 s)');
 
   const web = await p.evaluate(()=> ({n: window.__webPlays, ids: window.__webPlayIds || [], ka: window.__st().ka}));
   ok(web.ids.every(id=> id === 'edPreviewAudio'), 'no sound of WebKit\'s own on Playing, only the preview asked for (' + JSON.stringify(web) + ')');

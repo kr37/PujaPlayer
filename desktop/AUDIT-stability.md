@@ -357,7 +357,8 @@ Android player has no such hold.
 
 ## What I couldn't settle
 
-- **The iPad's two reports of heavy disk writing** (iOS's own: 26 Dec,
+- **The iPad's two reports of heavy disk writing** (settled since, 1 Jan
+  2027: recordings being saved as they arrived; fix 9, below) (iOS's own: 26 Dec,
   1.08 GB in 8.6 hours; 28 Dec, 1.07 GB in 2.3 hours, all of it with the
   app in front; no action taken). They are about the app's own process,
   not WebKit's, and the stack is 13 unnamed frames of the app under a
@@ -433,23 +434,51 @@ Marked **(store)** where a store would meet it.
 4. **The app's player tells the page** (S4): an event from each player
    when its state changes, and the twice-a-second look kept only while
    something plays (for the time and the seekbar). Smaller: the look
-   every 5 s while nothing is queued.
+   every 5 s while nothing is queued. **The page's half built, 2.17.025**
+   (kr37, 1 Jan 2027: "I'm happy for you to build everything in the
+   stability audit"): the smaller one, and the page hears
+   "p37-native-changed" from a shell whose answers carry `events`. The
+   players' half (Swift, Kotlin) is not built: until then a player with
+   something in it is looked at twice a second as before.
 5. **The device's record: the logs sent less often** (S5): a count
    changed in place sent at most every ten minutes and when the page is
-   left; a new line as now.
+   left; a new line as now. **Built, 2.17.025** (tests/devicequiet.js).
 6. **Measure the page's memory with a recording of hours** (S6):
    replacing it, its waveform and loudness, its details written, its
    sending, in WebKit and on the iPad; then a test with a ceiling, as
-   `tests/desktopmem.js` has for reads.
+   `tests/desktopmem.js` has for reads. **Being measured, 1 Jan 2027,**
+   in a separate build of the Mac app beside kr37's own.
 7. **A guard from the measuring script** (question 3; TODO.md's
    "perhaps a test that finds such waits"): `noanswer.js` with three
    commands and its table as checks (the save says so by 35 s, Play by
    12 s, everything picks up), in the suite. A new wait that says
-   nothing would fail it.
+   nothing would fail it. **Built, 2.17.025, but not in the suite**
+   (kr37, 1 Jan 2027: it takes three and a half minutes, and the full
+   run is long enough): `tests/run-all.sh noanswer`, by name only.
 8. **A details write that has waited a minute says so by name** (S7), as
-   a wait for the lock does (`lockWait`).
+   a wait for the lock does (`lockWait`). **Built, 2.17.025**
+   (`detailsSlowWatch`; checked in `noanswer`).
 9. **The iPad's disk writing: name the frames** with the build's
    symbols. Ten minutes on the Mac that built 2.15.1; then it's known.
+   **Done, 1 Jan 2027: it was recordings being saved as they arrived.**
+   28 Dec (build 2.15.1, its own symbols still on the Mac, so certain):
+   `p37_pcloud_get`, `pcloud::get`, `write_all` (pcloud.rs, a recording
+   fetched by the shell and added to its file 256 KB at a time), 25 of
+   the 26 samples; the other is `p37_device_put` copying the device's
+   record to its backup (S5). The iPad's log has three recordings of 108
+   to 116 MB arriving as the sampling began, and about 520 MB more
+   received in those 2.3 hours. 26 Dec was another build than this
+   report said, 2.14.4 (UUID CB41E05E-132F-3942-A7E6-A4F48139DBF2), of
+   which no copy is left; the same commit built again has the shell's
+   calls at the same distances (five checked, to the byte), so by that
+   match and not by a direct reading: `fs_write`, `write_piece`,
+   `append_at`, `append`, `write_all` (files.rs: the page handing a file
+   over piece by piece), 87 of the 90 samples. Which files, the report
+   can't say, and the iPad's log no longer reaches that day. Nothing
+   writes without cause. Since 28 Dec the iPad has no new disk-writing,
+   crash or processor report of PujaPlayer's; four low-memory records,
+   in none of which PujaPlayer was ended or the largest (its page 87 to
+   112 MB then, 359 to 395 MB at its highest).
 
 Trials by hand, which no fix needs but 1 and 2 would be surer for:
 

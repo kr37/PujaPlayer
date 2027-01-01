@@ -472,7 +472,11 @@ silence, or a track not routed, plays on. [2.6-2.7 · 2.7.012, 2.7.020]
   suspends the page once nothing of its own plays, so the app's own player
   (AVAudioEngine) is Playing's player all the time: the page's `audioEl` is
   a stand-in for it (`iosNativeElement`), and only it moves from one item
-  to the next; the page follows it (`iosNativeSync`, `iosNativeFollow`). A
+  to the next; the page follows it (`iosNativeSync`, `iosNativeFollow`:
+  twice a second on screen, but every 5 s while the player has nothing in
+  it, `iosNativeTick`, 2.17.025; a shell whose answers carry `events`
+  sends "p37-native-changed" at each change and is then looked at twice a
+  second only while it plays, `iosNativeChanged`; no shell does yet). A
   track's level and the slider go with the playlist in dB, so it turns
   tracks up without Web Audio. No silent loop, no Web Audio there, and the
   page's clocks for it start only there. Off screen, the 5 s save
