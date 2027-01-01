@@ -61,6 +61,7 @@ pcloud          pcloud             quick chrome    # not tried in WebKit or Fire
 offering        google-drive       quick
 follow          google-drive       quick
 keepup          google-drive
+followleave     google-drive
 gentlefetch     google-drive                   # its own site and fake Google (ports 8866 and 8876); needs ffmpeg
 moved           backups
 emptyshared     sync
@@ -324,4 +325,8 @@ nearby          sync               nowebkit      # as meet: two pages of Playwri
 nearby2         sync               nowebkit      # as nearby
 nearby3         sync,google-drive  nowebkit      # as nearby
 sound           import-and-files   quick
+sizehere        sync
+sentsize        sync
+samesound       sync
+detailscame     sync
 detailsafe      import-and-files

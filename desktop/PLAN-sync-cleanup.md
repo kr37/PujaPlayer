@@ -197,6 +197,9 @@ test: does it pick a winner on a guess? Those go to a person.
    revision, and could then be sent under that revision's name. To link
    one only when the shared library's copy matches it (first and last
    64 KB, as joining compares, `sharedServerHead`). A small fix.
+   *Done, 2.17.004,* where the shared library has a copy (the same file,
+   or the same sound: `sharedSameAsServer`); with none there, one of
+   exactly the size is still taken, for the page to show.
 4. The named sender sending its own copy (1.4.190; kr37's five cases,
    6 Nov): kept, since only that device can know its copy is gone. Its weak
    point is the name, above.
@@ -215,7 +218,8 @@ above, and "Sync isn't finishing".
 ## Order of building (proposed)
 
 1. Done: 2.9.018 (no takeover by another device).
-2. The two small fixes: joining's case 2, the folder link's check.
+2. The two small fixes: joining's case 2, the folder link's check (the
+   second done, 2.17.004).
 3. The page with groups 1 and 2 (moved from Library cleanup, with what's
    known and the choices), the Fix… links, and Stop waiting.
 4. The earlier recording, automatic.

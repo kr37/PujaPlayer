@@ -449,7 +449,8 @@ Part of a library under a link, for other people to copy (the whole picture and 
   same code as in a browser), and the recordings, which the shell writes
   straight into the library's folder (below). The shell can read what a
   page can't, so Google's "automated queries" page is known for what it
-  is at once (`held` in the answer; the page's header `p37-held`), with
+  is at once (`held` in the answer; the page's header `p37-held`, which
+  `offeringFetch` turns into the same error for artwork), with
   none of the browser's asking around. The page takes there only where
   the shell says `offering` in `p37_shell_info` (`offeringByShell`): an
   older shell, a build made without the key, and a copy opened as a
@@ -666,7 +667,7 @@ Part of a library under a link, for other people to copy (the whole picture and 
   (`exportChoices`; in any library since 2.12.012). Settings has "The
   offering" where Shared library is (`renderFollowSection`: the sentence,
   the edition, since when, the link with Copy and Link with instructions
-  (not once ended), and how to stop: remove the library) and leaves out History, Library cleanup, File conversion
+  (not once ended), and Disconnect) and leaves out History, Library cleanup, File conversion
   and Backups (`FOLLOW_NO_SECTIONS`). Nothing of it is converted
   (`convertTracks`, `runStandardizeStepHere`): its files stay the giver's,
   so an edition's revisions go on matching. It needs no backup
@@ -713,19 +714,38 @@ Part of a library under a link, for other people to copy (the whole picture and 
   says whose is waited for (`followAwayLine`) and comes again as a look
   with no answer does, the fill too (`followTurn`), and when this
   device is back on line or in front (`followMetAgain`).
-- **Ended** (`followEnded`, `followEndedLine`, `followNoteEnded`): what's
-  here stays and plays, and it says so on the rail (under its line, and
-  under its header from another library: the entry's `follows.ended`),
-  the top bar ("Offering ended"), the dialog, Settings and one toast.
-  Turned off (the file says so): kr37's words, "Access to this library
-  has been terminated by the offerer. No more updates will arrive.",
-  then "What is here stays." Ran out: known from its date before any
-  look; one look when the date passes settles it. Both are final: looked
-  at again only when next opened. No longer there: still looked for
-  every 6 hours, since a file can come back; then it is no longer ended
-  and its downloads go on.
-  What hadn't arrived is marked as not coming (`followEndPending`), and
-  a press says so (`showAudioMissing`).
+- **Ended** (`followEnded`, `followNoteEnded`): what's here stays and
+  plays; what hadn't arrived is marked as not coming (`followEndPending`)
+  and a press says so (`showAudioMissing`). **Turned off** (the file says
+  so): let go of by itself (below), with kr37's words, "Access to this
+  library has been terminated by the offerer. No more updates will
+  arrive.", in one toast. **Ran out** (known from its date; one look when
+  it passes settles it, then only when next opened) and **no longer
+  there** (looked for every 6 hours, since a file can come back) stay
+  read-only and say so (`followEndedLine`) on the rail, from another
+  library too (`follows.ended`), the top bar ("Offering ended"), the
+  dialog and Settings.
+
+**Letting go** (2.17.013; kr37, 31 Dec 2026: "Receiving device can
+disconnect, and the library becomes an ordinary local library", and "If
+offering device terminates the offering, all received libraries become
+ordinary local libraries"):
+
+- **`followFree`:** the record `follow` becomes `{freed}` (when, why, which
+  offering), the entry's `follows` goes, `followInfo` is null, so every
+  door that asked it opens. Tracks, playlists and files stay, with the
+  giver's IDs and revisions: joined to the giver's own shared library,
+  nothing is fetched or sent. Not deleted, so a list written back from a
+  copy can't tie it again (`followLoad`). An edition coming in is waited
+  for; one still being read doesn't come in.
+- **By a press** (`followLeaveAsked`, past the PIN, asked): Settings → The
+  offering, and `followExplain`'s dialog. What was to come still arrives.
+- **By itself** only when turned off: at its look, or at a start where an
+  earlier version had noted it (`followFreeOff`). So a library that isn't
+  open is let go of when it next is.
+- From then on it needs a backup in a browser's storage, and File
+  conversion applies to it. Settings → Shared library says what it
+  followed. The offering's link followed again makes a new library.
 
 ### What can go wrong, and what happens
 
@@ -808,16 +828,14 @@ wrong"; 2.8 · 2.8.006]
   the merge engine unchanged. Centers on the droplet, individuals on their
   own Google Drive. [NOTES.md, "Tried and abandoned"; 1.x · 20 Oct,
   "Other storage"; 1.x · "Hosting"]
-- **`drive.file` only** (20 Oct 2026): a non-sensitive scope, so no
-  security review. The full `drive` scope is restricted (a paid yearly
-  assessment): not worth it. [1.x · 20 Oct, "Other storage"]
+- **`drive.file` only** (20 Oct 2026): the full `drive` scope needs a
+  paid yearly assessment. [1.x · 20 Oct, "Other storage"]
 - **token.php for the refresh token** (20 Oct 2026): one Google Cloud
   project for everyone, published out of Testing (in Testing, sign-ins
   expire after 7 days); the secret alone opens nobody's Drive.
   [1.x · 20 Oct; GOOGLE-DRIVE-SETUP.md]
 - **Add the next number, then look** (20 Oct 2026): works on any service,
-  Drive included, which has no ETag for a conditional write. The earliest
-  file wins a tie. [1.x · 20 Oct; 1.x · 1.4.009]
+  Drive included. The earliest file wins a tie. [1.x · 20 Oct; 1.x · 1.4.009]
 - **One account per library** (29–30 Oct 2026): sharing one library
   across several people's own accounts was tested with Google's Picker
   (a test page, `gdrive-picker-test.html`, since removed; in git history):
@@ -829,45 +847,31 @@ wrong"; 2.8 · 2.8.006]
   So a Drive library is one account on every device; people wanting their
   own accounts use the droplet (join codes), or later another service.
   [1.x · 20 Oct, "Google Drive with several accounts"]
-- **Sign-in while playing asks first** (1.4.094): a new tab was the other
-  idea, but the sign-in comes back into whichever page started it, and a
-  second 37 Player window on one library is what the rest of the app
-  avoids. [1.x · 1.4.094]
-- **A cancelled new library goes to the trash** (kr37, 7 Nov 2026: the
-  cleanest, in case another shared library is chosen later; 2.0.001 had
-  kept it). The last question says it was set up, for someone on mobile
+- **Sign-in while playing asks first** (1.4.094), not a new tab: the
+  sign-in comes back into whichever page started it. [1.x · 1.4.094]
+- **A cancelled new library goes to the trash** (kr37, 7 Nov 2026). The last question says it was set up, for someone on mobile
   data. [1.x · 1.4.134]
 - **Free up space deletes for good, and needs no grace period** (kr37,
-  31 Oct 2026): a device saves the version first and records it as agreed
-  only once the save went through, and sends only files that version
-  names; the newest is always kept. So a file on its way is never deleted.
-  1.4.142–145 kept the last hour's files on the wrong idea that it might
-  be. "Current version only" (kr37: "start fresh right now") gives up
+  31 Oct 2026): a device saves the version first and sends only files that
+  version names; the newest is always kept. So a file on its way is never
+  deleted. "Current version only" (kr37: "start fresh right now") gives up
   History. [1.x · 1.4.140]
-- **Full, not "this device is full"** (30 Oct 2026, kr37's Drive): Settings
-  said "This device is full" on the T470 and the iPad said "Couldn't reach
-  the shared library". Sending waits half an hour instead of starting all
-  136 files every 3 minutes. [1.x · 1.4.140]
-- **Whatever is learned about the droplet applies to Drive** (kr37,
-  29 Nov 2026: "Whatever we're learning about the droplet shares, we
-  should look and see to what extent it applies to Google Drive").
+- **Full, not "this device is full"** (30 Oct 2026, kr37's Drive).
+  Sending waits half an hour instead of starting every file every 3
+  minutes. [1.x · 1.4.140]
+- **Whatever is learned about the droplet applies to Drive** (kr37, 29 Nov 2026).
   [2.8 · 29 Nov; desktop/PLAN-protections.md]
 - **Two saves of one version: settle the base** (kr37, 30 Nov 2026).
-  Rare (two saves within the seconds Drive takes to list a new file).
   [2.8 · 2.8.007]
 - **Joining with an empty list: ask whether it has files** (kr37, 30 Nov
   2026). To the device the two looked the same, and that was the trouble.
   [2.8 · 2.8.009]
 - **Big files never whole in the page** (11 Nov 2026, kr37's Mac mini
-  froze at 5.48 GB sending a 2.7 GB WAV to Drive): `sharedFetch` had made
-  a real Blob before Drive's own piece-by-piece upload began. Now the body
-  stays a `DiskBlob` to `driveUpload`, and `driveCall` makes each piece
-  real.
+  froze sending a 2.7 GB WAV to Drive): the body stays a `DiskBlob` to
+  `driveUpload`, and `driveCall` makes each piece real.
   [2.0-2.4 · 2.2.010, 2.2.009]
-- **Gzip read by hand where the browser can't** (8 Nov 2026, the Mac
-  mini's macOS 12 WebKit): joining an existing Drive library went quietly
-  back to the Shared library page, because other devices' state files are
-  gzipped. [2.0-2.4 · 2.2.000, "Fixed (2.2.003)"]
+- **Gzip read by hand where the browser can't** (8 Nov 2026, macOS 12's
+  WebKit). [2.0-2.4 · 2.2.000, "Fixed (2.2.003)"]
 
 ### Other storage looked at
 
@@ -944,18 +948,17 @@ Run the ones for what you changed (tests/README.md).
   and Settings as a followed library has them; a playlist copied out;
   from another library; Follow while something plays; a start whose
   queued track is still on its way (2.12.009); an offering that isn't
-  there, with Try again; and the stand-in app shell writing every
-  recording into the followed library's own folder.
+  there; the stand-in app shell writing into the library's own folder.
 - **keepup** (2.12.010; the same): a start's one read and housekeeping's
   line six hours on; a look Google refused, and one with no connection
   tried again; edition 2 arriving by Settings' button (a track and
   a playlist added, one renamed, nothing here fetched again); never
   while playing (not looked; found while its file was
-  read; brought in at housekeeping's turn after; what was loaded still
-  loaded); a track and what was loaded taken out; a recording replaced,
+  read; brought in after); a track taken out; a recording replaced,
   the one here playing meanwhile; turned off, no longer there and there
-  again, ran out: the words in each place, what stays, which are looked
-  for again; the headers from another library.
+  again, ran out.
+- **followleave** (2.17.013; the same): letting go by a press, by the
+  giver, at a start; joined to the giver's library after.
 - **bigfile:** the biggest read at once for a Drive send with 1 MB pieces
   is 1 MB.
 - **netlimits:** `fetchWithLimits`, which `driveCall` and the token

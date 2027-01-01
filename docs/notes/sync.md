@@ -59,11 +59,12 @@ A change here can reach these; read the other file's part first.
 - **Files** (import-and-files.md): a shared library holds only MP3 and M4A
   (`trackMatchesPolicy`, `shareCheckConvert`); what a file is travels with
   it (`SYNC_AUDIO_FIELDS`); a damaged recording is never sent
-  (`audioLooksWrong`, whose first bytes are read as a stream in Chromium:
-  platforms.md, "A slice of a blob read from IndexedDB"). Sync knows a recording by its revision and size
+  (`audioLooksWrong`; platforms.md, "A slice of a blob read from
+  IndexedDB"). Sync knows a recording by its revision and size
   (`sharedSameAudio`; one coming from an offering counts as the same:
-  google-drive.md), so anything that rewrites a track's `fileSize`
-  (Check library's size step) can make other devices download it again.
+  google-drive.md), so `fileSize` and `fileTags` stay as the revision
+  was made, and this device's own copy, where it differs, is `sizeHere`
+  and `tagsHere` (`trackCopyIs`; never sent).
   Loudness travels in the document, waveforms beside it.
 - **Backups** (backups.md): a shared library is a joined device's backup
   ("In sync", `sharedCoversLibrary`); restoring on a joined device
@@ -121,7 +122,9 @@ A change here can reach these; read the other file's part first.
   (`SYNC_ART_FIELDS`).
 - **Recordings, artwork and waveforms** are files of their own, named
   `<id>.<rev>` and never overwritten: a new recording is a new revision
-  (`audioRev`, `artRev`), which begins with the time it was made in base
+  (`audioRev`, `artRev`; details written into a file aren't, 2.17.005;
+  a folder library writes those that come, `detailsCameNote`), which
+  begins with the time it was made in base
   36 (`revTime`). `audioFrom` names the device that has to send it. A
   waveform is a small file per recording; a flat stand-in
   (`isStandInPeaks`; the server's list names its own, `flatPeaks`) is
@@ -303,14 +306,14 @@ Comparing each with the base says who changed what.
 - **Matching on Combine:** tracks by name, album, artist and length;
   folders and playlists by name and place; playlists with the same tracks
   become one, otherwise this device's is kept as "Name (device)" ⚠. A
-  matched track whose file is the very same (same size, same first and
-  last 64 KB, read with `sharedServerHead`) keeps this device's recording
-  under the shared ID (`sharedAdoptSameFiles`): nothing downloads.
-  [2.0-2.4 · 2.2.025]
+  matched track whose file, or its sound (`sharedSameAsServer`), is the
+  same keeps this device's recording under the shared ID
+  (`sharedAdoptSameFiles`): nothing downloads.
+  [2.0-2.4 · 2.2.025; 2.17 · 2.17.004]
 - **Two copies of one recording** (`sharedReconcileAudio`, with no base):
-  (1) the same recording: take the shared revision, nothing moves; (2) the
+  (1) the same file or sound: take the shared revision, nothing moves; (2) the
   shared one never reached the server (`op=list`): this device's, sent;
-  (3) the server's is damaged (wrong size, a .zip or a doubled WAV at its
+  (3) the server's is damaged (a .zip or a doubled WAV at its
   start): this device's; (4) both good and different: the newer revision,
   this device's older copy kept a day in Undo's trash; (5) this device's
   missing or damaged: the shared one. Each is logged; if the server
@@ -335,37 +338,38 @@ Comparing each with the base says who changed what.
   (`SHARED_UPLOADS_AT_ONCE`), only files named in the version agreed, so a
   tidy never deletes a file still on its way. Any device holding the very
   recording a version names sends it, whatever `audioFrom` says; a file
-  already on the server isn't sent again. [1.x · 1.4.013; 2.0-2.4 · 13 Nov]
+  already on the server isn't sent again. One this device made and
+  hasn't sent, its file given details since, is first listed as the
+  file is (`trackCopyIsRevision`): what's sent is the size listed.
+  [1.x · 1.4.013; 2.0-2.4 · 13 Nov; 2.17 · 2.17.014]
 - **Big files** go in 16 MB pieces: to sync.php from 48 MB
   (`sharedSendInPieces`; `put_piece` adds a piece only when the part holds
-  exactly the bytes before it, and answers how much it has, so a break
+  exactly the bytes before it and was begun from the same copy
+  (`uploadMark`, 2.17.005), and answers how much it has, so a break
   carries on), to Drive by its resumable upload. A desktop recording is
-  read from the disk a piece at a time as it goes, never held whole. The
-  status bar names the file and how much has gone, and, at the end, how
-  much is left to send in all ("12.34 GB to go.", `sharedBarToGo`: the
-  recordings' sizes; artwork left out). [1.x · 1.4.187; 2.0-2.4 · 2.2.010, 2.2.011, 2.4.001;
+  read from the disk a piece at a time, never held whole. The status bar
+  names the file, how much has gone and how much is left
+  ("12.34 GB to go.", `sharedBarToGo`: recordings only). [1.x · 1.4.187; 2.0-2.4 · 2.2.010, 2.2.011, 2.4.001;
   2.9 · 2.9.003]
 - **Not sent:** a file the server refused as too big (413) until Sync now;
-  a file this device can't read, said once in the log, and the library
-  isn't counted as all in the shared library meanwhile (2.2.017); a
+  a file this device can't read, said once in the log, the library
+  not counted as all in the shared library meanwhile (2.2.017); a
   damaged recording, ever (`audioLooksWrong`); artwork marked here with
-  nothing stored here, passed over each round, the set named once in the
-  log (`sharedNoteArtNotHere`, 2.8.026; Check library's step 7 reads
-  them from the recordings, 2.8.027). Drive full waits half an
-  hour (`sharedDriveFullAt`); sync.php's 507 says the server is out of
-  space.
+  nothing stored here, passed over each round, named once in the log
+  (`sharedNoteArtNotHere`, 2.8.026; Check library's step 7 reads them
+  from the recordings, 2.8.027). Drive full waits half an hour
+  (`sharedDriveFullAt`); sync.php's 507 says the server is full.
 - **Sending gives way to receiving:** a small request (a sync, a download)
   given up while a file is being sent means the sending is in the way
   (`sharedNoteStarved`, from `fetchWithLimits`). The send under way stops
-  (`netUploads`; pieces already there stay), and nothing more goes
-  (`sharedWaitForSending`) until a receiving pass gets through without a
+  (`netUploads`; pieces there stay); nothing more goes
+  (`sharedWaitForSending`) until a receiving pass gets through with no
   request given up (`sharedSendYieldDone`), or for an hour at most
-  (`SEND_YIELD_MAX_MS`, one timeout); the notice board carries the
-  sending on (`sendingsTurn`).
+  (`SEND_YIELD_MAX_MS`); the notice board carries it on
+  (`sendingsTurn`).
   [2.8 · 2.8.011; 2.9 · 2.9.055]
-- **Leaving while sending:** switching library asks in words (Still
-  sending audio: Cancel / Switch anyway, `leavingOnPurpose`); closing the
-  window asks too.
+- **Leaving while sending:** switching library asks (Still sending
+  audio: Cancel / Switch anyway, `leavingOnPurpose`); so does closing.
   [1.x · 1.4.087]
 
 ### Receiving
@@ -388,19 +392,17 @@ Comparing each with the base says who changed what.
   different one and is fetched again (20 twice in a Choose, report
   2026-12-04-040740-93ce86). [2.0-2.4 · 2.2.018; 2.8 · 2.8.020, 2.8.021]
 - **Recordings already here are used again:** a folder library first looks
-  in its folder for each recording, by ID or by readable path, at exactly
-  the size wanted, and links what it finds (`sharedLinkKeptRecordings`);
-  artwork too. Each is looked for once: what wasn't there
+  in its folder for each recording, by ID or by readable path, and links
+  one that matches the shared copy as joining does (with none there, one
+  of the size wanted: `sharedLinkKeptRecordings`); artwork too. Each is looked for once: what wasn't there
   (`sharedDiskMisses`, by ID, revision and size) is looked for again only
-  at Sync now or when the window comes back on screen
+  at Sync now or when the window is back on screen
   (`sharedDiskLookAgain`). The log says why each one not found wasn't,
-  once for the same ones (2.8.028). A recording
+  once for the same ones. A recording
   still waiting that already has a file here is taken as "a new revision
-  is coming" and is downloaded, never compared with the file here (after
-  kr37's MacBook lost its per-track files, 29 Nov, about 2,170 recordings
-  it had were received again). Left as it is (kr37, 3 Dec 2026: "I don't
-  want to build anything for just this one circumstance"). [2.8 · 3 Dec,
-  report 2026-12-03-225111-7135f0]
+  is coming" and is downloaded, never compared with the file here. Left
+  as it is (kr37, 3 Dec 2026: "I don't want to build anything for just
+  this one circumstance"). [2.8 · 3 Dec]
 - **How often** (2.8.028; the timing audit's fix 2, finding 2.2): a pass
   that ends with anything still on its way sets up the next, every 30 s
   for ten minutes after something lively (a file arrived, a new version,
@@ -891,7 +893,8 @@ desktop/PLAN-nearby.md, step 4). Not on Drive.
 - **Leaving cleans up after itself** (kr37: tracks left that never
   arrived are a bug). [2.0-2.4 · 2.2.027]
 - **Joining with plain files keeps this device's copies** (a USB stick's
-  music isn't downloaded again), matched by their bytes. [2.0-2.4 · 2.2.025]
+  music isn't downloaded again), matched by their bytes or sound.
+  [2.0-2.4 · 2.2.025]
 - **Two copies of one recording: kr37's five cases** (6 Nov 2026).
   Device clocks are trusted for "newer". [1.x · 1.4.189, 1.4.190]
 - **Only what a person changes counts** (15 Nov 2026): a device filling in
@@ -969,7 +972,7 @@ served and a new library, `new-library.sh`).
   (part-test, part2, rev-test, hist-test, keepers-test, brake-test,
   doc-test).
 - Joining and two devices: share, e2e, fold, dup, emptyshared, reconcile,
-  rejoin, copied, carry; readcode (a join code that only reads, and
+  samesound, sentsize, rejoin, copied, carry; readcode (a read-only join code;
   the joining fixes).
 - Partial and review: part, choose, rev, rvopen.
 - Tracks not arrived: miss, missdel, missreplace, plmiss.

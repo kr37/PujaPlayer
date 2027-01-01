@@ -92,8 +92,8 @@ const runStep = async p=>{ await p.evaluate(()=>{ window.__check.runSteps(['deta
   }
   ok((await tagsOf(p, 'edited', 'mp3')).tags.title === 'New title', 'one edited but never written now has the edit');
   ok((await tagsOf(p, 'differs', 'mp3')).tags.title === 'Differs in the file', 'one whose title only differs is as it was');
-  const lib = await p.evaluate(async()=>{ const out = []; for(const tr of window.__dbg.getRoot().library) out.push([tr.id, tr.name, tr.fileSize === (await window.__disk.idbGet('audio', tr.id)).blob.size]); return out; });
-  ok(lib.every(l=> l[2]) && lib.find(l=> l[0] === 'mp3')[1] === 'Refuge mp3', 'the library\'s details are unchanged, and it has each file\'s new size');
+  const lib = await p.evaluate(async()=>{ const out = []; for(const tr of window.__dbg.getRoot().library) out.push([tr.id, tr.name, window.__here.size(tr) === (await window.__disk.idbGet('audio', tr.id)).blob.size]); return out; });
+  ok(lib.every(l=> l[2]) && lib.find(l=> l[0] === 'mp3')[1] === 'Refuge mp3', 'the library\'s details are unchanged, and it has each file\'s new size (as this device\'s own: trackSizeHere)');
   await closeModal(p); await watch(p);
   x = await runStep(p);
   ok(!(await stored(p)).length && !/given the details/.test(x), 'run again, nothing is written (' + x.replace(/\s+/g, ' ').slice(0, 120) + ')');
@@ -107,7 +107,7 @@ const runStep = async p=>{ await p.evaluate(()=>{ window.__check.runSteps(['deta
   const pressed = await p.evaluate(()=>{ const b = [...document.querySelectorAll('button')].find(e=> e.offsetParent !== null && /^Stop$/.test(e.textContent.trim())); if(b) b.click(); return !!b; });
   await sleep(1500);
   const n = (await stored(p)).length;
-  const kept = await p.evaluate(async()=> (await window.__idbGet('state', 'root')).value.library.filter(t=> t.fileTags && t.fileTags.name).length);
+  const kept = await p.evaluate(async()=> (await window.__idbGet('state', 'root')).value.library.filter(t=> (t.tagsHere || t.fileTags || {}).name).length);
   ok(!pressed || n < 12, 'Stop stops it (' + n + ' of 12 written' + (pressed ? '' : '; it was done before Stop could be pressed') + ')');
   ok(kept === n, 'and the library is saved with those it wrote (' + kept + ')');
   await p.close();
@@ -132,7 +132,7 @@ const runStep = async p=>{ await p.evaluate(()=>{ window.__check.runSteps(['deta
   ok(/given the details they lacked: 1\b/.test(x) && !/left as they are/.test(x) && bg.tags.title === 'Refuge big' && Math.abs(bg.dur - 200) < 1, '[desktop] by an app that can, the big one is written too (2.15.026; ' + JSON.stringify(bg.tags) + ', ' + bg.dur.toFixed(1) + ' s)');
   await closeModal(p); await p.close();
 
-  // ---- A shared library: written there too, and the other device gets the files
+  // ---- A shared library: written there too, on each device for itself
   const A = await start(b); await put(A, [{id: 'one', file: 'bare.mp3', art: true}, {id: 'two', file: 'bare.m4a'}, {id: 'whole', file: 'whole.mp3', track: {name: 'Whole'}}]);
   const idle = async p=>{ for(let k = 0; k < 200; k++){ const s = await p.evaluate(()=> ({st: window.__dbg3.status().state, tr: window.__dbg3.status().transfer, pend: Object.keys((window.__dbg3.pending() || {audio: {}}).audio).length})); if(s.st !== 'syncing' && !s.tr && !s.pend) return; await sleep(200); } };
   await A.evaluate((c, u)=> window.__dbg3.join(u, c, 'Laptop'), CODE, URL_SYNC); await sleep(1500); await idle(A); await closeModal(A);
@@ -141,10 +141,23 @@ const runStep = async p=>{ await p.evaluate(()=>{ window.__check.runSteps(['deta
   await watch(A); x = await runStep(A);
   ok(/given the details they lacked: 2\b/.test(x) && (await stored(A)).slice().sort().join() === 'one,two', '[shared] the two that lack them are written, with nothing asked (kr37: "just write them")');
   await closeModal(A);
-  let q = null; for(let k = 0; k < 40; k++){ await A.evaluate(()=> window.__dbg3.sync && window.__dbg3.sync()).catch(()=>{}); await B.evaluate(()=> window.__dbg3.sync && window.__dbg3.sync()).catch(()=>{}); await sleep(1000); q = await tagsOf(B, 'one', 'mp3'); if(q.tags.title) break; }
-  ok(q.tags.title === 'Refuge one' && q.art, '[shared] and the other device receives the file with them (' + JSON.stringify(q.tags) + ')');
-  await watch(B); x = await runStep(B);
-  ok(!/lack details/.test(x) && !(await stored(B)).length, '[shared] where the same check finds nothing to do');
+  // Nothing written is sent (2.17.005: a recording's revision means its
+  // sound). The other device's files are its own to write: its own check.
+  const revOf = p=> p.evaluate(()=> window.__dbg.getRoot().library.map(t=> t.id + ':' + t.audioRev).sort().join());
+  const revA = await revOf(A);
+  for(let k = 0; k < 4; k++){ await A.evaluate(()=> window.__dbg3.sync && window.__dbg3.sync()).catch(()=>{}); await B.evaluate(()=> window.__dbg3.sync && window.__dbg3.sync()).catch(()=>{}); await sleep(1000); }
+  await idle(A); await idle(B);
+  let q = await tagsOf(B, 'one', 'mp3');
+  ok(!q.tags.title && await revOf(B) === revA && (await tagsOf(A, 'one', 'mp3')).tags.title === 'Refuge one', '[shared] nothing is sent: the other device\'s file is as it was, and the revisions are the same on both');
+  await watch(B); await watch(A); x = await runStep(B);
+  q = await tagsOf(B, 'one', 'mp3');
+  ok(/given the details they lacked: 2\b/.test(x) && (await stored(B)).slice().sort().join() === 'one,two' && q.tags.title === 'Refuge one' && q.art, '[shared] the other device\'s own check writes its own files (' + JSON.stringify(q.tags) + ', art ' + q.art + ', stored ' + (await stored(B)).join() + ', B has the picture: ' + await B.evaluate(async()=>{ const r = await window.__disk.idbGet('artwork', 'one'); return !!(r && r.blob) + ' pending ' + JSON.stringify(window.__dbg3.pending()); }) + ', ' + x.replace(/\s+/g, ' ').slice(0, 200) + ')');
+  await closeModal(B);
+  for(let k = 0; k < 4; k++){ await B.evaluate(()=> window.__dbg3.sync && window.__dbg3.sync()).catch(()=>{}); await A.evaluate(()=> window.__dbg3.sync && window.__dbg3.sync()).catch(()=>{}); await sleep(1000); }
+  await idle(A); await idle(B);
+  ok(!(await stored(A)).length && await revOf(A) === revA && await revOf(B) === revA, '[shared] and nothing of that reaches the first device');
+  x = await runStep(B);
+  ok(!/given the details/.test(x) && !/lack details/.test(x), '[shared] where a second run finds nothing to do');
   await b.close(); fs.rmSync(tmp, {recursive: true, force: true});
   console.log(fails ? fails + ' FAILED' : 'ALL OK'); process.exit(fails ? 1 : 0);
 })().catch(e=>{ console.log('ERR', e, '\n1 FAILED'); process.exit(1); });

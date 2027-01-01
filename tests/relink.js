@@ -32,8 +32,10 @@ const waitIdle = async (p)=>{ for(let k=0;k<400;k++){ const s = await p.evaluate
   const p = await (await b.createBrowserContext()).newPage(); await p.setViewport({width: 1300, height: 900});
   p.on('pageerror', e=> console.log('PAGE ERROR:', e.message)); p.on('dialog', d=> d.accept());
   let downloads = [];
-  p.on('request', r=>{ const u = r.url(); if(r.method() === 'GET' && /op=file/.test(u) && /kind=audio/.test(u)) downloads.push(decodeURIComponent((/name=([^&]+)/.exec(u) || [])[1] || '')); });
-  await p.evaluateOnNewDocument((shell)=>{ window.__noAutoConverter = true; window.__fakeShellNoPlace = true; window.__diskBlobMin = 32 * 1048576; (0, eval)(shell); }, SHELL);
+  // (A read of 64 KB or so is a comparison with the shared library's copy, 2.17.004: not a download.)
+  const small = r=>{ const m = /bytes=(\d+)-(\d+)/.exec(r.headers().range || ''); return !!m && m[2] - m[1] < 70000; };
+  p.on('request', r=>{ const u = r.url(); if(r.method() === 'GET' && /op=file/.test(u) && /kind=audio/.test(u) && !small(r)) downloads.push(decodeURIComponent((/name=([^&]+)/.exec(u) || [])[1] || '')); });
+  await p.evaluateOnNewDocument((shell)=>{ window.__noAutoConverter = true; window.__fakeShellNoPlace = true; window.__diskBlobMin = 32 * 1048576; window.__detailsCameMs = 300; (0, eval)(shell); }, SHELL);
   await p.goto(APP, {waitUntil: 'domcontentloaded'});
   await waitModal(p, /Where should your libraries live/);
   await clickText(p, '.modal button', '^Use this place$'); await sleep(1500);
@@ -132,7 +134,7 @@ const waitIdle = async (p)=>{ for(let k=0;k<400;k++){ const s = await p.evaluate
   const gMoved = moves.some(x=> /Gyalwa, renamed/.test(x)), mMoved = moves.some(x=> /Elsewhere/.test(x));
   ok(moves.length >= 1 && /not found in this library's folder: \d+ recordings?, fetched from the shared library when it has them/.test(why)
     && (!gMoved || /that size in its folder under another name \(for example “Gyalwa”.*Gyalwa, renamed\.mp3\)/.test(why))
-    && (!mMoved || /(that name in its folder but another size|not in its folder) \(for example “Migtsema”/.test(why)), 'a recording not found: the log says why (' + why + '; moved: ' + moves.join(', ') + '; records at: ' + after.at.join(', ') + ')');
+    && (!mMoved || /(that name in its folder but another size|not in its folder|a file by its name there, but not the same recording as the shared library's) \(for example “Migtsema”/.test(why)), 'a recording not found: the log says why (' + why + '; moved: ' + moves.join(', ') + '; records at: ' + after.at.join(', ') + ')');
   // Looked for once (2.8.028, the timing audit's fix 2 a): a track still
   // on its way whose recording isn't in the folder is looked for at the
   // first pass, and not again at the next two, which say nothing more;
@@ -151,5 +153,58 @@ const waitIdle = async (p)=>{ for(let k=0;k<400;k++){ const s = await p.evaluate
     return out;
   });
   ok(once.first === 1 && once.later === 1 && once.misses2 === once.misses && once.again === 2, 'a recording not in the folder: looked for once, said once; looked for again when asked (' + JSON.stringify(once) + ')');
+  // The folder's file beside the shared library's copy (2.17.004; found
+  // 9 Dec: a file of the size listed was taken for the revision wanted by
+  // its size alone). The loss a third time; then, as other programs would:
+  // Gyalwa's file gets other details (an ID3 tag put in front: another
+  // size, the same sound), and Dedication's gets other bytes of the same
+  // size (an older copy, as a tag rewrite leaves). Gyalwa's is used again,
+  // by its sound, with its own size said apart from the one that travels;
+  // Dedication's isn't, and the shared library's is fetched.
+  await waitFor(p, async()=>{ for(const t of window.__dbg.getRoot().library){ const rec = await window.__shr.audio(t.id).catch(()=> null); if(!(rec && rec.blob && rec.blob.size === t.fileSize)) return false; } return window.__dbg.getRoot().library.length === 4; }, 60000);
+  await waitIdle(p);
+  const recs = await p.evaluate(async(keep)=>{ const out = {}; for(const t of window.__dbg.getRoot().library){ if(t.id === keep) continue; const raw = await window.__shr.raw(t.id).catch(()=> null); out[t.name] = {id: t.id, ph: raw && raw.blob, size: t.fileSize, rev: t.audioRev}; } return out; }, keep);
+  ok(recs.Gyalwa && recs.Gyalwa.ph && recs.Dedication && recs.Dedication.ph && recs.Migtsema && recs.Migtsema.ph, 'all four have their recordings again (' + JSON.stringify(Object.values(recs).map(r=> r.ph && (r.ph.$path || r.ph.$blob))) + ')');
+  await p.evaluate(async(keep, recs)=>{
+    const full = window.__shr.doc(), base = await window.__shr.loadBase();
+    const small = JSON.parse(JSON.stringify(full));
+    small.tracks = small.tracks.filter(t=> t.id === keep);
+    (function w(a){ (a || []).forEach(n=>{ if(n.items) n.items = n.items.filter(it=> it.kind !== 'track' || it.refId === keep); if(n.children) w(n.children); }); })(small.tree);
+    await window.__shr.apply(small);
+    await window.__shr.dropKept(full.tracks.map(t=> t.id).filter(id=> id !== keep));
+    await window.__shr.saveBase({version: base.version, doc: small});
+    const g = await window.__folderFile.read(recs.Gyalwa.ph), pad = 2000, tag = new Uint8Array(10 + pad);
+    tag.set([0x49, 0x44, 0x33, 3, 0, 0, (pad >> 21) & 127, (pad >> 14) & 127, (pad >> 7) & 127, pad & 127]);
+    const had = g[0] === 0x49 && g[1] === 0x44 && g[2] === 0x33 ? 10 + ((g[6] << 21) | (g[7] << 14) | (g[8] << 7) | g[9]) : 0; // its own tag, if it has one, goes
+    const g2 = new Uint8Array(tag.length + g.length - had); g2.set(tag); g2.set(g.subarray(had), tag.length);
+    await window.__folderFile.write(recs.Gyalwa.ph, g2);
+    const d = await window.__folderFile.read(recs.Dedication.ph);
+    for(let i = d.length - 3000; i < d.length - 2900; i++) d[i] ^= 0x55;
+    await window.__folderFile.write(recs.Dedication.ph, d);
+    window.__rcv.lookAgain(true); // as when the window comes back on screen
+  }, keep, recs);
+  downloads = [];
+  await p.evaluate(()=> window.__dbg3.sync()); await sleep(2000); await waitIdle(p); await sleep(1500); await waitIdle(p);
+  await waitFor(p, async(id)=>{ const rec = await window.__shr.audio(id).catch(()=> null); return !!(rec && rec.blob && rec.blob.size); }, 30000, recs.Dedication.id).catch(()=>{});
+  for(let i = 0; i < 60; i++){ if(await p.evaluate(async(id)=>{ const rec = await window.__shr.audio(id).catch(()=> null); return !!(rec && rec.blob && rec.blob.size); }, recs.Dedication.id)) break; await sleep(500); }
+  // (The library's details go into the file found, 2.17.006: detailscame.js.)
+  await waitFor(p, ()=> window.__bglog().some(l=> /details that came from another device: written into 1 file here/.test(l)), 15000);
+  const snd = await p.evaluate(async(recs)=>{
+    const out = {log: window.__sharedLog().join('\n'), came: window.__bglog().filter(l=> /details that came from another device/.test(l)).length};
+    { const g = await window.__folderFile.read(recs.Gyalwa.ph); out.title = new TextDecoder('latin1').decode(g.subarray(0, 400)).replace(/[^ -~]/g, ''); }
+    for(const k of ['Gyalwa', 'Dedication', 'Migtsema']){
+      const t = window.__dbg.getRoot().library.find(x=> x.id === recs[k].id), rec = await window.__shr.audio(recs[k].id).catch(()=> null), b = rec && rec.blob;
+      out[k] = t ? {fileSize: t.fileSize, sizeHere: t.sizeHere, tagsHere: t.tagsHere || null, stored: b ? b.size : null, rev: t.audioRev, pending: window.__dbg3.pending().audio[t.id]} : null;
+      if(k === 'Dedication' && b){ const z = new Uint8Array(await b.slice(b.size - 3000, b.size - 2900).arrayBuffer()), whole = new Uint8Array(await (await fetch('/ten.mp3')).arrayBuffer()).subarray(b.size - 3000, b.size - 2900); out.dedicationRight = z.every((x, i)=> x === whole[i]); }
+    }
+    return out;
+  }, recs);
+  const used = snd.log.split('\n').filter(l=> /already on this device: used again/.test(l)).pop() || '', notFound = snd.log.split('\n').filter(l=> /not found in this library's folder/.test(l)).pop() || '';
+  ok(/^.*2 recordings( and \d+ artwork)? already on this device: used again, not downloaded \(1 by its sound, with other details in the file; /.test(used), 'other details in a file: 2 recordings used again, 1 of them by its sound, the log says (' + used + ')');
+  ok(snd.Gyalwa && snd.Gyalwa.fileSize === recs.Gyalwa.size && snd.Gyalwa.sizeHere > 0 && snd.Gyalwa.sizeHere !== recs.Gyalwa.size && snd.Gyalwa.stored === snd.Gyalwa.sizeHere && snd.Gyalwa.rev === recs.Gyalwa.rev && snd.Gyalwa.pending === undefined, '   Gyalwa is this device\'s own file, not a download: the size that travels stays, this device\'s own is apart (' + JSON.stringify(snd.Gyalwa) + ')');
+  ok(snd.came === 1 && /TIT2.*Gyalwa/.test(snd.title) && snd.Gyalwa && snd.Gyalwa.stored === (snd.Gyalwa.sizeHere || snd.Gyalwa.fileSize), '   and the title the library has is written into that file, which had none (2.17.006; its first bytes: ' + snd.title.slice(0, 60) + ')');
+  ok(snd.Migtsema && snd.Migtsema.stored === recs.Migtsema.size && snd.Migtsema.sizeHere === undefined, '   Migtsema, untouched, is the same file: used again as before');
+  ok(/a file by its name there, but not the same recording as the shared library's \(for example “Dedication”/.test(notFound), 'a file of the same size but other bytes isn\'t taken for the recording: the log says why (' + notFound + ')');
+  ok(downloads.length >= 1 && downloads.every(x=> x.startsWith(recs.Dedication.id + '.')) && snd.Dedication && snd.Dedication.stored === recs.Dedication.size && snd.dedicationRight === true, '   the shared library\'s copy is fetched instead, and is the right one (' + JSON.stringify(downloads) + ', ' + JSON.stringify(snd.Dedication) + ', ' + snd.dedicationRight + ')');
   console.log(fails ? fails + ' FAILED' : 'ALL OK'); await b.close();
 })();

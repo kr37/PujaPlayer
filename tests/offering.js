@@ -509,9 +509,19 @@ const rows = p=> p.evaluate(()=> [...document.querySelectorAll('#shOfferings tr'
       await waitFor(Q, ()=> window.__dbg.getRoot().tree.some(n=> n.name === 'Received'), 15000);
       await waitFor(Q, ()=>{ const x = window.__offerTake.pending(); return x && !Object.keys(x.audio).length && !Object.keys(x.art).length && !window.__offerTake.downloading(); }, 40000);
       await waitFor(Q, (ids)=> window.__dbg.getRoot().library.filter(t=> ids.includes(t.id)).every(t=> (t.peaks || []).length > 10), 30000, d2.tracks.map(t=> t.id));
-      const qLib = await Q.evaluate(()=> window.__dbg.getRoot().library.map(t=> ({id: t.id, size: t.fileSize, peaks: (t.peaks || []).length})));
-      const qNew = qLib.filter(t=> d2.tracks.some(x=> x.id === t.id)), qSt = await stored(Q);
-      ok(qNew.length === 2 && qNew.every(t=> t.peaks > 10 && qSt[t.id] === t.size && t.size > 0), 'Import now: every recording here, whole, and its waveform made from it (' + qNew.map(t=> qSt[t.id]).join(', ') + ' bytes)');
+      // (Since 2.17.006 a library in a folder writes the library's details
+      // into a file that arrived, a few seconds after: its size is then this
+      // device's own, sizeHere, and the listed one stays the revision's. The
+      // two are read again if such a write fell between them.)
+      let qLib = null, qNew = null, qSt = null;
+      const whole = t=> t.size > 0 && qSt[t.id] === (t.here > 0 ? t.here : t.size);
+      for(let i = 0; i < 5; i++){
+        qLib = await Q.evaluate(()=> window.__dbg.getRoot().library.map(t=> ({id: t.id, size: t.fileSize, here: t.sizeHere || 0, peaks: (t.peaks || []).length})));
+        qNew = qLib.filter(t=> d2.tracks.some(x=> x.id === t.id)); qSt = await stored(Q);
+        if(qNew.every(whole)) break;
+        await sleep(1500);
+      }
+      ok(qNew.length === 2 && qNew.every(t=> t.peaks > 10 && whole(t)), 'Import now: every recording here, whole, and its waveform made from it (' + qNew.map(t=> qSt[t.id] + (t.here ? ' with its details written in, of ' + t.size + ' listed' : '')).join(', ') + ' bytes)');
       qr = await Q.evaluate(()=> window.__fakeOfferingReads);
       const sizes = Object.values(d2.files.audio).map(v=> v[1]), disk = qr.filter(r=> r.path);
       const perFile = {}; disk.forEach(r=>{ (perFile[r.file] = perFile[r.file] || []).push(r); });

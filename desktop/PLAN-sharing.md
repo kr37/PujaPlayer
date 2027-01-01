@@ -663,8 +663,31 @@ desktop/PLAN-nearby.md.
   count, not only the files; asking every five minutes during a hold
   didn't plainly lengthen it. Counted against the stand-in Google
   (tests/gentlefetch.js): 12 tracks, 37 requests then, 25 now; an hour
-  of refusals, 48 then, 3 now. Not yet tried at the real Google: that
-  is kr37's three devices taking one offering on the test site.
+  of refusals, 48 then, 3 now. **The first try at the real Google** (kr37's iPad app, 30 Dec, page
+  2.17.007, report 2026-12-31-040311-32b0fe: "Google held back."): a
+  followed offering of 51 tracks, 160 MB. The recordings came one at a
+  time, one about every 3 s, and after 25 of them (about 82 MB in 81 s)
+  Google refused; one request, and the log says "tried again in 5
+  minutes (refused 1 time since 9:01 PM)". So the pause alone doesn't
+  keep under Google's limit, whatever it is; and the iPad was alone
+  (kr37: no other device was taking anything from Google that he knew
+  of). Its second log (report 2026-12-31-044811-327288): one try at
+  9:10 PM refused, the wait then 10 minutes; the try at 9:32 PM (the
+  iPad was off screen from 9:19) got through, and 50 files came in two
+  and a half minutes, the other 26 recordings and 24 artworks (about
+  102 MB), before the next refusal. So a hold lasted more than 8
+  minutes and less than 30, and Google isn't counting requests: 25
+  files the first time, 50 the second, about 82 and 102 MB. kr37 had
+  wondered whether artwork, asked for twice as often, was the trouble:
+  the log speaks against it. **Found there, in the apps:** a refused
+  artwork wasn't taken for Google's hold, so three were asked for at
+  every five-minute turn (kr37: "It seems like we check 2 or 3 times
+  at a time"); mended in 2.17.008. With that knocking, the second hold
+  still ended between 13 and 17 minutes after it began, and the 27
+  artworks left came at 9:52 PM in 70 s (report
+  2026-12-31-051443-8fbd58: "Everything came"). Its pictures didn't
+  show until the library was opened again: mended in 2.17.009
+  (screens.md, "Rows show small pictures").
   Thought of and left: the waveforms inside the offering's own file (no
   request at all, and a waveform before the recording), which changes
   what a giver publishes. **Help doesn't tell a Center to take it on one

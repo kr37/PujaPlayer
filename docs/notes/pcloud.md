@@ -131,8 +131,9 @@ file written; failing to write it is let pass.
   Between pieces it waits its turn (`sharedWaitForSending`), so playing
   is never held up. After a piece fails, `upload_info` says how much
   arrived, and sending carries on from there (three failures end it for
-  this round); the upload's id is kept in memory by folder, name and
-  size. A file already there under that name and size isn't sent again.
+  this round); the upload's id is kept in memory by folder, name,
+  size and the copy's own mark (`uploadMark`, 2.17.005: a copy with other
+  details written in is never added to another's upload). A file already there under that name and size isn't sent again.
 - **Receiving** (`sharedReceiveOnDisk`'s pCloud branch): the shell
   fetches a stretch of the file and writes it straight into the
   library's folder at its place, a piece at a time, each piece saying

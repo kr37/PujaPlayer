@@ -606,6 +606,12 @@ pair and its speeds, in desktop/PLAN-wifi-share.md's table).
   tries a connection that never began ("ICE new" at its limit) once
   more by itself (`offeringReadNearby`; the panel's test did, 2.13.009).
   [2.13 · 23 Dec, "The Wi-Fi share: the audit of the connection"]
+- **A Windows computer after a night asleep may no longer find local
+  names** (kr37's Surface, 31 Dec; reports 2026-12-31-194038-4b8468 and
+  -194738-60956f): every try for eight hours ended "ICE new" with "2
+  host udp name" on both sides, with the page reloaded several times
+  between; restarting the computer mended it, and it connected in 10 s.
+  Seen once; whether closing the app would have been enough wasn't tried.
 - **Speeds over one Wi-Fi:** 1 to 6 MB/s for one connection, where
   plain TCP carried 12: about 1 packet in 100 was lost on the way to
   and from the Pixel, and a data channel's congestion control slows

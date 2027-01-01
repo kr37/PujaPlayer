@@ -47,8 +47,8 @@ const clickText = (p, sel, src) => p.evaluate((sel, src)=>{ const re=new RegExp(
   await p.evaluate(()=>{ window.__fakeShellReadBytes = 0; });
   await p.evaluate(()=> window.__check.runBut('details')); await sleep(500); // (not the details' step, which would give these files a name, and another size)
   await p.evaluate(()=> document.querySelector('.modal [data-close]')?.click());
-  const c = await p.evaluate(()=> ({sizes: window.__dbg.getRoot().library.map(t=> t.fileSize), rated: window.__dbg.getRoot().library.filter(t=> t.nativeRateChecked).length, read: window.__fakeShellReadBytes}));
-  ok(JSON.stringify(c.sizes) === JSON.stringify([MB, MB + 1, MB + 2, MB + 3]), 'Check library gives each track its file\'s size (' + c.sizes.join(', ') + ')');
+  const c = await p.evaluate(()=> ({sizes: window.__dbg.getRoot().library.map(t=> window.__here.size(t)), rated: window.__dbg.getRoot().library.filter(t=> t.nativeRateChecked).length, read: window.__fakeShellReadBytes}));
+  ok(JSON.stringify(c.sizes) === JSON.stringify([MB, MB + 1, MB + 2, MB + 3]), 'Check library gives each track its file\'s size, as this device\'s own (' + c.sizes.join(', ') + ')');
   // Its damage check (step 2) reads each file whole; the sample rates
   // (step 8) only the start of each, about 64 KB, not another 4 MB.
   ok(c.rated === 4 && c.read < 4 * MB + 600000, 'and reads their sample rates from the start of each file, not the whole of it (2.9.040; ' + c.read + ' bytes read, the damage check\'s ' + (4 * MB + 10) + ' among them)');

@@ -218,10 +218,43 @@ in it, and from the change on each device keeps its own current.
 1. The sound's byte range, MP3 and M4A, with its own tests. **Built,
    2.17.001** (`soundParts`, `soundMark`, `sameSound`).
 2. Joining and the folder search compare sounds; the folder-link fix.
-3. The per-device size and `fileTags`; Check library's size step.
+   (After step 3: a copy taken over by its sound needs its own size said.)
+   **Built, 2.17.004** (`sharedSameAsServer`: the same file, or the same
+   sound read from the shared library a few bytes at a time,
+   `sharedServerReader`). The folder search compares with the shared
+   library's copy where it has one; with none, a file of exactly the size
+   is still taken (TODO.md). Joining's case 3 no longer calls the
+   server's copy damaged by its size alone (2.17.005): a copy sent under
+   a revision's name may be another size than the revision's.
+3. The per-device size and `fileTags`; Check library's size step. **Built,
+   2.17.003** (`sizeHere`, `tagsHere`, `trackCopyIs`), as this device's own
+   fields on the track, in every library since 2.17.005 (a library with
+   no source may gain one, and its files' sizes must not become the
+   revisions').
 4. Details and pictures written without a new revision, here and on
-   receiving.
-5. The other kinds' byte ranges.
+   receiving. **The first half built, 2.17.005:** a details write on the
+   device that edits makes no revision and sends nothing
+   (`idbPutDetails`); it waits while its file is being sent, and the
+   sender waits for one under way. Since two devices may now hold
+   different bytes under one revision's name, a file sent in pieces
+   carries a mark of the copy it is (`uploadMark`; sync.php 2.17.005,
+   `put_piece`), so two copies' pieces never join in one file.
+   **The second half built, 2.17.006:** a folder library writes
+   into its own file what another device changed, a recording that
+   arrives behind the library, and what Undo put back (`detailsCameNote`,
+   `detailsCameRun`): one at a time, while something plays only where the
+   device's switch allows background work (2.17.007), the list kept for
+   the next start. Not built, for kr37: the editing device in a
+   browser's storage still writes its own copy (the first question's "to
+   consider").
+5. The other kinds' byte ranges. **Not built, for kr37 to say** (31 Dec):
+   read against the code, nothing would ask. The sound is compared at
+   joining and by the folder search, against a shared library's copy,
+   and a shared library holds only MP3 and M4A (`trackMatchesPolicy`,
+   2.5.060: every other kind is converted before it is sent). A rule
+   with no caller is code to keep true for nothing. Where it could
+   serve later: an import that knows a file already here by its sound
+   (`storedAudioMatches` goes by whole files), in any kind.
 
 ## The four questions, as decided
 
@@ -253,7 +286,10 @@ Each question, with the answer that stands:
   safely (above).
 - Before this or after it: "each stored recording records the revision it
   is" (sync.md, Agreed, not built), which (5) leans towards.
-  *Decided: with it.* Step 3 of the order above keeps this device's
-  own size and
+  *Decided: with it; built without it (2.17.003), for kr37 to overrule.*
+  The two fields are on the track, not beside the stored file, and
+  nothing in these steps would read a stored revision; docs/history/2.17.md
+  says why. It stays under Agreed, not built. As first recommended: step 3
+  of the order above keeps this device's own size and
   `fileTags` beside each stored recording; the revision it is goes in
   the same record, and the older idea is done.

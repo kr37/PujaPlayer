@@ -303,6 +303,12 @@ window.__press = {coming: async (id)=>{ const tr = findLibraryTrack(id); delete 
   stale: (id)=> sharedAudioAbsent.add(id), // the last round's list, made before it arrived (2.8.021)
   applyHere: ()=> sharedApplyDoc(sharedDocFromLibrary(), sharedConfig())};
 // The receiving pass's pace and its look on disk (receivepace.js, relink.js; 2.8.028)
+// A folder library's file a record points at ({$path} or {$blob}), read and written as another program would (relink.js).
+window.__folderFile = {
+  at: async ph=> typeof ph.$path === "string" ? await libStore.pathDir(ph.$path, false) : {dir: await libStore.sub("audio"), name: ph.$blob},
+  read: async ph=>{ const at = await window.__folderFile.at(ph); return new Uint8Array(await (await (await at.dir.getFileHandle(at.name)).getFile()).arrayBuffer()); },
+  write: async (ph, bytes)=>{ const at = await window.__folderFile.at(ph); await writeWholeFile(at.dir, at.name, new Blob([bytes])); }
+};
 window.__rcv = {delay: ()=> sharedReceiveDelay(), brisk: ()=> sharedReceiveBrisk(), quietSince: (msAgo)=>{ sharedReceiveLivelyAt = Date.now() - msAgo; }, lively: ()=> sharedReceiveLivelyAt,
   pass: ()=> sharedDownloadPendingHere(sharedConfig()), misses: ()=> sharedDiskMisses.size, lookAgain: (say)=> sharedDiskLookAgain(say),
   round: ()=> runSharedSync({}), del: (s, id)=> idbDelete(s, id), timer: ()=> !!sharedRetryTimer, savePending: ()=> sharedSavePending(), loadPending: ()=> sharedLoadPending()};
@@ -469,6 +475,7 @@ window.__follow = {info: ()=> followInfo, why: ()=> libraryReadOnlyWhy(), of: (i
   convert: (ids)=> convertTracks(ids), setup: ()=> backupInfo.setupDone, root: ()=> desktopRootOf(LIBRARY_ID), section: ()=> settingsSection, goSection: (id)=> goToSettingsSection(id), importFiles: (files)=> importFiles(files),
   // 2.12.010: keeping up (keepup.js)
   look: (why)=> followLook(why || "asked"), lookNow: ()=> followLookNow(), looking: ()=> followLooking, owed: ()=> followLookOwed, lookedAt: ()=> followLookedAt(), every: ()=> FOLLOW_LOOK_EVERY_MS, again: ()=> FOLLOW_LOOK_AGAIN_MS,
+  freed: ()=> followFreed, free: (why)=> followFree(why), leave: ()=> followLeaveAsked(), // 2.17.013: let go of its offering (followleave.js)
   ended: (f)=> followEnded(f), endedLine: (f)=> followEndedLine(f), line: ()=> housekeepingTable.find(l=> /followed offering/.test(l.name)).name,
   set: async (o)=>{ Object.assign(followInfo, o); Object.keys(o).forEach(k=>{ if(o[k] === null) delete followInfo[k]; }); await followSave(); }};
 // The peek (2.12.015): peek.js
@@ -625,3 +632,6 @@ window.__dbKeys = pre=> libStore.keys("state", pre);
 window.__dup = {room: async ()=>{ const r = await roomLook(libStore, root.library); return {items: r.items.length, bytes: r.bytes}; }, open: (albums)=> openDuplicatesPage(albums ? new Set(albums) : null), close: ()=> closeDuplicatesPage(),
   now: ()=> ({main: dupState.mainId, takes: {...dupState.takes}, marks: {...dupState.marks}, seen: (dupCurrentGroup() || []).every(tr=> dupState.here.has(tr.id)), ids: (dupCurrentGroup() || []).map(tr=> tr.id)})};
 window.__sound = {mark: soundMark, same: sameSound, parts: soundParts, reader: blobReader, write: writeTagsForKind}; // sound.js
+window.__upmark = {mark: uploadMark, note: uploadMarkNote}; // piecesup.js
+window.__here = {size: trackSizeHere, tags: trackTagsHere, is: trackCopyIs}; // sizehere.js
+window.__came = {list: ()=> [...detailsCame], note: detailsCameNote, run: detailsCameRun}; // detailscame.js

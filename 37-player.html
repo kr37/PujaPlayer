@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.17.002.1">
+<meta name="app-version" content="2.17.014">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">PujaPlayer</title>
@@ -4182,18 +4182,30 @@ class FolderLibraryStore {
   // A track's recording already in this folder with nothing pointing at it
   // (2.8.003): found by its name in audio/ (an older library's, or an
   // import's: "<id>.<tag>.<ext>") or at its readable path ("music/Artist/
-  // Album/01 Title.mp3", or "… (2).mp3"), of exactly the size the shared
-  // library says. kr37's MacBook, 29 Nov 2026 (report 2026-11-29-211719-
+  // Album/01 Title.mp3", or "… (2).mp3"). Every such file, those of exactly
+  // the size the shared library says first (2.17.004: the others may be the
+  // same sound with other details in the file; whoever asks compares them,
+  // sharedLinkKeptRecordings). kr37's MacBook, 29 Nov 2026 (report 2026-11-29-211719-
   // bc7517): a merge with a shared library its server had lost took 2,790
   // tracks out of this library, their records with them, and left their
   // recordings on disk; bringing the tracks back would have downloaded
   // every one again (50 GB, over a phone's hotspot). look: a cache for one
   // round ({audio: Map fk → names, dirs: Map path → Map lower-case name →
-  // name}). {kind: "blob", name} or {kind: "path", path}, or null.
+  // name}). A list of {kind: "blob", name, size, file} and {kind: "path",
+  // path, size, file} (file: the File itself), empty when there is none.
   async findRecording(id, size, ext, look){
-    if(!(size > 0)) return null;
+    if(!(size > 0)) return [];
     await this.open();
-    const fk = fileKeyOf(id), sizeOf = async(dir, name)=>{ try{ return (await (await dir.getFileHandle(name)).getFile()).size; }catch(err){ return -1; } };
+    const fk = fileKeyOf(id), fileOf = async(dir, name)=>{ try{ return await (await dir.getFileHandle(name)).getFile(); }catch(err){ return null; } };
+    // Not a file another track's record points at (two tracks of one name
+    // are "X.mp3" and "X (2).mp3"): by the list of records where it has been
+    // read already (recordingList; reading it for this could take a minute).
+    if(!look.used){
+      look.used = new Set();
+      for(const [, ph] of this.recordings || []){ if(ph && typeof ph.$blob === "string") look.used.add("audio/" + ph.$blob.toLowerCase()); else if(ph && typeof ph.$path === "string") look.used.add("/" + ph.$path.toLowerCase()); }
+    }
+    const out = [], add = (f, c)=>{ if(f && f.size > 0 && !(look.used && look.used.has((c.kind === "blob" ? "audio/" + c.name : "/" + c.path).toLowerCase()))) out.push(Object.assign(c, {size: f.size, file: f})); };
+    const sorted = ()=> out.filter(c=> c.size === size).concat(out.filter(c=> c.size !== size));
     const audio = await this.sub("audio");
     if(!look.audio){
       look.audio = new Map();
@@ -4204,9 +4216,9 @@ class FolderLibraryStore {
         look.audio.get(k).push(name);
       }
     }
-    for(const name of look.audio.get(fk) || []) if(await sizeOf(audio, name) === size) return {kind: "blob", name};
+    for(const name of look.audio.get(fk) || []) add(await fileOf(audio, name), {kind: "blob", name});
     const base = this.opts.recordingPath ? this.opts.recordingPath(id) : null;
-    if(!base) return null;
+    if(!base) return sorted();
     const parts = base.split("/"), stem = parts.pop(), dirPath = parts.join("/");
     if(!look.dirs) look.dirs = new Map();
     let names = look.dirs.get(dirPath);
@@ -4216,13 +4228,13 @@ class FolderLibraryStore {
       if(at){ names = new Map(); for await (const [name, h] of at.dir.entries()) if(h.kind === "file") names.set(name.toLowerCase(), name); names.dir = at.dir; }
       look.dirs.set(dirPath, names);
     }
-    if(!names) return null;
+    if(!names) return sorted();
     const exts = [ext, ".mp3", ".m4a", ".mp4", ".aac", ".wav", ".flac", ".ogg", ".oga", ".opus", ".webm", ".aif", ".aiff", ".wma"].filter((x, i, a)=> x && a.indexOf(x) === i);
     for(let n = 1; n <= 6; n++) for(const e of exts){
       const name = names.get((stem + (n > 1 ? " (" + n + ")" : "") + e).toLowerCase());
-      if(name && await sizeOf(names.dir, name) === size) return {kind: "path", path: dirPath + "/" + name};
+      if(name) add(await fileOf(names.dir, name), {kind: "path", path: dirPath + "/" + name});
     }
-    return null;
+    return sorted();
   }
   // Why findRecording didn't find a recording (2.8.010; kr37's MacBook, 30
   // Nov 2026: about 1,400 recordings downloading over a 1 Mbps hotspot that
@@ -4548,7 +4560,7 @@ async function folderCopyToken(){
   return token;
 }
 // About how much a library's files take, from what the tracks say.
-function libraryBytesEstimate(){ return root.library.reduce((n, tr)=> n + (tr.fileSize || 0), 0); }
+function libraryBytesEstimate(){ return root.library.reduce((n, tr)=> n + (trackSizeHere(tr) || 0), 0); }
 function folderNameFor(name){ return (name || "").replace(/[\\/:*?"<>|\u0000-\u001f]/g, " ").replace(/\s+/g, " ").trim().replace(/[. ]+$/, "").slice(0, 80) || "PujaPlayer library"; }
 const FOLDER_README = "This folder is a PujaPlayer library: PujaPlayer keeps everything about it here.\r\n"
   + "The recordings are in \"music\", in a folder for each artist, then each album,\r\n"
@@ -6707,7 +6719,13 @@ function idbGet(store, key){ return (store === "audio" || store === "artwork") &
 // file reaches the other devices and an unchanged one is never re-sent.
 // Files written BY sync arrive with their revision already set
 // (syncWritingFiles), so they don't count as a change made here.
-let syncWritingFiles = false;
+// A recording's revision means its sound (2.17.005; desktop/PLAN-details-
+// alone.md, kr37, 30 Dec 2026): details or a picture written into the file
+// here are a write of their own kind too (detailsWritingFiles, set by
+// idbPutDetails for the one call), with no new revision, so nothing is
+// sent. Each device writes them into its own copy.
+let syncWritingFiles = false, detailsWritingFiles = false;
+function idbPutDetails(value){ detailsWritingFiles = true; try{ return idbPut("audio", value); } finally { detailsWritingFiles = false; } }
 function newFileRev(){ return Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
 // How many times each recording was stored since the start. One arriving from
 // the shared library keeps its revision, so nothing on the track says it came:
@@ -6722,7 +6740,7 @@ function idbPut(store, value){
   // the track: otherwise the old file would sync under the new revision's
   // name, as if it were the replacement.
   let undo = null;
-  if((store==="audio" || store==="artwork") && root && root.library && value && !syncWritingFiles){
+  if((store==="audio" || store==="artwork") && root && root.library && value && !syncWritingFiles && !detailsWritingFiles){
     const tr = root.library.find(t=> t.id===value.id);
     if(tr){
       const id = value.id, before = {audioRev: tr.audioRev, audioFrom: tr.audioFrom, artRev: tr.artRev};
@@ -6745,9 +6763,23 @@ function idbPut(store, value){
       }
     }
   }
+  // A recording stored: what was said of this device's copy before is of the
+  // old file (trackSizeHere). One that sync wrote is the shared library's
+  // copy, which can differ from the recorded size by its details.
+  // (After a details write its caller says what the file is now: trackCopyIs.)
+  if(store === "audio" && root && root.library && value && !detailsWritingFiles){
+    const tr = root.library.find(t=> t.id === value.id);
+    if(tr){
+      delete tr.tagsHere;
+      const size = value.blob && value.blob.size;
+      if(syncWritingFiles && size > 0) trackCopyIs(tr, size); else delete tr.sizeHere;
+    }
+  }
   if(store==="audio" || store==="artwork") markBackupDirty(value && value.id);
   const p = libStore.put(store, value);
   if(store==="audio") p.then(()=>{ audioStoredHere.set(value.id, (audioStoredHere.get(value.id) || 0) + 1); scansSoon(); }, ()=>{}); // a recording arrived, converted or replaced: its loudness and waveform, if missing
+  // What sync stored, in a folder library: do its file's details need writing? (detailsCameWith, 2.17.006)
+  if(syncWritingFiles && (store === "audio" || store === "artwork") && value && value.blob){ const id = value.id, size = value.blob.size; p.then(()=>{ try{ detailsCameWith(store, id, size); }catch(err){ console.warn(err); } }, ()=>{}); }
   return undo ? p.catch(err=>{ undo(); throw err; }) : p;
 }
 // Which audio and artwork records changed since this window's last backup,
@@ -6883,7 +6915,16 @@ const STRINGS = {
     "followLaterToast": "“{name}” is followed: it is a library of its own now, and fills when it is first opened.",
     "followNotYet": "Nothing of the offering is here yet.",
     "settingsSecFollow": "The offering",
-    "followStop": "To stop following it, remove this library: open another library, then Settings → Library → All libraries.",
+    "followLeaveBtn": "Disconnect from the offering",
+    "followLeaveLine": "Disconnected, it becomes an ordinary library of your own: what is here stays, you can change it, and no new editions arrive.",
+    "followLeaveBody": "“{name}” becomes an ordinary library of your own. What is here stays, and you can change it. No new editions will arrive.",
+    "followLeaveToCome": "They go on arriving while the offering is open.",
+    "followLeaveBackup": "From then on it needs a backup, as any library of your own does.",
+    "followLeaveAgain": "To follow the offering again later, open its link: that makes a new library.",
+    "followLeaveFailed": "It couldn't be disconnected, and still follows its offering: {error}",
+    "followFreedToast": "“{name}” is an ordinary library of your own now.",
+    "followFreedNote": "Until {date} this library followed the offering “{name}”.",
+    "followStop": "To take it off this device, remove this library: open another library, then Settings → Library → All libraries.",
     "followSince": "Followed here since {date}.",
     "followShareLine": "To share this library with others, send them this link:",
     "followToCome": "Recordings still to arrive: {n}.",
@@ -9821,7 +9862,16 @@ const STRINGS = {
     "followLaterToast": "«{name}» se sigue: ya es una biblioteca propia, y se llena cuando se abre por primera vez.",
     "followNotYet": "Todavía no hay nada del ofrecimiento aquí.",
     "settingsSecFollow": "El ofrecimiento",
-    "followStop": "Para dejar de seguirlo, quita esta biblioteca: abre otra biblioteca y luego Ajustes → Biblioteca → Todas las bibliotecas.",
+    "followLeaveBtn": "Desconectar del ofrecimiento",
+    "followLeaveLine": "Desconectada, pasa a ser una biblioteca tuya como cualquier otra: lo que hay aquí se queda, puedes cambiarlo y no llegan nuevas ediciones.",
+    "followLeaveBody": "«{name}» pasa a ser una biblioteca tuya como cualquier otra. Lo que hay aquí se queda y puedes cambiarlo. No llegarán nuevas ediciones.",
+    "followLeaveToCome": "Siguen llegando mientras el ofrecimiento esté abierto.",
+    "followLeaveBackup": "Desde entonces necesita una copia de seguridad, como cualquier biblioteca tuya.",
+    "followLeaveAgain": "Para volver a seguir el ofrecimiento más adelante, abre su enlace: eso crea una biblioteca nueva.",
+    "followLeaveFailed": "No se pudo desconectar, y sigue con su ofrecimiento: {error}",
+    "followFreedToast": "«{name}» es ahora una biblioteca tuya como cualquier otra.",
+    "followFreedNote": "Hasta el {date} esta biblioteca seguía el ofrecimiento «{name}».",
+    "followStop": "Para quitarla de este dispositivo, elimina esta biblioteca: abre otra biblioteca y luego Ajustes → Biblioteca → Todas las bibliotecas.",
     "followSince": "Se sigue aquí desde el {date}.",
     "followShareLine": "Para compartir esta biblioteca con otras personas, envíales este enlace:",
     "followToCome": "Grabaciones que faltan por llegar: {n}.",
@@ -12759,7 +12809,16 @@ const STRINGS = {
     "followLaterToast": "« {name} » est suivie : c'est désormais une bibliothèque à part, qui se remplit à sa première ouverture.",
     "followNotYet": "Rien de l'offre n'est encore ici.",
     "settingsSecFollow": "L'offre",
-    "followStop": "Pour ne plus la suivre, retirez cette bibliothèque : ouvrez une autre bibliothèque, puis Paramètres → Bibliothèque → Toutes les bibliothèques.",
+    "followLeaveBtn": "Déconnecter de l'offre",
+    "followLeaveLine": "Déconnectée, elle devient une bibliothèque ordinaire à vous : ce qui est ici reste, vous pouvez le modifier, et aucune nouvelle édition n'arrive.",
+    "followLeaveBody": "« {name} » devient une bibliothèque ordinaire à vous. Ce qui est ici reste, et vous pouvez le modifier. Aucune nouvelle édition n'arrivera.",
+    "followLeaveToCome": "Ils continuent d'arriver tant que l'offre est ouverte.",
+    "followLeaveBackup": "Dès lors, il lui faut une sauvegarde, comme à toute bibliothèque à vous.",
+    "followLeaveAgain": "Pour suivre à nouveau l'offre plus tard, ouvrez son lien : cela crée une nouvelle bibliothèque.",
+    "followLeaveFailed": "Elle n'a pas pu être déconnectée, et suit toujours son offre : {error}",
+    "followFreedToast": "« {name} » est maintenant une bibliothèque ordinaire à vous.",
+    "followFreedNote": "Jusqu'au {date}, cette bibliothèque suivait l'offre « {name} ».",
+    "followStop": "Pour la retirer de cet appareil, retirez cette bibliothèque : ouvrez une autre bibliothèque, puis Paramètres → Bibliothèque → Toutes les bibliothèques.",
     "followSince": "Suivie ici depuis le {date}.",
     "followShareLine": "Pour partager cette bibliothèque avec d'autres, envoyez-leur ce lien :",
     "followToCome": "Enregistrements encore à venir : {n}.",
@@ -15697,7 +15756,16 @@ const STRINGS = {
     "followLaterToast": "“{name}” é seguida: já é uma biblioteca própria, e enche-se quando for aberta pela primeira vez.",
     "followNotYet": "Ainda não há nada da oferta aqui.",
     "settingsSecFollow": "A oferta",
-    "followStop": "Para deixar de a seguir, remova esta biblioteca: abra outra biblioteca e depois Configurações → Biblioteca → Todas as bibliotecas.",
+    "followLeaveBtn": "Desligar da oferta",
+    "followLeaveLine": "Desligada, passa a ser uma biblioteca sua como qualquer outra: o que aqui está fica, pode alterá-lo, e não chegam novas edições.",
+    "followLeaveBody": "“{name}” passa a ser uma biblioteca sua como qualquer outra. O que aqui está fica, e pode alterá-lo. Não chegarão novas edições.",
+    "followLeaveToCome": "Continuam a chegar enquanto a oferta estiver aberta.",
+    "followLeaveBackup": "A partir daí precisa de uma cópia de segurança, como qualquer biblioteca sua.",
+    "followLeaveAgain": "Para voltar a seguir a oferta mais tarde, abra o seu link: isso cria uma biblioteca nova.",
+    "followLeaveFailed": "Não foi possível desligá-la, e continua a seguir a sua oferta: {error}",
+    "followFreedToast": "“{name}” é agora uma biblioteca sua como qualquer outra.",
+    "followFreedNote": "Até {date} esta biblioteca seguia a oferta “{name}”.",
+    "followStop": "Para a tirar deste dispositivo, remova esta biblioteca: abra outra biblioteca e depois Configurações → Biblioteca → Todas as bibliotecas.",
     "followSince": "Seguida aqui desde {date}.",
     "followShareLine": "Para compartilhar esta biblioteca com outras pessoas, envie-lhes este link:",
     "followToCome": "Gravações ainda por chegar: {n}.",
@@ -18635,7 +18703,16 @@ const STRINGS = {
     "followLaterToast": "„{name}“ wird gefolgt: Es ist jetzt eine eigene Bibliothek und füllt sich, wenn sie zum ersten Mal geöffnet wird.",
     "followNotYet": "Vom Angebot ist noch nichts hier.",
     "settingsSecFollow": "Das Angebot",
-    "followStop": "Um ihm nicht mehr zu folgen, entfernen Sie diese Bibliothek: Öffnen Sie eine andere Bibliothek, dann Einstellungen → Bibliothek → Alle Bibliotheken.",
+    "followLeaveBtn": "Vom Angebot trennen",
+    "followLeaveLine": "Getrennt wird sie eine gewöhnliche eigene Bibliothek: Was hier ist, bleibt, Sie können es ändern, und es kommen keine neuen Ausgaben.",
+    "followLeaveBody": "„{name}“ wird eine gewöhnliche eigene Bibliothek. Was hier ist, bleibt, und Sie können es ändern. Es kommen keine neuen Ausgaben mehr.",
+    "followLeaveToCome": "Sie kommen weiter an, solange das Angebot offen ist.",
+    "followLeaveBackup": "Von da an braucht sie eine Sicherung, wie jede eigene Bibliothek.",
+    "followLeaveAgain": "Um dem Angebot später wieder zu folgen, öffnen Sie seinen Link: Das legt eine neue Bibliothek an.",
+    "followLeaveFailed": "Sie konnte nicht getrennt werden und folgt weiter ihrem Angebot: {error}",
+    "followFreedToast": "„{name}“ ist jetzt eine gewöhnliche eigene Bibliothek.",
+    "followFreedNote": "Bis {date} folgte diese Bibliothek dem Angebot „{name}“.",
+    "followStop": "Um sie von diesem Gerät zu nehmen, entfernen Sie diese Bibliothek: Öffnen Sie eine andere Bibliothek, dann Einstellungen → Bibliothek → Alle Bibliotheken.",
     "followSince": "Hier gefolgt seit {date}.",
     "followShareLine": "Um diese Bibliothek mit anderen zu teilen, schicken Sie ihnen diesen Link:",
     "followToCome": "Aufnahmen, die noch kommen: {n}.",
@@ -21573,7 +21650,16 @@ const STRINGS = {
     "followLaterToast": "已关注“{name}”：它现在是一个独立的曲库，第一次打开时会填入内容。",
     "followNotYet": "这份馈赠的内容还没有到这里。",
     "settingsSecFollow": "这份馈赠",
-    "followStop": "若要停止关注，请移除此曲库：先打开另一个曲库，然后进入 设置 → 曲库 → 所有曲库。",
+    "followLeaveBtn": "与馈赠断开",
+    "followLeaveLine": "断开后，它就成为你自己的普通曲库：这里已有的会保留，你可以更改，也不会再有新版本到达。",
+    "followLeaveBody": "“{name}”将成为你自己的普通曲库。这里已有的会保留，你可以更改。不会再有新版本到达。",
+    "followLeaveToCome": "只要馈赠仍然开放，它们会继续到达。",
+    "followLeaveBackup": "从那时起，它和你自己的其他曲库一样需要备份。",
+    "followLeaveAgain": "以后若要再次关注这份馈赠，请打开它的链接：那会新建一个曲库。",
+    "followLeaveFailed": "无法断开，它仍在关注其馈赠：{error}",
+    "followFreedToast": "“{name}”现在是你自己的普通曲库。",
+    "followFreedNote": "在 {date} 之前，此曲库关注馈赠“{name}”。",
+    "followStop": "若要从本设备移除，请移除此曲库：先打开另一个曲库，然后进入 设置 → 曲库 → 所有曲库。",
     "followSince": "自 {date} 起在这里关注。",
     "followShareLine": "要与他人分享这个曲库，请把这个链接发给他们：",
     "followToCome": "尚未到达的录音：{n}。",
@@ -24511,7 +24597,16 @@ const STRINGS = {
     "followLaterToast": "“{name}” đang được theo dõi: giờ nó là một thư viện riêng, và sẽ được nạp khi mở lần đầu.",
     "followNotYet": "Chưa có gì của phần tặng ở đây.",
     "settingsSecFollow": "Phần tặng",
-    "followStop": "Để ngừng theo dõi, hãy gỡ thư viện này: mở một thư viện khác, rồi Cài đặt → Thư viện → Tất cả thư viện.",
+    "followLeaveBtn": "Ngắt khỏi phần tặng",
+    "followLeaveLine": "Khi đã ngắt, nó trở thành một thư viện bình thường của riêng bạn: những gì ở đây vẫn còn, bạn có thể thay đổi, và không có ấn bản mới nào đến nữa.",
+    "followLeaveBody": "“{name}” sẽ trở thành một thư viện bình thường của riêng bạn. Những gì ở đây vẫn còn, và bạn có thể thay đổi. Sẽ không có ấn bản mới nào đến nữa.",
+    "followLeaveToCome": "Chúng vẫn tiếp tục đến khi phần tặng còn mở.",
+    "followLeaveBackup": "Từ đó trở đi nó cần được sao lưu, như mọi thư viện của riêng bạn.",
+    "followLeaveAgain": "Để theo dõi lại phần tặng sau này, hãy mở liên kết của nó: việc đó tạo một thư viện mới.",
+    "followLeaveFailed": "Không ngắt được, và nó vẫn theo dõi phần tặng: {error}",
+    "followFreedToast": "“{name}” giờ là một thư viện bình thường của riêng bạn.",
+    "followFreedNote": "Cho đến {date}, thư viện này theo dõi phần tặng “{name}”.",
+    "followStop": "Để gỡ nó khỏi thiết bị này, hãy gỡ thư viện này: mở một thư viện khác, rồi Cài đặt → Thư viện → Tất cả thư viện.",
     "followSince": "Theo dõi ở đây từ {date}.",
     "followShareLine": "Để chia sẻ thư viện này với người khác, hãy gửi cho họ liên kết này:",
     "followToCome": "Bản ghi âm còn chưa đến: {n}.",
@@ -27449,7 +27544,16 @@ const STRINGS = {
     "followLaterToast": "Η «{name}» ακολουθείται: είναι πλέον ξεχωριστή βιβλιοθήκη και γεμίζει όταν ανοίξει για πρώτη φορά.",
     "followNotYet": "Τίποτα από την προσφορά δεν είναι ακόμη εδώ.",
     "settingsSecFollow": "Η προσφορά",
-    "followStop": "Για να πάψετε να την ακολουθείτε, αφαιρέστε αυτή τη βιβλιοθήκη: ανοίξτε μια άλλη βιβλιοθήκη και μετά Ρυθμίσεις → Βιβλιοθήκη → Όλες οι βιβλιοθήκες.",
+    "followLeaveBtn": "Αποσύνδεση από την προσφορά",
+    "followLeaveLine": "Αποσυνδεδεμένη, γίνεται μια κανονική δική σας βιβλιοθήκη: ό,τι υπάρχει εδώ παραμένει, μπορείτε να το αλλάξετε, και δεν φτάνουν νέες εκδόσεις.",
+    "followLeaveBody": "Η «{name}» γίνεται μια κανονική δική σας βιβλιοθήκη. Ό,τι υπάρχει εδώ παραμένει, και μπορείτε να το αλλάξετε. Δεν θα φτάσουν νέες εκδόσεις.",
+    "followLeaveToCome": "Συνεχίζουν να φτάνουν όσο η προσφορά είναι ανοιχτή.",
+    "followLeaveBackup": "Από τότε χρειάζεται αντίγραφο ασφαλείας, όπως κάθε δική σας βιβλιοθήκη.",
+    "followLeaveAgain": "Για να ακολουθήσετε ξανά την προσφορά αργότερα, ανοίξτε τον σύνδεσμό της: έτσι δημιουργείται μια νέα βιβλιοθήκη.",
+    "followLeaveFailed": "Δεν ήταν δυνατή η αποσύνδεση, και ακολουθεί ακόμη την προσφορά της: {error}",
+    "followFreedToast": "Η «{name}» είναι τώρα μια κανονική δική σας βιβλιοθήκη.",
+    "followFreedNote": "Μέχρι {date} αυτή η βιβλιοθήκη ακολουθούσε την προσφορά «{name}».",
+    "followStop": "Για να φύγει από αυτή τη συσκευή, αφαιρέστε αυτή τη βιβλιοθήκη: ανοίξτε μια άλλη βιβλιοθήκη και μετά Ρυθμίσεις → Βιβλιοθήκη → Όλες οι βιβλιοθήκες.",
     "followSince": "Ακολουθείται εδώ από {date}.",
     "followShareLine": "Για να μοιραστείτε αυτή τη βιβλιοθήκη με άλλους, στείλτε τους αυτόν τον σύνδεσμο:",
     "followToCome": "Ηχογραφήσεις που δεν έχουν φτάσει ακόμη: {n}.",
@@ -30387,7 +30491,16 @@ const STRINGS = {
     "followLaterToast": "«{name}» è seguita: ora è una libreria a sé, e si riempie alla prima apertura.",
     "followNotYet": "Dell'offerta non c'è ancora nulla qui.",
     "settingsSecFollow": "L'offerta",
-    "followStop": "Per smettere di seguirla, rimuovi questa libreria: apri un'altra libreria, poi Impostazioni → Libreria → Tutte le librerie.",
+    "followLeaveBtn": "Scollega dall'offerta",
+    "followLeaveLine": "Scollegata, diventa una tua libreria come le altre: ciò che è qui resta, puoi modificarlo, e non arrivano nuove edizioni.",
+    "followLeaveBody": "“{name}” diventa una tua libreria come le altre. Ciò che è qui resta, e puoi modificarlo. Non arriveranno nuove edizioni.",
+    "followLeaveToCome": "Continuano ad arrivare finché l'offerta è aperta.",
+    "followLeaveBackup": "Da allora ha bisogno di un backup, come ogni tua libreria.",
+    "followLeaveAgain": "Per seguire di nuovo l'offerta più avanti, apri il suo link: si crea una nuova libreria.",
+    "followLeaveFailed": "Non è stato possibile scollegarla, e segue ancora la sua offerta: {error}",
+    "followFreedToast": "“{name}” è ora una tua libreria come le altre.",
+    "followFreedNote": "Fino al {date} questa libreria seguiva l'offerta “{name}”.",
+    "followStop": "Per toglierla da questo dispositivo, rimuovi questa libreria: apri un'altra libreria, poi Impostazioni → Libreria → Tutte le librerie.",
     "followSince": "Seguita qui dal {date}.",
     "followShareLine": "Per condividere questa libreria con altri, invia loro questo link:",
     "followToCome": "Registrazioni ancora in arrivo: {n}.",
@@ -34240,6 +34353,8 @@ async function undoApply(step, dir){
   for(const id of restored) await undoFilesBack(id);
   await saveState();
   refreshCurrentView();
+  // Details or a picture put back: in a folder library the track's file follows (detailsCameNote, 2.17.006).
+  detailsCameNote(lib.filter(tr=>{ const was = objs.get(tr.id); return !!was && detailsDiffer(was, tr); }).map(tr=> tr.id).concat((step.files || []).filter(f=> f.kind !== "audio").map(f=> f.id)));
   return kept + keptFiles;
 }
 // The recording and artwork of a track just put back in the library: from
@@ -34263,7 +34378,7 @@ async function undoFilesBack(id){
    (idbPut), so a shared library sends it on as the newest. A file whose
    day has passed can't come back: Undo leaves the track as it is and says
    so. Conversions are not steps ("Keep the originals?" is for those). */
-const UNDO_FILE_AUDIO = ["filename", "fileType", "fileSize", "fileModified", "sampleRate", "channels", "duration", "loudness", "fileTags", "needsConvert", "peaks", "standardizeAttempts"];
+const UNDO_FILE_AUDIO = ["filename", "fileType", "fileSize", "fileModified", "sampleRate", "channels", "duration", "loudness", "fileTags", "needsConvert", "peaks", "standardizeAttempts", "sizeHere", "tagsHere"];
 let undoPendingFiles = [];
 async function undoFileAside(track, kind){
   const rec = await idbGet(kind === "audio" ? "audio" : "artwork", track.id).catch(()=> null);
@@ -41428,7 +41543,8 @@ async function rewriteMp4Tags(blob, meta, carry){
    atoms, in order; the index before or after them (moov, with the details
    in it, and the offsets a rewrite shifts) is no part of it. The other
    kinds have no rule yet (step 5): null, and whoever asked goes on as if
-   the copies differed. Nothing uses these until step 2. */
+   the copies differed. Joining and a folder library's search ask through
+   sharedSameAsServer (2.17.004, step 2). */
 function blobReader(blob){ return {size: blob.size, read: async (from, to)=> new Uint8Array(await blob.slice(Math.max(0, from), Math.min(blob.size, to)).arrayBuffer())}; }
 async function mp3SoundRange(r){
   const head = await r.read(0, Math.min(10, r.size));
@@ -41480,11 +41596,33 @@ async function soundMark(r, kind){
 function sameSoundMark(a, b){
   return !!a && !!b && a.length === b.length && ["head", "mid", "tail"].every(k=> sameBytes(a[k], b[k]));
 }
-// Two copies, each a reader: the same sound? Unsure is no.
+// Two copies, each a reader: the same sound? Unsure is no. In stages, the
+// cheapest first (2.17.004: one of the two may be read over the network):
+// where each one's sound lies, its length, then its first, last and middle
+// 64 KB, stopping at the first that differs.
 async function sameSound(r1, r2, kind){
   if(!SOUND_KINDS.has(kind)) return false;
-  const a = await soundMark(r1, kind);
-  return !!a && sameSoundMark(a, await soundMark(r2, kind));
+  const p1 = await soundParts(r1, kind), p2 = p1 && await soundParts(r2, kind);
+  if(!p1 || !p2) return false;
+  const len = parts=> parts.reduce((n, x)=> n + (x.end - x.start), 0), length = len(p1);
+  if(!length || len(p2) !== length) return false;
+  const n = Math.min(AUDIO_MATCH_BYTES, length), half = Math.floor((length - n) / 2);
+  try{
+    for(const from of [0, length - n, half]){
+      const a = await soundBytes(r1, p1, from, from + n), b = await soundBytes(r2, p2, from, from + n);
+      if(a.length !== n || !sameBytes(a, b)) return false;
+    }
+  }catch(err){ return false; }
+  return true;
+}
+// What a file itself says of its details, as a track's fileTags says it
+// (librarySnapshot): for a copy taken over by its sound, whose details may
+// be anything.
+async function fileOwnSnapshot(blob){
+  let tags = null;
+  try{ tags = await parseAudioTags(blob); }catch(err){}
+  tags = tags || {};
+  return librarySnapshot({name: tags.title, artist: tags.artist, album: tags.album, trackNo: tags.trackNo}, tags.artwork && tags.artwork.bytes ? tags.artwork.bytes.length : null);
 }
 
 // The single entry point every editing path calls. Figures out the format,
@@ -41545,7 +41683,41 @@ async function sniffAudioFormat(blob, filenameHint){
 async function libraryArtworkFor(track){
   if(!track.hasArtwork) return null;
   const rec = await idbGet("artwork", track.id);
-  return rec && rec.blob ? {bytes: new Uint8Array(await rec.blob.arrayBuffer()), mime: rec.blob.type || sniffImageMime(null)} : null;
+  if(!rec || !rec.blob) return null;
+  // (A picture received from a shared library is stored with no kind of
+  // its own, or the server's "application/octet-stream": written into a
+  // file under that, other players don't take it for a picture. 2.17.005.)
+  const bytes = new Uint8Array(await rec.blob.arrayBuffer());
+  return {bytes, mime: /^image\//.test(rec.blob.type || "") ? rec.blob.type : sniffImageMime(bytes)};
+}
+/* This device's own copy of a recording (2.17.003; desktop/PLAN-details-alone.md,
+   step 3). A track's fileSize and fileTags say what the recording was when
+   its revision was made: they travel with it (SYNC_AUDIO_FIELDS), and every
+   device compares by them (sharedSameAudio; a copy into another library
+   here too), so a device that changed them to suit its own file made the
+   others fetch the recording again. What this device's file is, where that
+   differs (its details written in here, a copy taken over at joining), is
+   kept apart: sizeHere and tagsHere, this device's own fields like the
+   waveforms (SYNC_LOCAL_TRACK_FIELDS: never sent, kept while the recording
+   is the same one, dropped when another revision comes, put back with the
+   file by Undo). Anything about the file on this device reads through
+   these two. In every library, shared or not (2.17.005; until then one
+   with no source kept the one pair): a library is shared or offered
+   later, and its details are written into its files meanwhile. */
+function trackSizeHere(tr){ return tr ? (tr.sizeHere > 0 ? tr.sizeHere : tr.fileSize) : undefined; }
+function trackTagsHere(tr){ return tr ? (tr.tagsHere || tr.fileTags) : undefined; }
+// Says what this device's file is now: its size, and (given) the details it
+// holds. (A track with no size recorded yet takes this one.)
+function trackCopyIs(tr, size, tags){
+  if(size > 0){ if(!(tr.fileSize > 0)) tr.fileSize = size; if(size === tr.fileSize) delete tr.sizeHere; else tr.sizeHere = size; }
+  if(tags !== undefined){ if(JSON.stringify(tags) === JSON.stringify(tr.fileTags || null)) delete tr.tagsHere; else tr.tagsHere = tags; }
+}
+// This device's copy becomes the revision itself (it is kept and sent as a
+// new one): what travels says what this file is.
+function trackCopyIsRevision(tr, size){
+  if(size > 0) tr.fileSize = size; else if(tr.sizeHere > 0) tr.fileSize = tr.sizeHere;
+  if(tr.tagsHere) tr.fileTags = tr.tagsHere;
+  delete tr.sizeHere; delete tr.tagsHere;
 }
 function librarySnapshot(track, artworkSize){
   return {name: track.name || null, artist: track.artist || null, album: track.album || null, trackNo: track.trackNo != null ? track.trackNo : null, art: artworkSize || null};
@@ -41556,7 +41728,7 @@ async function effectiveTagMeta(track, fileSet, kind){
   const fileTrack = parseInt(tagSetGet(fileSet, "TRACKNUMBER"), 10);
   const file = {name: tagSetGet(fileSet, "TITLE") || null, artist: tagSetGet(fileSet, "ARTIST") || null, album: tagSetGet(fileSet, "ALBUM") || null, trackNo: isNaN(fileTrack) ? null : fileTrack, art: filePic};
   const lib = librarySnapshot(track, libArt ? libArt.bytes.length : null);
-  const snap = track.fileTags;
+  const snap = trackTagsHere(track);
   const allFromLibrary = !snap && (kind === "mp3" || kind === "mp4");
   const norm = v=> (v == null || v === "") ? null : v;
   const fromLibrary = f=> allFromLibrary || file[f] == null || (!!snap && norm(snap[f]) !== norm(lib[f]));
@@ -41898,7 +42070,7 @@ async function repairDamagedAudio(id){
   const blob = new Blob([old], {type: rec.blob.type || ""});
   try{ await putRewrittenAudio(id, blob, null); }catch(err){ console.warn("Repair failed:", id, err); return false; }
   tr.fileSize = blob.size;
-  await rewriteFileTagsIfPossible(id); // the current details, and a fresh revision
+  await rewriteFileTagsIfPossible(id); // the current details (the new revision is the put above)
   if(await storedAudioDamaged(id)) return false;
   damagedAudio.ids.delete(id);
   await saveState();
@@ -41913,7 +42085,10 @@ async function repairDamagedAudio(id){
 // stored is read back and checked; if it's wrong, the old file goes back.
 // The library is one of the desktop app's folders (not its browser storage).
 function desktopFolderStore(){ try{ return STORAGE_KIND === "desktop" && libStore instanceof FolderLibraryStore; }catch(err){ return false; } }
-async function putRewrittenAudio(id, newBlob, oldBlob){
+// details: the same sound with other details in the file (no new revision:
+// idbPutDetails); otherwise a new recording (the repair of a damaged one).
+async function putRewrittenAudio(id, newBlob, oldBlob, details){
+  const put = value=> details ? idbPutDetails(value) : idbPut("audio", value);
   // The desktop app's library folder (2.5.035): the app writes the file
   // aside and swaps it in, so it's either all there or as it was, and the
   // check below is of WebKit's browser storage, which the app's folders
@@ -41921,21 +42096,21 @@ async function putRewrittenAudio(id, newBlob, oldBlob){
   // was two of the three times a renamed recording passed through the page
   // on kp's MacBook. Its size as stored, from the disk, is enough.
   if(desktopFolderStore()){
-    await idbPut("audio", {id, blob: newBlob, rev: uid()});
+    await put({id, blob: newBlob, rev: uid()});
     const back = await idbGet("audio", id);
     if(!back || !back.blob || back.blob.size !== newBlob.size) throw new Error("the rewritten file is " + (back && back.blob ? back.blob.size : "not there") + " bytes on the disk instead of " + newBlob.size);
     return back.blob;
   }
-  if(!WEBKIT_ENGINE){ await idbPut("audio", {id, blob: newBlob, rev: uid()}); return newBlob; }
+  if(!WEBKIT_ENGINE){ await put({id, blob: newBlob, rev: uid()}); return newBlob; }
   const bytes = await newBlob.arrayBuffer();
   if(bytes.byteLength !== newBlob.size) throw new Error("the rewritten file came out " + bytes.byteLength + " bytes instead of " + newBlob.size);
   const whole = new Blob([bytes], {type: newBlob.type || (oldBlob && oldBlob.type) || ""});
   webkitOwnedBlobs.add(whole);
-  await idbPut("audio", {id, blob: whole, rev: uid()});
+  await put({id, blob: whole, rev: uid()});
   const back = await idbGet("audio", id);
   const n = back && back.blob ? (await back.blob.arrayBuffer()).byteLength : -1;
   if(n !== whole.size){
-    if(oldBlob) await idbPut("audio", {id, blob: oldBlob, rev: uid()});
+    if(oldBlob) await put({id, blob: oldBlob, rev: uid()});
     throw new Error("the browser stored " + n + " bytes instead of " + whole.size + "; the old file was put back");
   }
   return whole;
@@ -41958,8 +42133,9 @@ const DETAILS_ROOM_LEFT = 500 * 1048576; // what a big recording's rewrite leave
    start's list goes over it (retagAtStart). Until then this was in memory
    only (kr37, 6 Dec: no task at the start). A shared library has the new
    details and the new picture (a file of its own) meanwhile, and the
-   recording's new revision is made only when its file is written, so
-   nothing is waited for. The previews (Library, Edit Playlists) and other
+   write makes no new revision of the recording (2.17.005), so nothing is
+   waited for. A track whose file is being sent waits the same way, until
+   it has gone (trackFileReading). The previews (Library, Edit Playlists) and other
    windows aren't counted: a preview cut short is only a preview. */
 const RETAG_LATER_MS = window.__retagLaterMs != null ? window.__retagLaterMs : 8000;
 const retagWaiting = new Set();
@@ -41989,16 +42165,115 @@ function retagWhenFreeSoon(){
   retagTimer = setTimeout(()=>{
     retagTimer = null;
     for(const id of [...retagWaiting]){
-      if(trackInThePlayer(id)) continue;
+      if(trackInThePlayer(id) || trackFileReaders.has(id)) continue;
       retagWaiting.delete(id);
       const name = (findLibraryTrack(id) || {}).name;
       if(name == null) retagWaitingKeep();
-      else rewriteFileTagsIfPossible(id).finally(retagWaitingKeep).then(done=>{ if(done) bgLog("“" + name + "”: its new details were written into its file, now it has left the player"); });
+      else rewriteFileTagsIfPossible(id).finally(retagWaitingKeep).then(done=>{ if(done) bgLog("“" + name + "”: its new details were written into its file, now it's free"); });
     }
   }, RETAG_LATER_MS);
 }
 audioEl.addEventListener("ended", retagWhenFreeSoon);
+/* Details that came from another device (2.17.006; desktop/PLAN-details-
+   alone.md, step 4, kr37, 30 Dec 2026). A title, an artist, an album, a
+   number or a picture changed elsewhere arrives in the library's document
+   and no longer as a new recording (2.17.005), so this device writes it
+   into its own file: where people can see the files and take them, a
+   library in a folder (libPathsInFolder: every app, Chrome's and Edge's
+   folder libraries). In a browser's own storage nobody can take a file,
+   and an export writes the details as it goes.
+   Who names a track (detailsCameNote):
+   - sharedApplyDoc and a followed offering's edition: the same recording,
+     other details or another picture (detailsDiffer);
+   - idbPut, for a recording that sync stored whose file can't hold what
+     the library says (detailsBehind), isn't the copy its revision was made
+     as (sizeHere), or is older than its picture; and for a picture that
+     sync stored which isn't the one its file holds;
+   - sharedLinkKeptRecordings, for a file found in the folder, and
+     sharedAdoptSameFiles, for a file of this device's kept at joining;
+   - undoApply, for details or a picture that Undo or Redo put back.
+   The list is the library's state record "detailsCame" (kept as retagWaiting
+   is: a start goes over it, detailsCameAtStart). It is worked through one
+   file at a time, and while something plays only where this device allows
+   background work then (2.17.007, kr37, 30 Dec 2026: "I assume it follows
+   the switch that would allow background processes": convertShouldWait,
+   as converting; where it doesn't, the notice board calls once nothing
+   plays, and the run stops when playing begins). The track in the player
+   keeps its file either way (retagWaiting). And a
+   track whose recording or picture is still on its way stays on it until
+   that comes.
+   Each is rewriteFileTagsIfPossible's own work, with its rules: what the
+   file already says isn't written, and a file in the player or being sent
+   waits there (retagWaiting). One log line for the lot. */
+const DETAILS_CAME_KEY = "detailsCame", DETAILS_CAME_SOON_MS = window.__detailsCameMs != null ? window.__detailsCameMs : 4000;
+const detailsCame = new Set();
+let detailsCameTimer = null, detailsCameRunning = false, detailsCameOnBoard = false;
+function detailsCameKeep(){ return libStore.put("state", {key: DETAILS_CAME_KEY, value: [...detailsCame]}).catch(err=> console.warn("Which tracks' files wait for details that came:", err)); }
+function detailsDiffer(a, b){
+  const norm = v=> (v == null || v === "") ? null : v;
+  return ["name", "artist", "album", "trackNo"].some(k=> norm(a[k]) !== norm(b[k])) || !!a.hasArtwork !== !!b.hasArtwork || (!!b.hasArtwork && sharedRev(a.artRev) !== sharedRev(b.artRev));
+}
+function detailsCameNote(ids){
+  if(!ids || !ids.length || !libPathsInFolder()) return;
+  ids.forEach(id=> detailsCame.add(id));
+  detailsCameSoon();
+}
+function fileStillComing(id, kind){
+  const of = p=> !!p && (kind === "art" ? p.art : p.audio)[id] !== undefined;
+  return of(typeof sharedPending !== "undefined" ? sharedPending : null) || of(typeof offeringPending !== "undefined" ? offeringPending : null);
+}
+// (One timer for however many are named meanwhile, then the notice board.)
+function detailsCameSoon(){
+  if(!detailsCame.size || detailsCameTimer || detailsCameRunning || detailsCameOnBoard) return;
+  detailsCameTimer = setTimeout(()=>{
+    detailsCameTimer = null;
+    detailsCameKeep();
+    detailsCameOnBoard = true;
+    boardWhen("freeOfPlaying", ()=>{ detailsCameOnBoard = false; detailsCameRun().catch(err=> console.warn("Details that came, into the files:", err)); }, "details from another device, into the files");
+  }, DETAILS_CAME_SOON_MS);
+}
+async function detailsCameRun(){
+  if(detailsCameRunning) return;
+  detailsCameRunning = true;
+  let written = 0, looked = 0, stopped = false;
+  try{
+    for(const id of [...detailsCame]){
+      if(convertShouldWait()){ stopped = true; break; }
+      if(!libPathsInFolder()){ detailsCame.clear(); break; }
+      const tr = findLibraryTrack(id);
+      if(!tr){ detailsCame.delete(id); continue; }
+      if(fileStillComing(id, "audio") || (tr.hasArtwork && fileStillComing(id, "art"))) continue; // (its arrival calls again: detailsCameWith)
+      detailsCame.delete(id);
+      looked++;
+      if(await rewriteFileTagsIfPossible(id, {noSave: true, came: true})) written++;
+    }
+  }finally{ detailsCameRunning = false; }
+  await detailsCameKeep();
+  if(looked) await saveState();
+  if(written) bgLog("details that came from another device: written into " + written + " file" + (written === 1 ? "" : "s") + " here" + (stopped ? " so far (playing began)" : ""));
+  if(stopped) detailsCameSoon();
+}
+// The start's: what was still to write when PujaPlayer last closed.
+async function detailsCameAtStart(){
+  if(!libPathsInFolder()) return;
+  try{ const r = await idbGet("state", DETAILS_CAME_KEY); (r && Array.isArray(r.value) ? r.value : []).forEach(id=> detailsCame.add(id)); }catch(err){}
+  detailsCameSoon();
+}
+// A recording or a picture that sync stored (idbPut): is its file to be
+// looked at? By the track's own record, with no file read.
+function detailsCameWith(store, id, size){
+  if(!libPathsInFolder()) return;
+  const tr = findLibraryTrack(id); if(!tr) return;
+  if(detailsCame.has(id)){ detailsCameSoon(); return; }
+  const f = trackTagsHere(tr);
+  if(store === "artwork"){ if(f && f.art !== size) detailsCameNote([id]); return; }
+  // (A picture newer than the recording's revision can't be in the file as
+  // that was made: a revision begins with its time, revTime.)
+  const artNewer = !!tr.hasArtwork && revTime(sharedRev(tr.artRev)) > revTime(sharedRev(tr.audioRev));
+  if((tr.sizeHere > 0 && !tr.tagsHere) || detailsBehind(tr) || artNewer) detailsCameNote([id]);
+}
 // opts.noSave: the caller saves the library (writeLackingDetails, many in a row).
+// opts.came: the details came from another device (detailsCameRun).
 const detailsWritingNow = new Map(); // track → a promise that ends with the write
 /* One write of a track at a time (2.17.010; desktop/AUDIT-data-safety.md,
    F1 and fix 1). A write reads where the sound lies in the file, builds
@@ -42034,16 +42309,20 @@ async function rewriteFileTagsOnce(libraryId, opts, again){
   try{
     const track = findLibraryTrack(libraryId);
     if(!track) return false;
-    if(trackInThePlayer(libraryId)){
+    // Nor while its file is being sent (2.17.005): the write doesn't make a
+    // new revision any more, so a file swapped under the sender's reads
+    // would go up under the revision's name as part one copy, part another.
+    const sending = trackFileReaders.has(libraryId);
+    if(sending || trackInThePlayer(libraryId)){
       if(!retagWaiting.has(libraryId)){
-        bgLog("“" + (track.name || "?") + "”: its new details go into its file once it has left the player");
+        bgLog("“" + (track.name || "?") + "”: its new details go into its file once it has " + (sending ? "been sent" : "left the player"));
         retagWaiting.add(libraryId);
         retagWaitingKeep();
       }
       return false;
     }
-    // (A second write of this track waits for this one; the renaming of
-    // files leaves the track to it: detailsWritingNow.)
+    // And the sender doesn't begin reading a file while it's written
+    // (detailsWritingNow: it waits for this to end).
     detailsWritingNow.set(libraryId, gate);
     const rec = await idbGet("audio", libraryId);
     if(!rec) return false;
@@ -42073,11 +42352,15 @@ async function rewriteFileTagsOnce(libraryId, opts, again){
     // or it'd be lost for good on a track that's never had its tooltip
     // hovered yet (the only other place this gets backfilled).
     if(!track.filename && blob.name) track.filename = blob.name;
+    // A copy that isn't the one its revision was made as (the sender's own
+    // details were in it), with nothing said of what it holds: read, so that
+    // what differs from the library is what's written (effectiveTagMeta).
+    if(opts && opts.came && track.sizeHere > 0 && !track.tagsHere){ try{ trackCopyIs(track, 0, await fileOwnSnapshot(blob)); }catch(err){} }
     const {blob: newBlob, written, same, snapshot, fmt} = await blobWithCurrentTags(track, blob, {onDisk: isDiskBlob(blob), skipIfSame: true});
     if(same){
       // Its file says this already (2.9.019): no new revision, nothing sent.
-      if(JSON.stringify(track.fileTags || null) !== JSON.stringify(snapshot)){ track.fileTags = snapshot; await save(); }
-      bgLog("“" + (track.name || "?") + "”: its file already has these details; not written again");
+      if(JSON.stringify(trackTagsHere(track) || null) !== JSON.stringify(snapshot)){ trackCopyIs(track, 0, snapshot); await save(); }
+      if(!(opts && opts.came)) bgLog("“" + (track.name || "?") + "”: its file already has these details; not written again");
       return false;
     }
     if(!written) return false; // a format with no tag writer (raw AAC, FLAC-in-Ogg…)
@@ -42094,16 +42377,15 @@ async function rewriteFileTagsOnce(libraryId, opts, again){
        way the log says so. These writes run with nobody watching. */
     const kind = fmt && fmt.kind, was = SOUND_KINDS.has(kind) ? await soundMark(blobReader(blob), kind) : null;
     if(was && !sameSoundMark(was, await soundMark(blobReader(newBlob), kind))) throw new Error("the file with the new details would not hold the same sound, so the file was left as it is");
-    const stored = await putRewrittenAudio(libraryId, newBlob, blob); // a new rev: see audioChangedSinceBackup
+    const stored = await putRewrittenAudio(libraryId, newBlob, blob, true); // (the stored record's own mark is new: see audioChangedSinceBackup)
     if(was && stored !== newBlob && !sameSoundMark(was, await soundMark(blobReader(stored), kind))){
       const lies = b=> isDiskBlob(b) ? b.p37root + "\n" + b.p37path : b && b.p37at ? b.p37at.root + "\n" + b.p37at.path : null;
       let back = false;
-      if(!(isDiskBlob(blob) && lies(blob) === lies(stored))){ try{ await idbPut("audio", {id: libraryId, blob, rev: uid()}); back = true; }catch(e){ console.warn("Putting the old file back:", e); } }
+      if(!(isDiskBlob(blob) && lies(blob) === lies(stored))){ try{ await idbPutDetails({id: libraryId, blob, rev: uid()}); back = true; }catch(e){ console.warn("Putting the old file back:", e); } }
       if(!back) damagedAudioNote(libraryId);
       throw new Error("the file written doesn't hold the same sound as before; " + (back ? "the old file was put back" : "the old file is gone, so this recording is to be imported or downloaded again"));
     }
-    track.fileTags = snapshot;
-    track.fileSize = newBlob.size; // new tags usually change the size
+    trackCopyIs(track, newBlob.size, snapshot); // this device's file now: new tags usually change the size
     await save();
     // The Library's Size and Bit rate go by it, and this comes after the
     // dialog's own redraw (kr37, 12 Dec 2026: artwork removed on a Center's
@@ -42846,7 +43128,7 @@ function trackMatchesPolicy(tr, pol){
   if(k && !keptKinds(pol).includes(k)) return true;
   if(pol.when !== "rules") return false;
   const sameType = ("." + ext) === kind.ext || (ext === "mp4" && target.format === "aac");
-  const kbps = tr.fileSize && tr.duration ? tr.fileSize * 8 / tr.duration / 1000 : null;
+  const kbps = trackSizeHere(tr) && tr.duration ? trackSizeHere(tr) * 8 / tr.duration / 1000 : null;
   if(pol.rules.rate && target.rate && tr.sampleRate && tr.sampleRate !== target.rate) return true;
   if(pol.rules.channels && target.channels && tr.channels && tr.channels !== target.channels) return true;
   // A bitrate above the line: never for a file already in the preferred
@@ -44126,7 +44408,7 @@ async function overwriteLibraryTrackAudio(track, file, precomputedAnalysis){
 // shared library doesn't send it round again, nor is it fetched. Its
 // details and waveform stay. False: not that file, or it has one by now.
 async function fillTrackAudio(track, file){
-  if(!(track.fileSize > 0) || track.fileSize !== file.size) return false;
+  if(!(track.fileSize > 0) || trackSizeHere(track) !== file.size) return false;
   if(new Set(await storedAudioIds()).has(track.id)) return false;
   await importReadCheck(file);
   syncWritingFiles = true;
@@ -46465,7 +46747,7 @@ async function analyzeFolderImport(audioFiles, m3u8Files, imageFiles, xmlFiles){
     // and a bare count sitting at 0 looks stuck.
     analyzeFileEl.textContent = analyzeFileEl.title = t("checkingFileLine", {name: file.name});
     if(!analyzed) analyzeStatusEl.textContent = t("analyzingFolderProgress", {done: 0, total: audioFiles.length});
-    const sizeMatches = root.library.filter(tr=> tr.fileSize===file.size);
+    const sizeMatches = root.library.filter(tr=> trackSizeHere(tr)===file.size);
     // The slow cases say what they're doing: comparing contents with a track
     // of the same size, or reading a file named like one already here.
     if(sizeMatches.length) analyzeFileEl.textContent = analyzeFileEl.title = t("checkingDuplicateLine", {name: file.name});
@@ -47585,7 +47867,7 @@ function artworkRetag(id, fileArtBytes){
     let tr = null;
     for(let i = 0; i < 120 && !(tr = findLibraryTrack(id)); i++) await new Promise(r=> setTimeout(r, 500));
     if(!tr || !tr.hasArtwork) return;
-    tr.fileTags = Object.assign(tr.fileTags ? {...tr.fileTags} : librarySnapshot(tr, null), {art: fileArtBytes});
+    { const own = trackTagsHere(tr); trackCopyIs(tr, 0, Object.assign(own ? {...own} : librarySnapshot(tr, null), {art: fileArtBytes})); }
     await rewriteFileTagsIfPossible(id);
   }).catch(err=> console.warn("Couldn't put the smaller picture into the file:", err));
   return artworkRetagChain;
@@ -47632,6 +47914,13 @@ async function getArtworkThumbUrl(id){
     artworkThumbCache.delete(k);
   }
   return url;
+}
+// A track's picture has just been stored under the revision the rows already asked for: what the cache holds for it
+// (often "no picture", from a row drawn while it was still on its way) is forgotten, so the next drawing reads it.
+function artworkThumbForget(id){
+  const e = artworkThumbCache.get(id); if(!e) return;
+  if(e.own && e.url) URL.revokeObjectURL(e.url);
+  artworkThumbCache.delete(id);
 }
 function clearArtworkThumbs(){
   for(const e of artworkThumbCache.values()) if(e.own && e.url) URL.revokeObjectURL(e.url);
@@ -51769,6 +52058,7 @@ const trackFileReaders = new Map();
 function trackFileReading(id, on){
   const n = (trackFileReaders.get(id) || 0) + (on ? 1 : -1);
   if(n > 0) trackFileReaders.set(id, n); else trackFileReaders.delete(id);
+  if(n <= 0 && retagWaiting.has(id)) retagWhenFreeSoon(); // details that waited for it to be sent (2.17.005)
 }
 function trackHeldByAPlayer(tid){
   const ctx = typeof findPlayingContext === "function" ? findPlayingContext() : null;
@@ -52820,7 +53110,7 @@ let libTable = (()=>{
 })();
 function saveLibTable(){ try{ localStorage.setItem(LIB_TABLE_KEY, JSON.stringify(libTable)); }catch(err){} }
 function libTableOn(){ return !!libTable.on; }
-function libTrackKbps(tr){ return tr.fileSize && tr.duration ? tr.fileSize * 8 / tr.duration / 1000 : null; }
+function libTrackKbps(tr){ const size = trackSizeHere(tr); return size && tr.duration ? size * 8 / tr.duration / 1000 : null; }
 function libUsageCounts(){
   const m = new Map();
   (function w(nodes){ (nodes || []).forEach(n=>{ if(n.kind === "playlist") (n.items || []).forEach(it=>{ if(it.kind === "track") m.set(it.refId, (m.get(it.refId) || 0) + 1); }); else w(n.children); }); })(root.tree);
@@ -52875,7 +53165,7 @@ function libTableColumns(usage){
     {key: "length", label: t("libColLength"), num: true, val: tr=> tr.duration || 0, show: tr=> tr.duration ? fmtTimeLong(tr.duration) : dash},
     {key: "used", label: t("libColUsed"), num: true, val: tr=> usage.get(tr.id) || 0, show: tr=> String(usage.get(tr.id) || 0)},
     {key: "type", label: t("fmtListType"), text: true, val: tr=> trackExt(tr).toUpperCase(), show: tr=> trackExt(tr).toUpperCase() || dash},
-    {key: "size", label: t("fmtListSize"), num: true, val: tr=> tr.fileSize || 0, show: tr=> tr.fileSize ? fmtBytes(tr.fileSize) : dash},
+    {key: "size", label: t("fmtListSize"), num: true, val: tr=> trackSizeHere(tr) || 0, show: tr=> trackSizeHere(tr) ? fmtBytes(trackSizeHere(tr)) : dash},
     {key: "kbps", label: t("fmtListKbps"), num: true, val: tr=> libTrackKbps(tr) || 0, show: tr=> libTrackKbps(tr) ? Math.round(libTrackKbps(tr)) + " kbps" : dash},
     {key: "rate", label: t("fmtListRate"), num: true, val: tr=> tr.sampleRate || 0, show: tr=> tr.sampleRate ? (tr.sampleRate / 1000).toLocaleString(undefined, {maximumFractionDigits: 2}) + " kHz" : dash},
     {key: "ch", label: t("fmtChannelsLabel"), num: true, val: tr=> tr.channels || 0, show: tr=> tr.channels === 1 ? t("fmtMono") : tr.channels === 2 ? t("fmtStereo") : tr.channels ? String(tr.channels) : dash},
@@ -52925,7 +53215,7 @@ function renderLibraryTable(){
   if(cols.some(c=> c.key === "path")) libPathsRefresh();
   const tracks = getLibraryTableTracks(allCols);
   libTableIds = tracks.map(x=> x.id);
-  const totalBytes = tracks.reduce((n, x)=> n + (x.fileSize || 0), 0), totalSecs = tracks.reduce((n, x)=> n + (x.duration || 0), 0);
+  const totalBytes = tracks.reduce((n, x)=> n + (trackSizeHere(x) || 0), 0), totalSecs = tracks.reduce((n, x)=> n + (x.duration || 0), 0);
   const head = cols.map(c=> `<th class="c-${c.key}${c.num ? " num" : ""}" data-key="${c.key}" title="${escapeHtmlText(c.key === "trackNo" ? t("libColTrackNo") : c.label)}"${c.key === libTable.key ? ` data-sorted="${libTable.up ? "up" : "down"}"` : ""}>${escapeHtmlText(c.label)}</th>`).join("") + "<th class=\"c-acts\"></th>";
   const totals = t(tracks.length === 1 ? "libTableTotalsOne" : "libTableTotals", {n: tracks.length.toLocaleString(), size: fmtBytes(totalBytes), time: fmtTimeLong(totalSecs)});
   ["fit", "scroll", "full"].forEach(m=> wrap.classList.toggle("w-" + m, (libTable.width || "scroll") === m));
@@ -55271,7 +55561,7 @@ const HELP_TOPICS = [
   {
     "id": "shared-library",
     "title": "Shared library",
-    "bodyHtml": "\u003cp>A shared library keeps the same tracks and playlists on several devices: the rooms of a Center, or your own computer, phone and tablet. A change made on any of them, such as a new playlist, a renamed track or a tweak on the iPad, reaches the others by itself within a few minutes.\u003c/p>\n\u003ch3>Joining\u003c/h3>\n\u003cp>Start from \u003cstrong>Install\u003c/strong>'s steps (the button in the top bar, or the welcome's Install), from Settings → \u003cstrong>Shared library\u003c/strong> (\u003cstrong>Join or create a shared library…\u003c/strong>), or from Settings → \u003cstrong>Library\u003c/strong> → \u003cstrong>All libraries\u003c/strong> → \u003cstrong>New library\u003c/strong>. All three ask the same two things. First, where the shared library is kept: \u003cstrong>I have a join code\u003c/strong> (on pujaplayer.com or another server), \u003cstrong>Google Drive\u003c/strong>, or \u003cstrong>pCloud\u003c/strong> (in the PujaPlayer app only). Then only what that needs. For a join code, that's the code from whoever runs your shared library and a name for this device (for example \"Temple iPad\"); then choose \u003cstrong>Next\u003c/strong>. Every step before anything happens says \u003cstrong>Next\u003c/strong>; the last one, which says how much will travel, says \u003cstrong>Do it now\u003c/strong>. A new library on a server is made by whoever runs the server, so from PujaPlayer you can only join one there.\u003c/p>\n\u003cp>To bring only some of the shared library to this device, choose \u003cstrong>Only what I choose\u003c/strong> at the step after the code. Nothing moves before then: that step says how much would travel either way, with the numbers for this device and the shared library, and you choose there. Partial sync can also be turned on or off later. See 'Partial sync' below.\u003c/p>\n\u003cul>\n\u003cli>\u003cstrong>A device with nothing in it yet\u003c/strong> simply receives the shared library.\u003c/li>\n\u003cli>\u003cstrong>A device that already has a library\u003c/strong> asks first. Each choice says what it removes, sends and downloads. \u003cstrong>Use the shared library here\u003c/strong> replaces what's on this device with the shared one, so anything only on this device is removed. \u003cstrong>Combine them\u003c/strong> (the suggested choice, since it loses nothing) adds this device's tracks and playlists to the shared library, which is how the first device fills an empty shared library. A recording this device imported separately (so PujaPlayer knows it by a different ID) is matched to the shared copy by its name, album, artist and length, so combining doesn't create duplicates. Folders and playlists work the same way: a folder or playlist with the same name in the same place becomes one with the shared one, such as the \u003cstrong>Archive\u003c/strong> folder every new library starts with. If a playlist's tracks differ, this device's version is kept beside the shared one as \"Name (device name)\", marked ⚠.\u003c/li>\n\u003c/ul>\n\u003cp>Before anything moves, PujaPlayer says how much joining will download or send (for example \"about 2.1 GB\"). On mobile data or a slow connection, you can cancel and join later.\u003c/p>\n\u003cp>The tracks' details and playlists arrive straight away, on every device. The audio follows in the background, shown in the bar along the bottom. A track that hasn't arrived yet is fetched the moment it's played. While anything is playing, sending and receiving pause between files so the sound stays clean, and pick up again when it stops. While the first device is still sending its audio, the others show how many files are still on their way, and pick them up as they arrive. A large library takes a while the first time; after that, only what changed travels.\u003c/p>\n\u003ch3>On Google Drive\u003c/h3>\n\u003cp>A shared library can also live in a folder of your Google Drive. Choose \u003cstrong>Google Drive\u003c/strong> where PujaPlayer asks where the shared library is kept, then \u003cstrong>Use Google Drive…\u003c/strong>, and sign in with Google. PujaPlayer then shows the PujaPlayer libraries in that Google Drive: choose one to join, or \u003cstrong>Make a new library on Google Drive\u003c/strong>. It appears in your Drive as a folder called \"37 Player – \" and the library's name.\u003c/p>\n\u003cul>\n\u003cli>\u003cstrong>Every device that shares it signs in with the same Google account,\u003c/strong> a Center's account, say. Sharing one Drive library between several people's own Google accounts isn't possible yet.\u003c/li>\n\u003cli>\u003cstrong>PujaPlayer sees only what it made\u003c/strong> in that Google Drive, nothing else.\u003c/li>\n\u003cli>\u003cstrong>Everything else works the same:\u003c/strong> what's on each device, reviewing changes, receiving updates only, and leaving.\u003c/li>\n\u003cli>\u003cstrong>If Google asks you to sign in again\u003c/strong> (the sign-in was removed in your Google account, say, or the device went unused for months), the button at the top says \u003cstrong>Sign in to Google\u003c/strong>. It takes you to Settings → Shared library and \u003cstrong>Sign in to Google again\u003c/strong>.\u003c/li>\n\u003cli>\u003cstrong>Leave the folder alone in Drive:\u003c/strong> don't move or rename what's inside it. Moving the folder itself, or renaming it, is fine.\u003c/li>\n\u003cli>\u003cstrong>How full it is:\u003c/strong> Settings → Shared library shows how much of the Google Drive is used. If the Drive fills up, PujaPlayer says so (\"The Google Drive of … is full\") and tries again every half hour, or at \u003cstrong>Sync now\u003c/strong>.\u003c/li>\n\u003cli>\u003cstrong>Free up space…\u003c/strong>, beside it, deletes for good what the library no longer uses: its earlier versions, and audio and pictures that were replaced or belonged to deleted tracks. Choose how far back \u003cstrong>History\u003c/strong> should still reach: 1, 7 or 30 days, or \u003cstrong>Current version only\u003c/strong>, for starting fresh (a library just made and experimented with, or a Drive that's full); it says how much that frees before anything is deleted. The library as it is now is never touched, and a file another device is still sending is never one it deletes.\u003c/li>\n\u003cli>\u003cstrong>Your Google Drive is already full?\u003c/strong> Every Google account comes with 15 GB free, shared by its Gmail, Photos and Drive, so email and photos may leave little room for audio. A new Google account made just for PujaPlayer has its 15 GB to itself: make one, and sign in with it on every device that shares the library. (Google One adds more space to an account, for a monthly fee.)\u003c/li>\n\u003cli>\u003cstrong>Changed your mind?\u003c/strong> If you make a new library on Google Drive and back out before anything is saved in it, its empty folders go to your Drive's trash.\u003c/li>\n\u003c/ul>\n\u003ch3>On pCloud\u003c/h3>\n\u003cp>In the PujaPlayer app (on a computer, an iPad or iPhone, or Android), a shared library can live in your pCloud instead. A browser can't use pCloud: there, pCloud is in the list but can't be chosen, and says it needs the app. Choose \u003cstrong>pCloud\u003c/strong> where PujaPlayer asks where the shared library is kept, then \u003cstrong>Use pCloud…\u003c/strong>. Your web browser opens pCloud's own page: sign in there, and press \u003cstrong>Allow\u003c/strong>. (On pCloud's page Allow is the grey button and Deny the coloured one.) Back in PujaPlayer, choose one of the PujaPlayer libraries in that pCloud to join, or \u003cstrong>Make a new library on pCloud\u003c/strong>.\u003c/p>\n\u003cul>\n\u003cli>\u003cstrong>Every device that shares it signs in with the same pCloud account,\u003c/strong> a Center's account, say.\u003c/li>\n\u003cli>\u003cstrong>PujaPlayer sees only its own folder\u003c/strong> in that pCloud (pCloud makes it, under Applications), nothing else. Each library is a folder there, named as the library.\u003c/li>\n\u003cli>\u003cstrong>Leave what's inside a library's folder alone:\u003c/strong> don't move, rename or delete anything in it.\u003c/li>\n\u003cli>\u003cstrong>Signing in lasts\u003c/strong> until PujaPlayer is removed from the account in pCloud's settings. If that happens, the button at the top says \u003cstrong>Sign in to pCloud\u003c/strong>, and Settings → Shared library has \u003cstrong>Sign in to pCloud again\u003c/strong>.\u003c/li>\n\u003cli>\u003cstrong>How full it is\u003c/strong> and \u003cstrong>Free up space…\u003c/strong> work as on Google Drive (above). If the pCloud fills up, PujaPlayer says so (\"The pCloud of … is full\") and tries again by itself.\u003c/li>\n\u003cli>\u003cstrong>What a pCloud library can't do.\u003c/strong> Someone who hasn't signed in can't read anything in a pCloud, so a playlist can't be given by a link from the pCloud itself (an offering given from this device, over local Wi-Fi, still can), and there's no join code for devices that only receive.\u003c/li>\n\u003c/ul>\n\u003ch3>Day to day\u003c/h3>\n\u003cp>There's nothing to do. (The less used switches and the server's version are under \u003cstrong>More\u003c/strong> in Settings → Shared library.) PujaPlayer checks a few seconds after every change, every few minutes while it's open, and whenever it comes back on screen. \u003cstrong>Sync now\u003c/strong> in Settings does it at once. Settings also shows when this device last checked, and whether it's \u003cstrong>up to date\u003c/strong>, still \u003cstrong>updating\u003c/strong> (downloading or sending audio), or \u003cstrong>waiting\u003c/strong> for files from other devices that haven't sent them yet.\u003c/p>\n\u003cul>\n\u003cli>\u003cstrong>Working offline\u003c/strong> is fine: everything plays from this device as always, and changes are sent the next time it's online.\u003c/li>\n\u003cli>\u003cstrong>Each device keeps its own settings\u003c/strong>: display, PIN, backups and volume aren't shared.\u003c/li>\n\u003cli>\u003cstrong>The shared library is this device's backup.\u003c/strong> Once everything on a device has reached the shared library, the \u003cstrong>Back up library\u003c/strong> button at the top reads \u003cstrong>In sync\u003c/strong>, and PujaPlayer stops reminding you to back up. Until then (just after a change, or while audio is being sent), it says \u003cstrong>Syncing…\u003c/strong>. Tapping \u003cstrong>In sync\u003c/strong> still lets you save a backup on this device: it opens with \u003cstrong>Up to date\u003c/strong>, then the usual backup choices.\u003c/li>\n\u003cli>\u003cstrong>If sending doesn't finish.\u003c/strong> Changes and audio made on a device are only on that device until they've been sent. If something has been waiting for more than three days (the device offline, say, or the server refusing it), the button at the top turns red and reads \u003cstrong>Sync isn't finishing\u003c/strong>, and once a day PujaPlayer says so when 'Edit Playlists' or 'Library' opens, with Shared library settings and backing up as the ways out.\u003c/li>\n\u003cli>\u003cstrong>Who keeps backups.\u003c/strong> A shared library still needs one device that backs it up: it protects against losing a device, but not against a mistake, because a mistake is shared too. A computer with Chrome or Edge and a backup folder (see 'Backing up') does it by itself, and every device shows when it last did, for example \"Backed up by Office laptop, today\" (on the button's tooltip, and in Settings → Backups and Shared library).\u003c/li>\n\u003c/ul>\n\u003ch3>History: going back\u003c/h3>\n\u003cp>Every version of the shared library from the last 30 days is kept (on Google Drive and pCloud, all of them). \u003cstrong>History…\u003c/strong>, here in Settings → Shared library (or Settings → Undo history), can roll the whole library back to any of them, or bring back one playlist or track as it was. See 'History and Undo'.\u003c/p>\n\u003ch3>If a device loses its library\u003c/h3>\n\u003cp>If a device's browser data is cleared, or you want to undo a mess on one device, don't restore an old backup into it: join the shared library again, and choose \u003cstrong>Use the shared library here\u003c/strong>. That brings back everything as it is now, with everyone's latest changes.\u003c/p>\n\u003cp>Restoring a backup on a device that's in a shared library offers \u003cstrong>Get the current shared library\u003c/strong> for this reason. Restoring an older backup there instead first leaves the shared library, because otherwise everything deleted since the backup was made would come back for everyone. A backup made on a device in a shared library says so when it's restored, and suggests joining that shared library instead.\u003c/p>\n\u003ch3>When two devices change the same thing\u003c/h3>\n\u003cp>PujaPlayer compares each device's changes with the last version they both had, so most changes simply combine. A rename on one device and new artwork on another both survive, and so do two different playlists edited at the same time.\u003c/p>\n\u003cul>\n\u003cli>\u003cstrong>The same playlist's tracks changed on two devices before they synced:\u003c/strong> both versions are kept. The shared one keeps its name; the other appears beside it as \"Name (device name)\", marked ⚠. Look at both, keep the one you want, and delete the other.\u003c/li>\n\u003cli>\u003cstrong>The same detail of a track changed on both\u003c/strong> (the same track renamed differently, say): the version that reached the shared library first wins.\u003c/li>\n\u003cli>\u003cstrong>Deleted on one device but edited on another:\u003c/strong> the edited one is kept. A track still used in a playlist is never deleted.\u003c/li>\n\u003c/ul>\n\u003ch3>Two copies of one recording\u003c/h3>\n\u003cp>A track's recording can differ between this device and the shared library: when a device joins with tracks it already has, when it rejoins after leaving, or when something went wrong in between (a copy that was never sent, say). With no common history to go by, PujaPlayer looks at both copies, without downloading either, and decides like this:\u003c/p>\n\u003col>\n\u003cli>\u003cstrong>The same recording on both:\u003c/strong> nothing moves. This device simply takes the shared library's record of it.\u003c/li>\n\u003cli>\u003cstrong>The shared library's copy never reached the server:\u003c/strong> this device's copy is kept, and sent.\u003c/li>\n\u003cli>\u003cstrong>The server's copy is damaged:\u003c/strong> this device's copy is kept, and sent.\u003c/li>\n\u003cli>\u003cstrong>Both are good, and different:\u003c/strong> the newer one wins. Each copy carries the time it was made, from the clock of the device that made it. If the shared library's is newer, this device's older copy is kept for a day in Undo's store on this device.\u003c/li>\n\u003cli>\u003cstrong>This device's copy is missing or damaged:\u003c/strong> the shared library's is used.\u003c/li>\n\u003c/ol>\n\u003cp>Each decision is written in the background log, naming the track. And if the shared library is ever waiting for this very device to send a copy it no longer has, this device uses its own copy of that track instead, and sends that.\u003c/p>\n\u003ch3>Tracks that haven't arrived yet\u003c/h3>\n\u003cp>A track whose audio isn't on this device yet shows its name in \u003cstrong>bold\u003c/strong>, with the reason under it:\u003c/p>\n\u003cul>\n\u003cli>\u003cstrong>\"On its way from the shared library\"\u003c/strong> means the shared library has the audio, and it's downloading. On Playing, \u003cstrong>Get them now\u003c/strong> above the list fetches a playlist's missing tracks straight away, even while something plays.\u003c/li>\n\u003cli>\u003cstrong>\"Waiting for Office laptop to send it\"\u003c/strong> means the device that added the track hasn't sent its audio yet, perhaps because it was closed too soon. It arrives once that device is open and online again.\u003c/li>\n\u003cli>\u003cstrong>\"It was to send this copy, but no longer has it\"\u003c/strong> means this device itself was the one to send it, and that copy is gone. Use \u003cstrong>Find or replace…\u003c/strong> with a good copy, or delete the track.\u003c/li>\n\u003c/ul>\n\u003cp>Big recordings are sent in pieces of 16 MB (from version 1.4.187, with a server that's been updated too). If the connection drops part-way, sending carries on from where it stopped instead of starting again, and Safari, iPads and the Mac app can send files of a gigabyte or more.\u003c/p>\n\u003cp>Playing also says above the list how many of the playlist's tracks can't play yet, so check before a session starts.\u003c/p>\n\u003cp>Pressing play on a track that's on its way fetches it at once. If it arrives within a few seconds, it plays. If not, a message says it's still coming. Press play again once it's here. It never starts by itself later, so it can't interrupt whatever you've moved on to.\u003c/p>\n\u003cp>While PujaPlayer is sending audio, the bar along the bottom says so. Keep it open until that finishes. Closing the window asks first. Closing a laptop's lid can't be caught, so wait for the bar to finish before you close it.\u003c/p>\n\u003ch3>Phones and tablets\u003c/h3>\n\u003cp>A phone or tablet stops PujaPlayer soon after its screen locks, which pauses a big first sync. On a phone or tablet, Settings → Shared library has a \u003cstrong>Keep syncing with the screen off\u003c/strong> switch, which stays as you set it. While it's on, whenever there's something to send or receive and nothing is playing, PujaPlayer keeps going by quietly playing silence, with the progress on the lock screen, until everything has arrived. Playing always comes first: syncing waits while a session plays and carries on by itself the moment it stops, even with the screen locked. The lock screen's pause button stops it until you next open PujaPlayer or play something. It's best done plugged in.\u003c/p>\n\u003cp>Sharing uses mobile data like any other connection, because a shared library only works when every device keeps it complete. The one big transfer is when a device joins, and the join screen says how much that will be before it starts.\u003c/p>\n\u003ch3>Reviewing changes before they sync\u003c/h3>\n\u003cp>To decide for yourself what comes and goes, turn on \u003cstrong>Review changes before syncing\u003c/strong> in Settings → Shared library. Nothing then changes on this device or in the shared library until you say so. PujaPlayer still checks, and when this device and the shared library differ, a button at the top says so, such as \u003cstrong>3 shared changes\u003c/strong>. Tap it (or \u003cstrong>Review changes…\u003c/strong> in Settings, which appears while this is on) to see the list.\u003c/p>\n\u003cp>Each row is one difference: a folder or playlist, a track, or the order of things inside a folder. The left side says what this device has, and the right side says what the shared library has. The arrow between them says which version wins:\u003c/p>\n\u003cul>\n\u003cli>\u003cstrong>→ Send:\u003c/strong> this device's version goes to the shared library.\u003c/li>\n\u003cli>\u003cstrong>← Take:\u003c/strong> the shared library's version comes here.\u003c/li>\n\u003cli>\u003cstrong>✕ Skip:\u003c/strong> leave both as they are for now. The row comes up again next time.\u003c/li>\n\u003c/ul>\n\u003cp>Tap an arrow to change it. Each row starts with a suggestion: send what changed here, take what changed in the shared library. A row changed in \u003cstrong>both\u003c/strong> places is shown in red with \u003cstrong>?\u003c/strong>, and you choose. \u003cstrong>Synchronize\u003c/strong> does what the arrows say, and it waits until every \u003cstrong>?\u003c/strong> is decided.\u003c/p>\n\u003cp>New tracks are listed under the playlist that uses them. If you take or send a playlist, its new tracks have to come along, so their arrows are locked, with a note saying which playlist needs them. Skip the playlist and they unlock.\u003c/p>\n\u003cp>If anything changes while the list is open (someone else syncs, say), Synchronize first shows the updated list, keeping your choices where nothing changed. Check it, then press Synchronize again.\u003c/p>\n\u003ch3>What's on this device\u003c/h3>\n\u003cp>\u003cstrong>What's on this device…\u003c/strong> in Settings → Shared library shows the whole shared library, with everything that's on this device selected and the size of each folder and playlist. The total at the top says how much of the shared library this device holds.\u003c/p>\n\u003cul>\n\u003cli>\u003cstrong>Select\u003c/strong> a playlist or folder to bring it here; \u003cstrong>clear\u003c/strong> it to take it off this device. The shared library keeps it, and so do the other devices. A track used by two playlists stays while either is selected.\u003c/li>\n\u003cli>\u003cstrong>Nothing changes until Apply.\u003c/strong> The bar at the bottom says what Apply will do, for example \"Brings 12 tracks (840 MB to download) · Takes 3 tracks off this device\".\u003c/li>\n\u003cli>\u003cstrong>Albums\u003c/strong>, below the playlists, list every album in the shared library. Select one to bring its tracks here, for example to make playlists from them, without bringing any playlist. Open an album (▸) to select single tracks, with each one's size. A track that comes with a selected playlist shows as selected, marked \"comes with a playlist\". An album shows as selected when all its tracks will be here, and partly selected when only some will.\u003c/li>\n\u003cli>\u003cstrong>Folders\u003c/strong> open and close by their arrow or their name; the box beside them selects everything inside.\u003c/li>\n\u003cli>\u003cstrong>Cancel\u003c/strong> leaves everything as it was.\u003c/li>\n\u003c/ul>\n\u003ch3>Everything, or only what you choose\u003c/h3>\n\u003cp>Under \u003cstrong>On this device\u003c/strong> in Settings → Shared library:\u003c/p>\n\u003cul>\n\u003cli>\u003cstrong>Everything in the shared library\u003c/strong> (the usual choice): everything comes here and stays in step. A Center's playback computers and iPads, or your own phone and laptop, work this way, with nothing to think about. Clearing something in What's on this device asks first, then switches the device to the other choice.\u003c/li>\n\u003cli>\u003cstrong>Only what I choose:\u003c/strong> this device holds what's selected in What's on this device. What it holds stays in step both ways, including new tracks added to its playlists elsewhere. Good for a small iPad, a laptop for one retreat, or helping with a few of a Center's playlists from home.\u003c/li>\n\u003cli>\u003cstrong>New playlists from other devices\u003c/strong> wait for you, marked \u003cstrong>New\u003c/strong> in What's on this device; the button at the top says how many, for example \u003cstrong>2 new in the shared library\u003c/strong>, and opens it. Looking is enough to clear the count: they stay marked \u003cstrong>New\u003c/strong> while you look, and you don't have to bring them. Turn on \u003cstrong>New playlists from other devices come here by themselves\u003c/strong> to have them arrive on their own (what you've cleared stays off).\u003c/li>\n\u003cli>\u003cstrong>Deleting asks which you mean.\u003c/strong> Deleting a folder, playlist or track offers \u003cstrong>Remove from this device\u003c/strong> (the shared library keeps it, and What's on this device can bring it back) or \u003cstrong>Delete everywhere\u003c/strong> (it's deleted from the shared library and every device). Anything that disappears from this device some other way, such as through Library cleanup, counts as removed from this device. Only \u003cstrong>Delete everywhere\u003c/strong> deletes from the shared library.\u003c/li>\n\u003cli>\u003cstrong>Tracks used by playlists that aren't on this device:\u003c/strong> after \u003cstrong>Delete everywhere\u003c/strong>, PujaPlayer looks in the shared library. If other playlists there use those tracks, it lists them and asks: \u003cstrong>Delete everywhere, from those playlists too\u003c/strong> (as a device holding everything would), or \u003cstrong>Keep them for those playlists\u003c/strong> (they leave this device only). If the shared library can't be reached at that moment, they're kept for those playlists, and the background log says so.\u003c/li>\n\u003cli>\u003cstrong>Playlists the tidy-up removes\u003c/strong> along with tracks deleted everywhere (an emptied playlist, say) are deleted everywhere too.\u003c/li>\n\u003cli>\u003cstrong>Choosing Everything again\u003c/strong> brings the whole shared library here. PujaPlayer says how much that is first.\u003c/li>\n\u003c/ul>\n\u003cp>When joining, choose \u003cstrong>Only what I choose\u003c/strong> at the step that says how much will travel. Everything already on the device joins the shared library, and What's on this device opens so you can select what else to bring. If what's here is all you want for now (rejoining with the same playlists, say), choose \u003cstrong>OK\u003c/strong> to keep it as it is.\u003c/p>\n\u003ch3>Receive updates only\u003c/h3>\n\u003cp>For a player nobody edits on, such as a meditation room's laptop, turn on \u003cstrong>Receive updates only\u003c/strong> (Settings → Shared library → More). That device takes every change from the shared library and sends nothing, and nothing in the library can be changed on it: Edit Playlists, Library and Import say so instead of opening, and so do Library cleanup and File conversion in Settings. Where the device holds more than one library, the lock on this one's header in Playing stays shut. To change something, do it on a device that sends its changes, or turn the switch off again.\u003c/p>\n\u003ch3>Giving playlists to other people: offerings\u003c/h3>\n\u003cp>A shared library keeps your own devices alike. To give one playlist, or a folder of them, to someone else, make an \u003cstrong>offering\u003c/strong>: a link they take it from. There are two kinds, by where the recordings come from:\u003c/p>\n\u003cul>\n\u003cli>\u003cstrong>From the shared library.\u003c/strong> For a library that is shared, on a device that sends changes. The recordings are already in the shared library, so nothing is sent from your device, and the link works for anyone, anywhere, until you turn it off.\u003c/li>\n\u003cli>\u003cstrong>From this device, over local Wi-Fi.\u003c/strong> For any library, shared or not. Nothing is uploaded. Whoever opens the link gets the recordings straight from your device, while both devices are on the same local Wi-Fi (the same home or building network) with PujaPlayer open. It uses none of your internet allowance, and suits large copies between devices in one place.\u003c/li>\n\u003c/ul>\n\u003cp>How they work:\u003c/p>\n\u003cul>\n\u003cli>\u003cstrong>Making one:\u003c/strong> open the playlist in Edit Playlists, then Import / Export → Export. Choose the playlist or its folder (or \u003cstrong>Playlists from different folders…\u003c/strong>), then \u003cstrong>A link (an offering)\u003c/strong>. In a shared library, \u003cstrong>Its recordings come from\u003c/strong> asks which kind. \u003cstrong>Make the link\u003c/strong> shows the link to copy and send, and \u003cstrong>Copy a message to send\u003c/strong> gives it with the steps for opening it. Anyone who has the link can copy those recordings, so offer only what is yours to offer.\u003c/li>\n\u003cli>\u003cstrong>What it holds\u003c/strong> is the playlist as it was at that moment: an \u003cstrong>edition\u003c/strong>. Later changes in your library don't reach it until you publish the next edition. An \u003cstrong>Expiry\u003c/strong> can be set; with none, the link works until the offering is turned off.\u003c/li>\n\u003cli>\u003cstrong>Your offerings\u003c/strong> are listed in Settings → Shared library → \u003cstrong>Offerings\u003c/strong>, each with \u003cstrong>Copy link\u003c/strong>, \u003cstrong>Publish edition\u003c/strong> (the next one, under the same link) and \u003cstrong>Turn off\u003c/strong>. Turning one off stops its link for everyone; what people have already copied stays with them.\u003c/li>\n\u003cli>\u003cstrong>Taking one:\u003c/strong> the link opens PujaPlayer and shows what is offered. There are two ways to take it:\u003c/li>\n\u003cli>\u003cstrong>Import now\u003c/strong> copies it into the library that is open, under a folder called Received: the playlists at once, their recordings following in the background, and a track you press is fetched first. After that it is yours, and nothing stays linked.\u003c/li>\n\u003cli>\u003cstrong>Follow it\u003c/strong> makes it a library of its own on your device, beside your others. Nothing in it can be changed there, and each new edition the giver publishes arrives by itself. To change a playlist of it, copy it into a library of your own: ☰ → Import / Export → Copy to another library.\u003c/li>\n\u003cli>\u003cstrong>When the recordings come from Google Drive\u003c/strong> (an offering from a shared library kept there): they arrive one after another with a short pause between them, their artwork last, and a track's waveform appears once its recording is here. Google sometimes stops giving files to a network for a while when a lot is fetched from it in a short time, as when several devices take the same offering. The tracks' rows then say that Google is holding back downloads, and PujaPlayer asks again by itself: after 5 minutes, then 10, 20, 40, and every 80 minutes from then on. Nothing needs doing: what has arrived plays meanwhile, and a track you press is still asked for at once.\u003c/li>\n\u003cli>\u003cstrong>Where the link opens:\u003c/strong> in a web browser, PujaPlayer there. If your own library is in the PujaPlayer app, use \u003cstrong>Open in the PujaPlayer app\u003c/strong>, or \u003cstrong>Copy the link\u003c/strong> and paste it in the app: ☰ → Import / Export → \u003cstrong>Open an offering\u003c/strong>. On an iPhone or iPad, PujaPlayer on the Home Screen keeps its own library apart from Safari's, and a link can't open it: copy the link and paste it there.\u003c/li>\n\u003cli>\u003cstrong>Over local Wi-Fi, what to expect:\u003c/strong>\u003c/li>\n\u003cli>Keep PujaPlayer open on both devices until everything has arrived, \u003cstrong>with the right library open on each\u003c/strong>: on yours, the library that gives the offering; on the other, the library it was imported into, or the followed offering itself. If either device has another library open, nothing arrives. It carries on by itself once both are open again, within about five minutes. On a phone or tablet, keep PujaPlayer in front with the screen on.\u003c/li>\n\u003cli>The first connection can take up to five minutes, and is quicker while your device still shows the offering's link. To start it sooner, press \u003cstrong>Check in now\u003c/strong> on both devices: on yours in Settings → Shared library, under \u003cstrong>Offerings\u003c/strong>; on one that follows it, in Settings → \u003cstrong>The offering\u003c/strong>, where it looks for a new edition and fetches the recordings still to arrive.\u003c/li>\n\u003cli>If it stops (a device closed, or taken away), it carries on from where it was when the two are next on the same local Wi-Fi with PujaPlayer open.\u003c/li>\n\u003cli>Your offering's row says which device is taking it and how many recordings are still to go.\u003c/li>\n\u003cli>Roughly, as measured: between two computers a gigabyte takes a minute or two; to an iPad about five; to or from a phone, ten to twenty.\u003c/li>\n\u003cli>A phone or tablet that is playing gives nothing meanwhile (the taker is told, and it carries on when playing stops).\u003c/li>\n\u003cli>The first time, the PujaPlayer app on a phone or tablet asks to use the local network: allow it. In Chrome on Android, allow \"Nearby devices\" for Chrome in Android's settings.\u003c/li>\n\u003cli>A guest network that keeps its devices apart won't work. Nor does the PujaPlayer app on Linux: open the link in Firefox or Chrome there instead.\u003c/li>\n\u003cli>Someone following it gets each new edition when the two devices next meet in this way.\u003c/li>\n\u003cli>A copy can also be given as a file, with no link at all: Export → Native makes a .37p to send any way you like.\u003c/li>\n\u003c/ul>\n\u003ch3>Leaving\u003c/h3>\n\u003cp>\u003cstrong>Leave shared library\u003c/strong> stops syncing this device. Its library stays as it is now, as an ordinary library of its own, except for tracks whose recordings never arrived on this device (it left while they were still coming, or they weren't chosen for it): those are removed, since they couldn't be played. PujaPlayer says how many before you leave, then asks about the playlists that used them: ones left with no tracks can be removed or kept empty, and ones left with some missing can have those tracks taken out, or be removed.\u003c/p>\n\u003ch3>If something goes wrong\u003c/h3>\n\u003cul>\n\u003cli>\u003cstrong>Background log:\u003c/strong> Settings → About → \u003cstrong>Background log\u003c/strong> lists what PujaPlayer did behind the scenes on this device, for all its libraries: each file sent or received, what syncing saved, imports, conversions, backups and any errors, with a line every 10 minutes while PujaPlayer is open (on every device, with a shared library or not). It's kept on this device even if PujaPlayer closes or crashes, so a gap in those lines shows when it stopped. \u003cstrong>Copy all\u003c/strong> puts the whole log on the clipboard, and \u003cstrong>Share…\u003c/strong> sends it as a text file (on a computer without sharing, \u003cstrong>Save as a file\u003c/strong> saves it): both start with this device's version, browser and storage, so whoever helps you can tell where it came from. That's easier and safer than selecting lines by hand, which can leave an older copy on the clipboard.\u003c/li>\n\u003cli>\u003cstrong>Each device's logs are kept in the shared library too,\u003c/strong> sent at most every half hour (and not in the first two minutes after opening), so a problem on one device (the iPad, say) can be looked into from another. Only the lines about this library go there, with those that concern no library: a device's other libraries (a personal one, say) stay out of it. \u003cstrong>Send feedback…\u003c/strong> (in Help, and in Settings → About) lists them.\u003c/li>\n\u003cli>\u003cstrong>Send feedback…\u003c/strong> sends a message to the author of PujaPlayer, with this device's logs and, from a shared library, the other devices' recent ones, each with a box to leave it out. An email address is optional, for a reply.\u003c/li>\n\u003cli>\u003cstrong>Going round in circles:\u003c/strong> if this device saves to the shared library 30 times in 2 minutes, syncing stops by itself and says so. \u003cstrong>Sync now\u003c/strong> starts it again.\u003c/li>\n\u003cli>\u003cstrong>Opening without syncing:\u003c/strong> add \u003ccode>?nosync\u003c/code> to the end of PujaPlayer's address (for example \u003ccode>https://pujaplayer.com/puja-player.html?nosync\u003c/code>). Sharing stays off for that session, and Settings lets you leave the shared library.\u003c/li>\n\u003c/ul>"
+    "bodyHtml": "\u003cp>A shared library keeps the same tracks and playlists on several devices: the rooms of a Center, or your own computer, phone and tablet. A change made on any of them, such as a new playlist, a renamed track or a tweak on the iPad, reaches the others by itself within a few minutes.\u003c/p>\n\u003ch3>Joining\u003c/h3>\n\u003cp>Start from \u003cstrong>Install\u003c/strong>'s steps (the button in the top bar, or the welcome's Install), from Settings → \u003cstrong>Shared library\u003c/strong> (\u003cstrong>Join or create a shared library…\u003c/strong>), or from Settings → \u003cstrong>Library\u003c/strong> → \u003cstrong>All libraries\u003c/strong> → \u003cstrong>New library\u003c/strong>. All three ask the same two things. First, where the shared library is kept: \u003cstrong>I have a join code\u003c/strong> (on pujaplayer.com or another server), \u003cstrong>Google Drive\u003c/strong>, or \u003cstrong>pCloud\u003c/strong> (in the PujaPlayer app only). Then only what that needs. For a join code, that's the code from whoever runs your shared library and a name for this device (for example \"Temple iPad\"); then choose \u003cstrong>Next\u003c/strong>. Every step before anything happens says \u003cstrong>Next\u003c/strong>; the last one, which says how much will travel, says \u003cstrong>Do it now\u003c/strong>. A new library on a server is made by whoever runs the server, so from PujaPlayer you can only join one there.\u003c/p>\n\u003cp>To bring only some of the shared library to this device, choose \u003cstrong>Only what I choose\u003c/strong> at the step after the code. Nothing moves before then: that step says how much would travel either way, with the numbers for this device and the shared library, and you choose there. Partial sync can also be turned on or off later. See 'Partial sync' below.\u003c/p>\n\u003cul>\n\u003cli>\u003cstrong>A device with nothing in it yet\u003c/strong> simply receives the shared library.\u003c/li>\n\u003cli>\u003cstrong>A device that already has a library\u003c/strong> asks first. Each choice says what it removes, sends and downloads. \u003cstrong>Use the shared library here\u003c/strong> replaces what's on this device with the shared one, so anything only on this device is removed. \u003cstrong>Combine them\u003c/strong> (the suggested choice, since it loses nothing) adds this device's tracks and playlists to the shared library, which is how the first device fills an empty shared library. A recording this device imported separately (so PujaPlayer knows it by a different ID) is matched to the shared copy by its name, album, artist and length, so combining doesn't create duplicates. Folders and playlists work the same way: a folder or playlist with the same name in the same place becomes one with the shared one, such as the \u003cstrong>Archive\u003c/strong> folder every new library starts with. If a playlist's tracks differ, this device's version is kept beside the shared one as \"Name (device name)\", marked ⚠.\u003c/li>\n\u003c/ul>\n\u003cp>Before anything moves, PujaPlayer says how much joining will download or send (for example \"about 2.1 GB\"). On mobile data or a slow connection, you can cancel and join later.\u003c/p>\n\u003cp>The tracks' details and playlists arrive straight away, on every device. The audio follows in the background, shown in the bar along the bottom. A track that hasn't arrived yet is fetched the moment it's played. While anything is playing, sending and receiving pause between files so the sound stays clean, and pick up again when it stops. While the first device is still sending its audio, the others show how many files are still on their way, and pick them up as they arrive. A large library takes a while the first time; after that, only what changed travels.\u003c/p>\n\u003ch3>On Google Drive\u003c/h3>\n\u003cp>A shared library can also live in a folder of your Google Drive. Choose \u003cstrong>Google Drive\u003c/strong> where PujaPlayer asks where the shared library is kept, then \u003cstrong>Use Google Drive…\u003c/strong>, and sign in with Google. PujaPlayer then shows the PujaPlayer libraries in that Google Drive: choose one to join, or \u003cstrong>Make a new library on Google Drive\u003c/strong>. It appears in your Drive as a folder called \"37 Player – \" and the library's name.\u003c/p>\n\u003cul>\n\u003cli>\u003cstrong>Every device that shares it signs in with the same Google account,\u003c/strong> a Center's account, say. Sharing one Drive library between several people's own Google accounts isn't possible yet.\u003c/li>\n\u003cli>\u003cstrong>PujaPlayer sees only what it made\u003c/strong> in that Google Drive, nothing else.\u003c/li>\n\u003cli>\u003cstrong>Everything else works the same:\u003c/strong> what's on each device, reviewing changes, receiving updates only, and leaving.\u003c/li>\n\u003cli>\u003cstrong>If Google asks you to sign in again\u003c/strong> (the sign-in was removed in your Google account, say, or the device went unused for months), the button at the top says \u003cstrong>Sign in to Google\u003c/strong>. It takes you to Settings → Shared library and \u003cstrong>Sign in to Google again\u003c/strong>.\u003c/li>\n\u003cli>\u003cstrong>Leave the folder alone in Drive:\u003c/strong> don't move or rename what's inside it. Moving the folder itself, or renaming it, is fine.\u003c/li>\n\u003cli>\u003cstrong>How full it is:\u003c/strong> Settings → Shared library shows how much of the Google Drive is used. If the Drive fills up, PujaPlayer says so (\"The Google Drive of … is full\") and tries again every half hour, or at \u003cstrong>Sync now\u003c/strong>.\u003c/li>\n\u003cli>\u003cstrong>Free up space…\u003c/strong>, beside it, deletes for good what the library no longer uses: its earlier versions, and audio and pictures that were replaced or belonged to deleted tracks. Choose how far back \u003cstrong>History\u003c/strong> should still reach: 1, 7 or 30 days, or \u003cstrong>Current version only\u003c/strong>, for starting fresh (a library just made and experimented with, or a Drive that's full); it says how much that frees before anything is deleted. The library as it is now is never touched, and a file another device is still sending is never one it deletes.\u003c/li>\n\u003cli>\u003cstrong>Your Google Drive is already full?\u003c/strong> Every Google account comes with 15 GB free, shared by its Gmail, Photos and Drive, so email and photos may leave little room for audio. A new Google account made just for PujaPlayer has its 15 GB to itself: make one, and sign in with it on every device that shares the library. (Google One adds more space to an account, for a monthly fee.)\u003c/li>\n\u003cli>\u003cstrong>Changed your mind?\u003c/strong> If you make a new library on Google Drive and back out before anything is saved in it, its empty folders go to your Drive's trash.\u003c/li>\n\u003c/ul>\n\u003ch3>On pCloud\u003c/h3>\n\u003cp>In the PujaPlayer app (on a computer, an iPad or iPhone, or Android), a shared library can live in your pCloud instead. A browser can't use pCloud: there, pCloud is in the list but can't be chosen, and says it needs the app. Choose \u003cstrong>pCloud\u003c/strong> where PujaPlayer asks where the shared library is kept, then \u003cstrong>Use pCloud…\u003c/strong>. Your web browser opens pCloud's own page: sign in there, and press \u003cstrong>Allow\u003c/strong>. (On pCloud's page Allow is the grey button and Deny the coloured one.) Back in PujaPlayer, choose one of the PujaPlayer libraries in that pCloud to join, or \u003cstrong>Make a new library on pCloud\u003c/strong>.\u003c/p>\n\u003cul>\n\u003cli>\u003cstrong>Every device that shares it signs in with the same pCloud account,\u003c/strong> a Center's account, say.\u003c/li>\n\u003cli>\u003cstrong>PujaPlayer sees only its own folder\u003c/strong> in that pCloud (pCloud makes it, under Applications), nothing else. Each library is a folder there, named as the library.\u003c/li>\n\u003cli>\u003cstrong>Leave what's inside a library's folder alone:\u003c/strong> don't move, rename or delete anything in it.\u003c/li>\n\u003cli>\u003cstrong>Signing in lasts\u003c/strong> until PujaPlayer is removed from the account in pCloud's settings. If that happens, the button at the top says \u003cstrong>Sign in to pCloud\u003c/strong>, and Settings → Shared library has \u003cstrong>Sign in to pCloud again\u003c/strong>.\u003c/li>\n\u003cli>\u003cstrong>How full it is\u003c/strong> and \u003cstrong>Free up space…\u003c/strong> work as on Google Drive (above). If the pCloud fills up, PujaPlayer says so (\"The pCloud of … is full\") and tries again by itself.\u003c/li>\n\u003cli>\u003cstrong>What a pCloud library can't do.\u003c/strong> Someone who hasn't signed in can't read anything in a pCloud, so a playlist can't be given by a link from the pCloud itself (an offering given from this device, over local Wi-Fi, still can), and there's no join code for devices that only receive.\u003c/li>\n\u003c/ul>\n\u003ch3>Day to day\u003c/h3>\n\u003cp>There's nothing to do. (The less used switches and the server's version are under \u003cstrong>More\u003c/strong> in Settings → Shared library.) PujaPlayer checks a few seconds after every change, every few minutes while it's open, and whenever it comes back on screen. \u003cstrong>Sync now\u003c/strong> in Settings does it at once. Settings also shows when this device last checked, and whether it's \u003cstrong>up to date\u003c/strong>, still \u003cstrong>updating\u003c/strong> (downloading or sending audio), or \u003cstrong>waiting\u003c/strong> for files from other devices that haven't sent them yet.\u003c/p>\n\u003cul>\n\u003cli>\u003cstrong>Working offline\u003c/strong> is fine: everything plays from this device as always, and changes are sent the next time it's online.\u003c/li>\n\u003cli>\u003cstrong>Each device keeps its own settings\u003c/strong>: display, PIN, backups and volume aren't shared.\u003c/li>\n\u003cli>\u003cstrong>The shared library is this device's backup.\u003c/strong> Once everything on a device has reached the shared library, the \u003cstrong>Back up library\u003c/strong> button at the top reads \u003cstrong>In sync\u003c/strong>, and PujaPlayer stops reminding you to back up. Until then (just after a change, or while audio is being sent), it says \u003cstrong>Syncing…\u003c/strong>. Tapping \u003cstrong>In sync\u003c/strong> still lets you save a backup on this device: it opens with \u003cstrong>Up to date\u003c/strong>, then the usual backup choices.\u003c/li>\n\u003cli>\u003cstrong>If sending doesn't finish.\u003c/strong> Changes and audio made on a device are only on that device until they've been sent. If something has been waiting for more than three days (the device offline, say, or the server refusing it), the button at the top turns red and reads \u003cstrong>Sync isn't finishing\u003c/strong>, and once a day PujaPlayer says so when 'Edit Playlists' or 'Library' opens, with Shared library settings and backing up as the ways out.\u003c/li>\n\u003cli>\u003cstrong>Who keeps backups.\u003c/strong> A shared library still needs one device that backs it up: it protects against losing a device, but not against a mistake, because a mistake is shared too. A computer with Chrome or Edge and a backup folder (see 'Backing up') does it by itself, and every device shows when it last did, for example \"Backed up by Office laptop, today\" (on the button's tooltip, and in Settings → Backups and Shared library).\u003c/li>\n\u003c/ul>\n\u003ch3>History: going back\u003c/h3>\n\u003cp>Every version of the shared library from the last 30 days is kept (on Google Drive and pCloud, all of them). \u003cstrong>History…\u003c/strong>, here in Settings → Shared library (or Settings → Undo history), can roll the whole library back to any of them, or bring back one playlist or track as it was. See 'History and Undo'.\u003c/p>\n\u003ch3>If a device loses its library\u003c/h3>\n\u003cp>If a device's browser data is cleared, or you want to undo a mess on one device, don't restore an old backup into it: join the shared library again, and choose \u003cstrong>Use the shared library here\u003c/strong>. That brings back everything as it is now, with everyone's latest changes.\u003c/p>\n\u003cp>Restoring a backup on a device that's in a shared library offers \u003cstrong>Get the current shared library\u003c/strong> for this reason. Restoring an older backup there instead first leaves the shared library, because otherwise everything deleted since the backup was made would come back for everyone. A backup made on a device in a shared library says so when it's restored, and suggests joining that shared library instead.\u003c/p>\n\u003ch3>When two devices change the same thing\u003c/h3>\n\u003cp>PujaPlayer compares each device's changes with the last version they both had, so most changes simply combine. A rename on one device and new artwork on another both survive, and so do two different playlists edited at the same time.\u003c/p>\n\u003cul>\n\u003cli>\u003cstrong>The same playlist's tracks changed on two devices before they synced:\u003c/strong> both versions are kept. The shared one keeps its name; the other appears beside it as \"Name (device name)\", marked ⚠. Look at both, keep the one you want, and delete the other.\u003c/li>\n\u003cli>\u003cstrong>The same detail of a track changed on both\u003c/strong> (the same track renamed differently, say): the version that reached the shared library first wins.\u003c/li>\n\u003cli>\u003cstrong>Deleted on one device but edited on another:\u003c/strong> the edited one is kept. A track still used in a playlist is never deleted.\u003c/li>\n\u003c/ul>\n\u003ch3>Two copies of one recording\u003c/h3>\n\u003cp>A track's recording can differ between this device and the shared library: when a device joins with tracks it already has, when it rejoins after leaving, or when something went wrong in between (a copy that was never sent, say). With no common history to go by, PujaPlayer looks at both copies, without downloading either, and decides like this:\u003c/p>\n\u003col>\n\u003cli>\u003cstrong>The same recording on both:\u003c/strong> nothing moves. This device simply takes the shared library's record of it.\u003c/li>\n\u003cli>\u003cstrong>The shared library's copy never reached the server:\u003c/strong> this device's copy is kept, and sent.\u003c/li>\n\u003cli>\u003cstrong>The server's copy is damaged:\u003c/strong> this device's copy is kept, and sent.\u003c/li>\n\u003cli>\u003cstrong>Both are good, and different:\u003c/strong> the newer one wins. Each copy carries the time it was made, from the clock of the device that made it. If the shared library's is newer, this device's older copy is kept for a day in Undo's store on this device.\u003c/li>\n\u003cli>\u003cstrong>This device's copy is missing or damaged:\u003c/strong> the shared library's is used.\u003c/li>\n\u003c/ol>\n\u003cp>Each decision is written in the background log, naming the track. And if the shared library is ever waiting for this very device to send a copy it no longer has, this device uses its own copy of that track instead, and sends that.\u003c/p>\n\u003ch3>Tracks that haven't arrived yet\u003c/h3>\n\u003cp>A track whose audio isn't on this device yet shows its name in \u003cstrong>bold\u003c/strong>, with the reason under it:\u003c/p>\n\u003cul>\n\u003cli>\u003cstrong>\"On its way from the shared library\"\u003c/strong> means the shared library has the audio, and it's downloading. On Playing, \u003cstrong>Get them now\u003c/strong> above the list fetches a playlist's missing tracks straight away, even while something plays.\u003c/li>\n\u003cli>\u003cstrong>\"Waiting for Office laptop to send it\"\u003c/strong> means the device that added the track hasn't sent its audio yet, perhaps because it was closed too soon. It arrives once that device is open and online again.\u003c/li>\n\u003cli>\u003cstrong>\"It was to send this copy, but no longer has it\"\u003c/strong> means this device itself was the one to send it, and that copy is gone. Use \u003cstrong>Find or replace…\u003c/strong> with a good copy, or delete the track.\u003c/li>\n\u003c/ul>\n\u003cp>Big recordings are sent in pieces of 16 MB (from version 1.4.187, with a server that's been updated too). If the connection drops part-way, sending carries on from where it stopped instead of starting again, and Safari, iPads and the Mac app can send files of a gigabyte or more.\u003c/p>\n\u003cp>Playing also says above the list how many of the playlist's tracks can't play yet, so check before a session starts.\u003c/p>\n\u003cp>Pressing play on a track that's on its way fetches it at once. If it arrives within a few seconds, it plays. If not, a message says it's still coming. Press play again once it's here. It never starts by itself later, so it can't interrupt whatever you've moved on to.\u003c/p>\n\u003cp>While PujaPlayer is sending audio, the bar along the bottom says so. Keep it open until that finishes. Closing the window asks first. Closing a laptop's lid can't be caught, so wait for the bar to finish before you close it.\u003c/p>\n\u003ch3>Phones and tablets\u003c/h3>\n\u003cp>A phone or tablet stops PujaPlayer soon after its screen locks, which pauses a big first sync. On a phone or tablet, Settings → Shared library has a \u003cstrong>Keep syncing with the screen off\u003c/strong> switch, which stays as you set it. While it's on, whenever there's something to send or receive and nothing is playing, PujaPlayer keeps going by quietly playing silence, with the progress on the lock screen, until everything has arrived. Playing always comes first: syncing waits while a session plays and carries on by itself the moment it stops, even with the screen locked. The lock screen's pause button stops it until you next open PujaPlayer or play something. It's best done plugged in.\u003c/p>\n\u003cp>Sharing uses mobile data like any other connection, because a shared library only works when every device keeps it complete. The one big transfer is when a device joins, and the join screen says how much that will be before it starts.\u003c/p>\n\u003ch3>Reviewing changes before they sync\u003c/h3>\n\u003cp>To decide for yourself what comes and goes, turn on \u003cstrong>Review changes before syncing\u003c/strong> in Settings → Shared library. Nothing then changes on this device or in the shared library until you say so. PujaPlayer still checks, and when this device and the shared library differ, a button at the top says so, such as \u003cstrong>3 shared changes\u003c/strong>. Tap it (or \u003cstrong>Review changes…\u003c/strong> in Settings, which appears while this is on) to see the list.\u003c/p>\n\u003cp>Each row is one difference: a folder or playlist, a track, or the order of things inside a folder. The left side says what this device has, and the right side says what the shared library has. The arrow between them says which version wins:\u003c/p>\n\u003cul>\n\u003cli>\u003cstrong>→ Send:\u003c/strong> this device's version goes to the shared library.\u003c/li>\n\u003cli>\u003cstrong>← Take:\u003c/strong> the shared library's version comes here.\u003c/li>\n\u003cli>\u003cstrong>✕ Skip:\u003c/strong> leave both as they are for now. The row comes up again next time.\u003c/li>\n\u003c/ul>\n\u003cp>Tap an arrow to change it. Each row starts with a suggestion: send what changed here, take what changed in the shared library. A row changed in \u003cstrong>both\u003c/strong> places is shown in red with \u003cstrong>?\u003c/strong>, and you choose. \u003cstrong>Synchronize\u003c/strong> does what the arrows say, and it waits until every \u003cstrong>?\u003c/strong> is decided.\u003c/p>\n\u003cp>New tracks are listed under the playlist that uses them. If you take or send a playlist, its new tracks have to come along, so their arrows are locked, with a note saying which playlist needs them. Skip the playlist and they unlock.\u003c/p>\n\u003cp>If anything changes while the list is open (someone else syncs, say), Synchronize first shows the updated list, keeping your choices where nothing changed. Check it, then press Synchronize again.\u003c/p>\n\u003ch3>What's on this device\u003c/h3>\n\u003cp>\u003cstrong>What's on this device…\u003c/strong> in Settings → Shared library shows the whole shared library, with everything that's on this device selected and the size of each folder and playlist. The total at the top says how much of the shared library this device holds.\u003c/p>\n\u003cul>\n\u003cli>\u003cstrong>Select\u003c/strong> a playlist or folder to bring it here; \u003cstrong>clear\u003c/strong> it to take it off this device. The shared library keeps it, and so do the other devices. A track used by two playlists stays while either is selected.\u003c/li>\n\u003cli>\u003cstrong>Nothing changes until Apply.\u003c/strong> The bar at the bottom says what Apply will do, for example \"Brings 12 tracks (840 MB to download) · Takes 3 tracks off this device\".\u003c/li>\n\u003cli>\u003cstrong>Albums\u003c/strong>, below the playlists, list every album in the shared library. Select one to bring its tracks here, for example to make playlists from them, without bringing any playlist. Open an album (▸) to select single tracks, with each one's size. A track that comes with a selected playlist shows as selected, marked \"comes with a playlist\". An album shows as selected when all its tracks will be here, and partly selected when only some will.\u003c/li>\n\u003cli>\u003cstrong>Folders\u003c/strong> open and close by their arrow or their name; the box beside them selects everything inside.\u003c/li>\n\u003cli>\u003cstrong>Cancel\u003c/strong> leaves everything as it was.\u003c/li>\n\u003c/ul>\n\u003ch3>Everything, or only what you choose\u003c/h3>\n\u003cp>Under \u003cstrong>On this device\u003c/strong> in Settings → Shared library:\u003c/p>\n\u003cul>\n\u003cli>\u003cstrong>Everything in the shared library\u003c/strong> (the usual choice): everything comes here and stays in step. A Center's playback computers and iPads, or your own phone and laptop, work this way, with nothing to think about. Clearing something in What's on this device asks first, then switches the device to the other choice.\u003c/li>\n\u003cli>\u003cstrong>Only what I choose:\u003c/strong> this device holds what's selected in What's on this device. What it holds stays in step both ways, including new tracks added to its playlists elsewhere. Good for a small iPad, a laptop for one retreat, or helping with a few of a Center's playlists from home.\u003c/li>\n\u003cli>\u003cstrong>New playlists from other devices\u003c/strong> wait for you, marked \u003cstrong>New\u003c/strong> in What's on this device; the button at the top says how many, for example \u003cstrong>2 new in the shared library\u003c/strong>, and opens it. Looking is enough to clear the count: they stay marked \u003cstrong>New\u003c/strong> while you look, and you don't have to bring them. Turn on \u003cstrong>New playlists from other devices come here by themselves\u003c/strong> to have them arrive on their own (what you've cleared stays off).\u003c/li>\n\u003cli>\u003cstrong>Deleting asks which you mean.\u003c/strong> Deleting a folder, playlist or track offers \u003cstrong>Remove from this device\u003c/strong> (the shared library keeps it, and What's on this device can bring it back) or \u003cstrong>Delete everywhere\u003c/strong> (it's deleted from the shared library and every device). Anything that disappears from this device some other way, such as through Library cleanup, counts as removed from this device. Only \u003cstrong>Delete everywhere\u003c/strong> deletes from the shared library.\u003c/li>\n\u003cli>\u003cstrong>Tracks used by playlists that aren't on this device:\u003c/strong> after \u003cstrong>Delete everywhere\u003c/strong>, PujaPlayer looks in the shared library. If other playlists there use those tracks, it lists them and asks: \u003cstrong>Delete everywhere, from those playlists too\u003c/strong> (as a device holding everything would), or \u003cstrong>Keep them for those playlists\u003c/strong> (they leave this device only). If the shared library can't be reached at that moment, they're kept for those playlists, and the background log says so.\u003c/li>\n\u003cli>\u003cstrong>Playlists the tidy-up removes\u003c/strong> along with tracks deleted everywhere (an emptied playlist, say) are deleted everywhere too.\u003c/li>\n\u003cli>\u003cstrong>Choosing Everything again\u003c/strong> brings the whole shared library here. PujaPlayer says how much that is first.\u003c/li>\n\u003c/ul>\n\u003cp>When joining, choose \u003cstrong>Only what I choose\u003c/strong> at the step that says how much will travel. Everything already on the device joins the shared library, and What's on this device opens so you can select what else to bring. If what's here is all you want for now (rejoining with the same playlists, say), choose \u003cstrong>OK\u003c/strong> to keep it as it is.\u003c/p>\n\u003ch3>Receive updates only\u003c/h3>\n\u003cp>For a player nobody edits on, such as a meditation room's laptop, turn on \u003cstrong>Receive updates only\u003c/strong> (Settings → Shared library → More). That device takes every change from the shared library and sends nothing, and nothing in the library can be changed on it: Edit Playlists, Library and Import say so instead of opening, and so do Library cleanup and File conversion in Settings. Where the device holds more than one library, the lock on this one's header in Playing stays shut. To change something, do it on a device that sends its changes, or turn the switch off again.\u003c/p>\n\u003ch3>Giving playlists to other people: offerings\u003c/h3>\n\u003cp>A shared library keeps your own devices alike. To give one playlist, or a folder of them, to someone else, make an \u003cstrong>offering\u003c/strong>: a link they take it from. There are two kinds, by where the recordings come from:\u003c/p>\n\u003cul>\n\u003cli>\u003cstrong>From the shared library.\u003c/strong> For a library that is shared, on a device that sends changes. The recordings are already in the shared library, so nothing is sent from your device, and the link works for anyone, anywhere, until you turn it off.\u003c/li>\n\u003cli>\u003cstrong>From this device, over local Wi-Fi.\u003c/strong> For any library, shared or not. Nothing is uploaded. Whoever opens the link gets the recordings straight from your device, while both devices are on the same local Wi-Fi (the same home or building network) with PujaPlayer open. It uses none of your internet allowance, and suits large copies between devices in one place.\u003c/li>\n\u003c/ul>\n\u003cp>How they work:\u003c/p>\n\u003cul>\n\u003cli>\u003cstrong>Making one:\u003c/strong> open the playlist in Edit Playlists, then Import / Export → Export. Choose the playlist or its folder (or \u003cstrong>Playlists from different folders…\u003c/strong>), then \u003cstrong>A link (an offering)\u003c/strong>. In a shared library, \u003cstrong>Its recordings come from\u003c/strong> asks which kind. \u003cstrong>Make the link\u003c/strong> shows the link to copy and send, and \u003cstrong>Copy a message to send\u003c/strong> gives it with the steps for opening it. Anyone who has the link can copy those recordings, so offer only what is yours to offer.\u003c/li>\n\u003cli>\u003cstrong>What it holds\u003c/strong> is the playlist as it was at that moment: an \u003cstrong>edition\u003c/strong>. Later changes in your library don't reach it until you publish the next edition. An \u003cstrong>Expiry\u003c/strong> can be set; with none, the link works until the offering is turned off.\u003c/li>\n\u003cli>\u003cstrong>Your offerings\u003c/strong> are listed in Settings → Shared library → \u003cstrong>Offerings\u003c/strong>, each with \u003cstrong>Copy link\u003c/strong>, \u003cstrong>Publish edition\u003c/strong> (the next one, under the same link) and \u003cstrong>Turn off\u003c/strong>. Turning one off stops its link for everyone; what people have already copied stays with them, and a library that followed it becomes an ordinary library of theirs.\u003c/li>\n\u003cli>\u003cstrong>Taking one:\u003c/strong> the link opens PujaPlayer and shows what is offered. There are two ways to take it:\u003c/li>\n\u003cli>\u003cstrong>Import now\u003c/strong> copies it into the library that is open, under a folder called Received: the playlists at once, their recordings following in the background, and a track you press is fetched first. After that it is yours, and nothing stays linked.\u003c/li>\n\u003cli>\u003cstrong>Follow it\u003c/strong> makes it a library of its own on your device, beside your others. Nothing in it can be changed there, and each new edition the giver publishes arrives by itself. To change a playlist of it, copy it into a library of your own: ☰ → Import / Export → Copy to another library. Or make the whole of it your own: Settings → \u003cstrong>The offering\u003c/strong> → \u003cstrong>Disconnect from the offering\u003c/strong>. What is here stays and can be changed, and no new editions arrive. The same happens by itself when the giver turns the offering off (the next time that library is open and looks); after one that ran out, or is no longer there, it stays as it is until you press Disconnect.\u003c/li>\n\u003cli>\u003cstrong>When the recordings come from Google Drive\u003c/strong> (an offering from a shared library kept there): they arrive one after another with a short pause between them, their artwork last, and a track's waveform appears once its recording is here. Google sometimes stops giving files to a network for a while when a lot is fetched from it in a short time, as when several devices take the same offering. The tracks' rows then say that Google is holding back downloads, and PujaPlayer asks again by itself: after 5 minutes, then 10, 20, 40, and every 80 minutes from then on. Nothing needs doing: what has arrived plays meanwhile, and a track you press is still asked for at once.\u003c/li>\n\u003cli>\u003cstrong>Where the link opens:\u003c/strong> in a web browser, PujaPlayer there. If your own library is in the PujaPlayer app, use \u003cstrong>Open in the PujaPlayer app\u003c/strong>, or \u003cstrong>Copy the link\u003c/strong> and paste it in the app: ☰ → Import / Export → \u003cstrong>Open an offering\u003c/strong>. On an iPhone or iPad, PujaPlayer on the Home Screen keeps its own library apart from Safari's, and a link can't open it: copy the link and paste it there.\u003c/li>\n\u003cli>\u003cstrong>Over local Wi-Fi, what to expect:\u003c/strong>\u003c/li>\n\u003cli>Keep PujaPlayer open on both devices until everything has arrived, \u003cstrong>with the right library open on each\u003c/strong>: on yours, the library that gives the offering; on the other, the library it was imported into, or the followed offering itself. If either device has another library open, nothing arrives. It carries on by itself once both are open again, within about five minutes. On a phone or tablet, keep PujaPlayer in front with the screen on.\u003c/li>\n\u003cli>The first connection can take up to five minutes, and is quicker while your device still shows the offering's link. To start it sooner, press \u003cstrong>Check in now\u003c/strong> on both devices: on yours in Settings → Shared library, under \u003cstrong>Offerings\u003c/strong>; on one that follows it, in Settings → \u003cstrong>The offering\u003c/strong>, where it looks for a new edition and fetches the recordings still to arrive.\u003c/li>\n\u003cli>If it stops (a device closed, or taken away), it carries on from where it was when the two are next on the same local Wi-Fi with PujaPlayer open.\u003c/li>\n\u003cli>Your offering's row says which device is taking it and how many recordings are still to go.\u003c/li>\n\u003cli>Roughly, as measured: between two computers a gigabyte takes a minute or two; to an iPad about five; to or from a phone, ten to twenty.\u003c/li>\n\u003cli>A phone or tablet that is playing gives nothing meanwhile (the taker is told, and it carries on when playing stops).\u003c/li>\n\u003cli>The first time, the PujaPlayer app on a phone or tablet asks to use the local network: allow it. In Chrome on Android, allow \"Nearby devices\" for Chrome in Android's settings.\u003c/li>\n\u003cli>A guest network that keeps its devices apart won't work. Nor does the PujaPlayer app on Linux: open the link in Firefox or Chrome there instead.\u003c/li>\n\u003cli>Someone following it gets each new edition when the two devices next meet in this way.\u003c/li>\n\u003cli>A copy can also be given as a file, with no link at all: Export → Native makes a .37p to send any way you like.\u003c/li>\n\u003c/ul>\n\u003ch3>Leaving\u003c/h3>\n\u003cp>\u003cstrong>Leave shared library\u003c/strong> stops syncing this device. Its library stays as it is now, as an ordinary library of its own, except for tracks whose recordings never arrived on this device (it left while they were still coming, or they weren't chosen for it): those are removed, since they couldn't be played. PujaPlayer says how many before you leave, then asks about the playlists that used them: ones left with no tracks can be removed or kept empty, and ones left with some missing can have those tracks taken out, or be removed.\u003c/p>\n\u003ch3>If something goes wrong\u003c/h3>\n\u003cul>\n\u003cli>\u003cstrong>Background log:\u003c/strong> Settings → About → \u003cstrong>Background log\u003c/strong> lists what PujaPlayer did behind the scenes on this device, for all its libraries: each file sent or received, what syncing saved, imports, conversions, backups and any errors, with a line every 10 minutes while PujaPlayer is open (on every device, with a shared library or not). It's kept on this device even if PujaPlayer closes or crashes, so a gap in those lines shows when it stopped. \u003cstrong>Copy all\u003c/strong> puts the whole log on the clipboard, and \u003cstrong>Share…\u003c/strong> sends it as a text file (on a computer without sharing, \u003cstrong>Save as a file\u003c/strong> saves it): both start with this device's version, browser and storage, so whoever helps you can tell where it came from. That's easier and safer than selecting lines by hand, which can leave an older copy on the clipboard.\u003c/li>\n\u003cli>\u003cstrong>Each device's logs are kept in the shared library too,\u003c/strong> sent at most every half hour (and not in the first two minutes after opening), so a problem on one device (the iPad, say) can be looked into from another. Only the lines about this library go there, with those that concern no library: a device's other libraries (a personal one, say) stay out of it. \u003cstrong>Send feedback…\u003c/strong> (in Help, and in Settings → About) lists them.\u003c/li>\n\u003cli>\u003cstrong>Send feedback…\u003c/strong> sends a message to the author of PujaPlayer, with this device's logs and, from a shared library, the other devices' recent ones, each with a box to leave it out. An email address is optional, for a reply.\u003c/li>\n\u003cli>\u003cstrong>Going round in circles:\u003c/strong> if this device saves to the shared library 30 times in 2 minutes, syncing stops by itself and says so. \u003cstrong>Sync now\u003c/strong> starts it again.\u003c/li>\n\u003cli>\u003cstrong>Opening without syncing:\u003c/strong> add \u003ccode>?nosync\u003c/code> to the end of PujaPlayer's address (for example \u003ccode>https://pujaplayer.com/puja-player.html?nosync\u003c/code>). Sharing stays off for that session, and Settings lets you leave the shared library.\u003c/li>\n\u003c/ul>"
   },
   {
     "id": "libraries",
@@ -57354,7 +57644,7 @@ async function shrinkLibraryArtwork(out, onStep, saving){
 // The library's own record says so for some (fileTags, what the file held
 // when the two were last in step), with no file read:
 function detailsBehind(tr){
-  const f = tr.fileTags; if(!f) return false;
+  const f = trackTagsHere(tr); if(!f) return false;
   const norm = v=> (v == null || v === "") ? null : v;
   return ["name", "artist", "album", "trackNo"].some(k=> norm(f[k]) !== norm(tr[k])) || !!(tr.hasArtwork && !f.art && tr.fileType !== "webm"); // (a WebM can't hold a picture)
 }
@@ -57363,12 +57653,13 @@ function detailsBehind(tr){
 // is one that's left as it is (rewriteFileTagsIfPossible's own rules). A
 // value the file has and the library's differs from counts only where the
 // library knows it was changed here and never written: anything else is
-// left, since each file written is a new revision, sent whole to a shared
-// library. Only the details are read, never the sound (an Ogg's reader reads
+// left (a rule from when each file written was a new revision, sent whole
+// to a shared library; kept, since the file's own value may be meant). Only the details are read, never the sound (an Ogg's reader reads
 // it all, so a very big one is left).
 async function detailsLacking(tr, blob){
   const fmt = await sniffAudioFormat(blob, tr.filename), big = tooBigForDetails(blob, fmt.kind);
   if(!TAG_WRITABLE_KINDS.has(fmt.kind) || (fmt.kind === "ogg" && blob.size > BIG_REWRITE_BYTES)) return "left";
+  { const own = trackTagsHere(tr); tr = Object.assign({}, tr); delete tr.tagsHere; if(own) tr.fileTags = own; else delete tr.fileTags; } // (what this device's file holds: trackTagsHere)
   const typed = isDiskBlob(blob) ? blob.slice(0, blob.size, fmt.mime) : blob;
   const set = await readTagSet(typed, fmt.kind);
   // (A WebM has no place for a picture, so it isn't lacking one: it would be
@@ -57501,7 +57792,9 @@ async function checkLibrary(chosen){
         let size = null;
         try{ size = await storedAudioSize(sizeIds[i]); }catch(err){}
         const tr = findLibraryTrack(sizeIds[i]); // (looked up again: a sync may have replaced the library meanwhile)
-        if(tr && size && tr.fileSize !== size && pend.audio[tr.id] === undefined){ tr.fileSize = size; out.sized++; }
+        // (This device's own size where the library has a source: the recorded
+        // one travels, and every device compares by it. trackCopyIs, 2.17.003.)
+        if(tr && size && trackSizeHere(tr) !== size && pend.audio[tr.id] === undefined){ trackCopyIs(tr, size); out.sized++; }
       }
       if(out.sized) await saving();
       await ran("sizes");
@@ -57589,9 +57882,9 @@ async function checkLibrary(chosen){
       await ran("lengths");
     }
     // 11. Details the tracks' own files lack (2.15.020): looked for in every
-    // file here, then written in. In a shared library too, though every file
-    // written is sent again whole and received whole by every device (kr37,
-    // 30 Dec 2026, of asking first there: "I think, just write them").
+    // file here, then written in. In a shared library too (kr37, 30 Dec
+    // 2026: "I think, just write them"): since 2.17.005 nothing written is
+    // sent, so it is each device's own step.
     if(begin("details") && !libraryReadOnlyWhy()){
       const ids = root.library.filter(tr=> !chkSkipTrack(tr) && pend.audio[tr.id] === undefined && !convertQueue.includes(tr.id)).map(tr=> tr.id);
       const lacks = [], left = [];
@@ -58658,8 +58951,8 @@ function dupArtHere(tr){ return !!tr.hasArtwork && dupHere(tr).art !== false; }
 function dupHasArt(tr){ return dupArtHere(tr) || !!(tr.hasArtwork && sharedConfig() && sharedPending && sharedPending.art && sharedPending.art[tr.id] !== undefined); }
 // A copy's bitrate, the picture inside its file not counted.
 function dupKbps(tr){
-  const art = (tr.fileTags && tr.fileTags.art) || 0;
-  return tr.fileSize && tr.duration ? Math.max(1, tr.fileSize - art) * 8 / tr.duration / 1000 : null;
+  const art = (trackTagsHere(tr) || {}).art || 0, size = trackSizeHere(tr);
+  return size && tr.duration ? Math.max(1, size - art) * 8 / tr.duration / 1000 : null;
 }
 // WAV, AIFF, FLAC, or an M4A far too big to be AAC (Apple Lossless).
 function dupLossless(tr){
@@ -58931,7 +59224,7 @@ function renderDuplicatesPage(){
     const mark = s.marks[tr.id], isMain = tr.id === s.mainId;
     const card = document.createElement("div");
     card.className = "dup-card mark-" + mark + (isMain ? " main" : "");
-    const facts = [fmtTime(tr.duration), tr.fileSize ? fmtBytes(tr.fileSize) : "", t("dupUsed", {n: countUsage(tr.id)})].filter(Boolean).join(" · ");
+    const facts = [fmtTime(tr.duration), trackSizeHere(tr) ? fmtBytes(trackSizeHere(tr)) : "", t("dupUsed", {n: countUsage(tr.id)})].filter(Boolean).join(" · ");
     const badge = isMain ? t("dupBadgeMain") : mark === "keep" ? t("dupBadgeKeep") : mark === "delete" ? t("dupBadgeDelete") : t("dupBadgeIgnore");
     card.innerHTML = `
       <div class="dup-art"><span class="dup-noart">${esc(t("dupNoArtwork"))}</span></div>
@@ -60137,7 +60430,7 @@ function libraryFingerprint(r){
   return libFpKept.fp;
 }
 function libraryFingerprintOf(r){
-  const lib = r.library.map(t=> [t.id, t.name, t.artist, t.album, t.trackNo, t.filename, t.fileSize, t.hasArtwork, t.duration]);
+  const lib = r.library.map(t=> [t.id, t.name, t.artist, t.album, t.trackNo, t.filename, trackSizeHere(t), t.hasArtwork, t.duration]);
   return hashString(JSON.stringify([lib, r.tree, r.storageRev||0]));
 }
 // An empty library never counts as needing a backup — which also means a
@@ -61287,7 +61580,7 @@ async function performUserBackup(){
 // Merge removes nothing: asked first, a person who declined "Revert to this
 // backup?" never saw Merge (kr37, 18 Dec 2026, on the iPad).
 function contentFingerprint(library, tree){
-  const lib = (library||[]).map(t=> [t.id, t.name, t.artist, t.album, t.trackNo, t.filename, t.fileSize, t.hasArtwork])
+  const lib = (library||[]).map(t=> [t.id, t.name, t.artist, t.album, t.trackNo, t.filename, trackSizeHere(t), t.hasArtwork])
     .sort((a,b)=> a[0]<b[0] ? -1 : a[0]>b[0] ? 1 : 0);
   return hashString(JSON.stringify([lib, tree||[]]));
 }
@@ -63367,7 +63660,7 @@ function offerNativeImportNow(meta, audioMap, artworkMap, onDone, opts){
         const ex = findLibraryTrack(t.id);
         if(!ex) continue;
         const details = ["name", "artist", "album", "trackNo"].some(k=> String(ex[k] == null ? "" : ex[k]) !== String(t[k] == null ? "" : t[k]));
-        const audio = !!audioMap[t.id] && !!ex.fileSize && audioMap[t.id].size !== ex.fileSize;
+        const audio = !!audioMap[t.id] && !!ex.fileSize && audioMap[t.id].size !== trackSizeHere(ex);
         if(details || audio) changed.push({ex, t});
       }
       if(changed.length){
@@ -63716,7 +64009,7 @@ function exportNeedsConvert(track, srcName, target){
   if(("." + (track.fileType || fileExt(srcName))) !== kind.ext) return true;
   if(target.rate && track.sampleRate && track.sampleRate !== target.rate) return true;
   if(target.channels && track.channels && track.channels !== target.channels) return true;
-  const kbps = track.fileSize && track.duration ? track.fileSize * 8 / track.duration / 1000 : null;
+  const kbps = trackSizeHere(track) && track.duration ? trackSizeHere(track) * 8 / track.duration / 1000 : null;
   return !!(kind.lossy && target.kbps && kbps && kbps > target.kbps * 1.25);
 }
 // One exported file in the preferred format; the converter is used in turn
@@ -64829,11 +65122,11 @@ function fmtEffectList(list, pick){
   const d = document.createElement("details");
   d.className = "fmt-list"; d.open = fmtListState.open || !!(pick && pick.open);
   d.addEventListener("toggle", ()=>{ fmtListState.open = d.open; });
-  const kbpsOf = tr=> tr.fileSize && tr.duration ? tr.fileSize * 8 / tr.duration / 1000 : null;
+  const kbpsOf = tr=> trackSizeHere(tr) && tr.duration ? trackSizeHere(tr) * 8 / tr.duration / 1000 : null;
   const cols = [
     {key: "name", label: t("fmtListName"), text: true, val: tr=> tr.name || tr.filename || ""},
     {key: "type", label: t("fmtListType"), val: tr=> trackExt(tr).toUpperCase()},
-    {key: "size", label: t("fmtListSize"), num: true, val: tr=> tr.fileSize || 0, show: tr=> tr.fileSize ? fmtBytes(tr.fileSize) : "—"},
+    {key: "size", label: t("fmtListSize"), num: true, val: tr=> trackSizeHere(tr) || 0, show: tr=> trackSizeHere(tr) ? fmtBytes(trackSizeHere(tr)) : "—"},
     {key: "rate", label: t("fmtListRate"), num: true, val: tr=> tr.sampleRate || 0, show: tr=> tr.sampleRate ? (tr.sampleRate / 1000).toLocaleString(undefined, {maximumFractionDigits: 2}) + " kHz" : "—"},
     {key: "kbps", label: t("fmtListKbps"), num: true, val: tr=> kbpsOf(tr) || 0, show: tr=> kbpsOf(tr) ? Math.round(kbpsOf(tr)) + " kbps" : "—"},
     {key: "ch", label: t("fmtChannelsLabel"), num: true, val: tr=> tr.channels || 0, show: tr=> tr.channels === 1 ? t("fmtMono") : tr.channels === 2 ? t("fmtStereo") : tr.channels ? String(tr.channels) : "—"},
@@ -65267,7 +65560,7 @@ async function fetchStarterTrack(){
 const SYNC_DOC_FORMAT = 1;
 // Kept on this device only: waveforms (fetched separately, per audio file)
 // and Standardize's own bookkeeping.
-const SYNC_LOCAL_TRACK_FIELDS = ["peaks", "peaksTried", "analysisCrashed", "standardizeAttempts", "standardizeLastError", "nativeRateChecked", "original"];
+const SYNC_LOCAL_TRACK_FIELDS = ["peaks", "peaksTried", "analysisCrashed", "standardizeAttempts", "standardizeLastError", "nativeRateChecked", "original", "sizeHere", "tagsHere"]; // (sizeHere, tagsHere: this device's own copy, trackSizeHere)
 // fileType (2.5.059): what kind of file was found inside, so it travels with
 // the file it describes.
 const SYNC_AUDIO_FIELDS = ["audioRev", "audioFrom", "filename", "fileType", "fileSize", "fileModified", "sampleRate", "channels", "duration", "loudness", "fileTags", "needsConvert"];
@@ -68607,7 +68900,7 @@ async function pcloudFindFile(cfg, folder, name, fresh){
 // says how much it has, so a break costs the piece it was on and a later
 // pass carries on (the upload's id is kept for this session). rename: the
 // name is taken → "name (2)" in place of replacing the file there.
-const pcloudUploads = new Map(); // folder/name/size → uploadid
+const pcloudUploads = new Map(); // folder/name/size/mark → uploadid
 async function pcloudUpload(cfg, folder, name, blob, onProgress, rename){
   const size = blob instanceof Uint8Array ? blob.length : blob.size;
   if(size <= PCLOUD_PIECE || rename){
@@ -68616,7 +68909,10 @@ async function pcloudUpload(cfg, folder, name, blob, onProgress, rename){
     if(!m) throw new Error("pCloud uploadfile: nothing stored");
     return m;
   }
-  const key = folder + "/" + name + "/" + size;
+  // (With the copy's own mark since 2.17.005: its details written meanwhile
+  // may leave its size as it was, and the upload begun must not be added to.)
+  let mark = ""; try{ mark = await uploadMark(blob); }catch(err){}
+  const key = folder + "/" + name + "/" + size + "/" + mark;
   let id = pcloudUploads.get(key), at = 0;
   if(id != null){
     try{ at = +(await pcloudAsk(cfg, "upload_info", {uploadid: id})).size || 0; }
@@ -70138,7 +70434,8 @@ async function sharedSyncOnce(opts){
      2. the shared library's copy never reached the server: this device's is
         kept, and sent;
      3. the server's copy is damaged (a .zip or Safari's doubled WAV at its
-        start, or the wrong size): this device's is kept, and sent;
+        start; until 2.17.005 the wrong size too): this device's is kept,
+        and sent;
      4. both are good and differ: the newer revision wins (a revision begins
         with the time it was made); this device's older copy is kept in
         Undo's trash for 36 hours;
@@ -70156,6 +70453,53 @@ async function sharedServerHead(cfg, name, start, len){
   return {bytes: r.status === 200 ? bytes.subarray(start, start + len) : bytes, total};
 }
 const sameAudioBytes = (a, b)=> a.length === b.length && a.every((x, i)=> x === b[i]);
+// The shared library's copy as a reader (soundParts' kind: {size, read}),
+// for comparing it by its sound without fetching it (2.17.004). A read
+// fetches up to 64 KB from where it starts and keeps it, and anything in
+// the file's last 64 KB (and an ID3v1 tag's 128 bytes) is fetched as one
+// piece, so an MP3 costs three or four small fetches and an M4A about six.
+// head: the file's start, where the caller has read it already. A fetch
+// that fails is kept in .failed: sameSound says "no" of what it couldn't
+// read, and the caller has to know that from "different".
+function sharedServerReader(cfg, name, total, head){
+  const kept = head && head.length ? [{at: 0, bytes: head}] : [], tailFrom = Math.max(0, total - AUDIO_MATCH_BYTES - 128);
+  const r = {size: total, failed: null, fetched: 0, read: async (from, to)=>{
+    from = Math.max(0, from); to = Math.min(total, to);
+    if(to <= from) return new Uint8Array(0);
+    const hit = kept.find(k=> from >= k.at && to <= k.at + k.bytes.length);
+    if(hit) return hit.bytes.subarray(from - hit.at, to - hit.at);
+    const at = from >= tailFrom ? tailFrom : from, len = Math.max(to - at, Math.min(AUDIO_MATCH_BYTES, total - at));
+    let got;
+    try{ got = await sharedServerHead(cfg, name, at, len); }catch(err){ r.failed = err; throw err; }
+    if(got.bytes.length < to - at){ r.failed = new Error("a short read"); throw r.failed; }
+    r.fetched += got.bytes.length;
+    kept.push({at, bytes: got.bytes});
+    return got.bytes.subarray(from - at, to - at);
+  }};
+  return r;
+}
+// This device's copy (a Blob) beside the shared library's, by its name
+// there: "bytes" (the same file: the same size, the same first and last
+// 64 KB), "sound" (the same sound with other details around it: sameSound,
+// for the kinds it knows), or "". head: the first 64 KB there and its whole
+// size, where the caller has read them. Throws when the server's copy
+// couldn't be read. Joining (sharedAdoptSameFiles, sharedReconcileAudio)
+// and a folder library's search (sharedLinkKeptRecordings) all ask here.
+async function sharedSameAsServer(cfg, name, mine, head){
+  const n = Math.min(AUDIO_MATCH_BYTES, mine.size), part = async (from, to)=> new Uint8Array(await mine.slice(from, to).arrayBuffer());
+  if(!head) head = await sharedServerHead(cfg, name, 0, AUDIO_MATCH_BYTES);
+  if(head.total === mine.size && sameAudioBytes(head.bytes.subarray(0, n), await part(0, n))){
+    const tail = await sharedServerHead(cfg, name, mine.size - n, n);
+    if(sameAudioBytes(tail.bytes, await part(mine.size - n, mine.size))) return "bytes";
+  }
+  if(!(head.total > 0)) return "";
+  const kind = (await sniffAudioFormat(mine)).kind;
+  if(!SOUND_KINDS.has(kind)) return "";
+  const there = sharedServerReader(cfg, name, head.total, head.bytes);
+  const same = await sameSound(blobReader(mine), there, kind);
+  if(there.failed) throw there.failed;
+  return same ? "sound" : "";
+}
 async function sharedReconcileAudio(cfg, remoteDoc){
   const here = new Map(root.library.map(t=> [t.id, t]));
   const both = (remoteDoc.tracks || []).filter(rt=> here.has(rt.id) && sharedRev(here.get(rt.id).audioRev) !== sharedRev(rt.audioRev));
@@ -70169,6 +70513,7 @@ async function sharedReconcileAudio(cfg, remoteDoc){
     // A copy imported before joining has no revision yet: it gets one, so
     // the shared library's record plainly changes to it and it's sent.
     if(!lt.audioRev){ lt.audioRev = newFileRev(); lt.audioFrom = cfg.deviceName || ""; changedHere = true; }
+    if(lt.sizeHere || lt.tagsHere){ trackCopyIsRevision(lt); changedHere = true; }
     const rt = outById.get(lt.id); SYNC_AUDIO_FIELDS.forEach(k=>{ if(lt[k] === undefined) delete rt[k]; else rt[k] = syncClone(lt[k]); });
   };
   for(const rt of both){
@@ -70181,23 +70526,27 @@ async function sharedReconcileAudio(cfg, remoteDoc){
     if(!onServer.has(remoteName)){ keepMine(lt); bgLog(name + ": the shared library's copy never reached the server; this device's is kept and sent"); continue; }
     try{
       const head = await sharedServerHead(cfg, remoteName, 0, 65536);
-      const wrongSize = rt.fileSize != null && head.total >= 0 && head.total !== rt.fileSize;
       const z = head.bytes, str = (a, n)=> String.fromCharCode(...z.subarray(a, a + n));
       const looksWrong = (z.length >= 4 && z[0] === 0x50 && z[1] === 0x4b && z[2] === 3 && z[3] === 4) || (z.length >= 24 && str(0, 4) === "RIFF" && str(12, 4) === "RIFF" && str(20, 4) === "WAVE");
-      // 3. Damaged there.
-      if(wrongSize || looksWrong){ keepMine(lt); bgLog(name + ": the server's copy is damaged; this device's is kept and sent"); continue; }
-      // 1. The same recording.
-      if(head.total === mine.size){
-        const n = Math.min(65536, mine.size);
-        const tail = await sharedServerHead(cfg, remoteName, mine.size - n, n);
-        const mineHead = new Uint8Array(await mine.slice(0, n).arrayBuffer()), mineTail = new Uint8Array(await mine.slice(mine.size - n).arrayBuffer());
-        if(sameAudioBytes(head.bytes.subarray(0, n), mineHead) && sameAudioBytes(tail.bytes, mineTail)){
-          SYNC_AUDIO_FIELDS.forEach(k=>{ if(rt[k] === undefined) delete lt[k]; else lt[k] = syncClone(rt[k]); });
-          changedHere = true;
-          bgLog(name + ": the same recording here and in the shared library; nothing to send or receive");
-          continue;
-        }
+      // 3. Damaged there (by what it begins with).
+      if(looksWrong){ keepMine(lt); bgLog(name + ": the server's copy is damaged; this device's is kept and sent"); continue; }
+      // 1. The same recording: the same file, or (2.17.004) the same sound
+      // with other details around it. This device's file stays as it is,
+      // and says so (trackCopyIs).
+      const how = await sharedSameAsServer(cfg, remoteName, mine, head);
+      if(how){
+        SYNC_AUDIO_FIELDS.forEach(k=>{ if(rt[k] === undefined) delete lt[k]; else lt[k] = syncClone(rt[k]); });
+        // (The very file the revision was made as holds what the revision
+        // says; of any other, the file itself is asked.)
+        trackCopyIs(lt, mine.size, how === "bytes" && mine.size === lt.fileSize ? (lt.fileTags || null) : await fileOwnSnapshot(mine));
+        changedHere = true;
+        bgLog(name + (how === "bytes" ? ": the same recording here and in the shared library; nothing to send or receive" : ": the same sound here and in the shared library, with other details in this device's file; nothing to send or receive"));
+        continue;
       }
+      // (Until 2.17.005 a copy there of another size than the shared library
+      // lists was "damaged" too. A device's copy has its own details in it
+      // now, so the one sent is seldom the size listed, to the byte; and
+      // sync.php stores only whole files.)
     }catch(err){ bgLog(name + ": couldn't look at the server's copy (" + errText(err) + "); the shared library's is used"); continue; }
     // 4. Both good, and different: the newer.
     const tMine = revTime(lt.audioRev), tTheirs = revTime(rt.audioRev);
@@ -70235,10 +70584,11 @@ async function sharedApplyDoc(doc, cfg, opts){
   part("what's here");
   const localById = new Map(root.library.map(t=> [t.id, t]));
   const pending = await sharedLoadPending();
-  const needPeaks = [];
+  const needPeaks = [], cameIds = [];
   const tracks = doc.tracks.map(dt=>{
     const t = syncClone(dt), lt = localById.get(dt.id);
     const sameAudio = sharedSameAudio(lt, dt);
+    if(lt && sameAudio && detailsDiffer(lt, dt)) cameIds.push(dt.id); // its file here follows (detailsCameNote)
     SYNC_LOCAL_TRACK_FIELDS.forEach(k=>{
       if(lt && sameAudio && lt[k] !== undefined) t[k] = lt[k];
       else if(k !== "peaks") delete t[k]; // never another device's
@@ -70302,6 +70652,7 @@ async function sharedApplyDoc(doc, cfg, opts){
   }
   if(gone.length) part(gone.length + " tracks off this device");
   if(peaksLater) sharedPeaksLater(cfg, needPeaks.map(t=> ({id: t.id, name: sharedAudioName(t)})));
+  detailsCameNote(cameIds);
   redrawSoon();
   return appliedHash;
 }
@@ -70385,6 +70736,30 @@ async function sharedUploadFiles(cfg, doc){
   const have = await res.json();
   const has = {audio: new Set(have.audio || []), artwork: new Set(have.artwork || []), peaks: new Set(have.peaks || []), flat: new Set(have.flatPeaks || [])};
   const pending = await sharedLoadPending();
+  /* The copy that goes up under a revision's name is the size the document
+     lists (2.17.014; desktop/AUDIT-data-safety.md, F2 and fix 4). A details
+     write is no new revision (2.17.005): where it came before the device
+     that made the revision had sent it, the copy sent was another size
+     than listed, which a device on an older page takes for damaged
+     (sharedReconcileAudio there, case 3). So the device named to send a
+     revision (audioFrom), whose file isn't in the shared library yet and
+     isn't as listed, makes its copy the revision first: the same mark, the
+     size and details its file has now (trackCopyIsRevision). Nobody else
+     can hold that revision yet. It is sent by the round that follows, once
+     the document says so: here it is no longer the recording this
+     document names (sharedSameAudio), so it gets no job below. */
+  let ownNow = 0;
+  if(cfg.deviceName) doc.tracks.forEach(t=>{
+    const lt = findLibraryTrack(t.id);
+    if(!lt || lt.audioFrom !== cfg.deviceName || !(lt.sizeHere > 0 || lt.tagsHere)) return;
+    if(pending.audio[t.id] !== undefined || offeringMissing(t.id) || !sharedSameAudio(lt, t) || has.audio.has(sharedAudioName(t))) return;
+    trackCopyIsRevision(lt); ownNow++;
+  });
+  if(ownNow){
+    bgLog(ownNow + " recording" + (ownNow === 1 ? "" : "s") + " not sent yet had details written into " + (ownNow === 1 ? "its file" : "their files") + " here: listed as " + (ownNow === 1 ? "it is" : "they are") + " now on this device, and sent with the next round");
+    await saveState();
+    scheduleSharedSync(1500);
+  }
   const jobs = [];
   doc.tracks.forEach(t=>{
     const lt = findLibraryTrack(t.id);
@@ -70406,7 +70781,7 @@ async function sharedUploadFiles(cfg, doc){
   // to upload"): the recordings' sizes, each taken off once it's done with
   // (sent or not); the one going in pieces counts down as its pieces go.
   // Artwork is small and left out.
-  jobs.forEach(j=>{ j.size = j.kind === "audio" ? ((findLibraryTrack(j.id) || {}).fileSize || 0) : 0; });
+  jobs.forEach(j=>{ j.size = j.kind === "audio" ? (trackSizeHere(findLibraryTrack(j.id)) || 0) : 0; });
   let left = jobs.reduce((n, j)=> n + j.size, 0);
   const upStatus = (part)=> sharedSetStatus({transfer: Object.assign({kind: "up", done, total: fileJobs, left}, part ? {part} : {})});
   const unreadable = new Set(); // audio this pass couldn't read (see sendOne)
@@ -70421,6 +70796,9 @@ async function sharedUploadFiles(cfg, doc){
       upStatus();
       await sharedWaitForSending();
     }
+    // Its details are being written into its file just now: once that ends
+    // (rewriteFileTagsIfPossible; the two never have the file together).
+    if(j.kind === "audio" && detailsWritingNow.has(j.id)) await detailsWritingNow.get(j.id);
     if(!sharedConfig()){ stop = true; return; }
     let body = null;
     if(j.kind === "peaks"){
@@ -70475,6 +70853,13 @@ async function sharedUploadFiles(cfg, doc){
         bgLog("the server refused a piece of “" + ((tr && tr.name) || j.id) + "”; not sending it again until “Sync now”");
         sharedSetStatus({}); done++; return;
       }
+      // Another copy of it is part-way up (another device's, or this
+      // one's file as it was before its details were written): never
+      // added to. Passed over; a later pass finds it there, or begins it.
+      if(how === "other"){
+        if(!sharedOtherCopySaid.has(j.name)){ sharedOtherCopySaid.add(j.name); bgLog("“" + ((tr && tr.name) || j.id) + "”: another copy of it is part-way up to the shared library" + (sharedMarksOk() ? "" : " (its server, older than " + SHARED_MARK_SERVER + ", can't tell the copies apart)") + "; this device's waits for that one"); }
+        done++; return;
+      }
       done++; left -= j.size; j.size = 0; upStatus();
       if(!sharedConfig()) stop = true;
       return;
@@ -70520,6 +70905,7 @@ async function sharedUploadFiles(cfg, doc){
 // (the laptop went to sleep) is picked up by the next sync.
 let sharedUploading = false;
 const SHARED_UPLOADS_AT_ONCE = 3;
+const sharedOtherCopySaid = new Set(); // file names whose "another copy is part-way up" was said (once each)
 // Big recordings go up in pieces (1.4.187): Safari on the Mac mini couldn't
 // send 1.35 GB in one request ("Load failed", again and again, and the page
 // restarted). Each piece is appended on the server (sync.php put_piece),
@@ -70527,15 +70913,48 @@ const SHARED_UPLOADS_AT_ONCE = 3;
 // Google Drive has its own way of sending big files.
 const SHARED_PIECE_UP_MIN = window.__pieceUpMin || 48 * 1048576, SHARED_PIECE_UP_SIZE = window.__pieceUpBytes || 16 * 1048576;
 function sharedPiecesUpOk(cfg){ return !sharedInCloud(cfg) && !!sharedServerVersion && sharedServerVersion !== "old" && compareVersions(sharedServerVersion, "1.4.187") >= 0; }
+/* Whose part it is (2.17.005). A part on the server was added to by any
+   device sending that file name, and carried on by this device after a
+   break, which was safe while every copy of a revision was the same bytes.
+   A device's copy has its own details in it now (no new revision for
+   those), so pieces of one copy must never join a part begun from another,
+   nor from this device's file as it was before a write. The copy is named
+   by a mark (uploadMark: its size and both its ends, hashed). sync.php from
+   2.17.005 keeps it beside the part and answers "other" to a different
+   copy while that part is still being added to; one left lying is begun
+   afresh. An older sync.php can't tell: there this device carries on a part
+   only if it began it itself from this very file (the state record
+   "upMarks"), and otherwise leaves the file until that part is finished or
+   the server is updated. Returns "stored", "too-big" or "other". */
+const SHARED_MARK_SERVER = "2.17.005";
+function sharedMarksOk(){ return !window.__noUploadMarks && !!sharedServerVersion && sharedServerVersion !== "old" && compareVersions(sharedServerVersion, SHARED_MARK_SERVER) >= 0; }
+async function uploadMark(blob){
+  const n = Math.min(64 * 1024, blob.size);
+  const parts = [new Uint8Array(await blob.slice(0, n).arrayBuffer()), new Uint8Array(await blob.slice(blob.size - n).arrayBuffer()), new TextEncoder().encode(String(blob.size))];
+  let a = 0x811c9dc5, b = 0x9747b28c;
+  for(const u of parts) for(let i = 0; i < u.length; i++){ a = Math.imul(a ^ u[i], 0x01000193) >>> 0; b = Math.imul(b ^ u[i], 0x5bd1e995) >>> 0; b = (b ^ (b >>> 13)) >>> 0; }
+  return a.toString(16).padStart(8, "0") + b.toString(16).padStart(8, "0");
+}
+const UP_MARKS_KEY = "upMarks";
+async function uploadMarkNote(name, mark){
+  try{
+    const r = await idbGet("state", UP_MARKS_KEY), all = (r && r.value) || {};
+    if(mark === undefined) return all[name];
+    if(mark === null) delete all[name]; else all[name] = mark;
+    if(mark !== null || r) await libStore.put("state", {key: UP_MARKS_KEY, value: all});
+  }catch(err){ console.warn("Which upload this device began:", err); }
+}
 async function sharedSendInPieces(cfg, j, body, onProgress){
   let at = 0, fails = 0;
+  const marks = sharedMarksOk(), mark = await uploadMark(body);
+  let mine = marks; // (an older server: only a part this device began from this file is carried on)
   for(;;){
     let r = null;
     await sharedWaitForSending();
     if(!sharedConfig()) return "stored";
     try{
       const piece = body.slice(at, Math.min(body.size, at + SHARED_PIECE_UP_SIZE));
-      r = await sharedFetch(cfg, {op: "file", kind: j.kind, name: j.name, at: String(at), total: String(body.size)}, {method: "PUT", body: piece});
+      r = await sharedFetch(cfg, Object.assign({op: "file", kind: j.kind, name: j.name, at: String(at), total: String(body.size)}, marks ? {mark} : {}), {method: "PUT", body: piece});
     }catch(err){
       if(err && err.rejected) throw err;
       if(err && err.heldBack) continue; // (giving way to receiving: not a failure)
@@ -70546,8 +70965,15 @@ async function sharedSendInPieces(cfg, j, body, onProgress){
     if(r.status === 413) return "too-big";
     if(r.status === 507) throw new Error("the shared library's server is out of space (507)");
     const x = (r.ok || r.status === 409) ? await r.json().catch(()=> ({})) : {};
-    if(x.stored || x.exists) return "stored";
+    if(x.other) return "other";
+    if(x.stored || x.exists){ if(!marks) await uploadMarkNote(j.name, null); return "stored"; }
     if(typeof x.have === "number" && x.have >= 0 && x.have < body.size){
+      if(!marks){
+        // A part is there that this call didn't begin: this device's, from this very file?
+        if(!r.ok && x.have > 0 && !mine){ if(await uploadMarkNote(j.name) !== mark) return "other"; }
+        if(r.ok && at === 0) await uploadMarkNote(j.name, mark);
+        mine = true;
+      }
       if(r.ok){ fails = 0; if(onProgress) onProgress(x.have, body.size); }
       else if(++fails > 5) throw new Error("upload: the server and this device disagree about how much has arrived");
       at = x.have;
@@ -70678,10 +71104,10 @@ async function sharedQueueAbsentAudio(doc, sure){
 // at Sync now (sharedDiskMissSaid: their IDs, as last said).
 let sharedDiskMisses = new Set(), sharedDiskMissesStore = null, sharedDiskMissSaid = "";
 function sharedDiskLookAgain(sayAgain){ sharedDiskMisses = new Set(); if(sayAgain) sharedDiskMissSaid = ""; }
-async function sharedLinkKeptRecordings(pending){
+async function sharedLinkKeptRecordings(pending, cfg, listed){
   const folder = libStore instanceof FolderLibraryStore && !!libStore.findRecording;
   const look = {}, t0 = Date.now(), misses = [], whyCount = {}, whyEg = {};
-  let kept = null, nAudio = 0, nArt = 0;
+  let kept = null, nAudio = 0, nArt = 0, nSound = 0, changed = false, jobs = [];
   if(sharedDiskMissesStore !== libStore){ sharedDiskLookAgain(true); sharedDiskMissesStore = libStore; }
   try{ kept = await undoKeptIds(); }catch(err){ kept = new Set(); }
   for(const kind of ["audio", "art"]){
@@ -70707,19 +71133,9 @@ async function sharedLinkKeptRecordings(pending){
         if(kind === "audio"){
           if(!(tr.fileSize > 0)) continue;
           const ext = "." + (trackExt(tr) || "mp3").toLowerCase();
-          const found = await libStore.findRecording(id, tr.fileSize, ext, look);
-          if(!found){
-            sharedDiskMisses.add(missKey);
-            // Why not (2.8.010): counted by reason, two examples of each.
-            const w = libStore.whyMissing ? await libStore.whyMissing(id, tr.fileSize, ext, look).catch(()=> ({why: "?", detail: ""})) : {why: "?", detail: ""};
-            whyCount[w.why] = (whyCount[w.why] || 0) + 1;
-            if(!whyEg[w.why]) whyEg[w.why] = [];
-            if(whyEg[w.why].length < 2) whyEg[w.why].push("“" + (tr.name || id) + "”, " + fmtBytes(tr.fileSize) + ": " + w.detail);
-            misses.push(id);
-            continue;
-          }
-          await libStore.linkRecording(id, found, DISK_TYPES[ext.slice(1)] || "", tr.fileSize);
-          delete pending.audio[id]; nAudio++;
+          // Its files in the folder now; which of them is this track's is
+          // settled below, several at a time.
+          jobs.push({id, tr, rev, ext, missKey, cands: await libStore.findRecording(id, tr.fileSize, ext, look)});
         } else {
           const found = await libStore.findArtwork(id, look);
           if(!found){ sharedDiskMisses.add(missKey); continue; }
@@ -70729,9 +71145,61 @@ async function sharedLinkKeptRecordings(pending){
       }catch(err){ console.warn("Looking for a track's file on this device:", err); }
     }
   }
+  // A file found is this track's only when the shared library's copy says
+  // so (2.17.004; found 9 Dec: by its size alone an older copy was taken
+  // for the revision wanted): the same file (the same size, the same first
+  // and last 64 KB), or the same sound with other details in the file
+  // (sharedSameAsServer). Where the shared library has no copy to compare
+  // with, one of exactly the size is taken, as before (nobody else may
+  // have it). When the shared library can't be asked or read, the track
+  // waits for the next pass. Six are compared at a time, as joining does
+  // (128 KB read for each: 2,790 recordings, as on 29 Nov, are 360 MB).
+  if(jobs.some(j=> j.cands.length)){
+    let on = null, ask = !!(cfg && listed);
+    if(ask){ try{ on = new Set((await listed()).audio || []); }catch(err){ jobs = jobs.filter(j=> !j.cands.length); } }
+    const keyOf = c=> (c.kind === "blob" ? "audio/" + c.name : "/" + c.path).toLowerCase();
+    look.used = look.used || new Set();
+    const decide = async job=>{
+      job.found = null; job.how = ""; job.why = null; job.unread = false;
+      const name = job.id + "." + job.rev, cands = job.cands.filter(c=> !look.used.has(keyOf(c)));
+      if(!cands.length) return;
+      if(!on || !on.has(name)){ job.found = cands.find(c=> c.size === job.tr.fileSize) || null; return; }
+      try{
+        if(!job.head) job.head = await sharedServerHead(cfg, name, 0, AUDIO_MATCH_BYTES);
+        for(const c of cands){ job.how = await sharedSameAsServer(cfg, name, c.file, job.head); if(job.how){ job.found = c; return; } }
+      }catch(err){ job.unread = true; return; }
+      job.why = {why: "sound", detail: (cands[0].kind === "blob" ? "audio/" + cands[0].name : cands[0].path) + ", " + fmtBytes(cands[0].size)};
+    };
+    for(let i = 0; i < jobs.length; i += 6) await Promise.all(jobs.slice(i, i + 6).map(decide));
+    // (Two tracks of one name can each have found the same file: the first takes it.)
+    for(const job of jobs){ if(job.found && look.used.has(keyOf(job.found))) await decide(job); if(job.found) look.used.add(keyOf(job.found)); }
+  }
+  for(const job of jobs){
+    const {id, tr, ext, found} = job;
+    try{
+      if(job.unread || pending.audio[id] !== job.rev) continue;
+      if(!found){
+        sharedDiskMisses.add(job.missKey);
+        // Why not (2.8.010): counted by reason, two examples of each.
+        const w = job.why || (libStore.whyMissing ? await libStore.whyMissing(id, tr.fileSize, ext, look).catch(()=> ({why: "?", detail: ""})) : {why: "?", detail: ""});
+        whyCount[w.why] = (whyCount[w.why] || 0) + 1;
+        if(!whyEg[w.why]) whyEg[w.why] = [];
+        if(whyEg[w.why].length < 2) whyEg[w.why].push("“" + (tr.name || id) + "”, " + fmtBytes(tr.fileSize) + ": " + w.detail);
+        misses.push(id);
+        continue;
+      }
+      await libStore.linkRecording(id, found, DISK_TYPES[ext.slice(1)] || "", found.size);
+      // A copy that isn't the very file the revision was made as: its own
+      // size, and the details the file itself holds (trackCopyIs).
+      if(found.size !== tr.fileSize || job.how === "sound"){ trackCopyIs(tr, found.size, await fileOwnSnapshot(found.file)); changed = true; if(job.how === "sound") nSound++; }
+      delete pending.audio[id]; nAudio++;
+      detailsCameWith("audio", id, found.size); // what the library says, into the file found (2.17.006)
+    }catch(err){ console.warn("Looking for a track's file on this device:", err); }
+  }
   if(nAudio || nArt){
     if(nAudio) scansSoon(); // recordings here now: their waveforms, if missing
-    bgLog((nAudio ? nAudio + " recording" + (nAudio === 1 ? "" : "s") : "") + (nAudio && nArt ? " and " : "") + (nArt ? nArt + " artwork" : "") + " already on this device: used again, not downloaded (" + ((Date.now() - t0) / 1000).toFixed(1) + " s)");
+    bgLog((nAudio ? nAudio + " recording" + (nAudio === 1 ? "" : "s") : "") + (nAudio && nArt ? " and " : "") + (nArt ? nArt + " artwork" : "") + " already on this device: used again, not downloaded (" + (nSound ? nSound + " by " + (nSound === 1 ? "its" : "their") + " sound, with other details in the file; " : "") + ((Date.now() - t0) / 1000).toFixed(1) + " s)");
+    if(changed) await saveState().catch(()=>{});
     if(typeof sharedFindAbsentAudio === "function") await sharedFindAbsentAudio();
     refreshCurrentView();
   }
@@ -70739,7 +71207,7 @@ async function sharedLinkKeptRecordings(pending){
   // and said "so downloaded" of recordings nobody had sent yet).
   if(misses.length && misses.slice().sort().join(" ") !== sharedDiskMissSaid){
     sharedDiskMissSaid = misses.slice().sort().join(" ");
-    const said = {"audio-size": "in audio/ by its ID but another size", "no-path": "no readable name", "no-folder": "no such folder", "size": "that name in its folder but another size", "name": "that size in its folder under another name", "absent": "not in its folder", "?": "couldn't look"};
+    const said = {"sound": "a file by its name there, but not the same recording as the shared library's", "audio-size": "in audio/ by its ID but another size", "no-path": "no readable name", "no-folder": "no such folder", "size": "that name in its folder but another size", "name": "that size in its folder under another name", "absent": "not in its folder", "?": "couldn't look"};
     bgLog("not found in this library's folder: " + misses.length + " recording" + (misses.length === 1 ? "" : "s") + ", fetched from the shared library when it has them (or they wait for the device that has them). "
       + Object.keys(whyCount).map(k=> whyCount[k] + " " + said[k] + " (for example " + whyEg[k].join("; ") + ")").join(". "));
   }
@@ -70794,12 +71262,14 @@ async function sharedDownloadPendingHere(cfg){
   try{
     const pending = await sharedLoadPending();
     await sharedDropStalePieces(pending);
-    if((Object.keys(pending.audio).length || Object.keys(pending.art).length) && await sharedLinkKeptRecordings(pending)) await sharedSavePending();
+    // What the shared library holds, asked once in a pass (the search of
+    // the folder asks too, when it has found a file to compare).
+    let haveList = null;
+    const listed = async()=>{ if(!haveList){ const res = await sharedFetch(cfg, {op: "list"}); if(!res.ok) throw new Error("list " + res.status); haveList = await res.json(); } return haveList; };
+    if((Object.keys(pending.audio).length || Object.keys(pending.art).length) && await sharedLinkKeptRecordings(pending, cfg, listed)) await sharedSavePending();
     const wanted = [...Object.keys(pending.audio).map(id=> ["audio", id]), ...Object.keys(pending.art).map(id=> ["art", id])];
     if(!wanted.length){ sharedSetStatus({arriving: 0, storeFull: false}); sharedSendYieldDone(); return; }
-    const res = await sharedFetch(cfg, {op: "list"});
-    if(!res.ok) throw new Error("list " + res.status);
-    const have = await res.json();
+    const have = await listed();
     const on = {audio: new Set(have.audio || []), art: new Set(have.artwork || [])};
     const revOf = (kind, id)=> kind === "audio" ? pending.audio[id] : pending.art[id];
     const crashed = wanted.filter(([kind, id])=> sharedDownloadCrashed(kind, id, revOf(kind, id)));
@@ -70827,7 +71297,7 @@ async function sharedDownloadPendingHere(cfg){
       if(!rec || !rec.blob || !rec.blob.size || await audioLooksWrong(rec.blob)) continue;
       if(pending.audio[id] === undefined){ notOn.delete(id); continue; } // it came while this pass was looking (2.11.041): nothing is waiting for it
       delete pending.audio[id]; notOn.delete(id);
-      tr.audioRev = newFileRev(); tr.fileSize = rec.blob.size; tr.audioFrom = cfg.deviceName;
+      tr.audioRev = newFileRev(); trackCopyIsRevision(tr, rec.blob.size); tr.audioFrom = cfg.deviceName;
       bgLog("“" + (tr.name || id) + "”: the shared library was waiting for this device to send a copy that never came; this device's own copy is used and sent instead");
       recovered = true;
     }
@@ -71258,7 +71728,13 @@ async function sharedFetchFileOnce(cfg, kind, id){
     const tr = findLibraryTrack(id);
     if(tr && (!tr.peaks || !tr.peaks.length)) sharedQueuePeaks(id);
   }
-  else { if(artworkUrlCache[id]) URL.revokeObjectURL(artworkUrlCache[id]); delete artworkUrlCache[id]; }
+  else {
+    if(artworkUrlCache[id]) URL.revokeObjectURL(artworkUrlCache[id]); delete artworkUrlCache[id];
+    // Its rows show it: a row drawn before it came had found no picture, and kept that until the library was opened
+    // again (kr37, 30 Dec 2026, report 2026-12-31-051443-8fbd58; plainest with Google's artwork, which comes last).
+    artworkThumbForget(id);
+    sharedRefreshSoon();
+  }
   return true;
 }
 // Called before playing: if this track's audio is still on its way, fetch it now.
@@ -71383,22 +71859,20 @@ async function sharedAdoptSameFiles(cfg, remoteDoc){
   try{ const res = await sharedFetch(cfg, {op: "list"}); if(res.ok) onServer = new Set((await res.json()).audio || []); }catch(err){}
   if(!onServer){ bgLog("joining: couldn't list the shared library's files, so this device's copies of its recordings weren't compared"); return 0; }
   const remoteById = new Map(remoteDoc.tracks.map(t=> [t.id, t])), localById = new Map(root.library.map(t=> [t.id, t]));
-  const pairs = [...map.entries()], same = new Map();
-  let done = 0;
+  const pairs = [...map.entries()], same = new Map(), sizes = new Map();
+  let done = 0, bySound = 0;
   const KEY = "adoptFiles";
   const check = async ([lid, sid])=>{
     try{
       const rt = remoteById.get(sid), name = sharedAudioName(rt);
       if(!rt || !onServer.has(name)) return;
       const rec = await idbGet("audio", lid).catch(()=> null), mine = rec && rec.blob;
-      if(!mine || !mine.size || (rt.fileSize != null && rt.fileSize !== mine.size)) return;
-      const n = Math.min(AUDIO_MATCH_BYTES, mine.size);
-      const head = await sharedServerHead(cfg, name, 0, n);
-      if(head.total >= 0 && head.total !== mine.size) return;
-      if(!sameAudioBytes(head.bytes.subarray(0, n), new Uint8Array(await mine.slice(0, n).arrayBuffer()))) return;
-      const tail = await sharedServerHead(cfg, name, mine.size - n, n);
-      if(!sameAudioBytes(tail.bytes, new Uint8Array(await mine.slice(mine.size - n).arrayBuffer()))) return;
+      if(!mine || !mine.size) return;
+      const how = await sharedSameAsServer(cfg, name, mine);
+      if(!how) return;
       same.set(lid, sid);
+      sizes.set(lid, {size: mine.size, tags: how === "bytes" && mine.size === rt.fileSize ? null : await fileOwnSnapshot(mine)});
+      if(how === "sound") bySound++;
     }catch(err){}
     finally {
       done++;
@@ -71422,8 +71896,13 @@ async function sharedAdoptSameFiles(cfg, remoteDoc){
     if(objectUrlCache[lid]){ URL.revokeObjectURL(objectUrlCache[lid]); delete objectUrlCache[lid]; }
     const nt = syncClone(rt);
     SYNC_LOCAL_TRACK_FIELDS.forEach(k=>{ if(k !== "original" && lt[k] !== undefined) nt[k] = lt[k]; else delete nt[k]; }); // the same audio: its waveform stays good
+    // This device's file, as it is: its size and the details in it (the
+    // very file the revision was made as holds what the revision says; of
+    // any other, the file itself was asked).
+    { const m = sizes.get(lid); trackCopyIs(nt, m.size, m.tags || nt.fileTags || null); }
     const i = root.library.findIndex(t=> t.id === lid);
     if(i >= 0) root.library[i] = nt;
+    detailsCameWith("audio", sid, sizes.get(lid).size); // the shared library's details, into this device's file (2.17.006)
     // The shared library's artwork, not this device's (it may differ).
     if(rt.hasArtwork) pending.art[sid] = sharedRev(rt.artRev);
     taken.set(sid, lid);
@@ -71446,7 +71925,7 @@ async function sharedAdoptSameFiles(cfg, remoteDoc){
   }); })(root.tree);
   await sharedSavePending();
   await saveState();
-  bgLog("joining: " + moved + " of " + pairs.length + " track(s) here are the same files as the shared library's, so they're kept and nothing is sent or downloaded for them");
+  bgLog("joining: " + moved + " of " + pairs.length + " track(s) here are the same files as the shared library's" + (bySound ? " (" + bySound + " by their sound, with other details in the file)" : "") + ", so they're kept and nothing is sent or downloaded for them");
   return moved;
 }
 // Before combining: this device's copies of recordings the shared library
@@ -76338,6 +76817,10 @@ async function offeringFetch(params, init){
   let res;
   try{ res = await offeringKeyFetch(f[0], range ? {headers: {Range: range}} : {}); }
   finally{ if(google) offeringGoogleAnswered(); }
+  // In the apps the shell saw Google's hold itself (offeringShellFetch's p37-held): said as a recording's read says it
+  // (sharedReceiveOnDisk), so the pass stops at it and waits. Artwork comes this way there, and its 403 was taken for
+  // an ordinary failure: the next two were asked for too, and again every five minutes (report 2026-12-31-044811-327288).
+  if(google && res.status === 403 && res.headers.get("p37-held")){ const e = new Error("download 403"); e.held = true; throw e; }
   if(res.status !== 206 || !m) return res;
   // The whole size, from the offering's own file (see above).
   const start = +m[1], end = Math.min(m[2] === "" ? f[1] - 1 : +m[2], f[1] - 1);
@@ -76729,14 +77212,19 @@ async function offeringImport(doc, token){
      nothing is converted (its files are the giver's: a file changed here
      would differ from the edition's for good);
    - it needs no backup and has no welcome: what's here comes from the link.
-   Keeping up with later editions (2.12.010, part c) is below, "Keeping up". */
+   Keeping up with later editions (2.12.010, part c) is below, "Keeping up";
+   letting go of the offering (2.17.013) is followFree. */
 function followOf(libId){ if(libId === LIBRARY_ID) return followInfo; const e = libraryEntry(libId); return (e && e.follows) || null; }
 function followFind(token){ return readLibraryList().list.find(l=> l.follows && l.follows.token === token) || null; }
 function followMark(){ readOnlyMark(); }
 async function followLoad(){
-  followInfo = null;
+  followInfo = null; followFreed = null;
   if(libraryNotLoaded || libraryUnreadable) return null;
-  try{ const r = await idbGet("state", "follow"); if(r && r.value && r.value.token) followInfo = r.value; }catch(err){}
+  try{ const r = await idbGet("state", "follow"); if(r && r.value && r.value.token) followInfo = r.value; else if(r && r.value && r.value.freed) followFreed = r.value.freed; }catch(err){}
+  // Let go of its offering (followFree): the library's own word, whatever
+  // the device's list still says (a list written back from a copy, a stop
+  // between the two).
+  if(followFreed){ followEntryClear(); followMark(); return null; }
   // Its record didn't get written when it was made (storage not ready), or
   // its storage was started again empty: the device's list still says what
   // it follows, and it fills from the link again.
@@ -76765,7 +77253,72 @@ function followNoteEntry(){
   e.follows = f;
   writeLibraryList(reg);
 }
-async function followSave(){ await idbPut("state", {key: "follow", value: followInfo}); followNoteEntry(); }
+// (A look or a fill under way when the library was let go saves nothing more.)
+async function followSave(){ if(!followInfo) return; await idbPut("state", {key: "follow", value: followInfo}); followNoteEntry(); }
+/* ---- Let go of its offering (2.17.013) ----
+   kr37, 31 Dec 2026: "Receiving device can disconnect, and the library
+   becomes an ordinary local library", and "If offering device terminates
+   the offering, all received libraries become ordinary local libraries".
+   The tie is only the record "follow" and the short of it in the device's
+   list, so letting go is those two; the tracks, playlists and files stay,
+   with the giver's IDs and revisions (so it can join the giver's shared
+   library with nothing downloaded). The record isn't deleted: it says
+   {freed} instead, so a list that still names the offering can't tie the
+   library to it again. What hadn't arrived goes on arriving, as after an
+   import (offeringPending), unless the offering has ended.
+   By itself only when the offering was turned off (followNoteEnded): one
+   that ran out can be given longer, and one no longer there can come back,
+   so there it is the person's press (followLeaveAsked). */
+let followFreed = null;     // this library, let go of its offering: {at, why ("asked" or "off"), token, name, from, edition}
+let followComing = null;    // an edition coming in (followApply): waited for before letting go
+let followLeaving = false;  // being let go: an edition not yet begun to come in doesn't
+function followEntryClear(){
+  const reg = readLibraryList(), e = reg.list.find(l=> l.id === LIBRARY_ID);
+  if(!e || !e.follows) return;
+  delete e.follows; delete e.peeked;
+  writeLibraryList(reg);
+}
+async function followFree(why){
+  const f = followInfo;
+  if(!f || followLeaving) return false;
+  followLeaving = true;
+  try{
+    if(followComing) await followComing.catch(()=>{});
+    if(followInfo !== f) return false;
+    const freed = {at: Date.now(), why, token: f.token, name: f.name || "", from: f.from || "", edition: f.edition || 0};
+    followInfo = null; // (first, so nothing under way writes the tie again after this)
+    try{ await idbPut("state", {key: "follow", value: {freed}}); }
+    catch(err){ followInfo = f; throw err; }
+    followFreed = freed;
+    followLookOwed = false; followLookSaid = null;
+    followEntryClear();
+  } finally { followLeaving = false; }
+  bgLog("a followed offering was let go of (" + (why === "off" ? "it was turned off" : "asked for here") + "): this is an ordinary library now, with what it had at edition " + (f.edition || 0) + "; " + offeringPendingCount() + " files still to come");
+  followMark();
+  scheduleBackupCheck(); // (its backups are its own from now on)
+  redrawSoon();
+  if(appMode === "playing") renderRail();
+  if(settingsPageOpen()) renderSettingsPage(); // (its sections come back)
+  return true;
+}
+// Disconnect, from Settings → The offering and from the dialog that says what it is: past the PIN, and asked.
+function followLeaveAsked(){
+  withPin(async ()=>{
+    const f = followInfo;
+    if(!f || !f.edition) return;
+    await offeringLoadPending();
+    const left = offeringPendingCount(), name = f.name || currentLibraryName();
+    const pick = await askChoice(t("followLeaveBtn"),
+      `<p>${escapeHtmlText(t("followLeaveBody", {name}))}</p>`
+      + (left ? `<p id="followLeaveToCome">${escapeHtmlText(t("followToCome", {n: left}) + " " + t("followLeaveToCome"))}</p>` : "")
+      + (libraryIsFolder() ? "" : `<p id="followLeaveBackup">${escapeHtmlText(t("followLeaveBackup"))}</p>`)
+      + `<p>${escapeHtmlText(t("followLeaveAgain"))}</p>`,
+      [{label: t("followLeaveBtn"), value: "leave", kind: "primary"}, {label: t("cancel"), value: null}]);
+    if(pick !== "leave") return;
+    try{ if(await followFree("asked")) showToast(t("followFreedToast", {name: currentLibraryName()})); }
+    catch(err){ console.error(err); bgLog("letting go of a followed offering failed: " + errText(err)); alert(t("followLeaveFailed", {error: errText(err)})); }
+  });
+}
 // What a followed library is, in a line: for the rail, Settings and the dialog.
 function followLine(f){
   f = f || {};
@@ -76832,6 +77385,7 @@ async function followFill(){
     setActiveOperationProgress(t("followFilling", {name: followInfo.name || currentLibraryName()}), null, KEY);
     drawn();
     const r = offeringCanTakeHere(token) ? await offeringRead(token) : {how: "notHere"};
+    if(!followInfo || followInfo.token !== token) return;
     const awayStill = !!(r.away && r.away.why !== "mine");
     if(!(awayStill && followFillTries)) bgLog("a followed offering was read: " + (r.how === "held" ? "Google is holding back downloads from this network" : r.how) + (r.error ? " (" + r.error + ")" : "") + (awayStill ? "; tried again by itself, and when the two next meet" : "")); // (its device away: said once while it lasts)
     if(r.how !== "ok"){
@@ -76842,10 +77396,11 @@ async function followFill(){
       await followSave();
       return;
     }
-    await followApply(r.doc, KEY);
+    await followBring(r.doc, KEY);
   }catch(err){
     console.error(err);
     bgLog("following an offering: filling this library failed: " + errText(err));
+    if(!followInfo) return;
     followInfo.problem = {how: "failed", at: Date.now(), error: isQuotaError(err) ? t("copyLibFull") : errText(err)};
     try{ await followSave(); }catch(e){}
   }finally{
@@ -76862,7 +77417,15 @@ async function followFill(){
 // has); one the edition no longer has leaves this device with its files.
 // Never called while anything plays (followLook), so what's loaded and no
 // longer in it is simply let go.
+function followBring(doc, KEY){
+  const p = followApply(doc, KEY);
+  followComing = p;
+  const over = ()=>{ if(followComing === p) followComing = null; };
+  p.then(over, over);
+  return p;
+}
 async function followApply(doc, KEY){
+  if(!followInfo || followLeaving) return;
   const f = followInfo, token = f.token, name = doc.name || f.name || "", first = !f.edition;
   const p = await offeringLoadPending();
   const files = {audio: doc.files.audio || {}, artwork: doc.files.artwork || {}, peaks: doc.files.peaks || {}};
@@ -76873,11 +77436,11 @@ async function followApply(doc, KEY){
   const fresh = listed.filter(tr=> !sameAudio(localById.get(tr.id), tr));
   const stored = fresh.some(tr=> localById.has(tr.id)) ? new Set(await storedAudioIds()) : new Set();
   const peaks = await offeringFetchPeaks(fresh, files, (seen)=>{ if(KEY && fresh.length > OFFERING_AT_ONCE) setActiveOperationProgress(t("offerTakingWaves", {name, done: workingOn(seen, fresh.length), total: fresh.length}), null, KEY); });
-  if(followInfo !== f) return;
+  if(followInfo !== f || followLeaving) return;
   // A later edition never comes in while anything plays: playing that began
   // while its waveforms were fetched makes it wait, as a look does.
   if(!first && playingHere()) return "playing";
-  const now = Date.now(), artGone = [];
+  const now = Date.now(), artGone = [], cameIds = [];
   let added = 0, changed = 0;
   // The offering is there: nothing of it is marked as never coming.
   Object.keys(p.from).forEach(id=>{ if(p.from[id] === token) delete p.ended[id]; });
@@ -76888,6 +77451,7 @@ async function followApply(doc, KEY){
     delete c.changedAt; delete c.audioFrom;
     c.addedAt = lt.addedAt || now;
     if(sameAudio(lt, tr)){
+      if(detailsDiffer(lt, tr)) cameIds.push(tr.id); // its file here follows (detailsCameNote)
       SYNC_LOCAL_TRACK_FIELDS.forEach(k=>{ if(lt[k] !== undefined) c[k] = lt[k]; else delete c[k]; });
       if(p.audio[tr.id] !== undefined){ p.files.audio[an] = files.audio[an]; p.from[tr.id] = token; } // still on its way: from where this edition lists it
     } else {
@@ -76990,6 +77554,7 @@ async function followApply(doc, KEY){
     : "a followed offering's edition " + f.edition + " came in (this library had edition " + was + "): " + count(playlists, "playlist", "playlists") + ", " + count(tracks.length, "track", "tracks") + "; " + added + " new, " + count(changed, "recording", "recordings") + " changed, " + gone.length + " gone; " + toFetch);
   showToast(first ? t("followedToast", {name, n: left.length}) : t("followEditionToast", {name, edition: f.edition, n: left.length}));
   redrawSoon();
+  detailsCameNote(cameIds);
   offeringDownloadSoon(first); // (the first fill follows a press; a later edition comes by itself, and waits out Google's hold)
 }
 /* ---- Keeping up (2.12.010; TODO #15 step 2, part c) ----
@@ -77002,7 +77567,8 @@ async function followApply(doc, KEY){
    housekeeping, whose heavy lines wait for playing to stop, makes it at
    its first turn after. A new edition comes in as a shared library's
    changes do (followApply). An offering that ended keeps what it has and
-   says so (followEnded, followEndedLine): turned off or ran out is final,
+   says so (followEnded, followEndedLine). Turned off: the library is let go
+   of it, an ordinary one from then on (followFree). Ran out is final too,
    and looked at again only when the library is next opened; one that's
    simply not there is still looked for, since a file can come back. */
 const FOLLOW_LOOK_EVERY_MS = window.__followLookMs || 6 * 3600000, FOLLOW_LOOK_AFTER_START_MS = window.__followLookStartMs || 3000;
@@ -77035,8 +77601,8 @@ function followEndedOf(r){
   return offeringRanOut(r.doc) ? {how: "ranOut", date: r.doc.expires} : {how: "off", date: r.doc.ended};
 }
 // What hasn't arrived from it: marked as not coming (so nothing asks Google for it again), or no longer so.
-async function followEndPending(ended){
-  const p = await offeringLoadPending(), token = followInfo.token;
+async function followEndPending(ended, token){
+  const p = await offeringLoadPending();
   let n = 0;
   Object.keys(p.from).forEach(id=>{ if(p.from[id] !== token || !!p.ended[id] === ended) return; if(ended) p.ended[id] = true; else delete p.ended[id]; n++; });
   if(n) await offeringSavePending();
@@ -77048,15 +77614,22 @@ async function followNoteEnded(r){
   const f = followInfo;
   if(!f) return;
   const e = followEndedOf(r), was = f.ended;
-  if(was && (was.how === e.how || e.how === "gone")) return; // said already (turned off or ran out, and its file gone since: what was said stands)
+  if(was && was.how === "off") return followFreeOff(); // (noted, and stopped before it was let go)
+  if(was && (was.how === e.how || e.how === "gone")) return; // said already (ran out, and its file gone since: what was said stands)
   f.ended = Object.assign(e, {at: Date.now()});
   delete f.lookProblem;
-  await followEndPending(true);
+  await followEndPending(true, f.token);
   await followSave();
+  if(followInfo !== f) return;
   bgLog("a followed offering has ended (" + (e.how === "off" ? "turned off" : e.how === "ranOut" ? "it ran out" : "no longer there") + "): this library keeps what it has");
+  if(e.how === "off") return followFreeOff();
   showToast(followEndedLine());
   followDrawn();
   redrawSoon();
+}
+// Turned off by its giver: an ordinary library from here on (2.17.013), said once. Nothing playing is touched.
+async function followFreeOff(){
+  if(await followFree("off")) showToast(t("followEndedOff") + " " + t("followFreedToast", {name: currentLibraryName()}));
 }
 // When it last looked, for housekeeping's line. Never due where nothing is
 // followed, nothing of it is here yet (the start and Try again fill it), or
@@ -77104,7 +77677,7 @@ async function followLook(why){
       const doc = r.doc, ed = doc.edition || 1;
       if(ed === f.edition && (doc.published || 0) === (f.published || 0)){
         const back = !!f.ended;
-        if(back){ delete f.ended; await followEndPending(false); } // there again (a file put back, its sharing opened again)
+        if(back){ delete f.ended; await followEndPending(false, f.token); } // there again (a file put back, its sharing opened again)
         delete f.lookProblem;
         await followSave();
         bgLog("a followed offering was looked at (" + why + "): nothing new, edition " + ed + (back ? "; it is there again" : ""));
@@ -77113,6 +77686,7 @@ async function followLook(why){
       }
       // Something was pressed, or began to play, while it was read: it waits.
       await startStepAside();
+      if(followInfo !== f) return "";
       if(playingHere()){
         followLookOwed = true;
         await followSave();
@@ -77120,7 +77694,7 @@ async function followLook(why){
         return "playing";
       }
       bgLog("a followed offering was looked at (" + why + "): edition " + ed + " is there (this library has edition " + f.edition + ")");
-      if(await followApply(doc, KEY) === "playing"){
+      if(await followBring(doc, KEY) === "playing"){
         followLookOwed = true;
         bgLog("a followed offering: something began to play while edition " + ed + " was being read, so it comes in at housekeeping's first turn after");
         return "playing";
@@ -77185,6 +77759,10 @@ window.addEventListener("online", ()=> followMetAgain("this device is back on li
 // after (not on the start's list: as a shared library's first round).
 function followLookInit(){
   if(!followInfo || !followInfo.edition) return;
+  if(followInfo.ended && followInfo.ended.how === "off"){ // turned off, and noted by a version before 2.17.013: nothing to look for
+    setTimeout(async ()=>{ try{ await startStepAside(); await followFreeOff(); }catch(err){ bgLog("a followed offering: letting go of it at the start failed: " + errText(err)); } }, FOLLOW_LOOK_AFTER_START_MS);
+    return;
+  }
   followLookOwed = true;
   setTimeout(async ()=>{ try{ await startStepAside(); await followLook("opened"); }catch(err){ bgLog("a followed offering: its look at the start failed: " + errText(err)); } }, FOLLOW_LOOK_AFTER_START_MS);
 }
@@ -77220,8 +77798,9 @@ async function followExplain(){
       + `<p>${escapeHtmlText((followInfo.name ? "“" + followInfo.name + "”. " : "") + (followInfo.edition ? followLine(followInfo) : followProblemLine() || t("followNotYet")))}</p>`
       + (followInfo.edition ? `<p id="followStands">${escapeHtmlText(followEndedLine() || t("followKeepsUp"))}</p>` : "")
       + `<p>${escapeHtmlText(t("followNoEdit"))}</p>`,
-      [{label: t("ok"), value: null, kind: "primary"}].concat(can ? [{label: t("ieCopyLib"), value: "copy"}] : []));
+      [{label: t("ok"), value: null, kind: "primary"}].concat(can ? [{label: t("ieCopyLib"), value: "copy"}] : [], followInfo.edition ? [{label: t("followLeaveBtn"), value: "leave"}] : []));
     if(pick === "copy") openCopyToLibraryDialog();
+    if(pick === "leave") followLeaveAsked();
   } finally { followExplainOpen = false; }
 }
 // A door that would change the library: true (and it's said) when nothing
@@ -77307,7 +77886,10 @@ function renderFollowSection(body){
     <p>${escapeHtmlText(t("followNoEdit"))}</p>
     <p id="followShareLine" style="margin-bottom:4px;">${escapeHtmlText(t("followShareLine"))}</p>
     <div class="settings-row" style="flex-wrap:wrap;"><code id="followLink" style="word-break:break-all;"></code> <button class="btn ghost" id="followCopy" type="button">${escapeHtmlText(t("offeringCopyLink"))}</button><button class="btn ghost" id="followCopyMsg" type="button" title="${escapeHtmlText(t("offerCopyMessageLine"))}">${escapeHtmlText(t("offeringCopyMessage"))}</button><span class="settings-saved" id="followCopied"></span></div>
+    ${f.edition ? `<p id="followLeaveLine" style="margin:18px 0 4px;">${escapeHtmlText(t("followLeaveLine"))}</p>
+    <div class="settings-row"><button class="btn" id="followLeave" type="button">${escapeHtmlText(t("followLeaveBtn"))}</button></div>` : ""}
     <p class="settings-note">${escapeHtmlText(t("followStop"))}</p>`;
+  if(f.edition) body.querySelector("#followLeave").addEventListener("click", ()=> followLeaveAsked());
   body.querySelector("#followName").textContent = f.name || currentLibraryName();
   body.querySelector("#followWhat").textContent = f.edition ? followLine(f) + (f.expires ? " " + t("offeringExpires", {date: fmtDate(f.expires)}) : "") + " " + t("followSince", {date: fmtDate(f.followedAt)}) : (followFilling ? t("followFilling", {name: f.name || currentLibraryName()}) : t("followNotYet"));
   body.querySelector("#followState").textContent = f.edition ? (left ? t("followToCome", {n: left}) : "") : (followFilling ? "" : followProblemLine());
@@ -77366,6 +77948,7 @@ function renderSharedSection(body){
       <p>${escapeHtmlText(t("sharedIntroGeneral"))}</p>
       <div class="settings-row"><button class="btn primary" id="shJoinOrCreate" type="button">${escapeHtmlText(t("sharedJoinOrCreateBtn"))}</button></div>
       <p id="shMsg" class="settings-note"></p>
+      ${followFreed ? `<p id="shFreed" class="settings-note">${escapeHtmlText((followFreed.why === "off" ? t("followEndedOff") + " " : "") + t("followFreedNote", {name: followFreed.name || currentLibraryName(), date: fmtDate(followFreed.at)}))}</p>` : ""}
       <div id="shCheckIn" data-head="1"></div><div id="shNearby"></div>`;
     nearbyGiveLoad().then(nearbyDraw).catch(()=>{}); // (offerings given from this device: a library needn't be shared for those)
     const settingsJoin = (again)=> openSharedJoinDialog(Object.assign({
@@ -79987,7 +80570,7 @@ function startJobsList(){
     {name: "Drive's account note", wait: 10000, run: ()=> driveNoteAccount()},
     {name: "an offering's recordings still to come", wait: 10000, run: ()=>{ if(offeringPendingCount()) offeringDownloadSoon(); }}, // starts them, and returns
     {name: "the folders used in place tidied", wait: 60000, run: async ()=>{ if(STORAGE_KIND === "desktop"){ await tidyPlaces(); placeAskFetchGone().catch(err=> console.warn("A folder used in place, gone:", err)); } }}, // (the question takes its turn: not waited for)
-    {name: "details waiting since last time", wait: 60000, run: ()=> retagAtStart()},
+    {name: "details waiting since last time", wait: 60000, run: async ()=>{ await retagAtStart(); await detailsCameAtStart(); }},
     {name: "the library's files tidied", wait: 180000, run: ()=>{ if(libStore.tidyAtStart) return libStore.tidyAtStart(); }},
     // Not before 90 s: it ends in a question.
     {name: "the check for a newer app", notBefore: window.__shellUpdateDelay || SHELL_UPDATE_AFTER_MS, wait: 30000, run: ()=>{ if(desktopShellUpdates()) return shellUpdateAtStart(); }}

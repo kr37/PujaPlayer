@@ -1,0 +1,464 @@
+# Audit: stability (part 2 of the new audit)
+
+A report for kr37's review, 31 December 2026. **Nothing in the page or the
+shell was changed.** One measuring script was added
+(`tests/safety/noanswer.js`). The list of fixes is at the end, for kr37 to
+choose from. Part 1 is desktop/AUDIT-data-safety.md.
+
+Read against:
+
+- `dev` at cf743b2: page 2.17.012, which is the ce7d0b1 that part 1 read
+  plus part 1's fixes 1 to 3 and nothing else.
+- The shell on `desktop` at b5e85bd (shell 2.17.0): `lib.rs`, `watch.rs`,
+  `ios_native.rs`, `fileserver.rs`, `spare.rs`, the two players
+  (`native-audio/ios/…/NativeAudioPlugin.swift`,
+  `native-audio/android/…/NativeAudioPlugin.kt`), `MainActivity.kt`, the
+  Android manifests, and the vendored wry's Android web view client.
+- Media3 1.8.0's own source (the Android player's library), for one
+  question: how long its service stays in the foreground after a pause.
+- kr37's three devices, at his word ("The Pixel and iPad are connected";
+  the card of 31 Dec, 00:47: Remote Control on the Mac to measure on the
+  Mac, the iPad and the Pixel). Read only: each device's two logs, the
+  systems' own records of how the app's processes ended, memory, and on
+  the Pixel some timings with the app in front and nothing pressed.
+  Nothing was played, no library was changed, and the Pixel's stay-awake
+  setting was put back.
+
+The question (TODO.md, "A new audit", 2): the changes since
+desktop/AUDIT-timing.md (page 2.8.011; about 230 entries, 2.10 to 2.17) and
+the iPad and Android apps, which no audit saw, against NOTES.md's eight
+questions; starting with question 3, nothing waits forever.
+
+## The short version
+
+- **The page, by the measurements the timing audit left, is where it was
+  or better.** Left alone it fires 12 or 13 timers a minute and is busy
+  0.01 s a minute, as after that audit's last fix; a sync round that finds
+  nothing new takes the same four requests. About 230 entries added no
+  clock that runs when nothing happens.
+- **On kr37's three devices the logs are clean.** Several days each, about
+  3,700 lines: no wait for the library's lock, no save that failed or ran
+  long, no slower route, no player that failed. The screen was drawn at
+  the median 0.2 s after a start on the MacBook, 0.8 s on the iPad, 1.0 s
+  on the Pixel. One press in all took over a second, and it was waiting
+  for a recording that was still arriving.
+- **Question 3 is in good order.** With each of the shell's file commands
+  made silent in turn, a save says "Still saving" at 30 s and names the
+  command in the log, Play says after 10 s that the storage isn't
+  answering, the track in the player still plays, and everything picks up
+  by itself when the answer comes. The app's player's questions all have
+  their limits since 2.14.021; that limit acted once on kr37's iPad
+  (29 Dec) and the page went on.
+- **The findings are in the Android app, which is the youngest.** Two
+  matter for a puja:
+  - **S1. When Android ends the page's process, the app is ended too**,
+    because nothing handles it. Seen once on the Pixel (30 Dec). Had it
+    been playing, the sound would have stopped. The iPad and the
+    computers reload the page and play on.
+  - **S2. A stop, or a pause, of more than 10 minutes with the phone
+    locked** leaves the app where Android may end it; the lock screen's
+    Play then finds nothing. The iPad holds a stop without limit. From
+    the code and Media3's; not tried on the phone.
+- **The rest is small:** nothing on the iPad or Android records that the
+  page's process ended (S3); the apps ask their player where it is twice
+  a second whenever they're on screen (S4); the device's record is
+  written whole each time a log line changes (S5); the page's memory
+  reached 1.9 GB on the MacBook and 681 MB on the iPad in days when very
+  long recordings were handled, and what took it isn't known (S6).
+- **For the stores:** S1 is the one a store would notice, as a crash in
+  Google Play's numbers, not in a reviewer's hands. Nothing found here
+  would stop an App Store review.
+
+## How to read this
+
+Each finding says how I know it (the code, a measurement here, a device's
+own record), how bad it would be, and how likely. "Measured" means run
+here, in Chrome, through the tests' stand-in for the shell, or taken on
+the device named. "From the code" means read, not run. Where a thing was
+not tried on a device, it says so. The findings are numbered S1 to S7 so
+they can't be taken for part 1's.
+
+NOTES.md's questions, for reference: 1 playing is never interrupted; 2 a
+press is answered at once; 3 nothing waits forever; 4 nothing waits and
+checks; 5 quiet when idle; 6 nothing slow holds what others need; 7 a
+freeze is noticed and logged; 8 simple.
+
+## The findings
+
+### S1. Android: when the system ends the page's process, the app is ended with it (questions 1 and 7)
+
+The page runs in a process of its own, which Android may end when
+memory is short, and which can also fail by itself (a page out of
+memory in the middle of an import). Android then asks the app what to
+do (`onRenderProcessGone`). An app that doesn't answer is ended.
+
+- **How I know.** From the code: nothing in the shell answers it. The
+  web view's client is the vendored wry's
+  (`vendor/wry/src/android/kotlin/RustWebViewClient.kt`, 204 lines), and
+  neither it nor `MainActivity.kt` has the method; a search of the whole
+  `desktop` branch finds the name nowhere. `lib.rs` (line 781) handles
+  the same event for the Mac and the iPad only
+  (`on_web_content_process_terminate`: the page is reloaded), and for
+  Windows and Linux in their own ways (`windows_page_watch`,
+  `linux_page_watch`).
+- **Seen on kr37's Pixel 6a, 30 Dec** (Android's own record of how the
+  app's processes ended): the page's process ended for LOW_MEMORY at
+  16:26:39, the app off screen since 10:31. The app itself went on, and
+  ended by signal 9 at 19:27:57, in the foreground: the moment it was
+  opened again. The page's log has a new start at 19:27:59. Nothing in
+  either log says why, since the page that would write it was gone. The
+  record doesn't say who sent the signal; this is the reading that fits,
+  not a thing watched happen.
+- **How bad.** For a library: nothing. Saves are finished within
+  seconds of a change, and the place in the playlist is saved every 5 s.
+  For a puja: the app's player lives in the app's process, so it stops
+  with it, in the middle of a prayer. What kr37 saw on 30 Dec, if he
+  noticed, was the app opening as if for the first time that day.
+- **How likely.** While playing, low: an app that is playing holds its
+  page's process at its own importance, so Android ends others first.
+  The likelier road while playing is the page failing by itself: a large
+  import, a conversion, the waveform of a very long recording (S6).
+  While not playing, it happens: once in the Pixel's three days of
+  records.
+- **A store:** Google Play counts an app ended this way among its
+  crashes, and shows the rate to people deciding whether to install.
+
+### S2. Android: a stop or a pause of more than ten minutes, with the phone locked (questions 1 and 3)
+
+The iPad's player keeps its engine running "without limit at a stop,
+30 minutes after a pause or the playlist's end" (the Swift player's
+notes, lines 29 to 32), so the lock screen's Play is always there. The
+Android player has no such hold.
+
+- **How I know.** From the code: on Android a stop is "a long silence
+  held paused" (the Kotlin player's notes). The player's service is
+  Media3's, which keeps a service in the foreground while it plays and
+  for 10 minutes after a pause: `DEFAULT_FOREGROUND_SERVICE_TIMEOUT_MS =
+  600_000`, "the default and maximum value" (Media3 1.8.0,
+  `MediaSessionService.java`, lines 172 and 516). The plugin starts no
+  foreground service of its own for the player (only `BusyService`, for
+  imports and the like), and its wake lock is the player's own, held
+  while it plays. After those 10 minutes the app is an ordinary app in
+  the background: Android freezes it, and ends it when it wants the
+  memory. That it does end this app in that state is in the Pixel's
+  record (28 Dec, 23:59: LOW_MEMORY, in the background).
+- **Not tried on the phone.** Frozen, the app wakes at the lock screen's
+  Play and goes on. Ended, it can't: the notification's Play has no
+  player behind it. Whether the notification stays, and what its button
+  then does, I haven't seen.
+- **How bad.** The person unlocks the phone, opens PujaPlayer, and it
+  starts afresh at the place it saved; nothing is lost but the moment.
+  In a puja that moment is the one after a long recitation or a
+  meditation.
+- **How likely.** It needs a stop of over ten minutes and a phone that
+  wants memory meanwhile. On a Pixel 6a with little else open, seldom.
+  On an older phone, or one whose owner reads something else meanwhile,
+  more.
+
+### S3. On the iPad and Android nothing records that the page's process ended, or that the app didn't close normally (question 7)
+
+- **How I know.** From the code: the shell's watch (`watch.rs`: the
+  record `running.json`, the stalls, "didn't close normally", the count
+  of the page's process ending) is started only on computers (`lib.rs`
+  line 868, `#[cfg(desktop)]`). On the iPad the page is reloaded when
+  its process ends, but `page_process_ended` finds no watch
+  (`watch::get()` is `None`), so nothing is noted, and the "no loop"
+  rule above it (the third end in two minutes leaves the page as it is)
+  never acts there: it reloads every time. On the devices: the Pixel has
+  no `running.json`.
+- **How bad.** Nothing breaks. But a feedback report from an iPad or a
+  phone can't show that the page was ended and reloaded, which is the
+  first thing to know about "it went back to the start" or "the import
+  stopped". And a page that dies at every start (a library too big for
+  the device's memory) would reload without end, with a white screen
+  between.
+- **How likely.** The page's process ending on an iPad: now and then
+  (iOS's own low-memory records of 26 and 27 Dec name PujaPlayer's page
+  as the largest process, though another was ended; and one start on
+  27 Dec came five minutes after the app left the screen with something
+  playing, with nothing in the log to say what ended the page before
+  it). The loop: not seen, and unlikely.
+
+### S4. The apps ask their player where it is twice a second, playing or not (questions 4 and 5)
+
+- **How I know.** From the code: `setInterval(iosNativeSync, 500)`
+  (37-player.html, line 80134), which asks the shell (`p37_native_cmd`,
+  "state") whenever the app is on screen, whether anything plays or is
+  queued or not; each look also works out the playlist's key
+  (`iosNativeKey`: every item, each looked up in the library). Off
+  screen it's every 5 s. **Measured on the Pixel** (page 2.17.006, in
+  front, nothing pressed, three minutes after two minutes' rest): the
+  page's thread busy 4.63 s (2.6% of the time), 2.99 s of it script;
+  5,300 writes by the app's process. The same page left alone in a
+  browser is busy 0.01 s a minute (below).
+- **How bad.** Battery, a little, next to a lit screen. It is the one
+  place in the apps that waits and checks where the other side could
+  tell: both players already know the moment anything changes.
+- **How likely.** Always, in the two apps.
+
+### S5. The device's record is written whole each time a log line changes (question 5)
+
+- **How I know.** From the code: `DEVICE_MIRROR_KEYS` holds the two logs,
+  and any change to one sends all nine values to the shell a second
+  later (`deviceMirrorSend`), which writes `device.json`. A repeated
+  line ("checked: nothing new …, 24 times, the last at …") changes its
+  count in place, which is a change. **Measured:** the MacBook, screen
+  locked, nobody using it: `device.json` (216 KB) written twice in three
+  minutes, its size unchanged, and its log showing one check of the
+  shared library every three minutes. The Pixel, in front: once in three
+  minutes (154 KB), and its backup beside it.
+- **How bad.** About 100 MB a day written by an app doing nothing, on a
+  computer left on. No harm to an SSD; it's noise in the device's own
+  figures (the iPad's, S7).
+- **How likely.** Always, in every app.
+
+### S6. The page's memory: 1.9 GB at its highest on the MacBook, 681 MB on the iPad (questions 1 and 6)
+
+- **How I know.** Measured on the devices, not explained. The MacBook's
+  page process: 694 MB charged to it at 1:50 AM, **1.9 GB at its
+  highest** since 3:22 PM the day before, 1.0 GB of what it held being
+  WebKit's own memory for the page. That day its log has a recording of
+  255:47 (1.26 GB) replaced, analysed ("waveform and loudness of a
+  255:47 recording, a piece at a time, took 14 s") and sent. The iPad:
+  iOS's low-memory records of 26 Dec (PujaPlayer's page the largest
+  process: 253 MB then, **681 MB at its highest**) and 27 Dec (139 MB,
+  189 MB). In neither was PujaPlayer or its page the one ended.
+- **What isn't known.** Which step takes the memory. The steps are
+  written to work a piece at a time (`DiskBlob`, `JoinedBlob`,
+  `tests/desktopmem.js`), and none of them should hold a recording
+  whole.
+- **How bad.** On the MacBook, nothing. On an iPad Air with 3 GB, a page
+  that reached what the MacBook's did would be ended by iOS: the page
+  reloads, the app's player plays on (that part works), and an import or
+  a conversion under way starts again. On Android it is S1.
+- **How likely.** Only with recordings of hours. kr37's teachings are
+  that.
+
+### S7. A details write that the shell never answers holds that track's file for good (question 3)
+
+- **How I know.** Measured (`tests/safety/noanswer.js`, below): with
+  `fs_rename` silent, the details write waits, and holds the library's
+  lock, so the next save waits behind it. The save's notice covers it
+  ("Still saving" at 30 s; the log names `fs_rename`). From the code:
+  part 1's fix 1 (2.17.010) added one wait of its own, a second write of
+  the same track waiting for the first, and the renaming of files
+  passing that track by; both last as long as the first write does, and
+  it has no limit.
+- **How bad.** No worse than before the fix, when the second write hung
+  on the same silent command; said here because fix 1 is mine. Nothing
+  is damaged: the file is written beside the old one and takes its place
+  only at the end.
+- **How likely.** It needs a disk that stops answering in the middle of
+  a write and never answers again. A network drive, an SD card.
+
+## Checked and found sound
+
+- **What runs when nothing happens (questions 4 and 5), measured here**
+  with the timing audit's own run (`tests/timing/run.sh`), the full test
+  suite running beside it:
+
+  | Left alone for a minute | After the timing audit's fixes (2.9.038) | Now (2.17.012) |
+  |---|---|---|
+  | Playing, Library, Edit Playlists, not shared: timers fired, busy | 12, 12, 13; 0.01, 0.09, 0.02 s | 12, 12, 13; 0.01, 0.01, 0.01 s |
+  | A sync round that finds nothing new: busy, requests | 94 ms, 4; ×4 137 ms | 106 ms, 4; ×4 163 ms |
+  | In a shared library, in IndexedDB: busy, requests a minute | 0.33 s, 6.0 | 0.25 s, 4.2 |
+  | The same, kept as files | 0.90 s, 3.7 | 0.76 s, 5.5 |
+  | A receiving pass with nothing it can fetch, kept as files: took, busy | 153 ms, 47 ms; ×4 519 ms, 175 ms | 220 ms, 83 ms; ×4 1,057 ms, 574 ms (see below) |
+
+  The last row is slower than it was, and it is the page, not the
+  suite beside it: these are its numbers measured again alone. A pass
+  over 400 waiting tracks in a library kept as files costs about half
+  as much again as it did, and three times as much on a slowed
+  processor, still with no piece over 50 ms. It runs every 30 s for ten
+  minutes after joining and every three minutes after, so this is 0.1 s
+  a minute at most; I didn't look for which change added it. The other
+  rows were measured with the suite running and came out no worse.
+
+  The page's repeating clocks: 15 `setInterval` in the code (21 at
+  2.8.011), of which two run all the time: the place and the end watch
+  every 5 s (line 54643), and housekeeping's one table. The rest start
+  with what they serve and stop with it. The apps add S4's.
+- **A shell command that never answers (question 3), measured**
+  (`tests/safety/noanswer.js`: a library kept as files, four recordings;
+  one command silent for 40 s while a row is played, a title changed,
+  Settings opened and a file's details written, all at once):
+
+  | Silent | A row's Play | The save | The details write | Said |
+  |---|---|---|---|---|
+  | `fs_stat` | not started; at 10 s a dialog, "This device's storage isn't responding" | waits | waits | "Still saving" at 30 s; the log names the command and how long |
+  | `fs_read` | the same | waits | waits | the same |
+  | `fs_write` | plays in 0.1 s | waits | waits | "Still saving" at 30 s; the log |
+  | `fs_rename` | plays in 0.1 s | 0.2 s | waits (S7) | "Still saving" at 30 s, for the save after it; the log |
+  | `fs_list`, `fs_copy`, `fs_remove`, `fs_mkdir`, `fs_place` | plays | 0.2 s | 1 s | nothing to say: these four things don't ask them |
+
+  In every case Settings opened, the row whose track the player held
+  played within 0.1 s, at most six calls waited in the shell (they don't
+  pile up), and within 8 s of the answer coming the save was done and
+  the details written, with no press. Play's read has its limit now (the
+  timing audit's 2.13, "still as they were", no longer is).
+- **The app's player's questions (question 3; TODO.md asked).** Every
+  call the page waits for has a limit: where it is (3 s, twice a
+  second), a changed playlist (3 s), a speed (3 s), Play (9 s)
+  (`iosNativeAnswer`). The others (pause, seek, a speed from the menu,
+  relayout) are sent and not waited for; letting go has 400 ms. One has
+  no limit and is waited for: `resume`, inside the stand-in player's
+  `play()`. Nothing queues behind it: presses aren't taken one behind
+  another (`pressTimed` gives each up after its own time), and the
+  twice-a-second look puts the screen right from the player. **On the
+  iPad:** "no answer to where it is; not waited for any longer" once in
+  four days (29 Dec, a second after the app came back on screen), and
+  the log carries on normally after it.
+- **The shell's side of those questions.** Each is answered on the
+  system's main queue (Swift: `DispatchQueue.main.async`, then the
+  answer; Kotlin: `P37.main.post`, the same), so one is late only while
+  the app's main thread is held, which the systems themselves end an app
+  for. A question given up by the page leaves one waiting thread in the
+  shell until then, of a pool of 512.
+- **Android's file bytes** (`fileserver.rs`): a thread for each request,
+  10 s to read a request; a write that takes minutes doesn't hold a
+  read. **On the Pixel:** `fs_stat` 4.7 ms at the median (200 asked, the
+  slowest 8.1 ms); 64 KB read in 18 ms, 8 MB in 38 ms.
+- **The iPad's player through a locked screen** (from the code): a
+  silence is timed with the engine running; a track's end that isn't
+  told is moved past after two seconds ("nothing waits for good", its
+  own words); an interruption, the headphones, a change of route and
+  the sound service restarting each have their handling.
+- **A page started while the player plays** takes the player's place
+  and gives it the playlist afresh (`iosNativeTell`; tested in
+  `tests/iosnative.js`). This is what makes the iPad's reload (S3)
+  harmless to a puja.
+- **Five of the history's Stability lines, checked against the code:**
+  2.14.021 (three waits have a limit: they do); 2.15.011 (the wait for
+  Google capped at 80 minutes: `OFFERING_HOLD_MAX_MS`); 2.17.007
+  (details that came aren't written while the converter should wait:
+  `detailsCameRun` asks `convertShouldWait` before each); 2.9.022 (a
+  save that runs long says what it waits on: measured above); the timing
+  audit's fix for Play's read (measured above). All five hold.
+- **The devices' logs, counted** (the playback log's 400 lines and the
+  background log's up to 1,000, each device; 25 to 31 Dec):
+
+  | | Pixel 6a | iPad Air 3 | MacBook |
+  |---|---|---|---|
+  | App, page | shell 2.15.5, 2.17.006 | 2.15.1 | shell 2.17.0, 2.17.009 |
+  | Starts logged | 31 | 28 | 27 |
+  | Screen drawn: least, median, most | 0.4, 1.0, 4.0 s | 0.2, 0.8, 1.5 s | 0.1, 0.2, 0.7 s |
+  | A wait for the lock; a save failing or long; the slower route; the player failing; play() refused | none | none | none |
+  | A press over a second | 1 | none | none |
+  | "no answer to" the app's player | none | 1 | (no such player) |
+  | The page frozen by Android | 10 times, up to two hours, nothing playing | | |
+  | Lines with "failed" | 5 | 3 | 16 |
+
+  The one slow press (the Pixel, 28 Dec: 12.0 s) was a row whose
+  recording was still arriving, with three recordings and five pictures
+  coming in those seconds: the wait kr37 decided on (27 Dec, "never
+  skip or reorder prayers"). Every "failed" line is the network's (a
+  fetch that failed, pCloud's sign-in revoked or timing out, one folder
+  chooser on the Pixel), none the library's.
+
+## What I couldn't settle
+
+- **The iPad's two reports of heavy disk writing** (iOS's own: 26 Dec,
+  1.08 GB in 8.6 hours; 28 Dec, 1.07 GB in 2.3 hours, all of it with the
+  app in front; no action taken). They are about the app's own process,
+  not WebKit's, and the stack is 13 unnamed frames of the app under a
+  thread of its own, the same shape both times. iOS reports any app
+  that writes over 1 GB in a day, and a library arriving is that: the
+  iPad's log of those days has hundreds of "received" lines. S5 is not
+  it (at most about 70 MB a day by the log's line count). The build's
+  symbols would name the frames (2.15.1: UUID
+  0034DD28-075B-3521-85A5-A2C3EDC063C4).
+  One thing this bears on, from part 1: with details written into the
+  files (choices A and C there), a change to the album of several
+  hundred long recordings writes every one of those files again on each
+  device that holds them. That is tens of gigabytes of writing a device,
+  whichever of A and C carries it.
+- **Three reports of a WebKit page using much processor** on the MacBook
+  (25, 28 and 29 Dec). None names PujaPlayer; they may be Safari's.
+- **S2 on a phone**, and S1 while playing. Both want a trial by hand
+  (below).
+- **Not looked at:** the Windows and Linux shells' own changes since the
+  boundaries audit; Nearby's connections under load; pCloud's requests
+  through the shell; the Splitter and the converter on the phone; an
+  iPad suspended in the middle of a large write.
+
+## The measurements
+
+- `tests/safety/noanswer.js`: the table above. About ten minutes for the
+  nine commands (`WAIT=40`); `CMDS=fs_write WAIT=40 node
+  safety/noanswer.js` for one. No pass or fail: it prints what happened.
+  With the stand-in shell, so it shows what the page does, not what a
+  real disk does.
+- `tests/timing/run.sh` on `dev`, unchanged, for the first table.
+- The devices: taken by Remote Control on kr37's MacBook, with adb for
+  the Pixel and the iPad's own tools; the raw files are on that MacBook
+  in /tmp/pp-audit (they hold real names, and a restart may clear them).
+  Nothing of theirs is in this repository but the counts above.
+- The full test suite was run once on `dev` at cf743b2, for part 1's
+  fixes: 313 tests, 308 passed. Of the five, `drive` had lost its port
+  to this audit's own timing run and passes alone; `dragout` passes
+  alone (its look at where the files lie can fall inside the renaming
+  of them); `dbl`, `offering` and `meet` fail the same way on the page
+  as it was before the fixes (ce7d0b1), so they are older than this
+  audit (docs/history/2.17.md, under 2.17.012; TODO.md).
+
+## The fixes, for kr37 to choose from
+
+Marked **(store)** where a store would meet it.
+
+1. **Android: answer when the page's process ends** (S1). In the
+   vendored wry's web view client, or the shell's activity:
+   `onRenderProcessGone` answered, a line kept for the next start's log,
+   and the app started afresh by its own hand when nothing plays (what
+   `MainActivity` already does for a second screen). While something
+   plays, the choice is kr37's: start afresh at once and stop the sound
+   (what happens today, but said), or let the player play on without a
+   page and start afresh when it next pauses or the app is opened. The
+   second keeps a puja going; it's the one I'd build. **(store: Google
+   Play's crash numbers)**
+2. **Android: hold a stop as the iPad does** (S2): the player's service
+   kept in the foreground at a stop without limit, and 30 minutes after
+   a pause or a playlist's end, by the plugin's own hand, since Media3
+   won't for more than 10 minutes. Before building: the trial below, so
+   it's known what the phone does today.
+3. **The iPad and Android: a record of the page's process ending** (S3):
+   a line for the next start's log ("the page's process ended at …; the
+   page was reloaded"), and the iPad's "no loop" rule made to act (it
+   needs only a list of the last ends kept where the watch isn't).
+4. **The app's player tells the page** (S4): an event from each player
+   when its state changes, and the twice-a-second look kept only while
+   something plays (for the time and the seekbar). Smaller: the look
+   every 5 s while nothing is queued.
+5. **The device's record: the logs sent less often** (S5): a count
+   changed in place sent at most every ten minutes and when the page is
+   left; a new line as now.
+6. **Measure the page's memory with a recording of hours** (S6):
+   replacing it, its waveform and loudness, its details written, its
+   sending, in WebKit and on the iPad; then a test with a ceiling, as
+   `tests/desktopmem.js` has for reads.
+7. **A guard from the measuring script** (question 3; TODO.md's
+   "perhaps a test that finds such waits"): `noanswer.js` with three
+   commands and its table as checks (the save says so by 35 s, Play by
+   12 s, everything picks up), in the suite. A new wait that says
+   nothing would fail it.
+8. **A details write that has waited a minute says so by name** (S7), as
+   a wait for the lock does (`lockWait`).
+9. **The iPad's disk writing: name the frames** with the build's
+   symbols. Ten minutes on the Mac that built 2.15.1; then it's known.
+
+Trials by hand, which no fix needs but 1 and 2 would be surer for:
+
+- **The Pixel, a stop:** a playlist with a stop; play to it, lock the
+  phone, leave it 20 minutes (use another app or two first, to make it
+  want memory), then press Play on the lock screen.
+- **The Pixel, the page's process ended while playing:** with something
+  playing, `adb shell am kill` won't do it (the app is in use); ending
+  the "sandboxed_process" of the app by its number does. Does the sound
+  stop? Does the app come back by itself?
+- **The iPad, a recording of hours:** replace one, with Xcode's memory
+  gauge or the low-memory records read after.
+
+My order, if asked: 1 and 2 before Google Play's closed test begins,
+since both are about a puja on a phone and the test's fourteen days
+would show them; 3 with 1 (the same place in the code); 7 soon, because
+it's cheap and keeps question 3 answered; the rest when their areas are
+next open.

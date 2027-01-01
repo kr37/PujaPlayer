@@ -20,7 +20,7 @@ kr37 types anything here, in any form. The next session files it below and
 says where it went.
 
 
-## Right now (30 Dec 2026)
+## Right now (31 Dec 2026)
 
 Kept current, not added to. A conversation that starts work puts its line
 under "In progress" and pushes it to `dev` at once; it takes the line out
@@ -29,39 +29,32 @@ when it finishes, and brings the rest up to date.
 - **In progress:** the App Store (#1): the app's record is made in App
   Store Connect; the texts, privacy answers and screenshots are in
   desktop/STORE-LISTING.md. Left: kr37's answers there, a try on a real
-  device, page 2.15.017 on `main`, then the upload. Google Play is another
+  device, then the upload (page 2.15.017 is on `main` since #94). Google Play is another
   conversation's.
-- **In progress:** details travel alone (kr37, 30 Dec: "Build it as
-  recommended"; desktop/PLAN-details-alone.md), on `dev`, in the plan's
-  five steps. A recording is sent only when its sound changes, and each
-  device writes the details into its own copy. Touches the tag writers,
-  joining, the folder search, `idbPut`'s revisions, `sharedSameAudio`,
-  Check library's size and details steps. Step 1, the sound's byte range,
-  is 2.17.001 and changes nothing that is sent; step 2 is next.
-- **Released:** #93, page 2.15.010, 28 Dec, on pujaplayer.com and in the
-  installed apps. Before it: #92, 2.14.039.
-- **On `dev`, not yet on `main`:** 2.17.000, artists and albums
-  dragged out too, and Copy, for a finger (needs shell 2.17.0); 2.16.001, what Duplicates deletes is
-  kept for ↶; 2.16.000, tracks dragged out of Library as
-  files (needs shell 2.16.0); 2.15.028, an edit to tracks used in place
-  says so and offers Copy or Move, and details that waited for the player are
-  written after a close; 2.15.027, a stitched track has its
-  details in its file; 2.15.026, in the apps big recordings'
-  files get their details too; 2.15.023 and .025, Duplicates goes by
-  the format too, and Play/Pause on its cards; 2.15.022, Use in place in
-  the Android app; 2.15.021, files chosen on Android 7 known by their content; 2.15.020 and .024, Check library writes details
-  into the files that lack them; 2.15.019, Duplicates begins with the best
-  package chosen (it was #9); 2.15.018, a split's pieces have their
-  details in their files; 2.15.017, the privacy page's words;
-  2.15.016, loudness on in every new
-  library, joined ones too; 2.15.013 to .015, a .37p's tracks appear
-  as they arrive, and an import that stops says so, carries on, or is
-  cleared away; 2.15.012, the privacy and support pages
-  for the stores; and 2.15.011, Google's files asked for
-  gently. It waits for kr37's try at the real Google ("For kr37", below).
+- **In progress:** the data-safety audit's other fixes (8 to 11, 16, 5,
+  14, 15; kr37, 31 Dec: "happy for all of the first audit's fixes to
+  proceed"), on `dev`: syncing's receive, the converter, the folder
+  search, import's fill, Replace, the shared document.
+- **Released:** #95, page 2.17.002.1, 31 Dec: the audit's fixes 1 to 3
+  alone, fitted to `main`. Before it: #94, page 2.17.002, 30 Dec, cut
+  from `dev` at 2.17.002: details travel alone's first step (2.17.001)
+  is in it, the rest not.
+- **On `dev`, not yet on `main`:** 2.17.003 to .007, details travel alone
+  (desktop/PLAN-details-alone.md, steps 2 to 4): a title, artist, album,
+  number or picture changed is no new revision, so no recording is sent,
+  and a folder library writes what comes into its own files. sync.php
+  2.17.005, which goes with it, is on `main` and both sites already.
+  kr37, 30 Dec: it stays on `dev` to be tried on his devices for a while
+  ("For kr37", below). The data-safety audit (31 Dec,
+  desktop/AUDIT-data-safety.md): not to `main` yet; its F1 fixed (done,
+  2.17.010 to .012, and on `main` as 2.17.002.1), its F2 decided and a trial on real
+  devices first. Until it's released, on `main` a title changed on
+  a big recording in an app sends it whole (2.15.026).
 - **Builds** (Releases page): 127m (page 2.15.010, shell 2.15.1) follows
   `main` and is on the public home page since 28 Dec; kr37, 29 Dec: "127m
-  works on all devices". The test site offers 133d (shell
+  works on all devices". 134m (page 2.17.002, shell 2.17.0, for dragging
+  out and Copy) was started 30 Dec at kr37's word; it isn't on the home
+  page until he runs "Desktop app on the home page". The test site offers 133d (shell
   2.17.0). The
   shell's log is docs/history/shell.md on `desktop`.
 - **Branches not merged:** `wifitest`, `driveshare` (test pages), `chat`
@@ -92,24 +85,56 @@ Agreed work. kr37 orders and numbers these.
 
 (Not numbered yet.) **Offerings over local Wi-Fi ("Nearby"), what's left** (built and released, #84 and #93): "What it holds…" on its rows (the picker, as on a cloud offering's); giving while another library is open, a bigger job that would make a followed one much more often reachable (kr37 met it 28 Dec; his to decide, "not this moment"). [desktop/PLAN-nearby.md, "Step 2, as built", "Decided"]
 
-(Not numbered yet.) **Assess the changes since the audits of Nov-Dec** (kr37, 26 Dec 2026: another conversation, soon) against NOTES.md's stability questions. Start with question 3: the iPad app's player came after them, and a question to it with no limit stopped the seekbar for good (2.14.021). Its other calls (`iosNativeCmd`) and `desktopInvoke`'s have none still; perhaps a test that finds such waits. [2.14 · 2.14.021]
+(Not numbered yet.) **A new audit: data safety first, then stability** (kr37, 26 and 30 Dec 2026; in a conversation of its own, so that who reads the code didn't write it). **Both parts are written** (31 Dec): desktop/AUDIT-data-safety.md (sixteen fixes, 1 to 3 built and released) and desktop/AUDIT-stability.md (nine fixes); what a store would meet is marked. What's left is kr37's choice of fixes ("For kr37", below). [2.17 · 31 Dec, both entries]
 
 (Not numbered yet.) **Free up space, what's left** (kr37, 17 and 26 Dec 2026; Undo's kept files done in 2.14.022): converted tracks' kept originals and audio not in the library on the same page (both are on Library cleanup now); in a folder library, the files already on the waiting list (`FILES_GRACE_MS`). [docs/notes/history-and-undo.md]
 
-(Not numbered yet.) **Are the details inside the files, always?** (kr37, 30 Dec 2026: "with the aim to keep the files that people could pull from Explorer always up to date, but checking what the implications of that are, since we avoided that for certain circumstances"). Known places where a file's own details aren't the library's: a recording used in place (an edit to one says so and offers Copy or Move, 2.15.028); over 256 MB in WebKit's browser storage (`BIG_REWRITE_BYTES`; in the apps only an Ogg or a WebM, since 2.15.026); kinds with no writer (raw AAC). Look for others. For files that lack details already there is Check library's eleventh step (2.15.020), run by hand. With it, desktop/PLAN-details-alone.md: every rewrite is sent whole to a shared library. [docs/notes/import-and-files.md, "Tags"]
+(Not numbered yet.) **Are the details inside the files, always?** (kr37, 30 Dec 2026: "with the aim to keep the files that people could pull from Explorer always up to date, but checking what the implications of that are, since we avoided that for certain circumstances"). Known places where a file's own details aren't the library's: a recording used in place (an edit to one says so and offers Copy or Move, 2.15.028); over 256 MB in WebKit's browser storage (`BIG_REWRITE_BYTES`; in the apps only an Ogg or a WebM, since 2.15.026); kinds with no writer (raw AAC). Look for others. For files that lack details already there is Check library's eleventh step (2.15.020), run by hand. Since 2.17.006 a folder library's files follow what other devices change, with no recording sent (desktop/PLAN-details-alone.md); not in a browser's storage, and not for files a device had before it joined (Check library's step). [docs/notes/import-and-files.md, "Tags"]
 
 
 ## For kr37: to do, to try, to decide
 
+- **The data-safety audit, part 1** (31 Dec): desktop/AUDIT-data-safety.md.
+  Fixes 1 to 3 are built (2.17.010 to .012; on `main` as 2.17.002.1, #95).
+  Fix 4 too (2.17.014). To decide: which of the other twelve (kr37,
+  31 Dec, on 14: Replace is hardly used on a library that matters; if
+  built, the old library kept until the new one is in). kr37,
+  31 Dec: "I'd like to go ahead with Details only travel" (to `main`). To try: the trial it lists (begun 31 Dec, well: eight
+  68 MB recordings, through a followed offering). [2.17 · 31 Dec, "The data-safety audit, part 1"]
+- **The audit, part 2: stability** (31 Dec): desktop/AUDIT-stability.md.
+  The page and the three devices' logs are in good order. To decide:
+  which of its nine fixes; 1 and 2 are the Android app's, and matter
+  for a puja (the page's process ended by Android ends the app and its
+  player; a stop of over ten minutes with the phone locked). To try: its
+  three trials by hand. [2.17 · 31 Dec, "The stability audit, part 2"]
+- **Tests that fail on `dev`** (the full run of 31 Dec: 308 of 313):
+  `meet` (the by-hand connection, here); `dragout` now and then. `dbl`
+  and `offering` were the tests' own (2.17.014).
+  [2.17 · 2.17.012, "The full suite, once"]
 - The Wi-Fi share audit's fixes (2.13.005 to 2.13.014; released, #83,
   its big files and sync.php 2.13.012 tried by kr37 on 24 Dec).
   To try (build 118d, F13): the Mac app left behind other windows for
   an evening still syncs (its log has rounds all through).
   [2.13 · 23 Dec, "The Wi-Fi share: the audit of the connection"]
 
+- To try, 2.17.013: the Surface's followed library disconnected (Settings →
+  The offering), then joined to Drive: nothing already there should come
+  again. Then an offering turned off, and what its followers say. To decide
+  (asked 31 Dec): whether one that ran out lets go by itself too. [2.17 · 2.17.013]
 - To try, 2.15.024: Check library's last check alone, on a library of one's
-  own kept as files, then on a shared one (the files it writes are sent, and
-  the other devices receive them). [2.15 · 2.15.020, 2.15.024]
+  own kept as files, then on a shared one (nothing is sent since 2.17.005:
+  each device runs its own). [2.15 · 2.15.020, 2.15.024]
+- Details travel alone (2.17.001 to .006, on `dev`; sync.php 2.17.005 on
+  both sites since 30 Dec, kr37).
+  Tried by kr37, 30 Dec, renames between the Mac app and an iPad in a
+  Drive library: only the details went, and the Mac wrote its file
+  (report 2026-12-31-025719-99d1ca). **To try** still: a picture; a recording over 48 MB sent
+  from two devices at once; Drive and pCloud, which no test reaches.
+  **To decide:** step 5, the other kinds' sound (nothing in sync would use
+  it: a shared library holds only MP3 and M4A); whether a device in a
+  browser's storage stops writing its own edits into its files too; the
+  folder search's 128 KB read per file found, on a slow line.
+  [desktop/PLAN-details-alone.md; 2.17 · 2.17.001 to 2.17.006]
 - To try, 2.15.028, an app: edit a track used in place, then OK, Copy and
   Move in turn. And edit the track that's playing, close PujaPlayer, open it:
   half a minute later its file has the edit, unless it's the current track
@@ -134,7 +159,11 @@ Agreed work. kr37 orders and numbers these.
   device: the one with audio is kept, and takes what it lacks from the
   others; and with copies in different formats. [2.15 · 2.15.019, 2.15.023]
 - To try, 2.15.011 on the test site: three devices take one offering from
-  the real Google, and what their logs say of the waits. [2.15 · 2.15.011]
+  the real Google, and what their logs say of the waits. One device so
+  far (kr37's iPad, 30 Dec, 51 tracks): refused twice, everything in
+  after 52 minutes, a hold ending 13 to 17 minutes after it began. Still
+  to see: several devices at once, and the apps' artwork after 2.17.008.
+  [2.15 · 2.15.011; desktop/PLAN-sharing.md, "Open"]
 - To try, a phone or the iPad app: a track whose recording isn't there yet
   is waited at, never passed by. [2.14 · 2.14.037]
 - To send, if wanted: docs/DRAFT-pcloud-request.md, a note to pCloud's
@@ -277,9 +306,10 @@ Agreed work. kr37 orders and numbers these.
   no wait, as 2.4.002 did: keep the shared library's, and list this
   device's copy on the sync cleanup page. Found 9 Dec.
   [desktop/PLAN-sync-cleanup.md, "Automatic remedies"]
-- A folder library takes a file it finds of the size listed for the
-  revision wanted (`sharedLinkKeptRecordings`): link it only when the
-  shared library's copy matches (first and last 64 KB). Found 9 Dec.
+- A folder library still takes a file of exactly the size listed when the
+  shared library has no copy to compare it with
+  (`sharedLinkKeptRecordings`; with a copy there it is compared, 2.17.004):
+  for the sync cleanup page to show. Found 9 Dec.
   [desktop/PLAN-sync-cleanup.md, "Automatic remedies"]
 - Google Drive full: small changes should keep flowing when only big files
   can't go. [1.x · 1.4.140]
@@ -444,3 +474,8 @@ a device since. Delete what's done or no longer wanted; the rest moves up.
   joining process" and "Making a good plan" led to
   desktop/PLAN-library-backups-sync.md and weren't gone through line by
   line.
+
+### Audit data safety, then stability (31 Dec)
+- Report 2026-12-31-194038-4b8468: a library header's ⋯ menu closes at
+  each redraw as files arrive; the look for files here held their
+  lock 117 s.

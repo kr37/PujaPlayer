@@ -2,11 +2,12 @@
 // 2026-12-09-162534-b63fc3, -162551-f09a6e: the same title chosen on two
 // devices at once, and the one whose rewrite waited for its player would
 // have rewritten, as a new 129 MB revision to send, the other's recording
-// that already had that title). Every rewrite is a new revision of the
-// recording, sent whole to a shared library. Here: a new title is written
-// (a new revision); asked again with nothing new, the file is left as it
-// is, its revision too, and the log says so; a new picture is written; the
-// same picture again isn't.
+// that already had that title). Every rewrite was a new revision of the
+// recording then, sent whole to a shared library; since 2.17.005 none is
+// (the revision means the sound), and the stored file's own mark is what
+// changes. Here: a new title is written (no new revision); asked again
+// with nothing new, the file is left as it is, and the log says so; a new
+// picture is written; the same picture again isn't.
 //   node retagsame.js
 const puppeteer = require('puppeteer-core');
 const fs = require('fs'), path = require('path'); const sleep = ms=>new Promise(r=>setTimeout(r,ms));
@@ -38,7 +39,7 @@ const settle = async p=>{ for(const x of ['^English$','^Start a library on this 
   const s0 = await state();
   ok(await retag() === true, 'a new title is written into the file');
   const s1 = await state();
-  ok(s1.rev !== s0.rev && s1.recRev !== s0.recRev, '   as a new revision of the recording');
+  ok(s1.rev === s0.rev && s1.recRev !== s0.recRev, '   with no new revision of the recording (2.17.005): only the stored file\'s own mark is new');
   // Nothing new: not written.
   ok(await retag() === false, 'asked again with nothing new, the file is left as it is');
   const s2 = await state();
@@ -52,6 +53,6 @@ const settle = async p=>{ for(const x of ['^English$','^Start a library on this 
   ok(await retag() === false && (await state()).rev === s3.rev, '   and the same picture again isn\'t');
   // A new title once more: written again.
   await p.evaluate(async id=>{ window.__dbg.getRoot().library.find(x=> x.id === id).name = 'Offering to the Spiritual Guide'; await window.__dbg.saveState(); }, id);
-  ok(await retag() === true && (await state()).rev !== s3.rev, 'another new title is written');
+  ok(await retag() === true && (await state()).rev === s3.rev, 'another new title is written, the revision still the same');
   console.log(fails ? fails + ' FAILED' : 'ALL OK'); await b.close();
 })();

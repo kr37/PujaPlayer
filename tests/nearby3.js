@@ -236,8 +236,8 @@ const AWAY = / ·\w{4} isn't there just now\. It has to be on this local Wi-Fi, 
   await G.evaluate((id)=> window.__nearby3.end(id), OID); await sleep(500);
   await F.evaluate(()=> window.__follow.look('asked')); await sleep(300);
   await until(()=> F.evaluate(()=> !window.__follow.looking()), 30000, 150);
-  const ended = await F.evaluate(()=> window.__follow.endedLine());
-  ok(/Access to this library has been terminated by the offerer\. No more updates will arrive\./.test(ended || '') && (await info(F)).edition === 3 && !!(await stored(F, big.id)), 'the offering turned off: the follower\'s next look says so, and what it has stays (' + ended + ')');
+  const freed = await F.evaluate(()=> ({freed: window.__follow.freed(), info: window.__follow.info(), toast: document.getElementById('toast')?.textContent || ''}));
+  ok(!freed.info && freed.freed && freed.freed.why === 'off' && freed.freed.edition === 3 && /Access to this library has been terminated by the offerer\./.test(freed.toast) && !!(await stored(F, big.id)), 'the offering turned off: the follower\'s next look says so, and its library is an ordinary one with what it has (' + freed.toast + ')');
 
   await G.evaluate(()=> window.__nearby2.leave()); // (so no room is left on the test server)
   await b.close();
