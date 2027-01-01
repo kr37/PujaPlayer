@@ -251,7 +251,7 @@ Android player has no such hold.
   | The WAV replaced with another | 129 | 405 | 160 | 79 |
   | **Back up now (1.6 GB)** | 160 | **1,413** | 143 | 28 |
   | **Shared, everything sent (1.7 GB)** | 102 | 394 | 90 | 33 |
-  | **The WAV converted to MP3** | 77 | **911** | about 100 | 620 |
+  | **The WAV converted to MP3** (measured again 1 Jan, below: 1,736) | 77 | **911** | about 100 | 620 |
 
   The app's own process never passed 77 MB. WebKit's network process
   stayed under 90 MB but in sending (18 to 889, and 888 a minute later)
@@ -304,11 +304,47 @@ Android player has no such hold.
     Not tried: a real host over HTTPS, Google Drive's uploads (the same
     branch), Safari, the iPad. Why the wrapped answer makes WebKit keep
     the Blob isn't known.
-  - **Converting:** the converter keeps the whole MP3 as it grows (about
-    540 MB at the end), `core.FS.readFile` then copies it out and the
-    page makes a Blob of it: the step from 540 to 911. It grows with the
-    recording's length. Taking the result out in pieces should take most
-    of the step away. **Not built or tried.**
+  - **Converting:** the converter keeps the whole MP3 as it grows,
+    `core.FS.readFile` then copies it out and the page makes a Blob of
+    it. It grows with the recording's length. **Built, 2.17.030: the
+    result past 16 MB is taken out in 8 MB pieces, as a Blob.** Measured
+    on the Mac before it went in (1 Jan, one run each, a fresh app each
+    time; A is 2.17.028, B the change, V1 and V2 two further ways tried
+    in a working copy and not built):
+
+    | The page, MB | A | B | V1 | V2 |
+    |---|---|---|---|---|
+    | before | 89 | 88 | 88 | 92 |
+    | highest while converting | 1,682 | 1,656 | 810 | 686 |
+    | the step as the result is taken out | +769 | +98 | +150 | +82 |
+    | highest while the MP3 is stored | 1,024 | 543 | 1,000 | 786 |
+    | highest after it is stored | 265 | 255 | 1,255 | 1,148 |
+    | **highest of all** | **1,736** | **1,758** | **1,255** | **1,148** |
+    | a minute after the job | 152 | 95 | 1,253 | 1,130 |
+    | five minutes after | 132 | 96 | 122 | 111 |
+    | the network process, highest | 407 | 146 | 269 | 55 |
+    | the whole job, s | 602 | 522 | 463 | 461 |
+
+    The MP3 is the same in all four, byte for byte (368,329,712 bytes,
+    one SHA-256), 255:47 long, and plays. So the change does what it
+    was written for, and no more: the step at the end is gone, **the
+    highest point is not lower.** Most of it builds up while converting:
+    the converter's output file is one array, and each time it is full
+    a new one an eighth larger is made and the whole file copied across
+    (`MEMFS.expandFileStorage`), the old ones staying until WebKit
+    collects them (1,385 of 1,603 MB near A's peak was that kind of
+    memory). That is also why A reached 1,736 MB here and 911 the night
+    before: the highest figure swings with when the old copies are
+    collected; the step at the end is the steady one. V1 keeps what
+    ffmpeg writes in 8 MB parts (the file's write and read taken over in
+    the worker), V2 also hands each finished part to the browser as a
+    Blob: both halve the converting part or better, with the same bytes,
+    but in both the page then sat at 1,100 to 1,250 MB for up to a
+    minute after the MP3 was stored and dropped by itself, which A and B
+    did not do and which isn't explained (the details written into the
+    new file and its sound print happen around then). **Left:** V2 is
+    the one to build on, once that later peak is found, and with more
+    than one run of each. The diffs: docs/history/2.17.md, "2.17.030".
   - **Replacing** stayed under the mark (276 MB over its start): 8 MB
     pieces waiting to be collected, by a look near the top.
   - Importing, analysing, playing and writing details hold no recording.
@@ -533,8 +569,9 @@ Marked **(store)** where a store would meet it.
    1 Jan 2027** (S6, "Measured since"): the backup by hand is fixed in
    2.17.026 and sending in 2.17.028 (a first fix, .026, made the page
    grow instead and was taken out, .027), each measured again in the
-   app on the whole job. Left: converting a recording of hours (the
-   result taken out of the converter in pieces). No ceiling in a test:
+   app on the whole job. Converting: the result is taken out in pieces
+   (2.17.030: the step at the end gone, the highest point not lower;
+   what is left is above, under "Converting"). No ceiling in a test:
    what was found is WebKit's own (a stream's reads kept, a Blob sent
    kept by the network process, bytes read kept by the page) and
    Chrome, which the tests run, does none of it; bigread and netlimits

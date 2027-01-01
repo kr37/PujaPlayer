@@ -426,12 +426,12 @@ screens.md, "A page's layout".
   works offline. One that won't compile is fetched again, once a session
   (`converterRefetched`). About names its version (`aboutConverterLine`).
   [1.x · 1.3.049, "Without SIMD"; 2.0-2.4 · 2.2.031]
-- **It runs in a worker** built from inline source (`converterWorkerMain`),
-  asked one question at a time (`converterAsk`), reading its input in
+- **It runs in a worker** from inline source (`converterWorkerMain`),
+  asked one at a time (`converterAsk`), reading its input in
   place (WORKERFS). In the desktop app a file on disk goes to the worker
   as an address (`converterInput`), and `lazyInput` serves ffmpeg's reads
   4 MB at a time with synchronous Range requests; if the first probe
-  fails, `converterLazyOff` and the file is read whole (logged). The output is held whole until stored.
+  fails, `converterLazyOff` and the file is read whole (logged). Past 16 MB the output leaves in pieces, as a Blob (2.17.030).
   [2.0-2.4 · 2.2.039]
 - **One queue** (`convertTracks` → `runConvertQueue`), one window at a time
   (lock `37player-convert`). It waits while anything plays

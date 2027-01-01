@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.17.029">
+<meta name="app-version" content="2.17.030">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">PujaPlayer</title>
@@ -43540,6 +43540,33 @@ function converterWorkerMain(){
       return c && c.p37ReadInto ? c.p37ReadInto(buffer, offset, length, position) : orig.apply(this, arguments);
     };
   }
+  // The result, out of the converter's own files (2.17.030; the stability
+  // audit's fix 6). FS.readFile copies the whole file, so a long
+  // recording's MP3 was here twice, and a third time while the page made
+  // its Blob of it: in the Mac app, a WAV of 255:47 (an MP3 of 368 MB),
+  // the page grew by 769 MB as the result was taken out. Past
+  // OUT_WHOLE_MAX it is read a piece at a time into a Blob, which the
+  // browser keeps, not this worker, and the page uses as it is: 98 MB, the
+  // same bytes. A caller that wants the bytes themselves (the pieces
+  // measured for a waveform) says `whole`. What this doesn't touch is the
+  // memory while converting: the converter's file is one array, copied
+  // whole into a larger one as it fills (desktop/AUDIT-stability.md, S6).
+  const OUT_WHOLE_MAX = 16 * 1024 * 1024, OUT_PART = 8 * 1024 * 1024;
+  function takeOut(path, data){
+    const size = core.FS.stat(path).size, max = data.outWholeMax || OUT_WHOLE_MAX;
+    if(data.whole || size <= max){ const bytes = core.FS.readFile(path); return {out: bytes.buffer.byteLength === bytes.byteLength ? bytes.buffer : bytes.slice().buffer, parts: 0}; }
+    const part = Math.min(OUT_PART, data.outPart || OUT_PART), buf = new Uint8Array(Math.min(part, size)), parts = [];
+    const s = core.FS.open(path, "r");
+    try{
+      for(let pos = 0; pos < size; ){
+        const n = core.FS.read(s, buf, 0, Math.min(buf.length, size - pos), pos);
+        if(!(n > 0)) throw new Error("the converter's result couldn't be read (at " + pos + " of " + size + " bytes)");
+        parts.push(new Blob([buf.subarray(0, n)])); // (a Blob copies what it is given, so buf is free for the next)
+        pos += n;
+      }
+    } finally { core.FS.close(s); }
+    return {out: new Blob(parts), parts: parts.length};
+  }
   self.onmessage = async ({data})=>{
     try{
       if(data.type === "load"){
@@ -43570,17 +43597,17 @@ function converterWorkerMain(){
       }catch(e){ head = "error " + (e && e.name || e); }
       readsFromAddress();
       core.FS.mount(core.FS.filesystems.WORKERFS, {files}, "/in");
-      let ret, out = null;
+      let ret, out = null, parts = 0;
       try{
         core.exec(...data.args);
         ret = core.ret;
         core.reset();
         if(data.outName){
-          if(ret === 0){ const bytes = core.FS.readFile("/out/" + data.outName); out = bytes.buffer.byteLength === bytes.byteLength ? bytes.buffer : bytes.slice().buffer; }
-          try{ core.FS.unlink("/out/" + data.outName); }catch(e){}
+          try{ if(ret === 0) ({out, parts} = takeOut("/out/" + data.outName, data)); }
+          finally{ try{ core.FS.unlink("/out/" + data.outName); }catch(e){} }
         }
       } finally { core.FS.unmount("/in"); }
-      self.postMessage({type: "done", ret, out, head, log: logLines.slice(-80)}, out ? [out] : []);
+      self.postMessage({type: "done", ret, out, parts, head, log: logLines.slice(-80)}, out instanceof ArrayBuffer ? [out] : []);
     }catch(err){
       self.postMessage({type: "error", message: String(err && err.message || err), log: logLines.slice(-80)});
     }
@@ -43645,6 +43672,7 @@ function converterAsk(msg){
     converterPending = {resolve, reject, watched: msg.type !== "load"};
     converterHeardAt = awakeNow();
     if(!converterWatchTimer) converterWatchTimer = setInterval(converterWatch, Math.min(5000, CONVERTER_SILENT_MS / 4));
+    if(window.__convOutWholeMax) msg = Object.assign({outWholeMax: window.__convOutWholeMax, outPart: window.__convOutPart}, msg); // (tests: convout in lazyconv.js)
     converterWorker.postMessage(msg);
   });
 }
@@ -49421,7 +49449,7 @@ async function analyzeWithConverter(blob){
     const ch = Math.min(2, info.channels || 2), rate = 48000, D = COARSE_POINTER ? 45 : 120;
     const an = makeAlignedAnalyzer();
     for(let s = 0; s < info.duration; s += D){
-      const res = await converterAsk({type: "run", file, outName: "piece.raw", args: ["-hide_banner", "-nostdin", "-y", "-ss", String(s), "-t", String(D), "-i", "/in/" + file.name, "-map", "0:a:0", "-vn", "-ac", String(ch), "-ar", String(rate), "-f", "s16le", "-acodec", "pcm_s16le", "/out/piece.raw"]});
+      const res = await converterAsk({type: "run", file, outName: "piece.raw", whole: true, args: ["-hide_banner", "-nostdin", "-y", "-ss", String(s), "-t", String(D), "-i", "/in/" + file.name, "-map", "0:a:0", "-vn", "-ac", String(ch), "-ar", String(rate), "-f", "s16le", "-acodec", "pcm_s16le", "/out/piece.raw"]});
       if(res.ret !== 0 || !res.out) throw new Error("the converter couldn't decode it");
       const i16 = new Int16Array(res.out), n = Math.floor(i16.length / ch);
       const chans = []; for(let c = 0; c < ch; c++) chans.push(new Float32Array(n));

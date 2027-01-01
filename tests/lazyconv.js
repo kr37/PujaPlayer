@@ -54,7 +54,8 @@ const clickText = (p, sel, src) => p.evaluate((sel, src)=>{ const re=new RegExp(
     const reads = window.__fakeShellPaths.filter(x=> x === 'fs_read talk.wav').length;
     const ctx = new OfflineAudioContext(2, 44100, 44100);
     const buf = await ctx.decodeAudioData(await out.blob.arrayBuffer());
-    return {reads, mp3: out.blob.size, type: out.blob.type, duration: Math.round(buf.duration * 10) / 10, ms: Math.round(ms), off: L.off(), log: window.__bglog().join('\n')};
+    const sum = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', await out.blob.arrayBuffer())), x=> x.toString(16).padStart(2, '0')).join('');
+    return {sum, outs: window.__convOuts.splice(0).join(', '), reads, mp3: out.blob.size, type: out.blob.type, duration: Math.round(buf.duration * 10) / 10, ms: Math.round(ms), off: L.off(), log: window.__bglog().join('\n')};
   });
 
   // 1. By its address.
@@ -69,6 +70,15 @@ const clickText = (p, sel, src) => p.evaluate((sel, src)=>{ const re=new RegExp(
   ok(c.reads > 0 && c.off, 'when the address can\'t be read, the file is read whole first, as before (fs_read of it: ' + c.reads + ')');
   ok(Math.abs(c.duration - made.secs) < 0.3, 'and it still converts (' + c.duration + ' s)');
   ok(/can't read files from the disk as it goes here/.test(c.log), 'and the log says why (' + (c.log.split('\n').filter(l=> /disk as it goes/.test(l)).pop() || '').slice(0, 160) + ')');
+
+  // 3. A result past the size taken out whole (16 MB; 100,000 bytes here)
+  // comes out in pieces (8 MB; 30,000 here), as a Blob, the same bytes
+  // (2.17.030: a long recording's MP3 was in the page twice at the end).
+  ok(a.outs === 'bytes' && c.outs === 'bytes' && a.sum === c.sum, 'a small result comes out whole, as bytes (' + a.outs + '; ' + c.outs + ')');
+  await p.evaluate(()=>{ window.__convOutWholeMax = 100000; window.__convOutPart = 30000; });
+  const d = await conv();
+  ok(d.outs === 'blob of ' + Math.ceil(d.mp3 / 30000), 'a result past the limit is taken out in pieces, as a Blob (' + d.outs + ' for ' + d.mp3 + ' bytes)');
+  ok(d.sum === c.sum && d.mp3 === c.mp3 && /mpeg/.test(d.type) && Math.abs(d.duration - made.secs) < 0.3, 'and it is the same MP3, byte for byte (' + d.duration + ' s)');
 
   await b.close();
   console.log(fails ? fails + ' FAILED' : 'ALL OK');
