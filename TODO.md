@@ -31,8 +31,8 @@ when it finishes, and brings the rest up to date.
   desktop/STORE-LISTING.md. Left: kr37's answers there, a try on a real
   device, then the upload (page 2.15.017 is on `main` since #94). Google Play is another
   conversation's.
-- **In progress:** the stability audit's shell fixes (2.17.1 to .6, #97
-  into `desktop`): left, a 20-minute stop on the Pixel.
+- **Waiting for kr37's merge:** the stability audit's shell fixes (2.17.1
+  to .7, #97 into `desktop`), tried well on the Pixel, 1 Jan.
 - **Released:** #96, page 2.17.014, 31 Dec: details travel alone
   (2.17.003 to .007, desktop/PLAN-details-alone.md: a title, artist,
   album, number or picture changed is no new revision, so no recording

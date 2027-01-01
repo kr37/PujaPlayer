@@ -58,7 +58,8 @@ questions; starting with question 3, nothing waits forever.
   - **S2. A stop, or a pause, of more than 10 minutes with the phone
     locked** leaves the app where Android may end it; the lock screen's
     Play then finds nothing. The iPad holds a stop without limit. From
-    the code and Media3's; not tried on the phone.
+    the code and Media3's. Tried 1 Jan 2027: the card itself leaves the
+    lock screen after ten minutes; mended, "The fixes, for kr37 to choose from" 2.
 - **The rest is small:** nothing on the iPad or Android records that the
   page's process ended (S3); the apps ask their player where it is twice
   a second whenever they're on screen (S4); the device's record is
@@ -142,7 +143,9 @@ Android player has no such hold.
   the background: Android freezes it, and ends it when it wants the
   memory. That it does end this app in that state is in the Pixel's
   record (28 Dec, 23:59: LOW_MEMORY, in the background).
-- **Not tried on the phone.** Frozen, the app wakes at the lock screen's
+- **Tried on the Pixel 6a, 1 Jan 2027** (shell 2.15.5): at the tenth
+  minute the card left the lock screen and the app was frozen, not
+  ended, its place kept. Before the trial this said: Frozen, the app wakes at the lock screen's
   Play and goes on. Ended, it can't: the notification's Play has no
   player behind it. Whether the notification stays, and what its button
   then does, I haven't seen.
@@ -559,7 +562,9 @@ Marked **(store)** where a store would meet it.
 1. **Android: answer when the page's process ends** (S1). **Built, shell
    2.17.1 and page 2.17.023** (kr37, 1 Jan 2027: "Please go ahead with
    fix 1"): the second of the two below, but the page alone is made
-   again, not the app; not yet tried on a phone. In the
+   again, not the app. Tried on the Pixel, 1 Jan (shell 2.17.6):
+   playing, at a stop, on and off screen, three in two minutes; the
+   sound went on each time. In the
    vendored wry's web view client, or the shell's activity:
    `onRenderProcessGone` answered, a line kept for the next start's log,
    and the app started afresh by its own hand when nothing plays (what
@@ -570,14 +575,17 @@ Marked **(store)** where a store would meet it.
    second keeps a puja going; it's the one I'd build. **(store: Google
    Play's crash numbers)**
 2. **Android: hold a stop as the iPad does** (S2). **Built, shell 2.17.2**
-   (kr37, 1 Jan 2027); not yet tried on a phone. The player's service
+   (kr37, 1 Jan 2027), **and 2.17.6 and .7,** since Android has a clock
+   of its own that takes a paused player's card away: a press of Play on
+   the lock screen worked at 1:48 PM, at the stop since 9:32 AM, on
+   battery (report 2027-01-01-204906-6337c7). The player's service
    kept in the foreground at a stop without limit, and 30 minutes after
    a pause or a playlist's end, by the plugin's own hand, since Media3
    won't for more than 10 minutes. Before building: the trial below, so
    it's known what the phone does today.
 3. **The iPad and Android: a record of the page's process ending** (S3;
-   **built,** Android's in shell 2.17.1, the iPad's in 2.17.3, not yet
-   tried):
+   **built,** Android's in shell 2.17.1, the iPad's in 2.17.3; tried on
+   the Pixel and in the iPad Simulator, 1 Jan):
    a line for the next start's log ("the page's process ended at …; the
    page was reloaded"), and the iPad's "no loop" rule made to act (it
    needs only a list of the last ends kept where the watch isn't).
@@ -588,8 +596,7 @@ Marked **(store)** where a store would meet it.
    (kr37, 1 Jan 2027: "I'm happy for you to build everything in the
    stability audit"): the smaller one, and the page hears
    "p37-native-changed" from a shell whose answers carry `events`. The
-   players' half (Swift, Kotlin) is not built: until then a player with
-   something in it is looked at twice a second as before.
+   players' half (Swift, Kotlin): shell 2.17.4.
 5. **The device's record: the logs sent less often** (S5): a count
    changed in place sent at most every ten minutes and when the page is
    left; a new line as now. **Built, 2.17.025** (tests/devicequiet.js).

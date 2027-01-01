@@ -353,6 +353,10 @@ silence, or a track not routed, plays on. [2.6-2.7 · 2.7.012, 2.7.020]
     (`stopHold`), and for up to 30 minutes after a pause off screen
     (`pauseHold`), so the lock screen's play still works. The setting is
     "Keep the lock screen ready at stops and pauses (mobile devices)".
+    - The Android app's own player does without the loop: its service
+      stays in the foreground, and its session says "playing" for 0.3 s
+      every 9 minutes and when the screen comes on, or Android takes the
+      card away after ten minutes (shell 2.17.2, .6, .7).
   - It must be **made ready by a tap** (`primeSilentLoop()`): iPadOS lets
     a player start by itself only once a tap has started it.
     [2.6-2.7 · 2.7.029]
