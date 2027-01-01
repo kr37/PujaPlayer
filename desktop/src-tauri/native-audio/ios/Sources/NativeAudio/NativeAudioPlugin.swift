@@ -168,6 +168,7 @@ class NativeAudioPlugin: Plugin {
   private var waitsForPress = false  // a Personal device (the page's Use of this device)
   private var log: [(Int, String)] = []
   private var logSeq = 0
+  private var logTaken = 0  // the last line a page has had
   private var commandsOn = false
   private var sessionActive = false
   // Told when something other than the clock changes (shell 2.17.4), once for
@@ -414,7 +415,11 @@ class NativeAudioPlugin: Plugin {
   // MARK: playing
 
   private func stateNow(since: Int) -> NativeState {
-    let lines = since == Int.max ? [] : log.filter { $0.0 > since }.map { $0.1 }
+    // A page made again asks from the first line: it gets those the page before it hadn't had (shell 2.17.5; the
+    // same lines came into the playback log again at each start of the page).
+    let from = since == 0 ? logTaken : since
+    let lines = since == Int.max ? [] : log.filter { $0.0 > from }.map { $0.1 }
+    if since != Int.max { logTaken = logSeq }
     let c = cur
     return NativeState(
       has: has, id: c?.id, kind: c?.kind, index: index, position: position(), duration: duration(),

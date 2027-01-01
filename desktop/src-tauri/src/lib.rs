@@ -580,7 +580,7 @@ fn page_process_ended(app: &tauri::AppHandle, reload: Arc<dyn Fn() + Send + Sync
     {
         use tauri_plugin_dialog::{DialogExt, MessageDialogButtons, MessageDialogKind};
         let t = app.state::<Arc<closing::Closing>>().texts();
-        app.dialog().message(t.ended_body).title(t.ended_title).kind(MessageDialogKind::Error)
+        app.dialog().message(closing::without_quit(&t.ended_body)).title(t.ended_title).kind(MessageDialogKind::Error)
             .buttons(MessageDialogButtons::OkCustom(t.reload))
             .show(move |_| reload());
     }

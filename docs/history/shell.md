@@ -690,3 +690,12 @@ Topics: desktop-app, playback
 - **The version:** 2.17.4 in tauri.conf.json and the iOS project's Info.plist.
 - **Stability:** 4 and 5 (the point of it); 3 (an event lost costs up to 5 s, the page's own look).
 - **Tests:** the plugin's Rust checked for Android (`cargo check`). The page's side: tests/iosnative.js, with a stand-in. Not tried on a device when this was written.
+
+### Shell 2.17.5 · 1 Jan 2027 · iPad and iPhone: the question without "quit", and no log line twice
+Topics: desktop-app
+- **Found** trying 2.17.4 in the iPad Simulator (1 Jan), its page's process ended three times: made again by itself twice, about a second the first time, then the question, and Reload brought it back; all three in the playback log. 2.17.4 also went on kr37's iPad (iPad Air, 3rd generation) that day, and its page opened.
+- **The question** said "Reload it, or quit PujaPlayer" over a Reload alone: there it leaves out its last sentence (`without_quit`).
+- **The player's lines** came into the playback log again each time the page was made again, or only reloaded: a page that asks from the first line now gets those no page has had (`logTaken`, Swift). Android has had its own way since 2.17.1.
+- **The version:** 2.17.5 in tauri.conf.json and the iOS project's Info.plist.
+- **Stability:** 7.
+- **Tests:** `the_ipads_question_says_nothing_of_quitting` in `cargo test`.
