@@ -699,3 +699,12 @@ Topics: desktop-app
 - **The version:** 2.17.5 in tauri.conf.json and the iOS project's Info.plist.
 - **Stability:** 7.
 - **Tests:** `the_ipads_question_says_nothing_of_quitting` in `cargo test`.
+
+### Shell 2.17.6 · 1 Jan 2027 · Android: the lock screen keeps the player past ten minutes
+Topics: desktop-app, playback
+- **Found** by kr37's trial of a long stop on a Pixel 6a (Android 17, shell 2.15.5, locked from 07:33): after 20 minutes "I don't see PujaPlayer playing controls on the lock screen." Measured: at the tenth minute Android's own screen marked the player `timedOut`, 0.1 s later the service left the foreground (Media3's ten minutes, 2.17.2's matter), 10 s later the app was frozen. It was not ended, and its session and notification were still there.
+- **Why 2.17.2 isn't enough:** there are two clocks. Android's own (MediaTimeoutListener in its SystemUI) starts when a player says "paused", and only "playing" starts it again; "buffering" counts as not playing.
+- **Now** while the player is held (a stop or a track waited at: no limit; a pause: 30 minutes) the media session says "playing" for 0.3 s every nine minutes (`keepShown`, `sayPlaying`), and nothing plays. Saying "playing" all through a stop was not chosen: the lock screen would show Pause where Play is wanted.
+- **The version:** 2.17.6 in tauri.conf.json and the iOS project's Info.plist (nothing else changes there).
+- **Stability:** 6.
+- **Tests:** none by machine; when this was written not yet built or tried.

@@ -788,11 +788,35 @@ object P37 {
   private var holding = false
   private val rest = Runnable {
     holding = false
+    keepShown()
     note("nothing played for 30 minutes: the app may rest")
     P37Service.letGo()
   }
 
   fun holds() = holding
+
+  // Android has a clock of its own beside Media3's (shell 2.17.6): ten minutes
+  // after a player says "paused" its card leaves the lock screen, and only
+  // "playing" starts that clock again. So while the player is held here, it
+  // says "playing" for a moment every nine minutes. Both clocks stand still
+  // while the device sleeps, so this one is always first.
+  private const val SHOWN_MS = 9 * 60_000L
+  private const val MOMENT_MS = 300L
+  private var showing = false // the clock runs: not begun again by a change made while paused, as Android's isn't
+  private val show = object : Runnable {
+    override fun run() {
+      if (!holding || exo.playWhenReady) { showing = false; return }
+      sessionPlayer.sayPlaying(true)
+      main.postDelayed(shown, MOMENT_MS)
+      main.postDelayed(this, SHOWN_MS)
+    }
+  }
+  private val shown = Runnable { sessionPlayer.sayPlaying(false) }
+  private fun keepShown() {
+    val want = holding && !exo.playWhenReady
+    if (want && !showing) { showing = true; main.postDelayed(show, SHOWN_MS) }
+    if (!want && showing) { showing = false; main.removeCallbacks(show) }
+  }
 
   // Something other than the clock changed (shell 2.17.4): told once for all
   // that changes at one go. One too many only makes the page look once more.
@@ -806,10 +830,10 @@ object P37 {
   private fun holdNow() {
     changed()
     main.removeCallbacks(rest)
-    if (!has) { holding = false; return }
-    if (exo.playWhenReady) { holding = true; return }
-    val waits = !atEnd && (held > 0 || cur?.kind == "stop")
-    if (holding && !waits) main.postDelayed(rest, HOLD_MS)
+    if (!has) holding = false
+    else if (exo.playWhenReady) holding = true
+    else if (holding && (atEnd || (held == 0 && cur?.kind != "stop"))) main.postDelayed(rest, HOLD_MS)
+    keepShown()
   }
 
   // Waits at a track that can't be played, paused, as at a stop, until Play tries it again. The page
@@ -964,6 +988,22 @@ class SessionPlayer(p: Player) : ForwardingPlayer(p) {
     Player.COMMAND_PLAY_PAUSE, Player.COMMAND_SEEK_TO_NEXT, Player.COMMAND_SEEK_TO_PREVIOUS,
     Player.COMMAND_SEEK_TO_NEXT_MEDIA_ITEM, Player.COMMAND_SEEK_TO_PREVIOUS_MEDIA_ITEM,
     Player.COMMAND_SEEK_BACK, Player.COMMAND_SEEK_FORWARD, Player.COMMAND_SEEK_IN_CURRENT_MEDIA_ITEM).build()
+
+  // "Playing", said for a moment while paused (P37.keepShown). Only the session hears it: P37 asks ExoPlayer itself.
+  private val hearers = java.util.concurrent.CopyOnWriteArrayList<Player.Listener>()
+  private var says = false
+  override fun addListener(listener: Player.Listener) { super.addListener(listener); hearers.add(listener) }
+  override fun removeListener(listener: Player.Listener) { super.removeListener(listener); hearers.remove(listener) }
+  override fun getPlayWhenReady() = says || super.getPlayWhenReady()
+  override fun isPlaying() = playbackState == Player.STATE_READY && playWhenReady && playbackSuppressionReason == Player.PLAYBACK_SUPPRESSION_REASON_NONE
+  fun sayPlaying(yes: Boolean) {
+    if (says == yes) return
+    says = yes
+    for (l in hearers) {
+      l.onPlayWhenReadyChanged(playWhenReady, Player.PLAY_WHEN_READY_CHANGE_REASON_REMOTE)
+      l.onIsPlayingChanged(isPlaying)
+    }
+  }
 
   override fun getAvailableCommands(): Player.Commands = super.getAvailableCommands().buildUpon().addAll(extra).build()
   override fun isCommandAvailable(command: Int): Boolean = extra.contains(command) || super.isCommandAvailable(command)
