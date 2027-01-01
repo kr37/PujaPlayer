@@ -418,13 +418,15 @@ Marked **(store)** where a store would meet it.
    page and start afresh when it next pauses or the app is opened. The
    second keeps a puja going; it's the one I'd build. **(store: Google
    Play's crash numbers)**
-2. **Android: hold a stop as the iPad does** (S2): the player's service
+2. **Android: hold a stop as the iPad does** (S2). **Built, shell 2.17.2**
+   (kr37, 1 Jan 2027); not yet tried on a phone. The player's service
    kept in the foreground at a stop without limit, and 30 minutes after
    a pause or a playlist's end, by the plugin's own hand, since Media3
    won't for more than 10 minutes. Before building: the trial below, so
    it's known what the phone does today.
 3. **The iPad and Android: a record of the page's process ending** (S3;
-   Android's built with 1, the iPad's not):
+   **built,** Android's in shell 2.17.1, the iPad's in 2.17.3, not yet
+   tried):
    a line for the next start's log ("the page's process ended at …; the
    page was reloaded"), and the iPad's "no loop" rule made to act (it
    needs only a list of the last ends kept where the watch isn't).

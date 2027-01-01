@@ -31,8 +31,8 @@ when it finishes, and brings the rest up to date.
   desktop/STORE-LISTING.md. Left: kr37's answers there, a try on a real
   device, then the upload (page 2.15.017 is on `main` since #94). Google Play is another
   conversation's.
-- **In progress:** the Android app stays when its page's process ends
-  (shell 2.17.1, a pull request into `desktop`): left, a try on the Pixel.
+- **In progress:** the stability audit's fixes 1 to 3, the apps' shell
+  (2.17.1 to .3, #97 into `desktop`): left, tries on the Pixel and iPad.
 - **Released:** #96, page 2.17.014, 31 Dec: details travel alone
   (2.17.003 to .007, desktop/PLAN-details-alone.md: a title, artist,
   album, number or picture changed is no new revision, so no recording
