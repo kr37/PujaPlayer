@@ -33,6 +33,9 @@ when it finishes, and brings the rest up to date.
   conversation's.
 - **In progress:** the stability audit's fixes 1 to 3, the apps' shell
   (2.17.1 to .3, #97 into `desktop`): left, tries on the Pixel and iPad.
+- **In progress:** the stability audit's fixes 4 (the page's half), 5,
+  7 and 8, on `dev`: the device's record, details writes' waits, the
+  app's player's look; tests/noanswer.js. 6 and 9: measured on the Mac.
 - **Released:** #96, page 2.17.014, 31 Dec: details travel alone
   (2.17.003 to .007, desktop/PLAN-details-alone.md: a title, artist,
   album, number or picture changed is no new revision, so no recording
@@ -93,14 +96,11 @@ Agreed work. kr37 orders and numbers these.
   Built: fixes 1 to 3 (`main`, #95), 4 (2.17.014), 8 to 11, 16, 5, 15
   and 14 (2.17.015 to .021). Left: 13 (the shell's), and 15's second
   half (old recordings' prints; a disagreement said and settled), once
-  no device is on a page before 2.17.020. Tried by kr37, 31 Dec, well;
-  #96 waits for his merge.
+  no device is on a page before 2.17.020. Tried by kr37, 31 Dec, well.
   [2.17 · 31 Dec, "The data-safety audit, part 1"]
 - **The audit, part 2: stability** (31 Dec): desktop/AUDIT-stability.md.
-  Fix 1 is being built (kr37, 31 Dec; "Right now"). To decide: the other
-  eight; 2 is the Android app's too (a stop of over ten minutes, the
-  phone locked). To try: that stop on the Pixel; the iPad, a recording
-  of hours. [2.17 · 31 Dec, "The stability audit, part 2"]
+  kr37, 1 Jan: build them all ("Right now"). To try: a stop of over ten
+  minutes on the Pixel, locked; the iPad, a recording of hours. [2.17 · 31 Dec, "The stability audit, part 2"]
 - **Tests that fail on `dev`** (the full run of 31 Dec: 308 of 313):
   `meet` (the by-hand connection, here); `dragout` now and then.
   [2.17 · 2.17.012, "The full suite, once"]
