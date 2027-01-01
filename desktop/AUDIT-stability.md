@@ -461,9 +461,15 @@ Trials by hand, which no fix needs but 1 and 2 would be surer for:
   wasn't handled by all associated webviews, triggering application
   crash"; the app's process was gone within 0.7 s, the home screen in
   front, no media session, and nothing of the app came back in two
-  minutes. So S1 is as read, for a crash. Still untried: while playing
-  (the player is in the process that ends), and Android ending the page
-  for memory, which reports itself differently.
+  minutes. Again with a track playing (its position moving, the audio
+  track started): the sound stopped 0.6 s after the page's process
+  ended, with the app's process; the lock screen's card went with it.
+  Android restarted the playback service 1.4 s later in a new process
+  ("Scheduling restart of crashed service … for start-requested"): a
+  media session with nothing loaded, no sound, no window; stopped after
+  a minute ("due to app idle") and the process frozen. So S1 is as
+  read, for a crash. Still untried: Android ending the page for memory,
+  which reports itself differently, and what Play does in that minute.
 - **The iPad, a recording of hours:** replace one, with Xcode's memory
   gauge or the low-memory records read after.
 
