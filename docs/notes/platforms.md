@@ -20,7 +20,7 @@ A change here can reach these; read the other file's part first.
   error more readily (the `p37stuck` mark).
 - **Files** (import-and-files.md): WebKit's storage of slices
   (`webkitOwnBytes`, `putRewrittenAudio`) and the doubled files it made
-  (`looksDoubled`); the converter's build without SIMD; Apple Lossless
+  (`looksDoubled`); an export's read of each file (`blobCrc32`); the converter's build without SIMD; Apple Lossless
   converted at import; what this device can play (`checkPlayableHere`);
   the waveform and loudness made a piece at a time (below, Memory).
 - **Undo** (history-and-undo.md): in WebKit's browser storage a kept file
@@ -223,10 +223,14 @@ Safari on a Mac, iPads and iPhones, the Mac app; WebKitGTK too.
   carries on in slices of 32 MB from the byte it had reached (2.13.005):
   only on a refusal, so a file whose data is longer than it says is still
   found, and never in Chromium, where slices of stored recordings can end
-  the page. A slice is only read there, never stored. Other reads of a
-  whole stored recording (analysing and measuring, the Splitter, a .zip
-  export, a repair) are as they were: TODO.md. Not yet tried on an iPad,
-  which received 637 MB on 11 Dec.
+  the page. A slice is only read there, never stored. An export's and a
+  backup's file reads each recording the same way for its checksum
+  (`blobCrc32` in `buildZipBlob`, 2.17.023: until then the Mac app and
+  Safari exported nothing from a library with one recording of 116 MB,
+  "Export failed: The I/O read operation failed.", report
+  2027-01-01-061815-c56d6d). Other reads of a whole stored recording
+  (analysing and measuring, the Splitter, a repair) are as they were:
+  TODO.md. Not yet tried on an iPad, which received 637 MB on 11 Dec.
   [2.13 · 23 Dec, "The Wi-Fi share: the audit of the connection"; 2.13.005]
 - **Its storage process can end under the page** (reports
   2026-12-15-221450-6e74ca and 2026-12-30-052620-61428f, -064709-653692: an

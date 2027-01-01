@@ -151,7 +151,7 @@ window.__diskFree = {get: libraryDiskFree, html: partialOffHtml, root: ()=> desk
 // what WebKit stores as bytes of its own (webkitkeep.js)
 window.__wkKeep = {engine: ()=> WEBKIT_ENGINE};
 // A read WebKit refuses for its size alone (bigread.js; 2.13.005).
-window.__bigread = {readable: (b)=> blobReadableBytes(b), own: (b)=> webkitOwnBytes(b)};
+window.__bigread = {readable: (b)=> blobReadableBytes(b), own: (b)=> webkitOwnBytes(b), nativeZip: ()=> buildNativeZipBlob({type: "library"}), skipped: ()=> zipSkipped.slice()};
 // re-tagging on Safari (webkitstore.js)
 window.__wk = {rewrite: rewriteFileTagsIfPossible, stored: async (id)=>{ const r = await idbGet("audio", id); return r ? {size: r.blob.size, read: (await r.blob.arrayBuffer()).byteLength, type: r.blob.type} : null; }, tags: async (id)=>{ const r = await idbGet("audio", id); return parseAudioTags(r.blob); }};
 // damaged stored files (damaged.js)

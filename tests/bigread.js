@@ -14,7 +14,13 @@
 // - a recording stored and read back through the store is whole;
 // - a file that ends early with no error is still found short;
 // - slices refused too: the error comes out, as before;
-// - not WebKit: a refused read is an error, as before, and nothing is sliced.
+// - not WebKit: a refused read is an error, as before, and nothing is sliced;
+// - an export (2.17.023; report 2027-01-01-061815-c56d6d: "Export failed:
+//   The I/O read operation failed." for a library with one recording of
+//   116 MB, the Mac app): arrayBuffer() made to refuse as stream() does, the
+//   library exported: the recording is in the file whole, with its right
+//   checksum, and no read of it by arrayBuffer() was asked for; not WebKit,
+//   refused: the error, as before; nothing refused: the same file.
 // The real thing, in a Mac's own WebKit: tests/timing/wkbig/run.sh.
 //   node bigread.js     (needs only the page server)
 const puppeteer = require('puppeteer-core'); const sleep = ms=>new Promise(r=>setTimeout(r,ms));
@@ -87,6 +93,40 @@ const clickText = (p, sel, src) => p.evaluate((sel, src)=>{ const re=new RegExp(
       ok(r.partCount.error === 'NotReadableError' && r.partCount.streams.length === 1, tag + 'refused part-way: the same');
       ok(r.short.got === 4200, tag + 'a file that ends early is found short');
     }
+    // An export of the library (t1, 10,500 bytes, stored above)
+    const e = await p.evaluate(async()=>{
+      const bytes = new Uint8Array(10500); for(let i = 0; i < bytes.length; i++) bytes[i] = (i * 7 + (i >> 8)) & 255;
+      const table = []; for(let n = 0; n < 256; n++){ let c = n; for(let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; table[n] = c >>> 0; }
+      const crcOf = (u8)=>{ let c = -1; for(const x of u8) c = (c >>> 8) ^ table[(c ^ x) & 255]; return (c ^ -1) >>> 0; };
+      const realAB = Blob.prototype.arrayBuffer; window.__buffers = [];
+      Blob.prototype.arrayBuffer = function(){ if(this.size > window.__refuseOver){ window.__buffers.push(this.size); return Promise.reject(new DOMException('The I/O read operation failed.', 'NotReadableError')); } return realAB.call(this); };
+      const entry = async (zip)=>{ // the recording's entry, read from the file itself
+        const u8 = new Uint8Array(await realAB.call(zip)), dv = new DataView(u8.buffer), name = new TextEncoder().encode('audio/t1');
+        for(let at = 0; at + 30 < u8.length; at++){
+          if(dv.getUint32(at, true) !== 0x04034b50) continue;
+          const nameLen = dv.getUint16(at + 26, true), extra = dv.getUint16(at + 28, true);
+          if(!name.every((x, i)=> u8[at + 30 + i] === x)) continue;
+          const size = dv.getUint32(at + 18, true), data = u8.subarray(at + 30 + nameLen + extra, at + 30 + nameLen + extra + size);
+          return {size, crc: dv.getUint32(at + 14, true), same: data.length === bytes.length && data.every((x, i)=> x === bytes[i])};
+        }
+        return null;
+      };
+      const run = async (over)=>{ window.__refuseOver = over; window.__refuseAfter = 0; window.__buffers.length = 0; window.__streams.length = 0;
+        let zip = null, error = null; try{ zip = await window.__bigread.nativeZip(); }catch(err){ error = (err && err.name) + ': ' + (err && err.message); }
+        const buffers = window.__buffers.slice(), streams = window.__streams.slice(); window.__refuseOver = Infinity;
+        return {error, buffers, streams: streams.length, skipped: window.__bigread.skipped(), entry: zip ? await entry(zip) : null}; };
+      return {want: crcOf(bytes), refused: await run(3000), free: await run(Infinity)};
+    });
+    console.log(tag + JSON.stringify(e));
+    const whole10 = x=> x && x.size === 10500 && x.same && x.crc === e.want;
+    if(wk){
+      ok(!e.refused.error && whole10(e.refused.entry), tag + 'an export with a recording past what one read may be: made, the recording in it whole, its checksum right' + (e.refused.error ? ' (' + e.refused.error + ')' : ''));
+      ok(e.refused.buffers.length === 0 && e.refused.streams > 2, tag + 'no read of it by arrayBuffer() was asked for; it was read in slices (' + e.refused.streams + ' reads)');
+      ok(e.refused.skipped.length === 0, tag + 'and nothing was left out of the file');
+    } else {
+      ok(/NotReadableError/.test(e.refused.error || '') && !e.refused.entry, tag + 'an export refused its read: the error, as before');
+    }
+    ok(!e.free.error && whole10(e.free.entry) && e.free.skipped.length === 0, tag + 'nothing refused: the same file, the checksum right');
     await p.close();
   }
   console.log(fails ? fails + ' FAILED' : 'ALL OK');

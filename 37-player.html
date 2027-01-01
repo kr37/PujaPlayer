@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.17.022">
+<meta name="app-version" content="2.17.023">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">PujaPlayer</title>
@@ -64413,7 +64413,23 @@ function buildPlaylistEntries(playlistsForZip, pathMap, silencePathByKey, stopPa
 /* Minimal ZIP writer (store method, no compression — fine for already-compressed
    audio) so this works with zero external dependencies, same as the rest of the app. */
 const CRC_TABLE = (()=>{ const t=[]; for(let n=0;n<256;n++){ let c=n; for(let k=0;k<8;k++) c=(c&1)?(0xEDB88320^(c>>>1)):(c>>>1); t[n]=c; } return t; })();
-function crc32(bytes){ let crc=0^(-1); for(let i=0;i<bytes.length;i++) crc=(crc>>>8)^CRC_TABLE[(crc^bytes[i])&0xFF]; return (crc^(-1))>>>0; }
+function crc32Step(crc, bytes){ for(let i=0;i<bytes.length;i++) crc=(crc>>>8)^CRC_TABLE[(crc^bytes[i])&0xFF]; return crc; }
+function crc32(bytes){ return (crc32Step(0^(-1), bytes)^(-1))>>>0; }
+// A Blob's checksum, and how many bytes of it really read: read through as
+// a stream (blobReadThrough), a piece at a time, so a file is never in the
+// page whole for it, and WebKit's refusal of one read past about 100 MB
+// is gone round as a received file's is. Until 2.17.023 an export read
+// each file once more with arrayBuffer() for this: on a Mac (the app and
+// Safari) a library with one recording of 116 MB exported nothing, "Export
+// failed: The I/O read operation failed." (report
+// 2027-01-01-061815-c56d6d). (No stream(): an old browser, read whole as
+// before.)
+async function blobCrc32(blob){
+  if(typeof blob.stream !== "function"){ const all = new Uint8Array(await blob.arrayBuffer()); return {crc: crc32(all), bytes: all.length}; }
+  let crc = 0^(-1);
+  const bytes = await blobReadThrough(blob, value=>{ crc = crc32Step(crc, value); });
+  return {crc: (crc^(-1))>>>0, bytes};
+}
 function dosDateTime(date){
   const time = ((date.getHours()&0x1F)<<11) | ((date.getMinutes()&0x3F)<<5) | ((Math.floor(date.getSeconds()/2))&0x1F);
   const dosDate = (((date.getFullYear()-1980)&0x7F)<<9) | (((date.getMonth()+1)&0xF)<<5) | (date.getDate()&0x1F);
@@ -64465,11 +64481,11 @@ async function buildZipBlob(entries, onProgress){
     const nameBytes = new TextEncoder().encode(entry.name);
     const sourceBlob = entry.blob ? await realBlob(entry.blob) : new Blob([entry.data instanceof Uint8Array ? entry.data : new Uint8Array(entry.data)]);
     const size = sourceBlob.size;
-    // Materialized only long enough to checksum — this temporary copy is
-    // released once crc32 returns; the zip's actual content below uses
-    // sourceBlob directly, which for a `blob` entry is the original
-    // IndexedDB record's blob, not a second in-memory copy of it.
-    const bytesForCrc = new Uint8Array(await sourceBlob.arrayBuffer());
+    // Read through once for its checksum (blobCrc32: a piece at a time);
+    // the zip's actual content below uses sourceBlob directly, which for a
+    // `blob` entry is the original IndexedDB record's blob, not a second
+    // in-memory copy of it.
+    const read = await blobCrc32(sourceBlob);
     // If a blob's actual readable bytes don't match its own reported .size,
     // that blob itself is inconsistent at the source — writing a header
     // declaring one size while the real data is a different length is
@@ -64477,13 +64493,13 @@ async function buildZipBlob(entries, onProgress){
     // for every entry after it, however far downstream the actual gap ends
     // up landing. Surfacing this immediately, by name, beats discovering it
     // later as a cryptic "unexpected signature" from an external tool.
-    if(bytesForCrc.length !== size){
-      console.warn(`Export: "${entry.name}" says ${size} bytes but ${bytesForCrc.length} could be read; left out.`);
+    if(read.bytes !== size){
+      console.warn(`Export: "${entry.name}" says ${size} bytes but ${read.bytes} could be read; left out.`);
       zipSkipped.push(entry.name.split("/").pop());
       if(entry.trackId) damagedAudioNote(entry.trackId);
       continue;
     }
-    const crc = crc32(bytesForCrc);
+    const crc = read.crc;
     const localOffset = offset;
 
     const needsZip64Local = size >= ZIP64_THRESHOLD;
