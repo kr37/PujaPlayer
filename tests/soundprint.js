@@ -54,12 +54,12 @@ async function start(b){
 }
 // A file put into the page once, kept as window.__files[name].
 const give = (p, name, file, type)=> p.evaluate((name, data, type)=>{ (window.__files = window.__files || {})[name] = new File([Uint8Array.from(atob(data), c=> c.charCodeAt(0))], name.replace(/^.*\//, ''), {type}); }, name, b64(file), type || 'audio/mpeg');
-const printOf = (p, name)=> p.evaluate(name=> window.__print.of(window.__files[name]), name);
-const track = (p, name)=> p.evaluate(async name=>{ const t = window.__dbg.getRoot().library.find(x=> x.name === name), r = t && await window.__disk.idbGet('audio', t.id); return t && {id: t.id, rev: t.audioRev || '', print: t.soundPrint || null, due: t.printDue || null, mine: window.__print.track(t.id), fileSize: t.fileSize, sizeHere: t.sizeHere || null, artist: t.artist, stored: r && r.blob ? r.blob.size : 0}; }, name);
+const printOf = (p, name)=> p.evaluate(name=> window.__sprint.of(window.__files[name]), name);
+const track = (p, name)=> p.evaluate(async name=>{ const t = window.__dbg.getRoot().library.find(x=> x.name === name), r = t && await window.__disk.idbGet('audio', t.id); return t && {id: t.id, rev: t.audioRev || '', print: t.soundPrint || null, due: t.printDue || null, mine: window.__sprint.track(t.id), fileSize: t.fileSize, sizeHere: t.sizeHere || null, artist: t.artist, stored: r && r.blob ? r.blob.size : 0}; }, name);
 const idle = async p=>{ for(let k = 0; k < 200; k++){ const s = await p.evaluate(()=> ({st: window.__dbg3.status().state, tr: window.__dbg3.status().transfer, pend: Object.keys((window.__dbg3.pending() || {audio: {}}).audio).length})); if(s.st !== 'syncing' && !s.tr && !s.pend) return; await sleep(300); } };
 const round = async (...ps)=>{ for(let k = 0; k < 3; k++) for(const p of ps){ await p.evaluate(()=> window.__dbg3.sync()).catch(()=>{}); await sleep(700); await idle(p); } };
 const sent = p=> p.evaluate(()=> window.__bglog().filter(l=> /\bsending “/.test(l) && !/artwork/.test(l)).map(l=> l.replace(/^.*?sending /, '')));
-const heads = p=> p.evaluate(()=> window.__print.heads);
+const heads = p=> p.evaluate(()=> window.__sprint.heads);
 const pick = async (p, dir)=>{
   const cdp = await p.target().createCDPSession();
   const {root} = await cdp.send('DOM.getDocument');
@@ -111,7 +111,7 @@ const go = async p=>{
   // ---- "the same as the shared library's?", with the print and without
   for(const n of ['one', 'same', 'changed']) await give(B, n, {one: 'one.mp3', same: 'same/one.mp3', changed: 'changed/one.mp3'}[n]);
   const h0 = await heads(B);
-  const ask = (n, usePrint)=> B.evaluate((id, n, usePrint)=> window.__print.same(id, window.__files[n], usePrint), b1.id, n, usePrint);
+  const ask = (n, usePrint)=> B.evaluate((id, n, usePrint)=> window.__sprint.same(id, window.__files[n], usePrint), b1.id, n, usePrint);
   const w = {one: await ask('one', true), same: await ask('same', true), changed: await ask('changed', true)}, h1 = await heads(B);
   ok(w.one === 'bytes' && w.same === 'sound' && w.changed === '' && h1 === h0, 'with the print: the very file is known as that, the one with other details by its sound, the changed one is not the recording, and the shared library\'s copy wasn\'t read (' + JSON.stringify(w) + ', ' + (h1 - h0) + ' reads)');
   const old = await ask('changed', false), h2 = await heads(B);
@@ -134,7 +134,7 @@ const go = async p=>{
   const s = (await sent(B)).slice(before), aEnd = await track(A, 'One');
   ok(s.filter(l=> /One/.test(l)).length === 1 && aEnd.rev === c2.rev && aEnd.stored === sizeOf('changed/one.mp3'), 'B sent "One" once, as the replacement, and A has it (' + JSON.stringify(s) + ')');
   // ---- a copy to another library
-  const cp = await A.evaluate(()=>{ const t = window.__dbg.getRoot().library.find(t=> t.name === 'Two'); return {of: window.__print.forCopy(t.id), rev: t.audioRev}; });
+  const cp = await A.evaluate(()=>{ const t = window.__dbg.getRoot().library.find(t=> t.name === 'Two'); return {of: window.__sprint.forCopy(t.id), rev: t.audioRev}; });
   ok(cp.rev && cp.of.audioRev === undefined && cp.of.printDue === undefined && cp.of.soundPrint && cp.of.soundPrint.rev === '0' && cp.of.soundPrint.is === P['two-new'], 'a track as it is copied to another library: no version mark, and its print kept under none (' + JSON.stringify(cp.of.soundPrint) + ')');
   await b.close();
   try{ fs.rmSync(tmp, {recursive: true}); }catch(e){}
