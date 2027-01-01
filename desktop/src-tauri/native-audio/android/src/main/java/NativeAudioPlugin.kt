@@ -528,7 +528,7 @@ object P37 {
   val main = Handler(Looper.getMainLooper())
   private var ctx: Context? = null
   lateinit var exo: ExoPlayer
-  lateinit var sessionPlayer: Player
+  lateinit var sessionPlayer: SessionPlayer
   private val gain = GainProcessor()
   private var controller: ListenableFuture<MediaController>? = null
   private var items: List<NItem> = emptyList()
