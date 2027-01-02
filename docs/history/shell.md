@@ -718,3 +718,4 @@ Topics: desktop-app, playback
 - **The version:** 2.17.7 in tauri.conf.json and the iOS project's Info.plist.
 - **Stability:** 6.
 - **Tests:** none by machine. Tried by kr37 on the Pixel 6a, 1 Jan, unplugged and carried about: at a stop from 9:32 AM, the card was on the lock screen at 1:48 PM and its Play went on to the next track (report 2027-01-01-204906-6337c7).
+- **Tried on an iPad** (Air, 3rd generation; page 2.17.031), 1 Jan: its page's process ended from the Mac while a track played: back in about a second at the right place, and kr37 heard "perfect sound"; Previous started the track again.
