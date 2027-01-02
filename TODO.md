@@ -31,9 +31,8 @@ when it finishes, and brings the rest up to date.
   desktop/STORE-LISTING.md. Left: kr37's answers there, a try on a real
   device, then the upload (page 2.15.017 is on `main` since #94). Google Play is another
   conversation's.
-- **Waiting for kr37's merge:** the stability audit's shell fixes (2.17.1
-  to .7, #97 into `desktop`), tried well on the Pixel, 1 Jan; its page
-  is on `main` since #98.
+- **Merged into `desktop`:** #97, shell 2.17.7, 1 Jan: the stability
+  audit's shell fixes, tried well on the Pixel and the iPad.
 - **Released:** #99, page 2.17.034, 1 Jan: the top bar, open menus.
   Before it: #98, page 2.17.031, 1 Jan: the two audits' page fixes
   (sync.php changed in .020); #96, page 2.17.014, 31 Dec: details travel alone
