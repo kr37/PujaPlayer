@@ -31,20 +31,19 @@ when it finishes, and brings the rest up to date.
   desktop/STORE-LISTING.md. Left: kr37's answers there, a try on a real
   device, then the upload (page 2.15.017 is on `main` since #94). Google Play is another
   conversation's.
-- **Waiting for kr37's merge:** the stability audit's shell fixes (2.17.1
-  to .7, #97 into `desktop`), tried well on the Pixel, 1 Jan; its page
-  is on `main` since #98.
-- **Released:** #99, page 2.17.034, 1 Jan: the top bar, open menus.
-  Before it: #98, page 2.17.031, 1 Jan: the two audits' page fixes
+- **On `desktop`, in no build on the home page yet:** the stability
+  audit's shell fixes (2.17.1 to .7, #97 merged 1 Jan), tried well on the
+  Pixel and an iPad.
+- **Released:** #100, page 2.17.037, 1 Jan: the page sticking while files
+  arrive (.035; tried on kr37's Surface and iPad), Play undone after a
+  stall (.036), receiving with no network (.037). Before it: #99, .034:
+  the top bar, open menus; #98, .031: the two audits' page fixes
   (sync.php changed in .020); #96, page 2.17.014, 31 Dec: details travel alone
   (2.17.003 to .007, desktop/PLAN-details-alone.md: a title, artist,
   album, number or picture changed is no new revision, so no recording
   is sent, and a folder library writes what comes into its own files),
   a followed library let go of its offering (.013), and the data-safety
   audit's fixes 1 to 4, after kr37's trial on his Mac and Surface.
-- **In a pull request to `main`:** 2.17.035 (the page sticking while files arrive; kr37 on
-  the Surface, 1 Jan: "nice and snappy"), .036 (Play undone after a
-  stall), .037 (receiving with no network).
 - **Builds** (Releases page): 127m (page 2.15.010, shell 2.15.1) follows
   `main` and is on the public home page since 28 Dec; kr37, 29 Dec: "127m
   works on all devices". 134m (page 2.17.002, shell 2.17.0, for dragging
