@@ -76,7 +76,9 @@ async function open(b, name){
   await B.evaluate(()=> document.getElementById('replaceGo').click());
   for(let k = 0; k < 40; k++){ await clickText(B, '.modal button', '^Do it now$'); if(await B.evaluate(()=> !!(window.__dbg.getRoot().settings.sharedLibrary || {}).code) && !(await modal(B))) break; await sleep(250); }
   await sleep(500); await waitIdle(B); await B.evaluate(()=> window.__dbg3.sync()); await waitIdle(B);
-  ok(await B.evaluate(()=> (window.__dbg.getRoot().settings.sharedLibrary || {}).code) === CODE2, 'after the restore, B is still in the shared library');
+  // (What it was doing, when this fails: in WebKit it has, every other run.)
+  const stillIn = await B.evaluate(()=> (window.__dbg.getRoot().settings.sharedLibrary || {}).code);
+  ok(stillIn === CODE2, 'after the restore, B is still in the shared library' + (stillIn === CODE2 ? '' : ' (in: ' + stillIn + '; the dialog: ' + JSON.stringify((await modal(B)).slice(0, 160)) + '; the log: ' + (await B.evaluate(()=> (JSON.parse(localStorage.getItem('37player.backgroundLog') || '[]').map(e=> e.l || e)).slice(-8).join(' / '))) + ')'));
   ok(/Morning/.test(await B.evaluate(()=> JSON.stringify(window.__dbg.getRoot().tree))), 'with the restored playlist');
   r = await remote(CODE2);
   ok(playlists(r.doc).some(n=> /Morning/.test(n)), 'which is now in the shared library too (v' + r.version + ')');

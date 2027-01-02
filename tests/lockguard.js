@@ -73,6 +73,9 @@ const waitFor = async(p, fn, ms)=>{ for(let t=0; t<ms; t+=250){ if(await p.evalu
   ok(await made() === before + 1, 'only once a page');
   // Back and forward 10 s (2.7.030): they move the track, not the silent loop.
   await p.evaluate(()=>{ document.getElementById('audioEl').currentTime = 6; }); await sleep(300);
+  // (What the page gave the lock screen, when back isn't among it: in WebKit it wasn't, 2 Jan 2027.)
+  const has = await p.evaluate(()=> ({keys: Object.keys(window.__ms), set: String(navigator.mediaSession.setActionHandler).slice(0, 50), nav: (performance.getEntriesByType('navigation')[0] || {}).type}));
+  if(!has.keys.includes('seekbackward')) ok(false, 'the page gave the lock screen a "back 10 s" (it gave: ' + has.keys.join(', ') + '; setActionHandler is: ' + has.set + '; the page came by: ' + has.nav + ')');
   await p.evaluate(()=> window.__ms.seekbackward({action: 'seekbackward'})); await sleep(300);
   const back = await p.evaluate(()=> document.getElementById('audioEl').currentTime);
   ok(back < 1.5, 'back 10 s moves the track back (' + back.toFixed(1) + ' s)');
