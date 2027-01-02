@@ -97,9 +97,7 @@ Agreed work. kr37 orders and numbers these.
   [2.17 · 31 Dec, "The data-safety audit, part 1"]
 - **The audit, part 2: stability** (31 Dec): desktop/AUDIT-stability.md.
   kr37, 1 Jan: build them all. Built: 1 to 4 in the shell (#97), 4 to
-  9 in the page (2.17.025, .026). Left from 6: converting 255:47
-  still reaches 1.1 GB (.030, .031; a limit, platforms.md, "Memory and
-  long recordings": kr37, 1 Jan, not a high priority);
+  9 in the page (2.17.025, .026). Left from 6:
   sending (.028) untried on a real host, Drive, the iPad. [2.17 · 31 Dec, "The stability audit, part 2"]
 - **Tests that fail on `dev`** (GitHub's run of 1 Jan, side by side):
   endwatch, pausesync there, once; here `meet`, `dragout` now and then.
@@ -398,6 +396,8 @@ Agreed work. kr37 orders and numbers these.
 
 ## Ideas, not decided
 
+- Converting a recording of hours with less memory. kr37, 1 Jan 2027:
+  no intention now. [platforms.md, "Memory and long recordings"]
 - From a .37p, only its recordings, waveforms and pictures, no playlists
   (Merge brings both). kr37, 18 Dec. [2.11.007]
 - **The apps first, the browser to try it out:** put aside until the

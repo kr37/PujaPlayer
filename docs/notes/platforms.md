@@ -710,9 +710,28 @@ pair and its speeds, in desktop/PLAN-wifi-share.md's table).
   1.1 GB at its highest (1.4 to 1.8 GB before), so a recording of hours
   may not convert on a phone or tablet: kr37, 1 Jan 2027, "it's fine if
   people with limited devices can't do certain things with ridiculously
-  large files ... this doesn't need to be a high priority". Not built:
-  the result kept outside the worker as it is written (two ways tried,
-  docs/history/2.17.md, "2.17.030"), and a word to the person before a
+  large files ... this doesn't need to be a high priority"; and the same
+  day, "I have no intention of doing anything further with this at all at
+  this point". Two things for whoever takes it up, neither built:
+  (a) the result kept out of memory as it is written. ffmpeg writes to a
+  file the converter keeps in memory, and the page may take over how
+  that file is stored (as `roomForOut` wraps its write). In a browser,
+  each finished 8 MB part handed to the browser as a Blob: tried in the
+  Mac app in a working copy (the converting stage 686 MB where it was
+  1,656, the same MP3), its diff in docs/history/2.17.md, "2.17.030",
+  as V2. In the apps, each part to the shell and onto the end of a real
+  file (`fs_write` as receiving uses it): memory flat whatever the
+  length; not tried. The care is in ffmpeg going back: it rewrites the
+  start at the end (an MP3's length, an AAC's index, and for an AAC the
+  whole file once to move the index to the front), so a part handed
+  away must be fetched back, changed and handed over again.
+  (b) Why the page sometimes holds the whole result for a while after it
+  is stored (one run in three or so, with and without any of these
+  changes: 830 to 1,250 MB for half a minute to over five). Not found;
+  the details written into the new file and its sound print happen
+  then. Until it is found, what (a) saves while converting can be lost
+  after. The figures: desktop/AUDIT-stability.md, S6; the scripts:
+  tests/timing/macmem. Also not built: a word to the person before a
   conversion that is likely too big for the device.
 - **A background analysis that closed the page** is remembered
   (`guardedAnalysis`, localStorage `37player.analyzing`) and that track
