@@ -329,6 +329,45 @@ whole MP3 frames.
     its sound after a start or seek; `holdClockForSound` holds the clock
     (speed 0, never `pause()`) until the sound catches up. [2.5 · 2.5.005]
 
+### The other players
+
+The Library's (`playLibraryPreview`), Edit Playlists' (`edPreviewEl`), the
+Splitter's (`splitPlayRange`), the duplicates page's (`dupPlay`), an
+import review's (`reviewAudio`), Library cleanup's for a recording not in
+the library (`orphanRow`) and "Play it now" (`openFilePlayer`).
+
+- **None of them ever stops Playing's** (kr37, 2 Jan 2027; NOTES.md).
+  They sound together. A new player must neither pause `audioEl` nor call
+  `togglePlay`; mainplays.js runs each (but the review's) over a playing
+  playlist, and a new one gets its line there. Until 2.17.038 the Splitter and Play it now
+  paused it. [2.17 · 2.17.038]
+- **The other way round:** Play on Playing, and each new item there,
+  stops Edit Playlists' preview; the Library's plays on. Opening the
+  Splitter stops the Library's.
+- **In the phone and tablet apps** Playing's is the app's own player and
+  the others are the web view's, which iOS and Android count as another
+  app: one starting takes the sound from the other. From 16 Dec 2026 (the
+  app's player, 2.10.003) to shell 2.17.7 the page therefore asked the
+  app's player to let go first (`release`), which paused Playing, and on
+  the iPhone and iPad put its track back to where it had last been started
+  or moved to. Since shell 2.17.8 (it marks the page, `__p37NativeOver`)
+  the page says `over` 1 before a player of its own starts (the wrapped
+  `play` in `iosNativeElement`) and the app's player plays on under it: on
+  the iPhone and iPad its audio session mixes meanwhile, on Android it
+  gives up the audio focus and doesn't mind its loss. Once none has played
+  for a second, `over` 0 (`iosNativeOver`, at the page's looks at the
+  player, no clock of its own). Not left on: a session that mixes isn't on
+  the lock screen, and a call wouldn't pause a player without the focus.
+  The app takes the sound back itself on Play there, and on the iPhone and
+  iPad as the app leaves the screen; either stops the preview. With
+  nothing playing on Playing the iPhone and iPad's session is given up, as
+  before. An older shell: `release`, as before. Not yet tried on a device.
+  [2.17 · 2.17.038; shell · 2.17.8]
+- **Known, in the apps:** an alarm or a call's ring just while a preview
+  plays over Playing pauses the preview, and then Android may refuse the
+  sound to Playing, which stays paused. Another app's recording begun just
+  then is cut off as Playing takes the sound back.
+
 ### Interruptions (a call, Siri, an alarm)
 
 Only a track playing through the sound engine can be silenced by one, so
@@ -664,6 +703,8 @@ Run the ones for what you changed (tests/README.md).
 - The queue and steps: play, stop, nextready, restoreview, firstplay,
   stuckpause, delplaying, deltidy, readagain, presscoming, playread;
   another library's playlist: playlib.
+- The other players over Playing: mainplays (each in turn, Center and
+  Personal), iosnative (the apps': `release` and `over`).
 - Silences: silclock (no animation frames or timeupdates from page load),
   silenceshell (the shell's silence, the fallback, an older shell).
 - The screen off and the lock screen, run as an iPad: ph, stoplock,

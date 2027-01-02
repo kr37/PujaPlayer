@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.17.037">
+<meta name="app-version" content="2.17.038">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">PujaPlayer</title>
@@ -46149,7 +46149,7 @@ let splitPlaySeq = 0;
 async function splitPlayRange(from, to, returnTo){
   const a = splitAudio();
   if(!a) return;
-  if(isAnythingPlaying()) togglePlay(); // 37 Player's own playback pauses first
+  // (Playing's player is left alone, as every other player leaves it: kr37, 2 Jan 2027. It was paused here until 2.17.038.)
   const seq = ++splitPlaySeq, target = Math.max(0, from);
   spl.stopAt = to; spl.returnTo = returnTo;
   a.playbackRate = spl.speed;
@@ -56149,7 +56149,7 @@ const HELP_TOPICS = [
   {
     "id": "setup",
     "title": "Setup",
-    "bodyHtml": "\u003cp>The first time PujaPlayer opens, it asks for your language, then \u003cstrong>Try it out\u003c/strong> or \u003cstrong>Install\u003c/strong>. The home page (pujaplayer.com) offers the same two.\u003c/p>\n\u003cul>\n\u003cli>\u003cstrong>Try it out\u003c/strong> starts straight away, with nothing to set up. For two days, or until your fifth import, PujaPlayer asks nothing about where the library is kept or about backups. Then it asks once, \u003cstrong>Done trying it out?\u003c/strong>, and shows the way to set it up on this device. On a computer in Safari or Firefox it first suggests Chrome or Edge, since a library doesn't move from one browser to another by itself.\u003c/li>\n\u003cli>\u003cstrong>Install\u003c/strong> looks at the device you're using and shows only the best way to keep a library on it, a step at a time.\u003c/li>\n\u003c/ul>\n\u003cp>Wherever PujaPlayer isn't installed, an \u003cstrong>Install\u003c/strong> button stays in the top bar and opens the same steps. For why they matter, see 'Reliability'.\u003c/p>\n\u003ch3>Mac, Windows and Linux: the desktop app\u003c/h3>\n\u003cp>On a Mac, a Windows computer or Linux, Install offers the \u003cstrong>desktop app\u003c/strong>, downloaded straight from the steps. Its library is ordinary files in a folder, it updates itself, and it doesn't have to repeatedly prompt for permissions.\u003c/p>\n\u003cp>The first time:\u003c/p>\n\u003cul>\n\u003cli>\u003cstrong>Mac:\u003c/strong> open the downloaded file and drag \u003cstrong>PujaPlayer\u003c/strong> into \u003cstrong>Applications\u003c/strong>, then open it from there. The app is signed and checked by Apple, so macOS only asks whether to open an app downloaded from the internet: choose \u003cstrong>Open\u003c/strong>.\u003c/li>\n\u003cli>\u003cstrong>Windows:\u003c/strong> the app isn't signed yet, so Windows warns twice. First, in Edge's downloads the file is marked as not commonly downloaded: point at it, click \u003cstrong>…\u003c/strong> and choose \u003cstrong>Keep\u003c/strong>; then, in \u003cstrong>Make sure you trust…\u003c/strong>, click the arrow \u003cstrong>▾\u003c/strong> inside the black \u003cstrong>Delete\u003c/strong> button and choose \u003cstrong>Keep anyway\u003c/strong>. (In Chrome, choose to keep the file.) Then, when it opens, \u003cstrong>Windows protected your PC\u003c/strong> appears: click \u003cstrong>More info\u003c/strong>, then \u003cstrong>Run anyway\u003c/strong>.\u003c/li>\n\u003cli>\u003cstrong>Linux:\u003c/strong> open the .deb (Ubuntu 22.04, Debian 12 or newer, Mint and the like) or the .rpm (Fedora, openSUSE) to install it with the software centre, or in a terminal: \u003ccode>sudo apt install ./PujaPlayer-linux-amd64.deb\u003c/code>. The app's pages keep themselves up to date; for a newer app itself, download it again now and then.\u003c/li>\n\u003c/ul>\n\u003cp>A computer where apps can't be installed: choose \u003cstrong>I can't install apps on this computer\u003c/strong>, and the steps show the Chrome or Edge way instead.\u003c/p>\n\u003ch3>Other computers: Chrome or Edge\u003c/h3>\n\u003cp>On Linux or a Chromebook (or a computer that can't install apps), PujaPlayer keeps its library safely only in \u003cstrong>Chrome or Edge\u003c/strong>. Most browsers built on the same engine can too; in Brave, first turn on \"File System Access API\" at brave://flags. From Firefox or Safari, the steps copy the address to paste into Chrome or Edge, and carry on there. Then:\u003c/p>\n\u003col>\n\u003cli>\u003cstrong>Install PujaPlayer\u003c/strong> as an app from the browser (the install icon in the address bar, or the browser's menu). The installed app keeps its permission for the library's folder, and the browser doesn't clear its storage when space runs low. The steps carry on in the app's window.\u003c/li>\n\u003cli>\u003cstrong>Keep the library in a folder:\u003c/strong> one copy, as ordinary files, in a folder you choose. Back that folder up with the rest of the computer.\u003c/li>\n\u003cli>\u003cstrong>A shared library,\u003c/strong> if you like: it works well for multiple devices, and keeps a copy away from this one.\u003c/li>\n\u003c/ol>\n\u003cp>A library kept in the browser's storage can still have an automatic backup folder: Settings → \u003cstrong>Backups\u003c/strong>.\u003c/p>\n\u003ch3>iPad and iPhone: the Home Screen\u003c/h3>\n\u003cp>On an iPad or iPhone, Safari erases a website's data after 7 days without a visit, so a Safari tab is for testing only. Added to the Home Screen, PujaPlayer keeps its library. The Home Screen app has a library of its own, separate from Safari's, so add it \u003cstrong>before\u003c/strong> importing anything; if there's already something to keep in Safari, the steps say how to bring it along. In the Home Screen app, choose Install again to finish: a shared library in Google Drive if you use it, or backups by hand, kept few. See 'Phones and tablets'.\u003c/p>\n\u003ch3>Android: install it as an app\u003c/h3>\n\u003cp>On Android, Install offers to install PujaPlayer as an app (or use Chrome's ⋮ menu → Add to Home screen). Chrome then keeps the library safe rather than clearing it when space runs low. The app and the website share one library, so it can be done at any time. Then, as on an iPad: Google Drive, or backups by hand.\u003c/p>\n\u003ch3>Choose one home for your library\u003c/h3>\n\u003cp>Your library lives in one place, so decide where PujaPlayer will live and stay with it:\u003c/p>\n\u003cul>\n\u003cli>\u003cstrong>One browser.\u003c/strong> Chrome, Edge, Firefox and Safari each keep their own library. So do two installations of the same browser: on Linux, for example, a Flatpak Chrome and a Chrome installed from a .deb package are two separate browsers.\u003c/li>\n\u003cli>\u003cstrong>One address.\u003c/strong> The website (pujaplayer.com) and a puja-player.html (or 37-player.html) file opened from your disk are separate libraries, with separate backups.\u003c/li>\n\u003c/ul>\n\u003cp>Settings → \u003cstrong>Library\u003c/strong> shows where the library you're looking at lives: the folder or browser it's kept in, the shared library it syncs with, and where it's backed up. To move a library somewhere else later, see 'Multiple instances'.\u003c/p>\n\u003cp>Browsers are more likely to mark an installed app's storage \u003cstrong>persistent\u003c/strong>, protected from being cleared when the disk fills up. PujaPlayer asks for persistent storage every time it starts; if the browser shows a prompt about it, choose \u003cstrong>Allow\u003c/strong>. To check whether it's been granted, open Settings → \u003cstrong>Library info\u003c/strong>.\u003c/p>\n\u003ch3>Opening audio files with PujaPlayer\u003c/h3>\n\u003cp>Installed as an app, PujaPlayer can open audio files from outside it:\u003c/p>\n\u003cul>\n\u003cli>\u003cstrong>On a computer\u003c/strong> (Chrome, Edge or Brave): it's offered under \u003cstrong>Open with\u003c/strong> for MP3, M4A, WAV, FLAC and the other audio types. It can be made the default for a type the usual way: Default apps on Windows, Get Info → Open with → Change All on a Mac, or the file manager's settings on Linux. The first time, the browser asks once whether to allow it.\u003c/li>\n\u003cli>\u003cstrong>On Android:\u003c/strong> it's in the \u003cstrong>Share\u003c/strong> menu, so a recording can be shared to it from Files, a chat, or a recorder app.\u003c/li>\n\u003c/ul>\n\u003cp>Either way, PujaPlayer asks: \u003cstrong>Play it now\u003c/strong> (in a little player of its own; the library stays as it is, and anything playing in PujaPlayer is paused first), \u003cstrong>Import\u003c/strong> (the usual import, behind the PIN), or \u003cstrong>Play and import\u003c/strong> (imported, then played from the Library). This isn't possible on an iPad or iPhone, in Safari on a Mac, or in Firefox.\u003c/p>\n\u003ch3>The new address\u003c/h3>\n\u003cp>PujaPlayer moved to \u003cstrong>pujaplayer.com\u003c/strong> in December 2026, when it took that name. It was 37 Player at 37player.com before, and at player.37dakinis.net until October 2026. Because the browser keeps a library separately for each address, a device that used an old address still has its library there. The old address shows \u003cstrong>PujaPlayer has moved\u003c/strong> in the top bar, with the way across for the open library: a shared library is simply joined again at pujaplayer.com; a library kept in a folder is opened there with \u003cstrong>Find a library folder…\u003c/strong>; any other library is exported at the old address and imported at pujaplayer.com, or restored from its backup folder. On an iPad or phone, the Home Screen app is then removed and added again from the new address. The apps for computers, phones and tablets aren't affected.\u003c/p>"
+    "bodyHtml": "\u003cp>The first time PujaPlayer opens, it asks for your language, then \u003cstrong>Try it out\u003c/strong> or \u003cstrong>Install\u003c/strong>. The home page (pujaplayer.com) offers the same two.\u003c/p>\n\u003cul>\n\u003cli>\u003cstrong>Try it out\u003c/strong> starts straight away, with nothing to set up. For two days, or until your fifth import, PujaPlayer asks nothing about where the library is kept or about backups. Then it asks once, \u003cstrong>Done trying it out?\u003c/strong>, and shows the way to set it up on this device. On a computer in Safari or Firefox it first suggests Chrome or Edge, since a library doesn't move from one browser to another by itself.\u003c/li>\n\u003cli>\u003cstrong>Install\u003c/strong> looks at the device you're using and shows only the best way to keep a library on it, a step at a time.\u003c/li>\n\u003c/ul>\n\u003cp>Wherever PujaPlayer isn't installed, an \u003cstrong>Install\u003c/strong> button stays in the top bar and opens the same steps. For why they matter, see 'Reliability'.\u003c/p>\n\u003ch3>Mac, Windows and Linux: the desktop app\u003c/h3>\n\u003cp>On a Mac, a Windows computer or Linux, Install offers the \u003cstrong>desktop app\u003c/strong>, downloaded straight from the steps. Its library is ordinary files in a folder, it updates itself, and it doesn't have to repeatedly prompt for permissions.\u003c/p>\n\u003cp>The first time:\u003c/p>\n\u003cul>\n\u003cli>\u003cstrong>Mac:\u003c/strong> open the downloaded file and drag \u003cstrong>PujaPlayer\u003c/strong> into \u003cstrong>Applications\u003c/strong>, then open it from there. The app is signed and checked by Apple, so macOS only asks whether to open an app downloaded from the internet: choose \u003cstrong>Open\u003c/strong>.\u003c/li>\n\u003cli>\u003cstrong>Windows:\u003c/strong> the app isn't signed yet, so Windows warns twice. First, in Edge's downloads the file is marked as not commonly downloaded: point at it, click \u003cstrong>…\u003c/strong> and choose \u003cstrong>Keep\u003c/strong>; then, in \u003cstrong>Make sure you trust…\u003c/strong>, click the arrow \u003cstrong>▾\u003c/strong> inside the black \u003cstrong>Delete\u003c/strong> button and choose \u003cstrong>Keep anyway\u003c/strong>. (In Chrome, choose to keep the file.) Then, when it opens, \u003cstrong>Windows protected your PC\u003c/strong> appears: click \u003cstrong>More info\u003c/strong>, then \u003cstrong>Run anyway\u003c/strong>.\u003c/li>\n\u003cli>\u003cstrong>Linux:\u003c/strong> open the .deb (Ubuntu 22.04, Debian 12 or newer, Mint and the like) or the .rpm (Fedora, openSUSE) to install it with the software centre, or in a terminal: \u003ccode>sudo apt install ./PujaPlayer-linux-amd64.deb\u003c/code>. The app's pages keep themselves up to date; for a newer app itself, download it again now and then.\u003c/li>\n\u003c/ul>\n\u003cp>A computer where apps can't be installed: choose \u003cstrong>I can't install apps on this computer\u003c/strong>, and the steps show the Chrome or Edge way instead.\u003c/p>\n\u003ch3>Other computers: Chrome or Edge\u003c/h3>\n\u003cp>On Linux or a Chromebook (or a computer that can't install apps), PujaPlayer keeps its library safely only in \u003cstrong>Chrome or Edge\u003c/strong>. Most browsers built on the same engine can too; in Brave, first turn on \"File System Access API\" at brave://flags. From Firefox or Safari, the steps copy the address to paste into Chrome or Edge, and carry on there. Then:\u003c/p>\n\u003col>\n\u003cli>\u003cstrong>Install PujaPlayer\u003c/strong> as an app from the browser (the install icon in the address bar, or the browser's menu). The installed app keeps its permission for the library's folder, and the browser doesn't clear its storage when space runs low. The steps carry on in the app's window.\u003c/li>\n\u003cli>\u003cstrong>Keep the library in a folder:\u003c/strong> one copy, as ordinary files, in a folder you choose. Back that folder up with the rest of the computer.\u003c/li>\n\u003cli>\u003cstrong>A shared library,\u003c/strong> if you like: it works well for multiple devices, and keeps a copy away from this one.\u003c/li>\n\u003c/ol>\n\u003cp>A library kept in the browser's storage can still have an automatic backup folder: Settings → \u003cstrong>Backups\u003c/strong>.\u003c/p>\n\u003ch3>iPad and iPhone: the Home Screen\u003c/h3>\n\u003cp>On an iPad or iPhone, Safari erases a website's data after 7 days without a visit, so a Safari tab is for testing only. Added to the Home Screen, PujaPlayer keeps its library. The Home Screen app has a library of its own, separate from Safari's, so add it \u003cstrong>before\u003c/strong> importing anything; if there's already something to keep in Safari, the steps say how to bring it along. In the Home Screen app, choose Install again to finish: a shared library in Google Drive if you use it, or backups by hand, kept few. See 'Phones and tablets'.\u003c/p>\n\u003ch3>Android: install it as an app\u003c/h3>\n\u003cp>On Android, Install offers to install PujaPlayer as an app (or use Chrome's ⋮ menu → Add to Home screen). Chrome then keeps the library safe rather than clearing it when space runs low. The app and the website share one library, so it can be done at any time. Then, as on an iPad: Google Drive, or backups by hand.\u003c/p>\n\u003ch3>Choose one home for your library\u003c/h3>\n\u003cp>Your library lives in one place, so decide where PujaPlayer will live and stay with it:\u003c/p>\n\u003cul>\n\u003cli>\u003cstrong>One browser.\u003c/strong> Chrome, Edge, Firefox and Safari each keep their own library. So do two installations of the same browser: on Linux, for example, a Flatpak Chrome and a Chrome installed from a .deb package are two separate browsers.\u003c/li>\n\u003cli>\u003cstrong>One address.\u003c/strong> The website (pujaplayer.com) and a puja-player.html (or 37-player.html) file opened from your disk are separate libraries, with separate backups.\u003c/li>\n\u003c/ul>\n\u003cp>Settings → \u003cstrong>Library\u003c/strong> shows where the library you're looking at lives: the folder or browser it's kept in, the shared library it syncs with, and where it's backed up. To move a library somewhere else later, see 'Multiple instances'.\u003c/p>\n\u003cp>Browsers are more likely to mark an installed app's storage \u003cstrong>persistent\u003c/strong>, protected from being cleared when the disk fills up. PujaPlayer asks for persistent storage every time it starts; if the browser shows a prompt about it, choose \u003cstrong>Allow\u003c/strong>. To check whether it's been granted, open Settings → \u003cstrong>Library info\u003c/strong>.\u003c/p>\n\u003ch3>Opening audio files with PujaPlayer\u003c/h3>\n\u003cp>Installed as an app, PujaPlayer can open audio files from outside it:\u003c/p>\n\u003cul>\n\u003cli>\u003cstrong>On a computer\u003c/strong> (Chrome, Edge or Brave): it's offered under \u003cstrong>Open with\u003c/strong> for MP3, M4A, WAV, FLAC and the other audio types. It can be made the default for a type the usual way: Default apps on Windows, Get Info → Open with → Change All on a Mac, or the file manager's settings on Linux. The first time, the browser asks once whether to allow it.\u003c/li>\n\u003cli>\u003cstrong>On Android:\u003c/strong> it's in the \u003cstrong>Share\u003c/strong> menu, so a recording can be shared to it from Files, a chat, or a recorder app.\u003c/li>\n\u003c/ul>\n\u003cp>Either way, PujaPlayer asks: \u003cstrong>Play it now\u003c/strong> (in a little player of its own; the library stays as it is, and anything playing in PujaPlayer plays on), \u003cstrong>Import\u003c/strong> (the usual import, behind the PIN), or \u003cstrong>Play and import\u003c/strong> (imported, then played from the Library). This isn't possible on an iPad or iPhone, in Safari on a Mac, or in Firefox.\u003c/p>\n\u003ch3>The new address\u003c/h3>\n\u003cp>PujaPlayer moved to \u003cstrong>pujaplayer.com\u003c/strong> in December 2026, when it took that name. It was 37 Player at 37player.com before, and at player.37dakinis.net until October 2026. Because the browser keeps a library separately for each address, a device that used an old address still has its library there. The old address shows \u003cstrong>PujaPlayer has moved\u003c/strong> in the top bar, with the way across for the open library: a shared library is simply joined again at pujaplayer.com; a library kept in a folder is opened there with \u003cstrong>Find a library folder…\u003c/strong>; any other library is exported at the old address and imported at pujaplayer.com, or restored from its backup folder. On an iPad or phone, the Home Screen app is then removed and added again from the new address. The apps for computers, phones and tablets aren't affected.\u003c/p>"
   },
   {
     "id": "itunes-music-app",
@@ -80651,9 +80651,8 @@ async function openWithFiles(files){
   }
 }
 // "Play it now": a player of its own, so nothing in the library or the
-// session changes. What's playing in 37 Player is paused first.
+// session changes, and Playing plays on (paused first until 2.17.038).
 function openFilePlayer(files){
-  if(isAnythingPlaying()) togglePlay();
   const lib = document.getElementById("libPreviewAudio"); if(lib && !lib.paused) lib.pause();
   // Each file's address when it's first played: a file the desktop app
   // opened is read where it lies (a DiskBlob, served by the shell), which an
@@ -80795,9 +80794,9 @@ document.addEventListener("visibilitychange", ()=> desktopWatchTell());
    slider goes to the player (p37_native_update); its log lines go into
    the playback log ("app's player: …"). No Web Audio, no silent loop and
    no sound of the page's own on Playing there: the previews still play in
-   the page, at their own level. */
+   the page, at their own level, over the app's player (iosNativeOver). */
 function iosNativeOn(){ return !!window.__p37NativeAudio && IN_DESKTOP_APP; }
-const iosNative = {state: null, logTo: 0, sentKey: "", busy: false, endSeen: false, failedSaid: "", pending: 0, pendingId: null, heldSaid: 0, heldTried: null};
+const iosNative = {state: null, logTo: 0, sentKey: "", busy: false, endSeen: false, failedSaid: "", pending: 0, pendingId: null, heldSaid: 0, heldTried: null, over: new Set(), overAsking: 0, overQuiet: 0};
 function iosNativeCmd(cmd, value){
   return desktopInvoke("p37_native_cmd", value === undefined ? {cmd} : {cmd, value}).then(st=>{
     if(st && cmd !== "state" && typeof st === "object") iosNative.state = Object.assign({}, iosNative.state || {}, st, {log: []});
@@ -80869,16 +80868,22 @@ function iosNativeSays(err){ playLog("app's player: " + ((err && err.message) ||
 function iosNativeSpeed(){ const c = findPlayingContext(); return speedOf(c && c.playlist); }
 // The page's main player, standing in for the app's player (above).
 function iosNativeElement(el){
-  // Any other player of the page's (the previews, the Splitter's) asks the app's player to let go of the
-  // sound first: started over it, WebKit's sound was taken by iOS for another app's, which faded the app's
-  // player out and lost the preview's first tap (kr37's iPad, 16 Dec 2026). The wait is short, and the
-  // preview plays whatever the answer.
+  // Any other player of the page's (the previews, the Splitter's) tells the app's player first: started over
+  // it, the web view's sound was taken by the system for another app's, which faded the app's player out and
+  // lost the preview's first tap (kr37's iPad, 16 Dec 2026). The wait is short, and the preview plays whatever
+  // the answer. Told "over" (shell 2.17.8, which marks the page), the app's player plays on under it, and is
+  // told when it's over (iosNativeOver). An older shell can only let go of the sound, which pauses Playing.
   const protoPlay = HTMLMediaElement.prototype.play;
   HTMLMediaElement.prototype.play = function(){
     let n = null; try{ n = iosNative.state; }catch(err){} // (before the page's script has set it up)
     if(this === el || !n || !n.has || n.active === false) return protoPlay.apply(this, arguments);
-    const me = this, args = arguments;
-    return Promise.race([iosNativeCmd("release").catch(()=>{}), new Promise(r=> setTimeout(r, 400))]).then(()=> protoPlay.apply(me, args));
+    const me = this, args = arguments, over = !!window.__p37NativeOver;
+    iosNative.overAsking++;
+    return Promise.race([(over ? iosNativeCmd("over", 1) : iosNativeCmd("release")).catch(()=>{}), new Promise(r=> setTimeout(r, 400))]).then(()=>{
+      iosNative.overAsking--; iosNative.overQuiet = 0;
+      if(over) iosNative.over.add(me);
+      return protoPlay.apply(me, args);
+    });
   };
   // fresh: loaded here since the player last had it (a press to play it again from the start, say): Play starts it afresh, not resumes.
   // Cleared too when the player turns out to be playing it already (a page made again): then it's the player's own track.
@@ -80976,6 +80981,30 @@ function iosNativeElement(el){
     if(st.playing || was) fire("timeupdate");
   };
 }
+/* No other player stops Playing's (kr37, 2 Jan 2027: "it'd be best if no
+   players had the ability to stop the main one"). In a browser and in the
+   computers' apps the page's players simply sound together. In the iPhone,
+   iPad and Android apps Playing's is the app's own and the others are the
+   web view's, which the system counts as another app: whichever starts takes
+   the sound from the other. So while one of the page's plays over it, the
+   app's player shares the sound ("over" 1: on the iPhone and iPad its audio
+   session mixes, on Android it lets its audio focus go and plays on), and
+   when none has played for a second it has the sound to itself again
+   ("over" 0), which the lock screen's controls and a call's interruption
+   need. Not at once: taking it back as the next preview starts would stop
+   that one. Found at the page's looks at the player (its answer says `over`),
+   so no clock of its own, and a page made again in the middle puts it right
+   too. Play on Playing, and leaving the screen on an iPhone or iPad, take the
+   sound back in the app itself. */
+const IOS_NATIVE_OVER_MS = 1000;
+function iosNativeOver(n){
+  if(!n || !n.over || iosNative.overAsking){ iosNative.overQuiet = 0; return; }
+  for(const el of iosNative.over) if(el.paused || el.ended || el.error) iosNative.over.delete(el);
+  const now = Date.now();
+  if(iosNative.over.size) iosNative.overQuiet = 0;
+  else if(!iosNative.overQuiet) iosNative.overQuiet = now;
+  else if(now - iosNative.overQuiet >= IOS_NATIVE_OVER_MS){ iosNative.overQuiet = now + 9000; iosNativeCmd("over", 0).catch(()=>{}); } // (refused, off screen say: asked again in 10 s)
+}
 // A silence or stop started here (activateItem): the player plays it too, unless the page is following the player to it.
 function iosNativeItemStarted(itemId, autoplay, at){
   const st = audioEl._p37native; if(!st) return;
@@ -81024,6 +81053,7 @@ async function iosNativeSnapshot(){
     const n = await iosNativeAnswer(iosNativeCmd("state", iosNative.logTo), "where it is").catch(()=> null);
     if(!n || iosNative.pending || !document.hidden) return;
     iosNative.state = Object.assign({}, n, {log: []});
+    iosNativeOver(n);
     if(!n.has || n.atEnd || !n.id) return;
     await iosNativeTell(n.id); // (Android's page runs on off screen: what arrives meanwhile is told to the player)
     if(n.held) await iosNativeHeld(n);
@@ -81045,6 +81075,7 @@ async function iosNativeSync(){
     try{ n = await iosNativeAnswer(iosNativeCmd("state", iosNative.logTo), "where it is"); }catch(err){ return; }
     if(!n || iosNative.pending) return; // (a play went out meanwhile)
     iosNative.state = n;
+    iosNativeOver(n);
     for(const line of (n.log || [])) playLog("app's player: " + line, libOfId(currentItemId));
     if(typeof n.logTo === "number") iosNative.logTo = n.logTo;
     if(!n.has) return;
@@ -81109,7 +81140,7 @@ async function iosNativeSync(){
 const IOS_NATIVE_IDLE_MS = 5000;
 function iosNativeTick(){
   const s = iosNative.state;
-  const idle = !!s && (!s.has || (!!s.events && !s.playing && !s.held));
+  const idle = !!s && (!s.has || (!!s.events && !s.playing && !s.held && !s.over));
   if(idle && Date.now() - (iosNative.looked || 0) < IOS_NATIVE_IDLE_MS) return;
   iosNativeSync();
 }

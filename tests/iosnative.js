@@ -38,7 +38,7 @@ function fakeNative(){
     if(N.pos >= len) go(N.index + 1, 0, true);
   }, 100);
   N.resume = ()=>{ if(N.atEnd) return; if(N.held) go(N.index, 0, true); else if(cur().kind === 'stop') go(N.index + 1, 0, true); else N.playing = true; };
-  const st = ()=>{ const it = cur(); return {has: N.has, events: !!N.events, id: it ? it.id : null, kind: it ? it.kind : null, index: N.index, position: N.pos, duration: it ? (it.kind === 'track' ? N.trackLen : it.seconds || 0) : 0, playing: N.playing, atEnd: N.atEnd, failed: null, held: N.held, heldWhy: N.heldWhy, heldPlay: !!N.heldPlay, heldFor: N.held ? (performance.now() - N.heldAt) / 1000 : 0, active: N.active, logTo: N.seq, log: []}; };
+  const st = ()=>{ const it = cur(); return {has: N.has, over: !!N.over, events: !!N.events, id: it ? it.id : null, kind: it ? it.kind : null, index: N.index, position: N.pos, duration: it ? (it.kind === 'track' ? N.trackLen : it.seconds || 0) : 0, playing: N.playing, atEnd: N.atEnd, failed: null, held: N.held, heldWhy: N.heldWhy, heldPlay: !!N.heldPlay, heldFor: N.held ? (performance.now() - N.heldAt) / 1000 : 0, active: N.active, logTo: N.seq, log: []}; };
   const orig = window.__TAURI_INTERNALS__.invoke;
   const inv = async (cmd, args, opts)=>{
     if(cmd === 'p37_shell_info'){ const r = await orig(cmd, args, opts); r.native_audio = true; return r; }
@@ -50,7 +50,10 @@ function fakeNative(){
       if(c === 'state' && N.hang){ N.hang--; return new Promise(()=>{}); }
       if(c === 'state'){ N.asks = (N.asks || 0) + 1; const s = st(); s.log = N.log.filter(x=> x[0] > (args.value || 0)).map(x=> x[1]); return s; }
       if(c === 'pause') N.playing = false;
-      if(c === 'resume'){ N.active = true; N.resume(); }
+      // (as the apps do: Play has the sound to itself again. What of the page's sounded as that happened is noted.)
+      const alone = ()=>{ if(N.over) N.aloneWith = (N.aloneWith || []).concat([...document.querySelectorAll('audio')].filter(a=> a.id !== 'audioEl' && !a.paused && !a.ended).map(a=> a.id)); N.over = false; };
+      if(c === 'resume'){ alone(); N.active = true; N.resume(); }
+      if(c === 'over'){ if(args.value) N.over = true; else alone(); }
       if(c === 'release'){ N.playing = false; N.active = false; N.releasedAt = performance.now(); }
       if(c === 'seek') N.pos = args.value;
       return st();
@@ -182,7 +185,38 @@ const st = p=> p.evaluate(()=> window.__st());
   await p.evaluate(()=> document.getElementById('audioEl').play());
   await sleep(600); n = await nat(p); s = await st(p);
   ok(n.playing && n.calls.slice(-1)[0] === 'resume' && !s.paused && await p.evaluate(()=> document.getElementById('edPreviewAudio').paused), 'Play on Playing takes the sound back and the preview stops');
-  await p.evaluate(()=>{ window.__nat.trackLen = 3; });
+  // A shell whose player can share the sound (2.17.8, window.__p37NativeOver): no preview stops Playing's
+  // (kr37, 2 Jan 2027). Told before the preview plays, and told it's over once none has played for a second.
+  await p.evaluate(()=>{ const N = window.__nat; window.__p37NativeOver = true; N.trackLen = 60; N.calls.length = 0; N.aloneWith = [];
+    const a = document.getElementById('edPreviewAudio'); window.__sharedFirst = null; a.addEventListener('playing', ()=>{ if(window.__sharedFirst === null) window.__sharedFirst = !!N.over; }); });
+  const over = ()=> p.evaluate(()=>{ const N = window.__nat; return {asks: N.calls.filter(c=> c.cmd === 'over').map(c=> c.value), other: N.calls.filter(c=> c.cmd !== 'over').map(c=> c.cmd), over: !!N.over, playing: N.playing, pos: N.pos, cut: N.aloneWith.slice(), prev: !document.getElementById('edPreviewAudio').paused, page: !window.__st().paused, first: window.__sharedFirst}; });
+  const from = (await over()).pos;
+  await p.evaluate(()=> document.getElementById('edPreviewAudio').play()); await sleep(2500);
+  let o = await over();
+  ok(o.first === true && o.prev && o.over && !o.asks.includes(0), 'a preview: the app\'s player shares the sound before it plays, and as long as it plays (' + JSON.stringify(o) + ')');
+  ok(o.playing && o.page && o.pos > from + 2 && !o.other.length, 'and plays on under it, Playing showing so, with nothing else asked of it');
+  // One preview after another: the sound isn't taken back in between, which would stop the second.
+  for(let i = 0; i < 3; i++){ await p.evaluate(()=> document.getElementById('edPreviewAudio').pause()); await sleep(500); await p.evaluate(()=> document.getElementById('edPreviewAudio').play()); await sleep(700); }
+  o = await over();
+  ok(o.prev && o.over && !o.asks.includes(0) && !o.cut.length, 'previews one after another: shared all through (' + JSON.stringify(o.asks) + ')');
+  await p.evaluate(()=> document.getElementById('libPreviewAudio').src = document.getElementById('edPreviewAudio').src);
+  await p.evaluate(()=>{ document.getElementById('edPreviewAudio').pause(); return document.getElementById('libPreviewAudio').play(); }); await sleep(2500);
+  o = await over(); ok(o.over && !o.asks.includes(0) && o.playing, 'another of the page\'s players goes on with it');
+  await p.evaluate(()=> document.getElementById('libPreviewAudio').pause()); await sleep(2600);
+  o = await over();
+  ok(!o.over && o.asks.filter(v=> v === 0).length === 1 && o.playing && o.page && !o.cut.length && !o.other.length, 'none playing for a second: told once it\'s over, Playing playing on throughout (' + JSON.stringify(o) + ')');
+  // A page made again in the middle of it (its state says shared, and nothing of its own plays): put right.
+  await p.evaluate(()=>{ window.__nat.calls.length = 0; window.__nat.over = true; }); await sleep(2600);
+  o = await over(); ok(!o.over && o.asks.join() === '0', 'found shared with no preview playing: told it\'s over');
+  // Off screen (Android's page runs on): at the 5 s save.
+  await p.evaluate(()=>{ window.__nat.calls.length = 0; window.__nat.over = true; }); await hide(p, true); await sleep(11500);
+  o = await over(); ok(!o.over && o.asks.join() === '0', 'off screen too'); await hide(p, false); await sleep(600);
+  // Play on Playing, paused: the sound is its own again, and Edit Playlists' preview stops, as before.
+  await p.evaluate(()=> document.getElementById('audioEl').pause()); await sleep(600);
+  await p.evaluate(()=> document.getElementById('edPreviewAudio').play()); await sleep(800);
+  await p.evaluate(()=> document.getElementById('audioEl').play()); await sleep(800);
+  o = await over(); ok(o.playing && !o.prev && !o.over, 'Play on Playing has the sound to itself, and the preview stops (' + JSON.stringify(o) + ')');
+  await p.evaluate(()=>{ window.__p37NativeOver = false; window.__nat.trackLen = 3; });
 
   // The end of the playlist.
   ok(await waitFor(p, ()=> window.__nat.atEnd && !window.__st().cur, 6000), 'at the playlist\'s end the page ends too');
@@ -355,7 +389,7 @@ const st = p=> p.evaluate(()=> window.__st());
   ok(looks >= 3, 'playing, it is looked at twice a second, for the time and the seekbar (' + looks + ' looks in 2 s)');
 
   const web = await p.evaluate(()=> ({n: window.__webPlays, ids: window.__webPlayIds || [], ka: window.__st().ka}));
-  ok(web.ids.every(id=> id === 'edPreviewAudio'), 'no sound of WebKit\'s own on Playing, only the preview asked for (' + JSON.stringify(web) + ')');
+  ok(web.ids.every(id=> id === 'edPreviewAudio' || id === 'libPreviewAudio'), 'no sound of WebKit\'s own on Playing, only the previews asked for (' + JSON.stringify(web) + ')');
   const log = await p.evaluate(()=> window.__log());
   ok(log.some(l=> /app's player: start track a/.test(l)), 'the app\'s player\'s lines are in the playback log');
   console.log(log.slice(-25).join('\n'));

@@ -31,27 +31,21 @@ when it finishes, and brings the rest up to date.
   desktop/STORE-LISTING.md. Left: kr37's answers there, a try on a real
   device, then the upload. Google Play is another conversation's.
 - **In progress:** "Other players don't interrupt the main player" (2 Jan,
-  kr37): no other player ever stops Playing's. In detail, for the other
-  conversation on `dev` (kr37, 2 Jan, 12:28 AM: "be verbose"):
-  - **Takes page 2.17.038 and shell 2.17.8.** Please use .039 on. As of
-    12:35 AM the page's change is written and its tests pass, not yet on
-    `dev`: being written up, then pushed in one commit.
-  - **Touched in 37-player.html:** `splitPlayRange` and `openFilePlayer`
-    (each loses its line that paused Playing); the apps' own player:
-    `iosNativeElement` (the wrapped `play`), the new `iosNativeOver`, one
-    call to it in `iosNativeSync` and in `iosNativeSnapshot`,
-    `iosNativeTick`'s idle test, three fields of `iosNative`. Nothing in
-    `activateItem`, `togglePlay`, the previews' own code, sync or redraws.
-  - **Other files:** help/100 Setup.md (one phrase; help.json and the
-    built-in Help made again), tests/mainplays.js (new), iosnative.js,
-    debug-hooks.js (at its end), topics.txt, README.md; docs/notes/playback.md
-    and import-and-files.md, NOTES.md (one standing decision), the end of
-    docs/history/2.17.md.
-  - **Shell:** branch `previews-over`, from `desktop`: the Swift and Kotlin
-    players (`over`), ios_native.rs, native-audio/src/lib.rs. Both compile
-    on GitHub. Not pushed to `desktop` (that starts a build) till kr37 says.
-  - **Left:** the write-up, the push, kr37's trial on the iPad and the Pixel.
-  - `check-previews-over` was for that compiling only; can be deleted.
+  kr37): no other player ever stops Playing's.
+  - **The page is on `dev`, whole:** 2.17.038. Nothing more of it is being
+    worked on; .039 on is the other conversation's. It touched
+    `splitPlayRange`, `openFilePlayer`, `iosNativeElement`, `iosNativeOver`
+    (new), `iosNativeSync`, `iosNativeSnapshot`, `iosNativeTick`; Help's
+    100 Setup; tests/mainplays.js (new), iosnative.js.
+  - **The apps need shell 2.17.8 too,** written and compiling, on the branch
+    `previews-over` (from `desktop`), not tried on a device. It isn't in
+    `desktop` until kr37 says, since that starts a build.
+  - **Left, kr37's:** the word for `desktop`, and whether other shell
+    changes go with it; then to try on the iPad and the Pixel: a playlist
+    playing, Library's and Edit Playlists' players over it, several in a
+    row, the screen locked during one, and at a stop.
+  - `check-previews-over` only compiled it on GitHub; can be deleted.
+  [2.17 · 2.17.038; docs/history/shell.md on that branch]
 - **In progress, on `dev`:** "Menus that closed as files arrived" (2 Jan,
   kr37): a library's files complete and right for other players, to copy
   from Finder. Takes pages 2.17.039 on; the page only. In this order:

@@ -148,6 +148,7 @@ restore         backups
 copylib         libraries
 bell            playback           quick nofirefox  # Playwright's file chooser in Firefox: a file chosen arrives as nothing chosen (as importlog)
 personal        playback
+mainplays       playback
 stitch          import-and-files
 playloud        playback           quick
 levelwatch      playback
