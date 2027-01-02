@@ -31,9 +31,6 @@ when it finishes, and brings the rest up to date.
   desktop/STORE-LISTING.md. Left: kr37's answers there, a try on a real
   device, then the upload (page 2.15.017 is on `main` since #94). Google Play is another
   conversation's.
-- **On `dev`, for kr37 to try:** 2.17.033 (1 Jan): the top bar green on
-  Player, striped blue on Edit Playlists and Library; Playing renamed
-  Player. Left: the home page's screenshots show the old tabs.
 - **Waiting for kr37's merge:** the stability audit's shell fixes (2.17.1
   to .7, #97 into `desktop`), tried well on the Pixel, 1 Jan; its page
   is on `main` since #98.
