@@ -31,23 +31,24 @@ when it finishes, and brings the rest up to date.
   desktop/STORE-LISTING.md. Left: kr37's answers there, a try on a real
   device, then the upload. Google Play is another conversation's.
 - **In progress:** "Other players don't interrupt the main player" (2 Jan,
-  kr37): no other player ever stops Playing's.
-  - **The page is on `dev`, whole:** 2.17.038. Nothing more of it is being
-    worked on; .039 on is the other conversation's. It touched
+  kr37): no other player stops Playing's, but for "Play it now" on a
+  Personal device.
+  - **The page is on `dev`, whole:** 2.17.038 and 2.17.038.1 (so numbered
+    as .039 on is the other conversation's). Nothing more of it is being
+    worked on. It touched
     `splitPlayRange`, `openFilePlayer`, `iosNativeElement`, `iosNativeOver`
     (new), `iosNativeSync`, `iosNativeSnapshot`, `iosNativeTick`; Help's
-    100 Setup; tests/mainplays.js (new), iosnative.js.
+    010 Cool stuff and 100 Setup; tests/mainplays.js (new), iosnative.js.
   - **The apps need shell 2.17.8 too,** written and compiling, on the branch
     `previews-over` (from `desktop`), not tried on a device. It isn't in
     `desktop` until kr37 says, since that starts a build.
   - **Left, kr37's:** the word for `desktop`, and whether other shell
     changes go with it; then to try on the iPad and the Pixel: a playlist
     playing, Library's and Edit Playlists' players over it, several in a
-    row, the screen locked during one, and at a stop. To decide: whether
-    "Play it now" (a file double-clicked) pauses Playing on a Personal
-    device; now both sound, and its dialog covers Playing's Pause.
+    row, the screen locked during one, and at a stop. On the Surface: a
+    file double-clicked while a playlist plays, Center and Personal.
   - `check-previews-over` only compiled it on GitHub; can be deleted.
-  [2.17 · 2.17.038; docs/history/shell.md on that branch]
+  [2.17 · 2.17.038, .038.1; docs/history/shell.md on that branch]
 - **In progress, on `dev`:** "Menus that closed as files arrived" (2 Jan,
   kr37): a library's files complete and right for other players, to copy
   from Finder. Takes pages 2.17.039 on; the page only. In this order:

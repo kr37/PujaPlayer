@@ -182,8 +182,9 @@ device** (`deviceUse`, `personalUse`, `setDeviceUse`; kr37, 27 Dec 2026:
 vs Personal, with Center the default"). **Center**, as every device
 begins: no Speed menu, no places kept, and an interruption carries on by
 itself afterwards. **Personal**: the Speed menu, each playlist's place
-kept, and Playing waiting for a press of play once the phone has paused it
-(below, "When the app leaves the screen"). The silent loop is the same in
+kept, Playing waiting for a press of play once the phone has paused it
+(below, "When the app leaves the screen"), and Playing paused for a file
+opened with Play it now (below, "The other players"). The silent loop is the same in
 both: it is what plays on with the screen off (kr37 considered Personal
 without it: "maybe … too drastic and unnecessary"). A device where speed
 or kept places had been turned on by their own switches (2.14.020 to
@@ -341,6 +342,12 @@ the library (`orphanRow`) and "Play it now" (`openFilePlayer`).
   `togglePlay`; mainplays.js runs each (but the review's) over a playing
   playlist, and a new one gets its line there. Until 2.17.038 the Splitter and Play it now
   paused it. [2.17 · 2.17.038]
+- **But Play it now on a Personal device** (kr37, 2 Jan 2027) pauses
+  Playing, a silence too, keeping its place, and leaves it paused when it
+  closes: a person who opens a file means to hear it instead, and its
+  dialog covers Playing's Pause. On a Center's device both sound: a stray
+  double-click never stops a puja. Play and import plays in the Library,
+  over Playing, in both. [2.17 · 2.17.038.1]
 - **The other way round:** Play on Playing, and each new item there,
   stops Edit Playlists' preview; the Library's plays on. Opening the
   Splitter stops the Library's.
