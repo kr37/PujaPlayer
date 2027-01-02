@@ -49,7 +49,11 @@ const round = async (...ps)=>{ for(let k = 0; k < 2; k++) for(const p of ps) awa
   ok(b1.state === 'error' && /newer version of PujaPlayer/.test(b1.message) && /Update PujaPlayer on this device/.test(b1.message), 'a list in a newer form: the round ends in an error that says to update (' + JSON.stringify(b1) + ')');
   ok(await names(B) === 'one=one, two=Two, renamed on the phone', 'nothing of it was brought here (' + await names(B) + ')');
   const a2 = await sync(A);
-  ok(a2.version === a1.version && await names(A) === 'one=One, renamed on the laptop, two=two', 'and nothing of B\'s was sent: the shared library is at version ' + a2.version + ' as before' + (a2.version === a1.version ? '' : ' (it was at ' + a1.version + '; A has ' + await names(A) + '; A\'s log: ' + (await A.evaluate(()=> window.__sharedLog().slice(-6).join(' / '))) + '; B\'s log: ' + (await B.evaluate(()=> window.__sharedLog().slice(-6).join(' / '))) + ')'));
+  // (Not "the shared library's version is as it was": in Firefox A's own
+  // jobs after the start saved once more just here, 2 to 3, every run of
+  // 2 Jan 2027, and that was taken for B's. What B sent is asked of B.)
+  const bSaved = await B.evaluate(()=> window.__sharedLog().filter(l=> /saved version/.test(l)).length);
+  ok(bSaved === 0 && await names(A) === 'one=One, renamed on the laptop, two=two', 'and nothing of B\'s was sent: B saved ' + bSaved + ' versions, and A has ' + await names(A) + ' (the shared library at version ' + a1.version + ', then ' + a2.version + ')');
   const b2 = await sync(B);
   ok(b2.state === 'error' && /Update PujaPlayer/.test(b2.message), 'the next round says so again');
   const logged = await B.evaluate(()=> window.__sharedLog().filter(l=> /in form 2, newer than this version of PujaPlayer knows \(1\): nothing synced/.test(l)).length);

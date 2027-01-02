@@ -52,7 +52,8 @@ jobs:
         batch: ${{ fromJSON(github.event.inputs.tests != '' && '[{"name":"named","topics":""}]' || '[{"name":"sync","topics":"sync,google-drive"},{"name":"import","topics":"import-and-files,platforms"},{"name":"screens-playback","topics":"screens,playback"},{"name":"libraries-desktop","topics":"libraries,desktop-app"},{"name":"backups-history-testing","topics":"backups,history-and-undo,testing"}]') }}
     name: ${{ matrix.engine }} · ${{ matrix.batch.name }}
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    # (90 since 2 Jan 2027: Firefox's sync batch ran out of 60 with six tests not reached.)
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
