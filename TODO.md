@@ -52,12 +52,13 @@ when it finishes, and brings the rest up to date.
     (.044); the Mac app's "any audio" could be narrowed so, tried on his Mac.
   - `check-previews-over` and `previews-over` can be deleted.
   [2.17 · 2.17.038, .038.1, .041, .042; docs/history/shell.md]
-- **In progress:** "Check library: a complete report" (2 Jan, kr37; the
-  first under Next), on the branch `check-library-report`, from `dev` at
-  2.17.044. **It takes 2.17.045** (later ones of its own, 2.17.045.1 and so
-  on; .046 on is free). Not to be merged until `dev` has settled (kr37).
-  It touches `checkLibrary` and its steps, `detailsLacking`,
-  `writeLackingDetails`, `shrinkLibraryArtwork`, and their strings.
+- **On the branch `check-library-report`, whole:** 2.17.045, Check
+  library's complete report (2 Jan, kr37), from `dev` at 2.17.044.
+  **To be merged into `dev` once that has settled** (kr37); .046 on is free.
+  Nothing more of it is being worked on. It touched `checkLibrary` and its
+  steps, `detailsLacking`, `writeLackingDetails`, `shrinkLibraryArtwork`,
+  `artworkRetag`, `recheckStoredAudio`, `fileSaysOther`. Then kr37's run
+  on another library (#10 below). [2.17 · 2.17.045]
 - **On `dev`, whole, to try:** 2.17.039 and .040, "Menus that closed as
   files arrived" (2 Jan): a library's files right for other players. Every
   picture goes into a file as a JPEG or PNG that says so; Check library has
@@ -65,7 +66,7 @@ when it finishes, and brings the rest up to date.
   is being worked on; .045 on is free.** Tried by kr37, 2 Jan, on his
   Surface: two pieces just split, Copy in Library, pasted into a playlist in
   iTunes, came with picture, title, artist and album; and Check library run
-  ("31 files"). Left to build: its report (Next).
+  ("31 files").
 - **Merged into `desktop`:** #97, shell 2.17.7, 1 Jan: the stability
   audit's shell fixes.
 - **Released** (docs/history/2.17.md): #100, page 2.17.037, 1 Jan: the
@@ -85,18 +86,6 @@ when it finishes, and brings the rest up to date.
 ## Next
 
 Agreed work. kr37 orders and numbers these.
-
-- **Check library: a complete report of what it changed** (kr37, 2 Jan
-  2027, after a run that said 31 files were made complete: "the answer is a
-  bit vague, so probably it fixed the artwork, but I wouldn't know").
-  Every track it changed, by name, and what: which detail was written in,
-  or that it was the picture, and why (missing, a wrong label, a kind other
-  players may not show, too big). Today `chkDetailsWritten` gives one number
-  for a lacking detail and a picture alike, most steps give only a number,
-  and the lists stop at 50. With it: the button that settles a file that
-  says something else than the library (the library's, or the file's). Once
-  it's there he runs Check library on another library, which likely has a
-  few bad pictures. [`checkLibrary`, `detailsLacking`; 2.17 · 2.17.040]
 
 - The page's background work (kr37, 26 Nov; desktop/AUDIT-timing.md): all
   fifteen fixes are built, the last on 12 Dec (2.9.055). **Left:** the
@@ -160,7 +149,8 @@ kr37, gone through"].
    3–4 hours from Library cleanup. The 4 hours rest on his newer iPad alone
    (report 2026-12-11-193853-433c16). [import-and-files.md, "Long
    recordings"; 2.9 · 2.9.050]
-10. Check library on another library, once its report is built (Next).
+10. Check library on another library, which likely has a few bad pictures,
+    once 2.17.045 is on `dev`; then Show the report. [2.17 · 2.17.045]
 
 ## Fixes and small changes
 
