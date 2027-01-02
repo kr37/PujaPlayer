@@ -52,6 +52,12 @@ when it finishes, and brings the rest up to date.
     (.044); the Mac app's "any audio" could be narrowed so, tried on his Mac.
   - `check-previews-over` and `previews-over` can be deleted.
   [2.17 · 2.17.038, .038.1, .041, .042; docs/history/shell.md]
+- **In progress:** "Check library: a complete report" (2 Jan, kr37; the
+  first under Next), on the branch `check-library-report`, from `dev` at
+  2.17.044. **It takes 2.17.045** (later ones of its own, 2.17.045.1 and so
+  on; .046 on is free). Not to be merged until `dev` has settled (kr37).
+  It touches `checkLibrary` and its steps, `detailsLacking`,
+  `writeLackingDetails`, `shrinkLibraryArtwork`, and their strings.
 - **On `dev`, whole, to try:** 2.17.039 and .040, "Menus that closed as
   files arrived" (2 Jan): a library's files right for other players. Every
   picture goes into a file as a JPEG or PNG that says so; Check library has
