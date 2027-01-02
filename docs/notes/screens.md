@@ -507,14 +507,14 @@ A change here can reach these; read the other file's part first.
 
 - **Browse | Table** (the header's first item, so it doesn't move).
   **Table** (`renderLibraryTable`): sortable, Name pinned,
-  columns under Columns; only rows in view (± 30) are in the page
-  (`libTableDraw`), all with Wrap on, when every column and heading
-  wraps at words (2.12.035; a file's name and path anywhere, in a least
-  width; `libTableBreaks`). ↑ ↓ go by its own order
-  (`libTableIds`, `libTableScrollTo`). View, sort and columns are kept per
+  columns under Columns; only rows near the view are in the page
+  (`libTableDraw`), with Wrap on too (`libTableDrawFree`). Then every
+  column and heading wraps at words (a file's name and path anywhere;
+  `libTableBreaks`). A row's waveform is a shape, never a picture
+  (`rowWaveHtml`; platforms.md). ↑ ↓: its own order (`libTableIds`). View, sort and columns are kept per
   device (`37player.libTable`). **Path** (2.12.033, off until chosen): a
-  file's place on disk in a folder library (`libPathsWork`), else "In
-  this browser's storage" (`libPathText`). [1.x · 1.4.069, 1.4.097]
+  file's place on disk in a folder library (`libPathsWork`), else where
+  it's kept (`libPathText`). [1.x · 1.4.069, 1.4.097]
 - **Browse's track list** keeps an element for every track but fills only
   the rows within two screens of the view (`renderLibraryTracks`,
   `libBrowseFillInView`; an empty row is a `.lib-shell` at a filled row's
@@ -956,9 +956,9 @@ Run the ones for what you changed (tests/README.md).
 - Settings and Help: allsettings, helpabout.
 - Dialogs and the status bar: opbar, dialogq, dlgfast, feedback (a new dialog
   starts at its top), analyzebar, saveslow, endwatch, setup (questions'
-  buttons, the guide redrawn).
-- Redraws: redrawgate, menuopen, keepplace, browsefill, thumbs, hiddenwave (the
-  waveform while hidden), previewwait (Edit Playlists' preview's wait),
+  buttons).
+- Redraws: redrawgate, menuopen, tablelong, keepplace, browsefill, thumbs,
+  hiddenwave, previewwait (Edit Playlists' preview's wait),
   startjobs (the start's list), housekeeping (its table: due and not
   before, heavy lines held while playing or pressed, errors by name, the
   logs' time kept through a reload), board (the notice board: each report

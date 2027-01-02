@@ -60,7 +60,7 @@ const clickText = (p, sel, src) => p.evaluate((sel, src)=>{ const re=new RegExp(
 
   // Library: albums with what By album does
   await p.evaluate(async()=>{ const r = window.__dbg.getRoot(); r.settings.showLoudness = true; await window.__dbg.saveState(); });
-  await clickText(p, '.tab, button', '^Library$'); await sleep(600);
+  await p.evaluate(()=> window.__dbg.setMode('library')); await sleep(600); // (on Player the Library is in Manage's menu since 2.17.032: topbar tests that)
   const alb = await p.evaluate(()=> document.querySelector('#libColAlbums .lib-row-album .lloud')?.textContent);
   ok(alb === wantTxt + ' dB', 'Library\'s albums show the By album change with Loudness on: ' + alb);
   await p.screenshot({path: 'shots/playloud-lib.png'});

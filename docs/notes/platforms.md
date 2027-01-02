@@ -525,6 +525,27 @@ Safari on a Mac, iPads and iPhones, the Mac app; WebKitGTK too.
   minimised, covered, asleep, media keys, a 1.2 GB WAV. [1.x · 4 Nov,
   "v2.0: Tauri 2 for storage"]
 
+- **An SVG picture is a document of its own, and every one slows every
+  job the page runs.** Each `url(data:image/svg+xml…)` or `<img>` of an
+  SVG is kept as a small page; after each job the browser goes through
+  all of them. Measured on kr37's Surface (WebView2 159, 1 Jan 2027, its
+  own recording): 0.07 ms a job with none, 1.3 ms with 2,600; in Chrome
+  159 on Linux, a bare page: 0.004 and 0.86 ms, and 0.5 ms still three
+  seconds after the page was emptied. The rows' waveforms were such
+  pictures until 2.17.035; now a shape in the row (`rowWaveHtml`).
+  A few pictures cost nothing; never one per row. Printing still has one
+  per row (`printWaveformUrl`), for as long as the print is up.
+- **WebView2 can remake its drawing surface without end.** The same
+  recording: the surface is closed as soon as it's made and asked for
+  again, 160 to 300 times a second. That work goes ahead of timers, the
+  network's answers and the player's messages, but not of presses, so
+  with 1.3 ms a job the page stands still while buttons still answer. It
+  lasted from 40 s to ten minutes, and the music stopped mid-word: the
+  player had about four minutes of sound in hand (report
+  2027-01-02-052047-1ed632). What starts or ends it isn't known;
+  swamped by 2,087 rows drawn at once is when it was seen. To record the
+  next one: docs/history/2.17.md, 2.17.035.
+
 ### Firefox
 
 - No folder access, so no automatic backups and no folder libraries; the

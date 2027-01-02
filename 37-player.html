@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.17.034">
+<meta name="app-version" content="2.17.037">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">PujaPlayer</title>
@@ -430,9 +430,12 @@
   .lib-table-wrap.w-fit .lib-table th{ overflow:hidden; text-overflow:ellipsis; }
   .lib-table-wrap.w-fit .lib-table td, .lib-table-wrap.w-fit .lib-table td.c-name{ max-width:none; }
   .lib-table-wrap.w-full .lib-table td, .lib-table-wrap.w-full .lib-table td.c-name{ max-width:none; }
-  .lib-table td.c-name.lt-wave{ background:var(--wave) bottom left / 100% 100% no-repeat, var(--bg-deep); }
-  .lib-table tr.lt-row:hover td.c-name.lt-wave{ background:var(--wave) bottom left / 100% 100% no-repeat, linear-gradient(var(--bg-panel-raised), var(--bg-panel-raised)), var(--bg-deep); }
-  .lib-table tr.lt-row.selected td.c-name.lt-wave{ background:var(--wave) bottom left / 100% 100% no-repeat, linear-gradient(rgba(217,164,65,0.45), rgba(217,164,65,0.45)), var(--bg-deep); }
+  /* A row's waveform (rowWaveHtml): a shape in the row itself, over the
+     row's own colour and under its words. Never a picture (2.17.035). */
+  .row-wave{ position:absolute; left:0; bottom:0; width:100%; height:100%; z-index:-1; pointer-events:none; display:block; }
+  .row-wave path{ fill:none; stroke:rgba(217,164,65,0.22); stroke-width:10.5; }
+  .has-row-wave{ position:relative; isolation:isolate; }
+  .item-row > .row-wave{ height:42%; }
   /* With Wrap on, every column wraps at its words, headings too (2.12.035;
      kr37, 23 Dec 2026: "maybe most columns could word-wrap when that's
      turned on"), so "In playlists" and "−17.5 LUFS" give their width to
@@ -1401,7 +1404,6 @@
 
   .tracklist{ border-top:1px solid var(--line); }
   .item-row{ display:flex; align-items:center; gap:12px; padding:calc(8px * var(--density)) 7px calc(8px * var(--density)) 4px; border-bottom:1px solid var(--line-row); border-left:4px solid transparent; cursor:pointer; font-size:15.5px; -webkit-user-select:none; user-select:none; }
-  .item-row.track-waveform-bg{ background-repeat:no-repeat; background-position:left bottom; background-size:100% 42%; }
   .item-row:hover{ background-color:var(--bg-panel); }
   .item-row.playing{ color:var(--sage); background-color:rgba(217,164,65,0.28); }
   .item-row.played{ background-color:rgba(217,164,65,0.20); }
@@ -2123,10 +2125,6 @@
   .library-screen.lib-table-mode .lib-table td.c-name{ box-shadow:1px 0 0 var(--lib-table-line); }
   .library-screen.lib-table-mode .lib-table tr.lt-row:hover td{ background:var(--lib-table-hover); }
   .library-screen.lib-table-mode .lib-table tr.lt-row.selected td{ background:linear-gradient(rgba(217,164,65,0.35),rgba(217,164,65,0.35)),var(--lib-table-row); }
-  /* The name cell's waveform keeps the row's background under it, whatever the row's state. */
-  .library-screen.lib-table-mode .lib-table td.c-name.lt-wave{ background:var(--wave) bottom left / 100% 100% no-repeat, var(--lib-table-row); }
-  .library-screen.lib-table-mode .lib-table tr.lt-row:hover td.c-name.lt-wave{ background:var(--wave) bottom left / 100% 100% no-repeat, var(--lib-table-hover); }
-  .library-screen.lib-table-mode .lib-table tr.lt-row.selected td.c-name.lt-wave{ background:var(--wave) bottom left / 100% 100% no-repeat, linear-gradient(rgba(217,164,65,0.35),rgba(217,164,65,0.35)),var(--lib-table-row); }
   .library-screen.lib-table-mode .lib-waveform-canvas{ background:var(--bg-panel); }
   /* Theme-aware, identical transport icons regardless of platform fonts. */
   .transport-skip-icon{ display:block; width:19px; height:19px; flex:none; }
@@ -39531,11 +39529,9 @@ function renderEditorPlaylistPane(containerEl, playlistId, editable){
     // legibility. Shown on selected rows too — the selection tint is
     // brightened enough (see .item-row.selected) to still read clearly
     // over it, rather than hiding the waveform to avoid the competition.
-    if(lib && root.settings.showTrackWaveforms){
-      const bg = getTrackWaveformBg(lib);
-      if(bg){ row.classList.add("track-waveform-bg"); row.style.backgroundImage = `url(${bg})`; }
-    }
-    row.innerHTML = `${editable?'<span class="drag-handle">⠿</span>':''}<span class="idx">${i+1}</span><span class="tn"></span><span class="tdur">${dur}</span>${editable?'<span class="item-row-actions">'+rowMenuBtnHtml()+'</span>':''}`;
+    const wave = lib && root.settings.showTrackWaveforms ? rowWaveHtml(lib) : "";
+    if(wave) row.classList.add("has-row-wave");
+    row.innerHTML = `${wave}${editable?'<span class="drag-handle">⠿</span>':''}<span class="idx">${i+1}</span><span class="tn"></span><span class="tdur">${dur}</span>${editable?'<span class="item-row-actions">'+rowMenuBtnHtml()+'</span>':''}`;
     row.querySelector(".tn").textContent = label;
     if(lib) markRowNotHere(row, lib.id, ".tn");
     if(lib){
@@ -39677,11 +39673,9 @@ function renderEditorAlbumTracks(containerEl, albumKey){
     const row = document.createElement("div");
     row.className = "item-row" + (selectedD.has(t.id) ? " selected" : "") + (selectedD.size===1 && selectedD.has(t.id) ? " name-full" : "") + (selectedD.size>1 && selectionFocus("D")===t.id ? " sel-focus" : "") + (lastActivePane!=="D" ? " pane-unfocused" : "");
     row.dataset.id = t.id;
-    if(root.settings.showTrackWaveforms){
-      const bg = getTrackWaveformBg(t);
-      if(bg){ row.classList.add("track-waveform-bg"); row.style.backgroundImage = `url(${bg})`; }
-    }
-    row.innerHTML = `<span class="idx">${t.trackNo!=null?t.trackNo:"–"}</span><span class="tn"></span><span class="tdur">${fmtTime(t.duration)}</span>`;
+    const wave = root.settings.showTrackWaveforms ? rowWaveHtml(t) : "";
+    if(wave) row.classList.add("has-row-wave");
+    row.innerHTML = `${wave}<span class="idx">${t.trackNo!=null?t.trackNo:"–"}</span><span class="tn"></span><span class="tdur">${fmtTime(t.duration)}</span>`;
     row.querySelector(".tn").textContent = t.name;
     markRowNotHere(row, t.id, ".tn");
     row.title = trackTooltip(t);
@@ -48474,10 +48468,9 @@ async function loadArtworkThumb(slotEl, libraryId){
 // made again here and never sent on.
 function isStandInPeaks(p){ return !p || p.length < 2 || p.every(v=> v === 0.15); }
 const PEAK_BUCKETS = 720; // waveform resolution — bump this and old tracks self-upgrade the next time they're played
-// A tiny, cached "top half only" waveform image per track, used as a plain
-// CSS background behind a row — drawn once, from peaks already computed at
-// import time (never a fresh audio analysis), and reused for the life of
-// that track's peaks. Bars grow upward from the bottom edge only (rather
+// A tiny, cached "top half only" waveform per track, drawn behind a row's
+// words — made once, from peaks already computed at import time (never a
+// fresh audio analysis), and reused for the life of that track's peaks. Bars grow upward from the bottom edge only (rather
 // than the usual up-and-down shape centered on a midline) specifically so
 // there's a clean, waveform-free strip across the top of every row — an
 // experiment in helping a tiny background waveform coexist with readable
@@ -48504,10 +48497,29 @@ function waveformSvgUrl(peaks, bars, fill, gapRatio){
   // ( and ) encoded too, so the address is safe inside CSS url(...)
   return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg).replace(/\(/g, "%28").replace(/\)/g, "%29");
 }
-function getTrackWaveformBg(track){
-  if(!track || !track.peaks || !track.peaks.length) return null;
-  if(trackWaveformBgCache[track.id]) return trackWaveformBgCache[track.id];
-  return (trackWaveformBgCache[track.id] = waveformSvgUrl(track.peaks, 80, "rgba(217,164,65,0.22)", 1/8));
+// A row's waveform (Library's Table, Edit Playlists' columns B and D): one
+// shape in the row, its 80 bars strokes of one path, .row-wave in the styles.
+// Not a picture behind the row, which it was until 2.17.035: a browser keeps
+// each SVG picture as a document of its own, and goes through all of them
+// after every job the page runs. 2,600 of them made each job take 1.3 ms
+// where it takes 0.07, on kr37's Surface (1 Jan 2027: the page stuck for ten
+// minutes, the music silent for six of them). Printing still uses pictures
+// (printWaveformUrl).
+function rowWaveHtml(track){
+  if(!track || !track.peaks || !track.peaks.length) return "";
+  return trackWaveformBgCache[track.id] || (trackWaveformBgCache[track.id] = `<svg class="row-wave" viewBox="0 0 960 100" preserveAspectRatio="none" aria-hidden="true"><path d="${waveBars(track.peaks, 80, 12)}"/></svg>`);
+}
+// The path: each bar a line up from the bottom edge, `step` apart, as tall
+// as the loudest moment in its share of the track.
+function waveBars(peaks, bars, step){
+  const bucket = peaks.length / bars;
+  let d = "";
+  for(let i = 0; i < bars; i++){
+    let maxP = 0;
+    for(let j = Math.floor(i*bucket); j < Math.floor((i+1)*bucket) && j < peaks.length; j++) maxP = Math.max(maxP, peaks[j]);
+    d += `M${(i + 0.5) * step} 100V${Math.round(100 - Math.max(2.5, Math.min(1, maxP) * 100))}`;
+  }
+  return d;
 }
 // When decodeAudioData rejects a file outright (some .m4a variants — ALAC
 // inside an m4a container, or certain AAC profiles — are valid enough for
@@ -53431,6 +53443,7 @@ function libBrowseWatch(container){
 // longer hold. Looks only at the page, so it's safe to call from anywhere
 // (applyDisplaySettings runs before the Library has ever been drawn).
 function libBrowseRemeasure(){
+  if(libTableView && libTableView.tops && document.getElementById("libTableBody")) libTableDraw(true); // the Table's too, when its rows have heights of their own
   const c = document.getElementById("libColTracks");
   if(c && c.offsetParent && c.querySelector(".lib-shell")) renderLibraryTracks();
 }
@@ -53683,12 +53696,12 @@ function getLibraryTableTracks(cols){
 // Only the rows in view (and a margin) are in the page, drawn again as the
 // table scrolls: laying out every cell of a 2,000-track library took the
 // browser a second on a computer, longer on an iPad.
-let libTableView = null; // {tracks, cols, rowH}
+let libTableView = null; // {tracks, cols, rowH}; with rows of different heights also {free, tops, shift}
 const LIB_TABLE_MARGIN = 30;
 function renderLibraryTable(){
   const wrap = document.getElementById("libTableWrap");
   if(!wrap) return;
-  const keepScroll = wrap.scrollTop, keepLeft = wrap.scrollLeft;
+  const keepScroll = wrap.scrollTop, keepLeft = wrap.scrollLeft, place = libTablePlace(wrap);
   const usage = libUsageCounts();
   const allCols = libTableColumns(usage);
   const cols = allCols.filter(c=> c.always || !(libTable.hidden || []).includes(c.key));
@@ -53707,8 +53720,8 @@ function renderLibraryTable(){
   const countEl = document.getElementById("libTableCount");
   countEl.textContent = totals;
   wrap.innerHTML = (tracks.length ? `<table class="lib-table"><thead><tr>${head}</tr></thead><tbody id="libTableBody"></tbody></table>` : `<div class="editor-empty">${root.library.length ? t("noMatches") : t("nothingImportedYet")}</div>`);
-  // Wrapping names (row 20): rows are no longer all one height, so the table
-  // is drawn whole rather than only the rows in view.
+  // Wrapping names (row 20): rows are no longer all one height. A short table
+  // is then drawn whole; a longer one as libTableDrawFree says.
   const free = !!root.settings.wrapNames || libQuickFilter === "kept"; // two-line cells for kept originals
   if(libQuickFilter === "kept"){
     if(!libTable.keptColsShown){ // the first time: Type and File name, if they were hidden
@@ -53720,9 +53733,10 @@ function renderLibraryTable(){
   }
   buildLibTableViewControls(document.getElementById("libTableView"));
   libTableSelCount();
-  libTableView = {tracks, cols, free, rowH: (libTableView && libTableView.rowH && !free) ? libTableView.rowH : 0, first: -1, last: -1};
-  if(tracks.length) libTableDraw(true);
-  wrap.scrollTop = keepScroll; wrap.scrollLeft = keepLeft;
+  libTableView = {tracks, cols, free, rowH: (libTableView && libTableView.rowH && !free) ? libTableView.rowH : 0, first: -1, last: -1, tops: null, shift: 0};
+  if(tracks.length) libTableDraw(true, place);
+  if(!libTableView.tops) wrap.scrollTop = keepScroll; // (with rows of different heights, libTableDrawFree has put it back)
+  wrap.scrollLeft = keepLeft;
   if(tracks.length) libTableDraw();
 }
 // Show → Kept originals (1.4.115): the original beside the current file.
@@ -53763,17 +53777,21 @@ function libTableRowHtml(tr, cols){
     }
     if(c.key === "name" && cant) inner = `<span class="lt-warn">⚠</span>` + inner;
     if(c.key === "name" && root.settings.showTrackWaveforms){
-      const bg = getTrackWaveformBg(tr);
-      if(bg) return `<td class="c-name lt-wave" style="--wave:url(${bg})">${inner}</td>`;
+      const wave = rowWaveHtml(tr);
+      if(wave) return `<td class="c-name has-row-wave">${wave}${inner}</td>`;
     }
     return `<td class="c-${c.key}${c.num ? " num" : ""}"${c.tip && c.tip(tr) ? ` title="${escapeHtmlText(c.tip(tr))}"` : ""}>${inner}</td>`;
   }).join("");
   return `<tr class="${cls}" data-id="${escapeHtmlText(tr.id)}" title="${escapeHtmlText([trackTooltip(tr), why].filter(Boolean).join("\n"))}">${cells}<td class="c-acts">${rowMenuBtnHtml()}</td></tr>`;
 }
-function libTableDraw(force){
+// A row standing in for the ones above or below that aren't in the page.
+function libTablePad(px, span){ return px > 0 ? `<tr class="lt-pad" aria-hidden="true"><td colspan="${span}" style="height:${px}px;padding:0;border:none"></td></tr>` : ""; }
+// place: libTablePlace's, for a table drawn afresh.
+function libTableDraw(force, place){
   const v = libTableView, wrap = document.getElementById("libTableWrap"), body = document.getElementById("libTableBody");
   if(!v || !wrap || !body) return;
   const n = v.tracks.length, span = v.cols.length + 1;
+  if(v.free && n > LIB_BROWSE_LAZY_MIN) return libTableDrawFree(force, place);
   if(v.free){
     if(!force && v.first === 0 && v.last === n) return;
     v.first = 0; v.last = n;
@@ -53790,8 +53808,116 @@ function libTableDraw(force){
   const first = Math.max(0, Math.floor(top / v.rowH) - LIB_TABLE_MARGIN), last = Math.min(n, Math.floor(top / v.rowH) + seen + LIB_TABLE_MARGIN);
   if(!force && first === v.first && last === v.last) return;
   v.first = first; v.last = last;
-  const pad = (rows)=> rows > 0 ? `<tr class="lt-pad" aria-hidden="true"><td colspan="${span}" style="height:${Math.round(rows * v.rowH)}px;padding:0;border:none"></td></tr>` : "";
+  const pad = (rows)=> libTablePad(Math.round(rows * v.rowH), span);
   body.innerHTML = pad(first) + v.tracks.slice(first, last).map(tr=> libTableRowHtml(tr, v.cols)).join("") + pad(n - last);
+}
+/* The table with rows of different heights: Wrap on, and Show → Kept
+   originals (2.17.035). Until then it was drawn whole, every row at every
+   redraw: 7 MB of page and 1.4 s for kr37's 2,087 tracks on his Surface, each
+   time files arrived (1 Jan 2027). Now only the rows within a screen of the
+   view are in the page, as with rows of one height.
+   A row's height is known once it has been drawn (libTableHeights, kept from
+   one draw to the next); until then it counts as an average row. So where a
+   row stands (v.tops) can turn out different as the rows above it are drawn.
+   The row at the top of the view must not move when that happens: v.shift
+   takes up the difference, in the height of the space above the drawn rows,
+   and the scrolling itself isn't touched, which would stop a flick on an
+   iPad. It's settled at the very top, and when the table is drawn afresh. */
+const libTableHeights = {sig: "", map: new Map(), avg: 0}; // track id → its row's height
+function libTableTops(v){
+  const H = libTableHeights, known = v.tracks.reduce((a, tr)=>{ const h = H.map.get(tr.id); if(h){ a.n++; a.sum += h; } return a; }, {n: 0, sum: 0});
+  if(known.n) H.avg = known.sum / known.n;
+  const tops = new Float64Array(v.tracks.length + 1), avg = H.avg || 36;
+  v.tracks.forEach((tr, i)=>{ tops[i + 1] = tops[i] + (H.map.get(tr.id) || avg); });
+  v.tops = tops;
+}
+// The row standing at y, in v.tops' measure.
+function libTableRowAt(v, y){
+  let a = 0, b = v.tracks.length - 1;
+  while(a < b){ const m = (a + b + 1) >> 1; if(v.tops[m] <= y) a = m; else b = m - 1; }
+  return a;
+}
+// Which row is at the top of the view, and how far past its top the view is.
+// Kept over a redraw by the row's number, as a scroll position is when every
+// row is the same height.
+function libTablePlace(wrap){
+  const v = libTableView;
+  if(!v || !v.tracks.length) return {i: 0, off: 0};
+  if(!v.tops) return v.rowH ? {i: Math.floor(wrap.scrollTop / v.rowH), off: wrap.scrollTop % v.rowH} : {i: 0, off: wrap.scrollTop};
+  const y = Math.max(0, wrap.scrollTop - v.shift), i = libTableRowAt(v, y);
+  return {i, off: y - v.tops[i]};
+}
+function libTableDrawFree(force, place){
+  const v = libTableView, wrap = document.getElementById("libTableWrap"), body = document.getElementById("libTableBody");
+  if(!wrap.offsetParent) return; // not on screen: nothing can be measured; drawn when the Library is shown
+  const n = v.tracks.length, span = v.cols.length + 1, zoom = currentZoom(), view = wrap.clientHeight, margin = Math.max(600, view);
+  let to = null; // drawn afresh: where to scroll to
+  if(force){
+    place = place || libTablePlace(wrap);
+    libTableSetWidths(v, wrap, body, zoom);
+    libTableTops(v);
+    v.first = v.last = -1; v.shift = 0;
+    to = Math.max(0, Math.min(v.tops[Math.min(place.i, n - 1)] + place.off, v.tops[n] + body.parentElement.tHead.offsetHeight - view));
+  }
+  // More than once only when the rows come out shorter than the average, and
+  // the view's foot would be empty.
+  for(let pass = 0; pass < 3; pass++){
+    const y = to != null ? to : Math.max(0, wrap.scrollTop - v.shift);
+    if(v.first >= 0 && (v.first === 0 || v.tops[v.first] <= y - margin / 3) && (v.last === n || v.tops[v.last] >= y + view + margin / 3)) break; // still well inside what's drawn
+    const at = libTableRowAt(v, y), was = v.tops[at];
+    const first = v.first = libTableRowAt(v, y - margin), last = v.last = Math.min(n, libTableRowAt(v, y + view + margin) + 1);
+    body.innerHTML = libTablePad(Math.max(1, v.tops[first] + v.shift) * (first > 0), span) + v.tracks.slice(first, last).map(tr=> libTableRowHtml(tr, v.cols)).join("") + libTablePad(v.tops[n] - v.tops[last], span);
+    body.querySelectorAll("tr.lt-row").forEach((r, i)=> libTableHeights.map.set(v.tracks[first + i].id, r.getBoundingClientRect().height / zoom));
+    libTableTops(v);
+    const moved = v.tops[at] - was;
+    if(to != null) to += moved; else v.shift -= moved;
+    if(to == null && v.shift && (first === 0 || v.tops[first] + v.shift < 0)){ wrap.scrollTop -= v.shift; v.shift = 0; }
+    const pads = body.querySelectorAll("tr.lt-pad > td");
+    if(first > 0) pads[0].style.height = v.tops[first] + v.shift + "px";
+    if(last < n) pads[pads.length - 1].style.height = v.tops[n] - v.tops[last] + "px";
+  }
+  if(to != null) wrap.scrollTop = to;
+}
+/* The columns' widths, settled before the rows are drawn. A table's columns
+   are as wide as what's in them, so with only some of its rows in the page
+   they would change as it scrolls, and with them every height. The rows with
+   the longest words and texts are laid out first, once, and the widths they
+   give are then held. Fit has widths of its own. */
+function libTableSetWidths(v, wrap, body, zoom){
+  const table = body.parentElement, old = table.querySelector("colgroup");
+  if(old) old.remove();
+  table.style.tableLayout = table.style.width = "";
+  const pick = new Set(), most = (score)=>{ let best = -Infinity, at = -1; v.tracks.forEach((tr, i)=>{ const x = score(i); if(x > best && !pick.has(i)){ best = x; at = i; } }); if(at >= 0) pick.add(at); };
+  if(!wrap.classList.contains("w-fit")) v.cols.forEach(c=>{
+    if(!c.text){ // the largest and the smallest. (Not by what each would show: 2,000 dates put in words took a quarter of a second.)
+      const x = v.tracks.map(tr=>{ const n = Number(c.val(tr)); return isFinite(n) ? n : 0; });
+      most(i=> x[i]); most(i=> -x[i]);
+      if(c.key === "loud") most(i=> Number(v.tracks[i].volumeDb) ? 1 : 0); // its own volume stands beside it
+      return;
+    }
+    const text = v.tracks.map(tr=> String(c.val(tr) || ""));
+    most(i=> text[i].length); most(i=> text[i].length); // (the longest by letters may not be the widest)
+    most(i=> Math.min(20, Math.max(0, ...text[i].split(/\s+/).map(w=> w.length)))); // the longest word; a longer run is given places to break (libTableBreaks)
+  });
+  if(pick.size){
+    body.innerHTML = [...pick].map(i=> libTableRowHtml(v.tracks[i], v.cols)).join("") + libTablePad(v.tracks.length * 36, v.cols.length + 1); // (as tall as the table will be: a scroll bar takes width too)
+    const widths = [...table.tHead.rows[0].cells].map(th=> th.getBoundingClientRect().width / zoom), all = table.getBoundingClientRect().width / zoom;
+    if(all > 0){
+      table.insertAdjacentHTML("afterbegin", "<colgroup>" + widths.map(w=> `<col style="width:${w}px">`).join("") + "</colgroup>");
+      table.style.tableLayout = "fixed"; table.style.width = all + "px";
+    }
+  }
+  const sig = [[...table.tHead.rows[0].cells].map(th=> th.offsetWidth).join(","), root.settings.density, zoom, libQuickFilter === "kept"].join("|");
+  if(sig !== libTableHeights.sig){ libTableHeights.sig = sig; libTableHeights.map.clear(); }
+}
+// Where row i stands in the scrolled table, and how tall it is: as drawn, or as reckoned.
+function libTableRowPlace(i){
+  const v = libTableView, body = document.getElementById("libTableBody");
+  const headH = body && body.parentElement.tHead ? body.parentElement.tHead.offsetHeight : 0;
+  const row = body && body.querySelector(`tr.lt-row[data-id="${CSS.escape(libTableIds[i])}"]`);
+  if(row) return {y: row.offsetTop, h: row.offsetHeight, headH};
+  if(v.tops) return {y: headH + v.shift + v.tops[i], h: v.tops[i + 1] - v.tops[i], headH};
+  return {y: headH + i * (v.rowH || 36), h: v.rowH || 36, headH};
 }
 // After a re-sort (row 12, 1.4.095): the selection stays selected, and the
 // table scrolls so the track that was last clicked (else the first selected
@@ -53802,11 +53928,7 @@ function libTableShowSelection(){
   let i = libTableLastClicked && libSelectedTracks.has(libTableLastClicked) ? libTableIds.indexOf(libTableLastClicked) : -1;
   if(i < 0) i = libTableIds.findIndex(id=> libSelectedTracks.has(id));
   if(i < 0) return;
-  const body = document.getElementById("libTableBody");
-  const headH = body && body.parentElement.tHead ? body.parentElement.tHead.offsetHeight : 0;
-  const row = body && body.querySelector(`tr.lt-row[data-id="${CSS.escape(libTableIds[i])}"]`);
-  const y = row && !v.free ? row.offsetTop : headH + i * (v.rowH || 36);
-  const h = row ? row.offsetHeight : (v.rowH || 36);
+  const {y, h, headH} = libTableRowPlace(i);
   if(y >= wrap.scrollTop + headH && y + h <= wrap.scrollTop + wrap.clientHeight) return; // already in view
   wrap.scrollTop = Math.max(0, y - Math.round(wrap.clientHeight / 3));
   libTableDraw();
@@ -53817,15 +53939,14 @@ function libTableScrollTo(id){
   const v = libTableView, wrap = document.getElementById("libTableWrap");
   const i = libTableIds.indexOf(id);
   if(!v || !wrap || i < 0) return;
-  const body = document.getElementById("libTableBody");
-  const headH = body && body.parentElement.tHead ? body.parentElement.tHead.offsetHeight : 0;
-  const row = body && body.querySelector(`tr.lt-row[data-id="${CSS.escape(id)}"]`);
-  const y = row ? row.offsetTop : headH + i * (v.rowH || 36);
-  const h = row ? row.offsetHeight : (v.rowH || 36);
-  if(y < wrap.scrollTop + headH) wrap.scrollTop = Math.max(0, y - headH);
-  else if(y + h > wrap.scrollTop + wrap.clientHeight) wrap.scrollTop = y + h - wrap.clientHeight;
-  else return;
-  libTableDraw();
+  // Again once it's drawn: a row not drawn yet is only reckoned to be there.
+  for(let pass = 0; pass < 3; pass++){
+    const {y, h, headH} = libTableRowPlace(i);
+    if(y < wrap.scrollTop + headH) wrap.scrollTop = Math.max(0, y - headH);
+    else if(y + h > wrap.scrollTop + wrap.clientHeight) wrap.scrollTop = y + h - wrap.clientHeight;
+    else return;
+    libTableDraw();
+  }
 }
 let libTableLastClicked = null;
 // Selection changes only restyle rows: a 2,000-row table isn't rebuilt per click.
@@ -54945,16 +55066,22 @@ let mainWantsPlaying = false;
    player, which the shell pauses and starts; and Playing paused by
    PujaPlayer itself for a silenced sound engine (levelInterruptionPause),
    which carries on when the engine runs again. */
-let phoneTookAt = 0, phoneGaveBackAt = 0, pagePausedAt = 0, phoneRepausedAt = 0; // (phoneRepausedAt: that pause is PujaPlayer's own, whatever "playing" says after it)
+// pagePausedAt, pagePlayedAt: when the page itself last asked, on the clock the
+// browser stamps its events with. A "pause" is told by when it happened, not
+// by when the page hears of it (2.17.036): with the page held up, kr37's own
+// Pause was heard 27 s late, taken for another app's, and each Play after it
+// undone (report 2027-01-02-033902-24672a).
+let pagePausedAt = -1e9, pagePlayedAt = -1e9;
+let phoneTookAt = 0, phoneGaveBackAt = 0, phoneRepausedAt = 0; // (phoneRepausedAt: that pause is PujaPlayer's own, whatever "playing" says after it)
 (function(){
   const play = audioEl.play, pause = audioEl.pause;
   audioEl.play = function(){
     mainWantsPlaying = true;
-    phoneTookAt = 0;
+    phoneTookAt = 0; pagePlayedAt = performance.now();
     try{ if(navigator.userActivation && navigator.userActivation.isActive) primeSilentLoop(); }catch(err){}
     return play.apply(this, arguments);
   };
-  audioEl.pause = function(){ mainWantsPlaying = false; pagePausedAt = Date.now(); return pause.apply(this, arguments); };
+  audioEl.pause = function(){ mainWantsPlaying = false; pagePausedAt = performance.now(); return pause.apply(this, arguments); };
   audioEl.addEventListener("ended", ()=>{ mainWantsPlaying = false; });
   const phoneStarts = ()=>{
     if(!mainWantsPlaying || audioEl.paused || !phoneTookAt) return false;
@@ -54968,8 +55095,9 @@ let phoneTookAt = 0, phoneGaveBackAt = 0, pagePausedAt = 0, phoneRepausedAt = 0;
   audioEl.addEventListener("playing", phoneStarts);
   // (not the apps' own player: its lock screen's pause and play reach the page the same way as the phone's own, iosNativeElement)
   // On screen it is said here (2.14.031): another app beside PujaPlayer on an iPad, a call, a headset. Off screen, "paused by the phone" says it.
-  audioEl.addEventListener("pause", ()=>{
-    if(audioEl.ended || Date.now() - pagePausedAt <= 250 || iosNativeOn()) return;
+  audioEl.addEventListener("pause", (e)=>{
+    const at = Math.min(e.timeStamp || Infinity, performance.now()); // (Firefox stamps it as it's heard)
+    if(audioEl.ended || at - pagePausedAt <= 250 || at < pagePlayedAt || iosNativeOn()) return; // the page's own, or played again by it since
     phoneTookAt = Date.now();
     // On a Personal device, off an iPhone or iPad, paused by the page as well, at once (2.14.034), and the silent
     // loop with it (2.14.035), so the browser doesn't start them again at the interruption's end. Not in Safari
@@ -54984,10 +55112,10 @@ let phoneTookAt = 0, phoneGaveBackAt = 0, pagePausedAt = 0, phoneRepausedAt = 0;
     if(!document.hidden) playLog("paused from outside PujaPlayer at " + fmtTime(audioEl.currentTime || 0) + ", on screen (the device or another app took the sound" + (ses ? "; the browser's audio session: " + ses : "") + ")", libOfId(currentItemId));
   });
   audioEl.addEventListener("play", ()=>{
-    if(phoneStarts() || mainWantsPlaying) return;
+    if(phoneStarts() || mainWantsPlaying || audioEl.paused) return; // (paused: a Play heard of late, its Pause already pressed)
     let what = "?"; try{ what = playerStateNote(); }catch(err){}
     playLog("the player started without PujaPlayer asking (" + (document.hidden ? "off screen" : "on screen") + "): paused again. " + what, libOfId(currentItemId));
-    pagePausedAt = Date.now();
+    pagePausedAt = performance.now();
     pause.call(audioEl); // not through the wrapper: 37 Player still wants it paused
   });
 })();
@@ -71893,6 +72021,13 @@ function sharedReceiveDelay(){
 // Asked again while a pass is under way (it may have listed its files before
 // something new was taken): another pass follows straight after.
 let sharedDownloadAgain = false, sharedUploadAgain = false;
+// Stopped for want of a network: nothing is asked again until it's back.
+let sharedNetAwaited = false;
+function sharedReceiveWhenOnline(){
+  if(sharedNetAwaited) return;
+  sharedNetAwaited = true;
+  boardWhen("online", ()=>{ sharedNetAwaited = false; if(sharedConfig()) sharedDownloadPending(sharedConfig()); }, "receiving, with no network");
+}
 function sharedDownloadPending(cfg){
   if(sharedDeviceUnconfirmed()) return;
   if(sharedDownloading){ sharedDownloadAgain = true; return; }
@@ -71951,13 +72086,15 @@ async function sharedDownloadPendingHere(cfg){
     sharedNotOnServer = notOn;
     if(changed) sharedRefreshSoon();
     if(list.length) bgLog("receiving " + list.length + " files" + (waiting ? ", " + waiting + " still on their way" : ""));
-    let done = 0, storeFailsInRow = 0;
+    let done = 0, storeFailsInRow = 0, netFailsInRow = 0;
+    // Asked when files fail one after another: the network, or these files?
+    const answers = ()=> sharedFetch(cfg, {op: "list"}).then(r=> r.ok, ()=> false);
     for(const [kind, id] of list){
       // With the track's name (2.4.001, kr37, 13 Nov 2026: a long download, and no way to tell which file).
       if(list.length > 1){ const nt = findLibraryTrack(id); sharedSetStatus({transfer: {kind: "down", done, total: list.length, name: nt && nt.name ? nt.name : ""}}); }
       await sharedWaitForTransfers();
       if(!sharedConfig()) break;
-      try{ await sharedFetchFile(cfg, kind, id); storeFailsInRow = 0; }
+      try{ await sharedFetchFile(cfg, kind, id); storeFailsInRow = netFailsInRow = 0; }
       catch(err){
         console.warn("Download failed:", id, err);
         const ft = findLibraryTrack(id);
@@ -71987,11 +72124,26 @@ async function sharedDownloadPendingHere(cfg){
           bgLog("couldn't store " + what + ": " + errText(err.inner) + (isQuotaError(err) ? " (this device is full)" : "") + "; receiving tries again in " + Math.round(sharedStoreBackoff / 60000) + " min, or at Sync now");
           break;
         }
-        waiting++;
-        if(err && (err.netGivenUp || err instanceof TypeError)) netFails++;
+        // No network, or a shared library that doesn't answer: the rest wait
+        // (2.17.037). Until then each was asked for in turn: 754 failures in
+        // 41 s in airplane mode, three quarters of the log (report
+        // 2027-01-02-012603-67d617). Files that can't be had while the
+        // library does answer don't hold up the ones after them.
+        const net = !!err && (err.netGivenUp || err instanceof TypeError);
+        if(net) netFails++;
+        netFailsInRow = net ? netFailsInRow + 1 : 0;
+        const offline = net && navigator.onLine === false;
         // Said once per file and reason, not at every retry.
         const note = id + " " + errText(err);
-        if(!sharedFetchErrorsSaid.has(note) && !pageGoing()){ sharedFetchErrorsSaid.add(note); bgLog("couldn't receive " + what + ": " + errText(err)); }
+        if(!offline && !sharedFetchErrorsSaid.has(note) && !pageGoing()){ sharedFetchErrorsSaid.add(note); bgLog("couldn't receive " + what + ": " + errText(err)); }
+        if(offline || (netFailsInRow >= 3 && !await answers())){
+          waiting += list.length - done;
+          if(!pageGoing()) bgLog((offline ? "no network" : "the shared library doesn't answer") + ": receiving stops, " + (list.length - done) + " files still to come" + (offline ? "; it goes on when the network is back" : ""));
+          if(offline) sharedReceiveWhenOnline();
+          break;
+        }
+        if(netFailsInRow >= 3) netFailsInRow = 0;
+        waiting++;
       }
       done++;
     }
@@ -72005,7 +72157,7 @@ async function sharedDownloadPendingHere(cfg){
     if(sharedDownloadAgain){ sharedDownloadAgain = false; setTimeout(()=>{ if(sharedConfig()) sharedDownloadPending(sharedConfig()); }, 0); }
     sharedSetStatus({transfer: sharedStatus.transfer && sharedStatus.transfer.kind === "down" ? null : sharedStatus.transfer, arriving: waiting, storeFull: full && waiting > 0});
     clearTimeout(sharedRetryTimer);
-    if(waiting && sharedConfig()) sharedRetryTimer = setTimeout(()=> sharedDownloadPending(sharedConfig()), sharedReceiveDelay());
+    if(waiting && sharedConfig() && !sharedNetAwaited) sharedRetryTimer = setTimeout(()=> sharedDownloadPending(sharedConfig()), sharedReceiveDelay());
   }
 }
 // After a file couldn't be stored, receiving waits 2, 4, 8 … up to 30

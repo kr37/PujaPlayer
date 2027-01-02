@@ -34,18 +34,17 @@ when it finishes, and brings the rest up to date.
 - **Waiting for kr37's merge:** the stability audit's shell fixes (2.17.1
   to .7, #97 into `desktop`), tried well on the Pixel, 1 Jan; its page
   is on `main` since #98.
-- **Released:** #98, page 2.17.031, 1 Jan: 2.17.015 to .021, the
-  data-safety audit's other fixes (sync.php changed in .020); .023 and
-  .029, a page made again takes up the app's player; .024, an export
-  past 100 MB in WebKit; .025 to .031, the stability audit's page
-  fixes, 4 to 8. Before it: #96, page 2.17.014, 31 Dec: details travel alone
+- **Released:** #99, page 2.17.034, 1 Jan: the top bar, open menus.
+  Before it: #98, page 2.17.031, 1 Jan: the two audits' page fixes
+  (sync.php changed in .020); #96, page 2.17.014, 31 Dec: details travel alone
   (2.17.003 to .007, desktop/PLAN-details-alone.md: a title, artist,
   album, number or picture changed is no new revision, so no recording
   is sent, and a folder library writes what comes into its own files),
   a followed library let go of its offering (.013), and the data-safety
   audit's fixes 1 to 4, after kr37's trial on his Mac and Surface.
-- **In a pull request to `main`:** 2.17.032 and .033 (the top bar),
-  .034 (an open menu stays open while files arrive).
+- **In a pull request to `main`:** 2.17.035 (the page sticking while files arrive; kr37 on
+  the Surface, 1 Jan: "nice and snappy"), .036 (Play undone after a
+  stall), .037 (receiving with no network).
 - **Builds** (Releases page): 127m (page 2.15.010, shell 2.15.1) follows
   `main` and is on the public home page since 28 Dec; kr37, 29 Dec: "127m
   works on all devices". 134m (page 2.17.002, shell 2.17.0, for dragging
@@ -421,10 +420,12 @@ section above, or deletes it.
     - …
 
 ### Menus that closed as files arrived (1 Jan 2027)
-- Report 2027-01-02-012603-67d617, the Windows app put in airplane mode
-  while receiving: search and Browse | Table dead for about a minute (the
-  log: "didn't answer the app for 90 s"). And a split track pasted into
-  iTunes came without its picture.
+- **A picture's kind is lost in a shared library** (found in report
+  2027-01-02-012603-67d617; kr37: "don't do the artwork yet"): stored as
+  octet-stream, so Split and Stitch label it so and iTunes shows none.
+  Label it on arrival as the sound is (`typedAudioBlob`); Split and Stitch
+  look at the bytes (as `libraryArtworkFor`); Drive's uploads and sync.php
+  could say it too. Made pieces stay.
 
 ### Cleanup 9p (11 Dec 2026)
 - **Big files on a phone or tablet, the import's side** (agreed with kr37,

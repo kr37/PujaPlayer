@@ -30,6 +30,7 @@ stoplock        playback           quick
 ph              playback
 pausesync       playback
 phonetakes      playback
+latepause       playback           quick
 noloop          playback
 awk2            playback
 pk2             sync
@@ -78,6 +79,7 @@ allsettings     screens            quick
 table           screens            quick
 tablepath       screens
 tablewrap       screens
+tablelong       screens            quick
 folderpl        import-and-files   quick
 samename        import-and-files
 reviewlisten    import-and-files,playback
@@ -194,6 +196,7 @@ startwatch      testing
 silenceshell    desktop-app
 appendtwice     desktop-app
 netlimits       sync
+netgone         sync
 pageprogress    desktop-app
 shellupdprog    desktop-app
 soundinterrupt  playback
