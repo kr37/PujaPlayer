@@ -291,6 +291,7 @@ tabletouch      screens            chrome        # touch gestures
 fmtpage         screens
 chksteps        import-and-files
 chkdetails      import-and-files
+chkreport       import-and-files
 moveempty       libraries
 movetrash       libraries
 putbackgone     playback

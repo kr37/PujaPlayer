@@ -1,9 +1,6 @@
 # Import, files and conversion
 
-How recordings come in and what happens to them as files:
-import, tags, what a track's file is, File conversion and the converter,
-waveforms and loudness, damaged files, Library cleanup
-and Check library, Replace file, the Splitter, export. The brackets say where the full entry is:
+How recordings come in and what happens to them as files. The brackets say where the full entry is:
 a file in docs/history/ and the version or date to search for; "as-of" is
 docs/history/as-of-2026-11-30.md: what NOTES.md said about files
 until this file was written.
@@ -607,14 +604,12 @@ Settings → Library cleanup, in order:
 
 - **Check library** (`checkLibrary`, "a fixer meant to grow as 37 Player
   changes"; new checks go at its end, in `CHECK_LIBRARY_STEPS`). Its box
-  in Library cleanup lists the ten steps, each line beginning with its
-  switch, then its name, when it last ran on this device and
-  "(recommended)" (`renderCheckLibrarySteps`); the recommended ones start
-  switched on, a person's own choice lasts while the page is open
-  (`chkChosen`), and the button runs only those switched on, off with none
-  (2.9.078, kr37 16 Dec 2026). Each step's last run is the library's state
-  record `checkLibrary` (`checkLibraryRecord`: version 2, `runs` by step;
-  version 1's single date counts for every step). Recommended
+  in Library cleanup lists the ten steps, each with its switch, name, last
+  run on this device and "(recommended)" (`renderCheckLibrarySteps`); the
+  recommended ones start switched on, a person's choice lasts while the page
+  is open (`chkChosen`), and the button runs those switched on (2.9.078,
+  kr37 16 Dec 2026). The last runs are in the library's state record
+  `checkLibrary` (`checkLibraryRecord`). Recommended
   (`checkLibraryRecommended`): a step whose tracks are cheap to count while
   there are any (no date; to read again, less those still lacking after
   the last run, its `left`; no kind; no size; artwork listed, not here and
@@ -626,10 +621,8 @@ Settings → Library cleanup, in order:
   stand-in or failed loudness never replacing a real one, and counted as
   fixed only when what it was picked for is there; one still without a
   length, sample rate or loudness is counted on its own line
-  (`chkIncomplete`, 2.9.041); (4) what each
-  track's file is, for tracks without a record (`recordTrackKind`); (5)
-  what this device can play, tried again, and the tracks it can't, with
-  Convert them now; (6) the size check (below); (7) each track's
+  (`chkIncomplete`, 2.9.041); (4) the kind of file, where none is recorded (`recordTrackKind`); (5)
+  what this device can play, tried again, with Convert them now; (6) the size check (below); (7) each track's
   sample rate read from the start of its file, once on each device
   (`rescanNativeSampleRates`, for tracks from before 1.2.018;
   `readNativeAudioParams` knows MP3, WAV, AIFF, FLAC, Ogg, M4A, WebM and
@@ -640,20 +633,28 @@ Settings → Library cleanup, in order:
   here nor in the shared library, taken from its recording's tags if never
   changed since its import (2.8.027); over 300 KB, or a kind other players
   may not show (WebP, AVIF, GIF, BMP), made what an import makes it now,
-  under a new version, and put into its recording (`shrinkLibraryArtwork`);
+  under a new version, and put into its recording before the next one
+  (`shrinkLibraryArtwork`);
   (10) **the tracks' own files**, for other players (`detailsLacking`,
   `writeLackingDetails`, 2.15.020, 2.17.040): a detail the file lacks, an
   edit never written, or a picture that doesn't say what it is, is put
   right; a file that says something else than the library is named with
-  both and left, since only a person knows (`fileSaysOther`). In a shared
+  both and left, since only a person knows (`fileSaysOther`), also when it
+  lacks another detail (`fileTagsGiven`). In a shared
   library too. Recommended only in a library kept as files (`detailsBehind`).
   The library's own names, artists, albums and
-  track numbers are never touched. The status names the stage, starting with which of
-  the chosen steps it is, "3 of 5 – " (2.9.042, kr37; `STAGES` counts the
-  chosen ones since 2.9.078), the track and the task;
-  Stop works; a summary at the end, with tracks still without a waveform
-  listed by name and why (`chkNoWave`, `whyNoWaveform`). [1.x · 1.4.103;
-  2.6-2.7 · 2.7.013]
+  track numbers are never touched. The status names the chosen step, "3 of
+  5 – ", the track and the task; Stop works; a short summary at the end
+  (`chkNoWave`, `whyNoWaveform`). [1.x · 1.4.103; 2.6-2.7 · 2.7.013]
+- **Its report** (2.17.045): every track changed or found out about, by
+  name, from every step, with what and why (`whatFileLacks`, `chkSoundChanges`; a new step calls `note`
+  and adds its words to `CHK_SAYS`), kept as codes in the state record
+  `checkLibraryReport` (`chkReportKeep`), after a Stop too; a run with
+  nothing to tell leaves the last one. Opened from the summary and from
+  Library cleanup (`openCheckReport`), copied or saved (`chkReportText`). A
+  file that disagrees is settled there (`settleFileDiffers`): the library's
+  written into it, or the file's taken as an edit, which Undo has.
+  [2.17 · 2.17.045]
 - **Missing audio,** in groups that fold (`renderMissingGroups`,
   `sharedTrackMissing`): missing with nothing on its way; waiting to
   download; waiting for “X” to send them, one group per device. Remove all
@@ -875,9 +876,7 @@ happens by itself. [1.x · 1.4.194; 2.0-2.4 · 2.2.010]
   exception (kr37, 3 Dec 2026, choosing it over reading every track
   without artwork): artwork the library says is there, that no device can
   supply and that was never changed since its import, is read from the
-  recording (step 7). kr37 saw Check library one day split into separate
-  checks; since 2.9.078 each has its own switch, its last run and whether
-  it's recommended, and the one button runs those chosen (TODO Next #8).
+  recording (step 9).
   [2.5 · 20 Nov, "kr37's rule for repairs"; 1.x · 1.4.103]
 - **Edit Playlists' imports stay questionless** (kr37, 7 Nov 2026): every
   obstacle to making a playlist is removed there. [2.0-2.4 · 2.0.004]
@@ -956,7 +955,7 @@ converted: a test that needs one kept sets `when: 'untouched'`.
 - Damaged files: damaged, dbl, zipwebkit.
 - Library cleanup: miss, missreplace, dup, table.
 - Check library: chksteps, chkdetails, checkwave, chkart, nativerate, sizecheck,
-  chkincomplete, lengths; filepics (pictures in the files).
+  chkincomplete, lengths; filepics (pictures in the files); chkreport.
 - Stitch: stitch. The Splitter: split, splitter, splittags (the pieces' files, by ffprobe), splreplay, mp3crc (needs `lame`).
 - Export: exportfile, silencemp3; big files: diskblob, bigfile.
 - names (no top-level name declared twice; 2.5.037).

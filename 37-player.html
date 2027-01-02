@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.17.044">
+<meta name="app-version" content="2.17.045">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">PujaPlayer</title>
@@ -820,6 +820,25 @@
   .sh-mode-title{ font-weight:600; }
   .chk-nowave{ margin:4px 0 12px; padding-left:20px; max-height:40vh; overflow-y:auto; font-size:14px; }
   .chk-nowave li{ margin:6px 0; }
+  /* Check library's report: its list scrolls, its buttons stay in reach. */
+  .modal.chk-report{ width:min(760px, 94vw); display:flex; flex-direction:column; overflow:hidden; }
+  .chk-rep-tools{ display:flex; align-items:center; flex-wrap:wrap; gap:8px; font-size:14px; margin-bottom:10px; }
+  .chk-rep-tools span{ flex:1 1 240px; }
+  .chk-rep-tools .btn, .chk-rep-settle .btn{ font-size:12px; padding:5px 9px; }
+  .chk-rep-list{ flex:1 1 auto; min-height:90px; overflow-y:auto; padding:4px 12px; border:1px solid var(--line); border-radius:8px; background:var(--bg-deep); font-size:14px; line-height:1.45; overflow-wrap:anywhere; }
+  .chk-rep-list summary{ cursor:pointer; font-weight:600; padding:8px 0; }
+  .chk-rep-list h4{ margin:6px 0 2px; font-size:13px; font-weight:600; color:var(--text-dim); }
+  .chk-rep-list ul{ margin:0 0 10px; padding-left:0; list-style:none; }
+  .chk-rep-list li{ margin:8px 0; }
+  .chk-rep-sec[open] > :not(summary){ margin-left:22px; }
+  .chk-rep-list > ul li{ margin:3px 0; }
+  .chk-rep-done{ font-weight:600; }
+  .chk-rep-settle{ display:flex; flex-wrap:wrap; gap:8px; margin:4px 0 6px; }
+  .chk-rep-settle:empty{ display:none; }
+  .chk-rep-settle .btn.ghost{ border-color:var(--line); }
+  .chk-rep-pics{ display:flex; gap:14px; margin:6px 0; }
+  .chk-rep-pics figure{ margin:0; font-size:12px; color:var(--text-dim); }
+  .chk-rep-pics img, .chk-rep-nopic{ display:block; width:88px; height:88px; object-fit:contain; background:var(--bg-panel); border-radius:5px; margin-bottom:3px; }
   .sh-mode label{ display:flex; gap:8px; align-items:center; margin:0; cursor:pointer; }
   .sh-mode input{ width:auto; margin:0; }
   .ch-total{ font-weight:600; margin:6px 0 12px; }
@@ -2062,7 +2081,7 @@
   details:not(.sh-more):not(.settings-log) > summary::-webkit-details-marker{ display:none; }
   details:not(.sh-more):not(.settings-log) > summary::before{ content:""; display:block; width:9px; height:9px; box-sizing:border-box; flex:0 0 9px; border-right:2px solid currentColor; border-bottom:2px solid currentColor; transform:rotate(-45deg); transition:transform .15s; margin:0 2px 0 4px; }
   details[open]:not(.sh-more):not(.settings-log) > summary::before{ transform:rotate(45deg); }
-  details[open]:not(.sh-more):not(.settings-log) > :not(summary){ border-left:2px solid var(--line); margin-left:8px !important; padding-left:14px; }
+  details[open]:not(.sh-more):not(.settings-log):not(.chk-rep-sec) > :not(summary){ border-left:2px solid var(--line); margin-left:8px !important; padding-left:14px; }
   .ch-twist, .rv-chev{ display:inline-flex; align-items:center; justify-content:center; font-size:0; }
   .ch-twist::before, .rv-chev::before{ content:""; display:block; width:10px; height:10px; box-sizing:border-box; border-right:2.5px solid currentColor; border-bottom:2.5px solid currentColor; transform:rotate(-45deg); transition:transform .15s; margin-right:3px; }
   .ch-twist[aria-expanded="true"]::before, .rv-chev.open::before{ transform:rotate(45deg); margin:0 0 4px 0; }
@@ -9816,6 +9835,64 @@ const STRINGS = {
     "chkWhyLong": "Too long to read whole on this device, and it couldn't be read a piece at a time (the converter, which can, may not be on this device yet).",
     "chkWhyDecode": "This browser plays it, but couldn't decode it to draw one.",
     "chkShowInLibrary": "Show them in the Library",
+    "chkRepTitle": "What Check library did",
+    "chkRepBtn": "Show the report",
+    "chkRepLast": "The last report: {date}",
+    "chkRepBack": "Back to the summary",
+    "chkRepStopped": "It was stopped before it finished. This is what it had done by then.",
+    "chkRepTotals": "Tracks changed: {n}. Tracks with something found and not changed: {m}.",
+    "chkRepChanged": "Changed: {n}",
+    "chkRepFound": "Found, not changed: {n}",
+    "chkRepNone": "These checks had nothing to change:",
+    "chkRepSmall": "Tracks with small details put right: {n}. The report names them.",
+    "chkSayDate": "Date added: {now}. It had none.",
+    "chkSayMissing": "{field}: {now}. It was missing.",
+    "chkSayWrong": "{field}: {was} → {now}",
+    "chkSayEdited": "{field}: {now}. The file still said “{was}”, from before it was changed in PujaPlayer.",
+    "chkSayGone": "{field}: “{was}” taken out of the file. The library has none.",
+    "chkSayWave": "Waveform: drawn. It was missing.",
+    "chkSayAgain": "Its waveform and loudness were read again from the recording.",
+    "chkSayPlays": "It can be played. It was marked as one that can't.",
+    "chkSayAiff": "Its AIFF file was made a WAV.",
+    "chkSayKind": "Kind of file: {now}. None was recorded.",
+    "chkSayKindName": "Kind of file: {now}, though its name says {was}.",
+    "chkSayRetry": "Converting it failed in an older browser, and can be tried again.",
+    "chkSayArtMissing": "Artwork: written into the file. It was missing.",
+    "chkSayArtLabel": "Artwork: its label in the file corrected. The file called it “{was}”, and it's a {now}.",
+    "chkSayArtKind": "Artwork: made a JPEG. It was a {was}, which other players may not show.",
+    "chkSayArtBig": "Artwork: made smaller, {was} → {now}. It was too big.",
+    "chkSayArtOld": "Artwork: the library's written into the file. The file still had an older picture.",
+    "chkSayArtGone": "Artwork: taken out of the file. The library has none for this track.",
+    "chkSayArtFound": "Artwork: read again from the recording. It wasn't on this device or in the shared library.",
+    "chkSayArtLater": "Its recording gets the new picture once the track has left the player.",
+    "chkSayArtNot": "Its recording doesn't have the new picture: it isn't on this device, is used in place, or couldn't be written.",
+    "chkSayDamaged": "Its stored file is damaged (see Damaged files in Library cleanup).",
+    "chkSayUnread": "Its recording couldn't be read.",
+    "chkSayStill": "Still lacking: {fields}.",
+    "chkSayNoWave": "No waveform ({was}).",
+    "chkSayCant": "Can't be played on this device ({was}).",
+    "chkSayLength": "Length: {was}, but its recording says {now}, also after reading it again.",
+    "chkSayArtNone": "It's marked as having artwork, but there is none on this device, in the shared library or in its recording.",
+    "chkSayArtChanged": "Its artwork was changed, and isn't on this device or in the shared library. Its recording may hold the older picture, so it wasn't taken from there.",
+    "chkSayLeftKind": "Its file was left as it is: this kind can't hold details.",
+    "chkSayLeftBig": "Its file was left as it is: it's very big.",
+    "chkSayLeftPlace": "Its file was left as it is: it's used in place.",
+    "chkSayFailed": "Its file couldn't be written.",
+    "chkSayLater": "Its file is written once the track has left the player.",
+    "chkKeepLib": "Keep the library's",
+    "chkKeepFile": "Keep the file's",
+    "chkKeepLibAll": "Keep the library's for all {n}",
+    "chkKeepFileAll": "Keep the file's for all {n}",
+    "chkKeepLibAsk": "The library's version is written into the files, in place of what they say now. Undo can't bring that back.",
+    "chkKeepFileAsk": "The library takes what the files say, in place of its own. Undo can bring the library's back.",
+    "chkPicLib": "In the library",
+    "chkPicFile": "In the file",
+    "chkSetLib": "The library's was kept, and written into the file.",
+    "chkSetFile": "The file's was kept, and the library now has it too.",
+    "chkSetLater": "The library's is kept. It's written into the file once the track has left the player.",
+    "chkSetAgree": "They're the same now.",
+    "chkSetChanged": "One of them has changed since the check. This is how they are now.",
+    "chkSettling": "Settling the files that differ, {done} of {total}…",
     "damagedBody": "Reads every stored file through, to check that its data is all there and nothing extra. Takes a while for a large library.",
     "damagedCheckBtn": "Check stored files",
     "damagedProgress": "Checking {done} of {total}…",
@@ -12769,6 +12846,64 @@ const STRINGS = {
     "chkWhyLong": "Demasiado larga para leerla entera en este dispositivo, y no se pudo leer por partes (el convertidor, que puede hacerlo, quizá aún no esté en este dispositivo).",
     "chkWhyDecode": "Este navegador la reproduce, pero no pudo decodificarla para dibujarla.",
     "chkShowInLibrary": "Mostrarlas en la biblioteca",
+    "chkRepTitle": "Lo que hizo la revisión de la biblioteca",
+    "chkRepBtn": "Mostrar el informe",
+    "chkRepLast": "El último informe: {date}",
+    "chkRepBack": "Volver al resumen",
+    "chkRepStopped": "Se detuvo antes de terminar. Esto es lo que había hecho hasta entonces.",
+    "chkRepTotals": "Pistas cambiadas: {n}. Pistas en las que se encontró algo y no se cambió: {m}.",
+    "chkRepChanged": "Cambiadas: {n}",
+    "chkRepFound": "Encontradas, sin cambiar: {n}",
+    "chkRepNone": "Estas revisiones no tenían nada que cambiar:",
+    "chkRepSmall": "Pistas con pequeños datos corregidos: {n}. El informe las nombra.",
+    "chkSayDate": "Fecha de entrada: {now}. No tenía ninguna.",
+    "chkSayMissing": "{field}: {now}. Faltaba.",
+    "chkSayWrong": "{field}: {was} → {now}",
+    "chkSayEdited": "{field}: {now}. El archivo aún decía «{was}», de antes de cambiarlo en PujaPlayer.",
+    "chkSayGone": "{field}: «{was}» quitado del archivo. La biblioteca no tiene ninguno.",
+    "chkSayWave": "Forma de onda: dibujada. Faltaba.",
+    "chkSayAgain": "Su forma de onda y su sonoridad se leyeron de nuevo de la grabación.",
+    "chkSayPlays": "Se puede reproducir. Estaba marcada como que no.",
+    "chkSayAiff": "Su archivo AIFF se convirtió en WAV.",
+    "chkSayKind": "Tipo de archivo: {now}. No había ninguno anotado.",
+    "chkSayKindName": "Tipo de archivo: {now}, aunque su nombre dice {was}.",
+    "chkSayRetry": "Su conversión falló en un navegador antiguo, y se puede volver a intentar.",
+    "chkSayArtMissing": "Carátula: escrita en el archivo. Faltaba.",
+    "chkSayArtLabel": "Carátula: corregida su etiqueta en el archivo. El archivo la llamaba «{was}», y es un {now}.",
+    "chkSayArtKind": "Carátula: convertida a JPEG. Era un {was}, que otros reproductores quizá no muestren.",
+    "chkSayArtBig": "Carátula: reducida, {was} → {now}. Era demasiado grande.",
+    "chkSayArtOld": "Carátula: escrita en el archivo la de la biblioteca. El archivo aún tenía una imagen anterior.",
+    "chkSayArtGone": "Carátula: quitada del archivo. La biblioteca no tiene ninguna para esta pista.",
+    "chkSayArtFound": "Carátula: leída de nuevo de la grabación. No estaba en este dispositivo ni en la biblioteca compartida.",
+    "chkSayArtLater": "Su grabación recibirá la nueva imagen cuando la pista haya salido del reproductor.",
+    "chkSayArtNot": "Su grabación no tiene la nueva imagen: no está en este dispositivo, se usa en su sitio o no se pudo escribir.",
+    "chkSayDamaged": "Su archivo guardado está dañado (ver Archivos dañados en Limpieza de la biblioteca).",
+    "chkSayUnread": "No se pudo leer su grabación.",
+    "chkSayStill": "Aún le falta: {fields}.",
+    "chkSayNoWave": "Sin forma de onda ({was}).",
+    "chkSayCant": "No se puede reproducir en este dispositivo ({was}).",
+    "chkSayLength": "Duración: {was}, pero su grabación dice {now}, también después de leerla de nuevo.",
+    "chkSayArtNone": "Está marcada como que tiene carátula, pero no hay ninguna en este dispositivo, en la biblioteca compartida ni en su grabación.",
+    "chkSayArtChanged": "Su carátula se cambió, y no está en este dispositivo ni en la biblioteca compartida. Su grabación puede tener la imagen anterior, así que no se tomó de ella.",
+    "chkSayLeftKind": "Su archivo se dejó como está: este tipo no puede contener datos.",
+    "chkSayLeftBig": "Su archivo se dejó como está: es muy grande.",
+    "chkSayLeftPlace": "Su archivo se dejó como está: se usa en su sitio.",
+    "chkSayFailed": "No se pudo escribir en su archivo.",
+    "chkSayLater": "Su archivo se escribirá cuando la pista haya salido del reproductor.",
+    "chkKeepLib": "Conservar lo de la biblioteca",
+    "chkKeepFile": "Conservar lo del archivo",
+    "chkKeepLibAll": "Conservar lo de la biblioteca en los {n}",
+    "chkKeepFileAll": "Conservar lo del archivo en los {n}",
+    "chkKeepLibAsk": "Lo que dice la biblioteca se escribe en los archivos, en lugar de lo que dicen ahora. Deshacer no puede recuperarlo.",
+    "chkKeepFileAsk": "La biblioteca toma lo que dicen los archivos, en lugar de lo suyo. Deshacer puede recuperar lo de la biblioteca.",
+    "chkPicLib": "En la biblioteca",
+    "chkPicFile": "En el archivo",
+    "chkSetLib": "Se conservó lo de la biblioteca, y se escribió en el archivo.",
+    "chkSetFile": "Se conservó lo del archivo, y ahora la biblioteca también lo tiene.",
+    "chkSetLater": "Se conserva lo de la biblioteca. Se escribirá en el archivo cuando la pista haya salido del reproductor.",
+    "chkSetAgree": "Ahora son iguales.",
+    "chkSetChanged": "Uno de los dos ha cambiado desde la revisión. Así están ahora.",
+    "chkSettling": "Resolviendo los archivos que difieren, {done} de {total}…",
     "damagedBody": "Lee por completo cada archivo guardado para comprobar que sus datos están todos y que no sobra nada. Tarda un rato con una biblioteca grande.",
     "damagedCheckBtn": "Comprobar archivos guardados",
     "damagedProgress": "Comprobando {done} de {total}…",
@@ -15722,6 +15857,64 @@ const STRINGS = {
     "chkWhyLong": "Trop longue pour être lue en entier sur cet appareil, et elle n'a pas pu être lue morceau par morceau (le convertisseur, qui le peut, n'est peut-être pas encore sur cet appareil).",
     "chkWhyDecode": "Ce navigateur la lit, mais n'a pas pu la décoder pour la dessiner.",
     "chkShowInLibrary": "Les montrer dans la bibliothèque",
+    "chkRepTitle": "Ce que la vérification de la bibliothèque a fait",
+    "chkRepBtn": "Afficher le rapport",
+    "chkRepLast": "Le dernier rapport : {date}",
+    "chkRepBack": "Retour au résumé",
+    "chkRepStopped": "Elle a été arrêtée avant la fin. Voici ce qu'elle avait fait jusque-là.",
+    "chkRepTotals": "Pistes modifiées : {n}. Pistes où quelque chose a été trouvé sans être modifié : {m}.",
+    "chkRepChanged": "Modifiées : {n}",
+    "chkRepFound": "Trouvées, non modifiées : {n}",
+    "chkRepNone": "Ces vérifications n'avaient rien à modifier :",
+    "chkRepSmall": "Pistes dont de petits détails ont été corrigés : {n}. Le rapport les nomme.",
+    "chkSayDate": "Date d'ajout : {now}. Elle n'en avait pas.",
+    "chkSayMissing": "{field} : {now}. Il n'y en avait pas.",
+    "chkSayWrong": "{field} : {was} → {now}",
+    "chkSayEdited": "{field} : {now}. Le fichier disait encore « {was} », d'avant le changement fait dans PujaPlayer.",
+    "chkSayGone": "{field} : « {was} » retiré du fichier. La bibliothèque n'en a pas.",
+    "chkSayWave": "Forme d'onde : dessinée. Il n'y en avait pas.",
+    "chkSayAgain": "Sa forme d'onde et son volume ont été relus dans l'enregistrement.",
+    "chkSayPlays": "Elle peut être lue. Elle était marquée comme illisible.",
+    "chkSayAiff": "Son fichier AIFF a été converti en WAV.",
+    "chkSayKind": "Type de fichier : {now}. Aucun n'était noté.",
+    "chkSayKindName": "Type de fichier : {now}, alors que son nom dit {was}.",
+    "chkSayRetry": "Sa conversion avait échoué dans un navigateur plus ancien, et peut être retentée.",
+    "chkSayArtMissing": "Pochette : écrite dans le fichier. Il n'y en avait pas.",
+    "chkSayArtLabel": "Pochette : son étiquette dans le fichier corrigée. Le fichier l'appelait « {was} », et c'est un {now}.",
+    "chkSayArtKind": "Pochette : convertie en JPEG. C'était un {was}, que d'autres lecteurs n'affichent peut-être pas.",
+    "chkSayArtBig": "Pochette : réduite, {was} → {now}. Elle était trop grande.",
+    "chkSayArtOld": "Pochette : celle de la bibliothèque écrite dans le fichier. Le fichier avait encore une image plus ancienne.",
+    "chkSayArtGone": "Pochette : retirée du fichier. La bibliothèque n'en a pas pour cette piste.",
+    "chkSayArtFound": "Pochette : relue dans l'enregistrement. Elle n'était ni sur cet appareil ni dans la bibliothèque partagée.",
+    "chkSayArtLater": "Son enregistrement recevra la nouvelle image quand la piste aura quitté le lecteur.",
+    "chkSayArtNot": "Son enregistrement n'a pas la nouvelle image : il n'est pas sur cet appareil, est utilisé sur place ou n'a pas pu être écrit.",
+    "chkSayDamaged": "Son fichier stocké est endommagé (voir Fichiers endommagés dans Nettoyage de la bibliothèque).",
+    "chkSayUnread": "Son enregistrement n'a pas pu être lu.",
+    "chkSayStill": "Il manque encore : {fields}.",
+    "chkSayNoWave": "Pas de forme d'onde ({was}).",
+    "chkSayCant": "Ne peut pas être lue sur cet appareil ({was}).",
+    "chkSayLength": "Durée : {was}, mais son enregistrement dit {now}, même après une nouvelle lecture.",
+    "chkSayArtNone": "Elle est marquée comme ayant une pochette, mais il n'y en a ni sur cet appareil, ni dans la bibliothèque partagée, ni dans son enregistrement.",
+    "chkSayArtChanged": "Sa pochette a été changée, et n'est ni sur cet appareil ni dans la bibliothèque partagée. Son enregistrement peut contenir l'ancienne image, elle n'y a donc pas été prise.",
+    "chkSayLeftKind": "Son fichier a été laissé tel quel : ce type ne peut pas contenir d'informations.",
+    "chkSayLeftBig": "Son fichier a été laissé tel quel : il est très gros.",
+    "chkSayLeftPlace": "Son fichier a été laissé tel quel : il est utilisé sur place.",
+    "chkSayFailed": "Son fichier n'a pas pu être écrit.",
+    "chkSayLater": "Son fichier sera écrit quand la piste aura quitté le lecteur.",
+    "chkKeepLib": "Garder la version de la bibliothèque",
+    "chkKeepFile": "Garder la version du fichier",
+    "chkKeepLibAll": "Garder la version de la bibliothèque pour les {n}",
+    "chkKeepFileAll": "Garder la version du fichier pour les {n}",
+    "chkKeepLibAsk": "La version de la bibliothèque est écrite dans les fichiers, à la place de ce qu'ils disent maintenant. Annuler ne peut pas le rétablir.",
+    "chkKeepFileAsk": "La bibliothèque prend ce que disent les fichiers, à la place de sa version. Annuler peut rétablir celle de la bibliothèque.",
+    "chkPicLib": "Dans la bibliothèque",
+    "chkPicFile": "Dans le fichier",
+    "chkSetLib": "La version de la bibliothèque a été gardée et écrite dans le fichier.",
+    "chkSetFile": "La version du fichier a été gardée, et la bibliothèque l'a maintenant aussi.",
+    "chkSetLater": "La version de la bibliothèque est gardée. Elle sera écrite dans le fichier quand la piste aura quitté le lecteur.",
+    "chkSetAgree": "Les deux sont maintenant identiques.",
+    "chkSetChanged": "L'une des deux a changé depuis la vérification. Voici où elles en sont.",
+    "chkSettling": "Règlement des fichiers qui diffèrent, {done} sur {total}…",
     "damagedBody": "Lit entièrement chaque fichier enregistré pour vérifier que ses données sont toutes là, sans rien de trop. Prend un moment pour une grande bibliothèque.",
     "damagedCheckBtn": "Vérifier les fichiers enregistrés",
     "damagedProgress": "Vérification {done} sur {total}…",
@@ -18675,6 +18868,64 @@ const STRINGS = {
     "chkWhyLong": "Demasiado longa para ler inteira neste dispositivo, e não foi possível lê-la por partes (o conversor, que consegue, talvez ainda não esteja neste dispositivo).",
     "chkWhyDecode": "Este navegador reprodu-la, mas não a conseguiu descodificar para a desenhar.",
     "chkShowInLibrary": "Mostrá-las na biblioteca",
+    "chkRepTitle": "O que a verificação da biblioteca fez",
+    "chkRepBtn": "Mostrar o relatório",
+    "chkRepLast": "O último relatório: {date}",
+    "chkRepBack": "Voltar ao resumo",
+    "chkRepStopped": "Foi interrompida antes de terminar. Isto é o que tinha feito até então.",
+    "chkRepTotals": "Faixas alteradas: {n}. Faixas em que algo foi encontrado e não alterado: {m}.",
+    "chkRepChanged": "Alteradas: {n}",
+    "chkRepFound": "Encontradas, não alteradas: {n}",
+    "chkRepNone": "Estas verificações não tinham nada a alterar:",
+    "chkRepSmall": "Faixas com pequenos dados corrigidos: {n}. O relatório diz quais são.",
+    "chkSayDate": "Data de entrada: {now}. Não tinha nenhuma.",
+    "chkSayMissing": "{field}: {now}. Faltava.",
+    "chkSayWrong": "{field}: {was} → {now}",
+    "chkSayEdited": "{field}: {now}. O arquivo ainda dizia “{was}”, de antes da alteração feita no PujaPlayer.",
+    "chkSayGone": "{field}: “{was}” retirado do arquivo. A biblioteca não tem nenhum.",
+    "chkSayWave": "Forma de onda: desenhada. Faltava.",
+    "chkSayAgain": "A sua forma de onda e o seu volume foram lidos de novo da gravação.",
+    "chkSayPlays": "Pode ser reproduzida. Estava marcada como não reproduzível.",
+    "chkSayAiff": "O seu arquivo AIFF foi convertido em WAV.",
+    "chkSayKind": "Tipo de arquivo: {now}. Nenhum estava anotado.",
+    "chkSayKindName": "Tipo de arquivo: {now}, embora o nome diga {was}.",
+    "chkSayRetry": "A sua conversão falhou num navegador mais antigo, e pode ser tentada de novo.",
+    "chkSayArtMissing": "Capa: escrita no arquivo. Faltava.",
+    "chkSayArtLabel": "Capa: corrigida a sua etiqueta no arquivo. O arquivo chamava-lhe “{was}”, e é um {now}.",
+    "chkSayArtKind": "Capa: convertida em JPEG. Era um {was}, que outros reprodutores talvez não mostrem.",
+    "chkSayArtBig": "Capa: reduzida, {was} → {now}. Era grande demais.",
+    "chkSayArtOld": "Capa: a da biblioteca escrita no arquivo. O arquivo ainda tinha uma imagem anterior.",
+    "chkSayArtGone": "Capa: retirada do arquivo. A biblioteca não tem nenhuma para esta faixa.",
+    "chkSayArtFound": "Capa: lida de novo da gravação. Não estava neste dispositivo nem na biblioteca compartilhada.",
+    "chkSayArtLater": "A gravação recebe a nova imagem quando a faixa sair do leitor.",
+    "chkSayArtNot": "A gravação não tem a nova imagem: não está neste dispositivo, é usada no lugar ou não pôde ser escrita.",
+    "chkSayDamaged": "O seu arquivo guardado está danificado (ver Ficheiros danificados em Limpeza da biblioteca).",
+    "chkSayUnread": "Não foi possível ler a sua gravação.",
+    "chkSayStill": "Ainda falta: {fields}.",
+    "chkSayNoWave": "Sem forma de onda ({was}).",
+    "chkSayCant": "Não pode ser reproduzida neste dispositivo ({was}).",
+    "chkSayLength": "Duração: {was}, mas a sua gravação diz {now}, mesmo depois de lida de novo.",
+    "chkSayArtNone": "Está marcada como tendo capa, mas não há nenhuma neste dispositivo, na biblioteca compartilhada nem na sua gravação.",
+    "chkSayArtChanged": "A sua capa foi trocada, e não está neste dispositivo nem na biblioteca compartilhada. A gravação pode ter a imagem anterior, então ela não foi tirada de lá.",
+    "chkSayLeftKind": "O seu arquivo ficou como está: este tipo não pode conter dados.",
+    "chkSayLeftBig": "O seu arquivo ficou como está: é muito grande.",
+    "chkSayLeftPlace": "O seu arquivo ficou como está: é usado no lugar.",
+    "chkSayFailed": "Não foi possível escrever no seu arquivo.",
+    "chkSayLater": "O seu arquivo é escrito quando a faixa sair do leitor.",
+    "chkKeepLib": "Manter o da biblioteca",
+    "chkKeepFile": "Manter o do arquivo",
+    "chkKeepLibAll": "Manter o da biblioteca nos {n}",
+    "chkKeepFileAll": "Manter o do arquivo nos {n}",
+    "chkKeepLibAsk": "O que a biblioteca diz é escrito nos arquivos, no lugar do que eles dizem agora. Desfazer não pode recuperá-lo.",
+    "chkKeepFileAsk": "A biblioteca fica com o que os arquivos dizem, no lugar do seu. Desfazer pode recuperar o da biblioteca.",
+    "chkPicLib": "Na biblioteca",
+    "chkPicFile": "No arquivo",
+    "chkSetLib": "Ficou o da biblioteca, escrito no arquivo.",
+    "chkSetFile": "Ficou o do arquivo, e agora a biblioteca também o tem.",
+    "chkSetLater": "Fica o da biblioteca. É escrito no arquivo quando a faixa sair do leitor.",
+    "chkSetAgree": "Agora são iguais.",
+    "chkSetChanged": "Um dos dois mudou desde a verificação. É assim que estão agora.",
+    "chkSettling": "Resolvendo os arquivos que diferem, {done} de {total}…",
     "damagedBody": "Lê por inteiro cada ficheiro guardado para verificar que os dados estão todos lá e nada a mais. Demora um pouco numa biblioteca grande.",
     "damagedCheckBtn": "Verificar ficheiros guardados",
     "damagedProgress": "A verificar {done} de {total}…",
@@ -21628,6 +21879,64 @@ const STRINGS = {
     "chkWhyLong": "Zu lang, um auf diesem Gerät ganz gelesen zu werden, und stückweise ließ er sich nicht lesen (der Konverter, der das kann, ist vielleicht noch nicht auf diesem Gerät).",
     "chkWhyDecode": "Dieser Browser spielt ihn ab, konnte ihn aber nicht decodieren, um eine zu zeichnen.",
     "chkShowInLibrary": "In der Bibliothek zeigen",
+    "chkRepTitle": "Was die Prüfung der Bibliothek getan hat",
+    "chkRepBtn": "Bericht anzeigen",
+    "chkRepLast": "Der letzte Bericht: {date}",
+    "chkRepBack": "Zurück zur Zusammenfassung",
+    "chkRepStopped": "Sie wurde vor dem Ende angehalten. Das hatte sie bis dahin getan.",
+    "chkRepTotals": "Geänderte Titel: {n}. Titel, bei denen etwas gefunden und nicht geändert wurde: {m}.",
+    "chkRepChanged": "Geändert: {n}",
+    "chkRepFound": "Gefunden, nicht geändert: {n}",
+    "chkRepNone": "Bei diesen Prüfungen gab es nichts zu ändern:",
+    "chkRepSmall": "Titel, bei denen Kleinigkeiten berichtigt wurden: {n}. Der Bericht nennt sie.",
+    "chkSayDate": "Hinzugefügt: {now}. Es war kein Datum da.",
+    "chkSayMissing": "{field}: {now}. Die Angabe fehlte.",
+    "chkSayWrong": "{field}: {was} → {now}",
+    "chkSayEdited": "{field}: {now}. In der Datei stand noch „{was}“, von vor der Änderung in PujaPlayer.",
+    "chkSayGone": "{field}: „{was}“ aus der Datei entfernt. Die Bibliothek hat dazu nichts.",
+    "chkSayWave": "Wellenform: gezeichnet. Sie fehlte.",
+    "chkSayAgain": "Wellenform und Lautheit wurden erneut aus der Aufnahme gelesen.",
+    "chkSayPlays": "Er kann abgespielt werden. Er war als nicht abspielbar markiert.",
+    "chkSayAiff": "Seine AIFF-Datei wurde in WAV umgewandelt.",
+    "chkSayKind": "Dateityp: {now}. Es war keiner vermerkt.",
+    "chkSayKindName": "Dateityp: {now}, obwohl der Name {was} sagt.",
+    "chkSayRetry": "Das Umwandeln schlug in einem älteren Browser fehl und kann erneut versucht werden.",
+    "chkSayArtMissing": "Cover: in die Datei geschrieben. Es fehlte.",
+    "chkSayArtLabel": "Cover: seine Bezeichnung in der Datei berichtigt. Die Datei nannte es „{was}“, es ist aber ein {now}.",
+    "chkSayArtKind": "Cover: in JPEG umgewandelt. Es war ein {was}, das andere Player vielleicht nicht anzeigen.",
+    "chkSayArtBig": "Cover: verkleinert, {was} → {now}. Es war zu groß.",
+    "chkSayArtOld": "Cover: das der Bibliothek in die Datei geschrieben. Die Datei hatte noch ein älteres Bild.",
+    "chkSayArtGone": "Cover: aus der Datei entfernt. Die Bibliothek hat für diesen Titel keines.",
+    "chkSayArtFound": "Cover: erneut aus der Aufnahme gelesen. Es war weder auf diesem Gerät noch in der geteilten Bibliothek.",
+    "chkSayArtLater": "Seine Aufnahme bekommt das neue Bild, sobald der Titel nicht mehr im Player ist.",
+    "chkSayArtNot": "Seine Aufnahme hat das neue Bild nicht: Sie ist nicht auf diesem Gerät, wird an ihrem Ort verwendet oder ließ sich nicht schreiben.",
+    "chkSayDamaged": "Seine gespeicherte Datei ist beschädigt (siehe Beschädigte Dateien unter Bibliothek aufräumen).",
+    "chkSayUnread": "Seine Aufnahme konnte nicht gelesen werden.",
+    "chkSayStill": "Es fehlt noch: {fields}.",
+    "chkSayNoWave": "Keine Wellenform ({was}).",
+    "chkSayCant": "Kann auf diesem Gerät nicht abgespielt werden ({was}).",
+    "chkSayLength": "Länge: {was}, seine Aufnahme sagt aber {now}, auch nach erneutem Lesen.",
+    "chkSayArtNone": "Laut Bibliothek hat er ein Cover, es ist aber weder auf diesem Gerät noch in der geteilten Bibliothek noch in seiner Aufnahme.",
+    "chkSayArtChanged": "Sein Cover wurde geändert und ist weder auf diesem Gerät noch in der geteilten Bibliothek. Seine Aufnahme enthält vielleicht das ältere Bild, daher wurde es nicht daraus genommen.",
+    "chkSayLeftKind": "Seine Datei blieb unverändert: Diese Art kann keine Angaben aufnehmen.",
+    "chkSayLeftBig": "Seine Datei blieb unverändert: Sie ist sehr groß.",
+    "chkSayLeftPlace": "Seine Datei blieb unverändert: Sie wird an ihrem Ort verwendet.",
+    "chkSayFailed": "Seine Datei ließ sich nicht schreiben.",
+    "chkSayLater": "Seine Datei wird geschrieben, sobald der Titel nicht mehr im Player ist.",
+    "chkKeepLib": "Angabe der Bibliothek behalten",
+    "chkKeepFile": "Angabe der Datei behalten",
+    "chkKeepLibAll": "Bei allen {n} die der Bibliothek behalten",
+    "chkKeepFileAll": "Bei allen {n} die der Datei behalten",
+    "chkKeepLibAsk": "Was in der Bibliothek steht, wird in die Dateien geschrieben und ersetzt, was jetzt darin steht. Rückgängig kann das nicht zurückholen.",
+    "chkKeepFileAsk": "Die Bibliothek übernimmt, was in den Dateien steht, anstelle ihrer eigenen Angaben. Rückgängig kann die der Bibliothek zurückholen.",
+    "chkPicLib": "In der Bibliothek",
+    "chkPicFile": "In der Datei",
+    "chkSetLib": "Die Angabe der Bibliothek wurde behalten und in die Datei geschrieben.",
+    "chkSetFile": "Die Angabe der Datei wurde behalten und steht jetzt auch in der Bibliothek.",
+    "chkSetLater": "Die Angabe der Bibliothek wird behalten. Sie wird in die Datei geschrieben, sobald der Titel nicht mehr im Player ist.",
+    "chkSetAgree": "Beide stimmen jetzt überein.",
+    "chkSetChanged": "Eine von beiden hat sich seit der Prüfung geändert. So steht es jetzt.",
+    "chkSettling": "Abweichende Dateien werden geklärt, {done} von {total}…",
     "damagedBody": "Liest jede gespeicherte Datei ganz durch, um zu prüfen, ob ihre Daten vollständig sind und nichts zu viel ist. Dauert bei einer großen Bibliothek eine Weile.",
     "damagedCheckBtn": "Gespeicherte Dateien prüfen",
     "damagedProgress": "Prüfe {done} von {total}…",
@@ -24581,6 +24890,64 @@ const STRINGS = {
     "chkWhyLong": "太长，无法在此设备上一次读完，也无法分段读取（能做到的转换器可能还不在此设备上）。",
     "chkWhyDecode": "此浏览器能播放它，但无法解码以绘制波形。",
     "chkShowInLibrary": "在资料库中显示",
+    "chkRepTitle": "“检查资料库”做了什么",
+    "chkRepBtn": "显示报告",
+    "chkRepLast": "上一份报告：{date}",
+    "chkRepBack": "返回摘要",
+    "chkRepStopped": "检查在完成前被停止。以下是到那时为止所做的。",
+    "chkRepTotals": "已更改的曲目：{n}。发现问题但未更改的曲目：{m}。",
+    "chkRepChanged": "已更改：{n}",
+    "chkRepFound": "已发现，未更改：{n}",
+    "chkRepNone": "以下检查没有需要更改的内容：",
+    "chkRepSmall": "已修正细微信息的曲目：{n}。报告中列出了它们。",
+    "chkSayDate": "添加日期：{now}。原本没有。",
+    "chkSayMissing": "{field}：{now}。原本缺少。",
+    "chkSayWrong": "{field}：{was} → {now}",
+    "chkSayEdited": "{field}：{now}。文件中仍是在 PujaPlayer 中更改之前的“{was}”。",
+    "chkSayGone": "{field}：已从文件中移除“{was}”。资料库中没有此项。",
+    "chkSayWave": "波形：已绘制。原本缺少。",
+    "chkSayAgain": "已从录音中重新读取它的波形和响度。",
+    "chkSayPlays": "可以播放。它曾被标记为无法播放。",
+    "chkSayAiff": "它的 AIFF 文件已转为 WAV。",
+    "chkSayKind": "文件类型：{now}。原本没有记录。",
+    "chkSayKindName": "文件类型：{now}，但文件名显示为 {was}。",
+    "chkSayRetry": "它在旧浏览器中转换失败，现在可以再试。",
+    "chkSayArtMissing": "封面：已写入文件。原本缺少。",
+    "chkSayArtLabel": "封面：已更正文件中的标记。文件称它为“{was}”，实际是 {now}。",
+    "chkSayArtKind": "封面：已转换为 JPEG。它原来是 {was}，其他播放器可能无法显示。",
+    "chkSayArtBig": "封面：已缩小，{was} → {now}。它原来太大。",
+    "chkSayArtOld": "封面：已将资料库中的封面写入文件。文件中仍是较旧的图片。",
+    "chkSayArtGone": "封面：已从文件中移除。资料库中这首曲目没有封面。",
+    "chkSayArtFound": "封面：已从录音中重新读取。它既不在本设备上，也不在共享资料库中。",
+    "chkSayArtLater": "曲目离开播放器后，它的录音文件会得到新图片。",
+    "chkSayArtNot": "它的录音文件没有得到新图片：它不在本设备上、是就地使用的，或无法写入。",
+    "chkSayDamaged": "它的已存文件已损坏（见“曲库整理”中的“损坏的文件”）。",
+    "chkSayUnread": "无法读取它的录音。",
+    "chkSayStill": "仍然缺少：{fields}。",
+    "chkSayNoWave": "没有波形（{was}）。",
+    "chkSayCant": "无法在本设备上播放（{was}）。",
+    "chkSayLength": "时长：{was}，但重新读取后录音仍显示为 {now}。",
+    "chkSayArtNone": "它被标记为有封面，但本设备、共享资料库和它的录音中都没有。",
+    "chkSayArtChanged": "它的封面曾被更改，且不在本设备或共享资料库中。它的录音中可能是旧图片，所以没有从中读取。",
+    "chkSayLeftKind": "它的文件保持原样：这种类型无法存放信息。",
+    "chkSayLeftBig": "它的文件保持原样：文件非常大。",
+    "chkSayLeftPlace": "它的文件保持原样：它是就地使用的。",
+    "chkSayFailed": "无法写入它的文件。",
+    "chkSayLater": "曲目离开播放器后会写入它的文件。",
+    "chkKeepLib": "保留资料库的",
+    "chkKeepFile": "保留文件的",
+    "chkKeepLibAll": "全部 {n} 项都保留资料库的",
+    "chkKeepFileAll": "全部 {n} 项都保留文件的",
+    "chkKeepLibAsk": "资料库的内容会写入文件，取代文件中现有的内容。撤销无法将其恢复。",
+    "chkKeepFileAsk": "资料库会采用文件中的内容，取代自己的内容。撤销可以恢复资料库原来的内容。",
+    "chkPicLib": "资料库中",
+    "chkPicFile": "文件中",
+    "chkSetLib": "已保留资料库的内容，并写入了文件。",
+    "chkSetFile": "已保留文件的内容，资料库现在也有了。",
+    "chkSetLater": "保留资料库的内容。曲目离开播放器后会写入文件。",
+    "chkSetAgree": "两者现在一致。",
+    "chkSetChanged": "检查之后其中一个有了变化。以下是现在的情况。",
+    "chkSettling": "正在处理不一致的文件，{done} / {total}…",
     "damagedBody": "完整读取每个已存储的文件，检查其数据是否完整、没有多余。资料库较大时需要一些时间。",
     "damagedCheckBtn": "检查已存储的文件",
     "damagedProgress": "正在检查 {done} / {total}…",
@@ -27534,6 +27901,64 @@ const STRINGS = {
     "chkWhyLong": "Quá dài để đọc một lần trên thiết bị này, và không đọc từng phần được (bộ chuyển đổi, vốn làm được, có thể chưa có trên thiết bị này).",
     "chkWhyDecode": "Trình duyệt này phát được, nhưng không giải mã được để vẽ.",
     "chkShowInLibrary": "Hiện trong thư viện",
+    "chkRepTitle": "Kiểm tra thư viện đã làm gì",
+    "chkRepBtn": "Hiện báo cáo",
+    "chkRepLast": "Báo cáo gần nhất: {date}",
+    "chkRepBack": "Trở lại phần tóm tắt",
+    "chkRepStopped": "Việc kiểm tra đã bị dừng trước khi xong. Đây là những gì đã làm đến lúc đó.",
+    "chkRepTotals": "Bản nhạc đã thay đổi: {n}. Bản nhạc phát hiện có vấn đề nhưng không thay đổi: {m}.",
+    "chkRepChanged": "Đã thay đổi: {n}",
+    "chkRepFound": "Đã phát hiện, không thay đổi: {n}",
+    "chkRepNone": "Các mục kiểm tra này không có gì cần thay đổi:",
+    "chkRepSmall": "Bản nhạc được sửa các chi tiết nhỏ: {n}. Báo cáo nêu tên từng bản.",
+    "chkSayDate": "Ngày thêm: {now}. Trước đó chưa có.",
+    "chkSayMissing": "{field}: {now}. Trước đó bị thiếu.",
+    "chkSayWrong": "{field}: {was} → {now}",
+    "chkSayEdited": "{field}: {now}. Tệp vẫn ghi “{was}”, từ trước khi được đổi trong PujaPlayer.",
+    "chkSayGone": "{field}: đã bỏ “{was}” khỏi tệp. Thư viện không có mục này.",
+    "chkSayWave": "Dạng sóng: đã vẽ. Trước đó bị thiếu.",
+    "chkSayAgain": "Dạng sóng và độ lớn đã được đọc lại từ bản ghi.",
+    "chkSayPlays": "Có thể phát được. Trước đó bị đánh dấu là không phát được.",
+    "chkSayAiff": "Tệp AIFF của nó đã được chuyển thành WAV.",
+    "chkSayKind": "Loại tệp: {now}. Trước đó chưa được ghi nhận.",
+    "chkSayKindName": "Loại tệp: {now}, dù tên tệp ghi {was}.",
+    "chkSayRetry": "Việc chuyển đổi đã thất bại trên một trình duyệt cũ, và có thể thử lại.",
+    "chkSayArtMissing": "Ảnh bìa: đã ghi vào tệp. Trước đó bị thiếu.",
+    "chkSayArtLabel": "Ảnh bìa: đã sửa nhãn trong tệp. Tệp gọi nó là “{was}”, nhưng thật ra là {now}.",
+    "chkSayArtKind": "Ảnh bìa: đã chuyển sang JPEG. Trước đó là {was}, loại mà trình phát khác có thể không hiển thị.",
+    "chkSayArtBig": "Ảnh bìa: đã thu nhỏ, {was} → {now}. Trước đó quá lớn.",
+    "chkSayArtOld": "Ảnh bìa: đã ghi ảnh của thư viện vào tệp. Tệp vẫn còn ảnh cũ hơn.",
+    "chkSayArtGone": "Ảnh bìa: đã bỏ khỏi tệp. Thư viện không có ảnh cho bản nhạc này.",
+    "chkSayArtFound": "Ảnh bìa: đã đọc lại từ bản ghi. Ảnh không có trên thiết bị này hay trong thư viện chung.",
+    "chkSayArtLater": "Bản ghi sẽ nhận ảnh mới khi bản nhạc rời khỏi trình phát.",
+    "chkSayArtNot": "Bản ghi chưa có ảnh mới: nó không có trên thiết bị này, được dùng tại chỗ, hoặc không ghi được.",
+    "chkSayDamaged": "Tệp đã lưu bị hỏng (xem Tệp bị hỏng trong Dọn dẹp thư viện).",
+    "chkSayUnread": "Không đọc được bản ghi.",
+    "chkSayStill": "Vẫn còn thiếu: {fields}.",
+    "chkSayNoWave": "Không có dạng sóng ({was}).",
+    "chkSayCant": "Không phát được trên thiết bị này ({was}).",
+    "chkSayLength": "Độ dài: {was}, nhưng bản ghi cho biết {now}, kể cả sau khi đọc lại.",
+    "chkSayArtNone": "Được đánh dấu là có ảnh bìa, nhưng không có ảnh nào trên thiết bị này, trong thư viện chung hay trong bản ghi.",
+    "chkSayArtChanged": "Ảnh bìa đã được đổi, và không có trên thiết bị này hay trong thư viện chung. Bản ghi có thể chứa ảnh cũ, nên không lấy từ đó.",
+    "chkSayLeftKind": "Tệp được giữ nguyên: loại này không chứa được thông tin.",
+    "chkSayLeftBig": "Tệp được giữ nguyên: tệp rất lớn.",
+    "chkSayLeftPlace": "Tệp được giữ nguyên: tệp được dùng tại chỗ.",
+    "chkSayFailed": "Không ghi được vào tệp.",
+    "chkSayLater": "Tệp sẽ được ghi khi bản nhạc rời khỏi trình phát.",
+    "chkKeepLib": "Giữ bản của thư viện",
+    "chkKeepFile": "Giữ bản của tệp",
+    "chkKeepLibAll": "Giữ bản của thư viện cho cả {n}",
+    "chkKeepFileAll": "Giữ bản của tệp cho cả {n}",
+    "chkKeepLibAsk": "Nội dung của thư viện được ghi vào các tệp, thay cho nội dung hiện có. Hoàn tác không thể lấy lại.",
+    "chkKeepFileAsk": "Thư viện lấy theo nội dung của các tệp, thay cho nội dung của mình. Hoàn tác có thể lấy lại bản của thư viện.",
+    "chkPicLib": "Trong thư viện",
+    "chkPicFile": "Trong tệp",
+    "chkSetLib": "Đã giữ bản của thư viện và ghi vào tệp.",
+    "chkSetFile": "Đã giữ bản của tệp, và giờ thư viện cũng có.",
+    "chkSetLater": "Giữ bản của thư viện. Nó sẽ được ghi vào tệp khi bản nhạc rời khỏi trình phát.",
+    "chkSetAgree": "Giờ cả hai giống nhau.",
+    "chkSetChanged": "Một trong hai đã thay đổi sau lần kiểm tra. Đây là tình trạng hiện tại.",
+    "chkSettling": "Đang xử lý các tệp khác nhau, {done} trên {total}…",
     "damagedBody": "Đọc hết từng tệp đã lưu để kiểm tra dữ liệu có đủ và không thừa. Mất một lúc với thư viện lớn.",
     "damagedCheckBtn": "Kiểm tra tệp đã lưu",
     "damagedProgress": "Đang kiểm tra {done} / {total}…",
@@ -30487,6 +30912,64 @@ const STRINGS = {
     "chkWhyLong": "Πολύ μεγάλο για να διαβαστεί ολόκληρο σε αυτή τη συσκευή, και δεν διαβάστηκε κομμάτι-κομμάτι (ο μετατροπέας, που μπορεί, ίσως δεν είναι ακόμη σε αυτή τη συσκευή).",
     "chkWhyDecode": "Αυτός ο browser το παίζει, αλλά δεν μπόρεσε να το αποκωδικοποιήσει για να τη σχεδιάσει.",
     "chkShowInLibrary": "Εμφάνιση στη βιβλιοθήκη",
+    "chkRepTitle": "Τι έκανε ο έλεγχος της βιβλιοθήκης",
+    "chkRepBtn": "Εμφάνιση της αναφοράς",
+    "chkRepLast": "Η τελευταία αναφορά: {date}",
+    "chkRepBack": "Πίσω στη σύνοψη",
+    "chkRepStopped": "Ο έλεγχος σταμάτησε πριν τελειώσει. Αυτά είχε κάνει ως τότε.",
+    "chkRepTotals": "Κομμάτια που άλλαξαν: {n}. Κομμάτια όπου βρέθηκε κάτι και δεν άλλαξε: {m}.",
+    "chkRepChanged": "Άλλαξαν: {n}",
+    "chkRepFound": "Βρέθηκαν, δεν άλλαξαν: {n}",
+    "chkRepNone": "Αυτοί οι έλεγχοι δεν είχαν τίποτα να αλλάξουν:",
+    "chkRepSmall": "Κομμάτια με μικρά στοιχεία που διορθώθηκαν: {n}. Η αναφορά τα ονομάζει.",
+    "chkSayDate": "Ημερομηνία προσθήκης: {now}. Δεν είχε.",
+    "chkSayMissing": "{field}: {now}. Έλειπε.",
+    "chkSayWrong": "{field}: {was} → {now}",
+    "chkSayEdited": "{field}: {now}. Το αρχείο έλεγε ακόμη «{was}», από πριν την αλλαγή στο PujaPlayer.",
+    "chkSayGone": "{field}: το «{was}» αφαιρέθηκε από το αρχείο. Η βιβλιοθήκη δεν έχει τίποτα εδώ.",
+    "chkSayWave": "Κυματομορφή: σχεδιάστηκε. Έλειπε.",
+    "chkSayAgain": "Η κυματομορφή και η ένταση διαβάστηκαν ξανά από την ηχογράφηση.",
+    "chkSayPlays": "Μπορεί να αναπαραχθεί. Ήταν σημειωμένο ότι δεν μπορεί.",
+    "chkSayAiff": "Το αρχείο AIFF του έγινε WAV.",
+    "chkSayKind": "Τύπος αρχείου: {now}. Δεν ήταν σημειωμένος.",
+    "chkSayKindName": "Τύπος αρχείου: {now}, αν και το όνομα λέει {was}.",
+    "chkSayRetry": "Η μετατροπή του απέτυχε σε παλιότερο πρόγραμμα περιήγησης και μπορεί να δοκιμαστεί ξανά.",
+    "chkSayArtMissing": "Εξώφυλλο: γράφτηκε στο αρχείο. Έλειπε.",
+    "chkSayArtLabel": "Εξώφυλλο: διορθώθηκε η ετικέτα του στο αρχείο. Το αρχείο το έλεγε «{was}», και είναι {now}.",
+    "chkSayArtKind": "Εξώφυλλο: έγινε JPEG. Ήταν {was}, που άλλα προγράμματα ίσως δεν δείχνουν.",
+    "chkSayArtBig": "Εξώφυλλο: έγινε μικρότερο, {was} → {now}. Ήταν πολύ μεγάλο.",
+    "chkSayArtOld": "Εξώφυλλο: γράφτηκε στο αρχείο αυτό της βιβλιοθήκης. Το αρχείο είχε ακόμη παλιότερη εικόνα.",
+    "chkSayArtGone": "Εξώφυλλο: αφαιρέθηκε από το αρχείο. Η βιβλιοθήκη δεν έχει για αυτό το κομμάτι.",
+    "chkSayArtFound": "Εξώφυλλο: διαβάστηκε ξανά από την ηχογράφηση. Δεν ήταν σε αυτή τη συσκευή ούτε στην κοινόχρηστη βιβλιοθήκη.",
+    "chkSayArtLater": "Η ηχογράφηση παίρνει τη νέα εικόνα μόλις το κομμάτι φύγει από την αναπαραγωγή.",
+    "chkSayArtNot": "Η ηχογράφηση δεν έχει τη νέα εικόνα: δεν είναι σε αυτή τη συσκευή, χρησιμοποιείται στη θέση της ή δεν μπόρεσε να γραφτεί.",
+    "chkSayDamaged": "Το αποθηκευμένο αρχείο του είναι κατεστραμμένο (δείτε Κατεστραμμένα αρχεία στην Τακτοποίηση βιβλιοθήκης).",
+    "chkSayUnread": "Η ηχογράφησή του δεν μπόρεσε να διαβαστεί.",
+    "chkSayStill": "Λείπει ακόμη: {fields}.",
+    "chkSayNoWave": "Χωρίς κυματομορφή ({was}).",
+    "chkSayCant": "Δεν μπορεί να αναπαραχθεί σε αυτή τη συσκευή ({was}).",
+    "chkSayLength": "Διάρκεια: {was}, αλλά η ηχογράφησή του λέει {now}, και μετά από νέα ανάγνωση.",
+    "chkSayArtNone": "Είναι σημειωμένο ότι έχει εξώφυλλο, αλλά δεν υπάρχει σε αυτή τη συσκευή, στην κοινόχρηστη βιβλιοθήκη ούτε στην ηχογράφησή του.",
+    "chkSayArtChanged": "Το εξώφυλλό του άλλαξε και δεν είναι σε αυτή τη συσκευή ούτε στην κοινόχρηστη βιβλιοθήκη. Η ηχογράφησή του ίσως έχει την παλιότερη εικόνα, γι' αυτό δεν πάρθηκε από εκεί.",
+    "chkSayLeftKind": "Το αρχείο του έμεινε όπως είναι: αυτός ο τύπος δεν μπορεί να κρατήσει στοιχεία.",
+    "chkSayLeftBig": "Το αρχείο του έμεινε όπως είναι: είναι πολύ μεγάλο.",
+    "chkSayLeftPlace": "Το αρχείο του έμεινε όπως είναι: χρησιμοποιείται στη θέση του.",
+    "chkSayFailed": "Το αρχείο του δεν μπόρεσε να γραφτεί.",
+    "chkSayLater": "Το αρχείο του γράφεται μόλις το κομμάτι φύγει από την αναπαραγωγή.",
+    "chkKeepLib": "Κράτησε της βιβλιοθήκης",
+    "chkKeepFile": "Κράτησε του αρχείου",
+    "chkKeepLibAll": "Κράτησε της βιβλιοθήκης και στα {n}",
+    "chkKeepFileAll": "Κράτησε του αρχείου και στα {n}",
+    "chkKeepLibAsk": "Ό,τι λέει η βιβλιοθήκη γράφεται στα αρχεία, στη θέση αυτού που λένε τώρα. Η Αναίρεση δεν μπορεί να το επαναφέρει.",
+    "chkKeepFileAsk": "Η βιβλιοθήκη παίρνει ό,τι λένε τα αρχεία, στη θέση των δικών της. Η Αναίρεση μπορεί να επαναφέρει της βιβλιοθήκης.",
+    "chkPicLib": "Στη βιβλιοθήκη",
+    "chkPicFile": "Στο αρχείο",
+    "chkSetLib": "Κρατήθηκε της βιβλιοθήκης και γράφτηκε στο αρχείο.",
+    "chkSetFile": "Κρατήθηκε του αρχείου, και τώρα το έχει και η βιβλιοθήκη.",
+    "chkSetLater": "Κρατιέται της βιβλιοθήκης. Γράφεται στο αρχείο μόλις το κομμάτι φύγει από την αναπαραγωγή.",
+    "chkSetAgree": "Τώρα είναι ίδια.",
+    "chkSetChanged": "Ένα από τα δύο άλλαξε μετά τον έλεγχο. Έτσι είναι τώρα.",
+    "chkSettling": "Διευθέτηση των αρχείων που διαφέρουν, {done} από {total}…",
     "damagedBody": "Διαβάζει ολόκληρο κάθε αποθηκευμένο αρχείο για να ελέγξει ότι τα δεδομένα του είναι όλα εκεί και τίποτα παραπάνω. Παίρνει λίγη ώρα σε μεγάλη βιβλιοθήκη.",
     "damagedCheckBtn": "Έλεγχος αποθηκευμένων αρχείων",
     "damagedProgress": "Έλεγχος {done} από {total}…",
@@ -33440,6 +33923,64 @@ const STRINGS = {
     "chkWhyLong": "Troppo lunga per leggerla intera su questo dispositivo, e non si è potuta leggere a pezzi (il convertitore, che può farlo, forse non è ancora su questo dispositivo).",
     "chkWhyDecode": "Questo browser la riproduce, ma non è riuscito a decodificarla per disegnarla.",
     "chkShowInLibrary": "Mostrale nella libreria",
+    "chkRepTitle": "Che cosa ha fatto il controllo della libreria",
+    "chkRepBtn": "Mostra il rapporto",
+    "chkRepLast": "L'ultimo rapporto: {date}",
+    "chkRepBack": "Torna al riepilogo",
+    "chkRepStopped": "È stato fermato prima della fine. Questo è ciò che aveva fatto fino ad allora.",
+    "chkRepTotals": "Brani modificati: {n}. Brani in cui è stato trovato qualcosa e non modificato: {m}.",
+    "chkRepChanged": "Modificati: {n}",
+    "chkRepFound": "Trovati, non modificati: {n}",
+    "chkRepNone": "Questi controlli non avevano niente da modificare:",
+    "chkRepSmall": "Brani con piccoli dati corretti: {n}. Il rapporto dice quali sono.",
+    "chkSayDate": "Data di aggiunta: {now}. Non ne aveva.",
+    "chkSayMissing": "{field}: {now}. Mancava.",
+    "chkSayWrong": "{field}: {was} → {now}",
+    "chkSayEdited": "{field}: {now}. Il file diceva ancora «{was}», da prima della modifica fatta in PujaPlayer.",
+    "chkSayGone": "{field}: «{was}» tolto dal file. La libreria non ne ha.",
+    "chkSayWave": "Forma d'onda: disegnata. Mancava.",
+    "chkSayAgain": "La sua forma d'onda e il suo volume sono stati riletti dalla registrazione.",
+    "chkSayPlays": "Si può riprodurre. Era segnato come non riproducibile.",
+    "chkSayAiff": "Il suo file AIFF è stato convertito in WAV.",
+    "chkSayKind": "Tipo di file: {now}. Non ne era annotato nessuno.",
+    "chkSayKindName": "Tipo di file: {now}, anche se il nome dice {was}.",
+    "chkSayRetry": "La sua conversione non era riuscita in un browser più vecchio, e si può ritentare.",
+    "chkSayArtMissing": "Copertina: scritta nel file. Mancava.",
+    "chkSayArtLabel": "Copertina: corretta la sua etichetta nel file. Il file la chiamava «{was}», ed è un {now}.",
+    "chkSayArtKind": "Copertina: convertita in JPEG. Era un {was}, che altri lettori potrebbero non mostrare.",
+    "chkSayArtBig": "Copertina: ridotta, {was} → {now}. Era troppo grande.",
+    "chkSayArtOld": "Copertina: scritta nel file quella della libreria. Il file aveva ancora un'immagine precedente.",
+    "chkSayArtGone": "Copertina: tolta dal file. La libreria non ne ha per questo brano.",
+    "chkSayArtFound": "Copertina: riletta dalla registrazione. Non era su questo dispositivo né nella libreria condivisa.",
+    "chkSayArtLater": "La registrazione riceve la nuova immagine quando il brano avrà lasciato il lettore.",
+    "chkSayArtNot": "La registrazione non ha la nuova immagine: non è su questo dispositivo, è usata sul posto o non è stato possibile scriverla.",
+    "chkSayDamaged": "Il suo file salvato è danneggiato (vedi File danneggiati in Pulizia libreria).",
+    "chkSayUnread": "Non è stato possibile leggere la sua registrazione.",
+    "chkSayStill": "Manca ancora: {fields}.",
+    "chkSayNoWave": "Nessuna forma d'onda ({was}).",
+    "chkSayCant": "Non si può riprodurre su questo dispositivo ({was}).",
+    "chkSayLength": "Durata: {was}, ma la sua registrazione dice {now}, anche dopo una nuova lettura.",
+    "chkSayArtNone": "È segnato come avente una copertina, ma non ce n'è su questo dispositivo, nella libreria condivisa né nella sua registrazione.",
+    "chkSayArtChanged": "La sua copertina è stata cambiata, e non è su questo dispositivo né nella libreria condivisa. La registrazione potrebbe avere l'immagine precedente, quindi non è stata presa da lì.",
+    "chkSayLeftKind": "Il suo file è rimasto com'è: questo tipo non può contenere dati.",
+    "chkSayLeftBig": "Il suo file è rimasto com'è: è molto grande.",
+    "chkSayLeftPlace": "Il suo file è rimasto com'è: è usato sul posto.",
+    "chkSayFailed": "Non è stato possibile scrivere il suo file.",
+    "chkSayLater": "Il suo file viene scritto quando il brano avrà lasciato il lettore.",
+    "chkKeepLib": "Tieni quello della libreria",
+    "chkKeepFile": "Tieni quello del file",
+    "chkKeepLibAll": "Tieni quello della libreria per tutti i {n}",
+    "chkKeepFileAll": "Tieni quello del file per tutti i {n}",
+    "chkKeepLibAsk": "Quello che dice la libreria viene scritto nei file, al posto di ciò che dicono ora. Annulla non può recuperarlo.",
+    "chkKeepFileAsk": "La libreria prende quello che dicono i file, al posto del suo. Annulla può recuperare quello della libreria.",
+    "chkPicLib": "Nella libreria",
+    "chkPicFile": "Nel file",
+    "chkSetLib": "È stato tenuto quello della libreria, e scritto nel file.",
+    "chkSetFile": "È stato tenuto quello del file, e ora ce l'ha anche la libreria.",
+    "chkSetLater": "Si tiene quello della libreria. Viene scritto nel file quando il brano avrà lasciato il lettore.",
+    "chkSetAgree": "Ora sono uguali.",
+    "chkSetChanged": "Uno dei due è cambiato dopo il controllo. Ecco come sono ora.",
+    "chkSettling": "Sistemazione dei file che differiscono, {done} di {total}…",
     "damagedBody": "Legge per intero ogni file salvato per controllare che i dati ci siano tutti e niente di più. Richiede un po' di tempo con una libreria grande.",
     "damagedCheckBtn": "Controlla i file salvati",
     "damagedProgress": "Controllo {done} di {total}…",
@@ -48424,15 +48965,16 @@ async function typedArtworkBlob(blob){
 // import that stored it. Its record of the file's picture (fileTags.art)
 // says the file holds the big one, so the library's counts as the newer
 // (effectiveTagMeta); a track in the player waits for it to leave.
+// Answers true once it has been written (2.17.045: Check library waits for it, and its report says so).
 let artworkRetagChain = Promise.resolve();
-function artworkRetag(id, fileArtBytes){
+function artworkRetag(id, fileArtBytes, opts){
   artworkRetagChain = artworkRetagChain.then(async()=>{
     // An import stores the picture before the track joins the library.
     let tr = null;
     for(let i = 0; i < 120 && !(tr = findLibraryTrack(id)); i++) await new Promise(r=> setTimeout(r, 500));
     if(!tr || !tr.hasArtwork) return;
     { const own = trackTagsHere(tr); trackCopyIs(tr, 0, Object.assign(own ? {...own} : librarySnapshot(tr, null), {art: fileArtBytes})); }
-    await rewriteFileTagsIfPossible(id);
+    return (await rewriteFileTagsIfPossible(id, opts)) === true;
   }).catch(err=> console.warn("Couldn't put the smaller picture into the file:", err));
   return artworkRetagChain;
 }
@@ -56220,7 +56762,7 @@ const HELP_TOPICS = [
   {
     "id": "cool-stuff",
     "title": "Cool stuff",
-    "bodyHtml": "\u003ch3>Safety\u003c/h3>\n\u003cul>\n\u003cli>\u003cstrong>No editing on 'Player'\u003c/strong> — the 'Player' tab never lets you change a playlist, so an operator who's unsure or unpracticed can't accidentally break anything just by using it.\u003c/li>\n\u003cli>\u003cstrong>PIN lockout\u003c/strong> — set a PIN in Settings and both 'Edit Playlists' and 'Library' (under \u003cstrong>Manage\u003c/strong> on 'Player') will ask for it before they open, if you want to keep them out of reach.\u003c/li>\n\u003cli>\u003cstrong>Undo and redo\u003c/strong> — on 'Edit Playlists' and 'Library', ↶ and ↷ beside Settings (or Ctrl/⌘-Z) take back and redo your last changes, even after reopening PujaPlayer; History (Settings → Undo history) goes further: a shared library can be rolled back to any version from the last 30 days, or one playlist or track brought back as it was. See 'History and Undo'.\u003c/li>\n\u003cli>\u003cstrong>10-minute revert\u003c/strong> — leave 'Edit Playlists' or 'Library' untouched for 10 minutes and the app quietly switches the display back to 'Player' on its own — it doesn't start any playback, just brings that tab back to the front — so whoever finds it next isn't looking at an editing screen they didn't expect. An import still checking its files keeps it waiting, and an import's \u003cstrong>Review before importing\u003c/strong> isn't lost: it waits in the status bar and comes back the next time you open 'Library' or 'Edit Playlists'.\u003c/li>\n\u003c/ul>\n\u003ch3>Handy features\u003c/h3>\n\u003cul>\n\u003cli>\u003cstrong>Look ahead without losing your place\u003c/strong> — while something is playing, clicking another playlist opens it over the playing one, which stays live underneath with its waveform in view. Pick a track, see its waveform, and click in it to choose where to start; then the play button (or Enter, from the top of the track) switches to it. Click its title to make it the active playlist, ready at its first track without playing (you're asked first if something is playing), or double-click the title to start it straight away. Escape, ✕, or a click outside closes it with nothing changed.\u003c/li>\n\u003cli>\u003cstrong>Waveform seekbar\u003c/strong> — the waveform on the 'Player' screen shows the shape of the verses and silences in the track, so you can click straight to the right spot when you need to.\u003c/li>\n\u003cli>\u003cstrong>Even loudness\u003c/strong> — recordings from different sources can be much louder or softer than each other. \u003cstrong>Even out loudness\u003c/strong>, in the bar along the top of 'Player', evens them out as they play: \u003cstrong>By album\u003c/strong> (recommended: an album, meaning its name and its artist, moves as a whole, so its own quiet and loud parts stay as recorded), \u003cstrong>Off\u003c/strong>, or \u003cstrong>By track\u003c/strong>. Any single track can be turned up or down in its details (✎). \u003cstrong>Loudness\u003c/strong>, beside \u003cstrong>Wrap\u003c/strong> and \u003cstrong>Album\u003c/strong> in the same bar, shows how much each track is turned up or down, in whole decibels, and a track's own setting always shows in bold, for example \"+3 \u003cstrong>−2\u003c/strong>\". Evening out (and turning a track up yourself) can go past a quiet track's loudest moment, which helps on small speakers; its loudest moments then start to distort, and the track's details say by how much, so you can turn it down a touch. Every player in the app follows the same levels, and the files themselves are never changed. To see each track's measured loudness, turn on \u003cstrong>Loudness\u003c/strong> in the bar along the top of 'Library'; Browse's Albums then show what By album does to each album.\u003c/li>\n\u003cli>\u003cstrong>Stop\u003c/strong> — put a Stop wherever you need one in a playlist and give it a name, like \"Stop for meditation.\" Playback pauses there and waits for a click to continue — no more prayers starting up while someone's teaching.\u003c/li>\n\u003cli>\u003cstrong>Browse's bars\u003c/strong> — in 'Library' → Browse, each column has a heading and its own bar: Artists and Albums have \u003cstrong>Edit\u003c/strong> and \u003cstrong>Delete\u003c/strong> for those selected (select several albums and Edit gives them one name, merging them; the same for artists), and Tracks has the count and length of what's selected, Undo, Redo, \u003cstrong>Make playlist\u003c/strong> (of the selected tracks, or of every track of the selected albums or artists), Edit, Split, Delete, and \u003cstrong>Player\u003c/strong> and \u003cstrong>Loudness\u003c/strong>. To select several artists, albums or Table rows, drag the mouse over them, or use Shift or Ctrl (⌘ on a Mac) and click. The bar along the top chooses what's shown: Browse or Table, search, Show, and Duplicates. The Library's player is one line along the bottom of the page, in Browse and Table alike: ⏮ ▶ ⏭, the album and the track's name, the time, and the waveform to click to a spot (on a narrow screen the waveform takes a second line); \u003cstrong>Player\u003c/strong> shows or hides it.\u003c/li>\n\u003cli>\u003cstrong>Library as a table\u003c/strong> — on the 'Library' tab, \u003cstrong>Table\u003c/strong> (beside \u003cstrong>Browse\u003c/strong>) shows every track in one list with details the browser leaves out: loudness, how many playlists use it, and (under \u003cstrong>Columns\u003c/strong>) type, size, bit rate, sample rate and channels, and, in a shared library, whether its audio is on this device. Click any heading to sort by it (again to reverse): Size, largest first, finds the giant files; \u003cstrong>Changed\u003c/strong>, newest first, finds what was just split, converted or renamed. The search box and \u003cstrong>Show\u003c/strong> above filter it (in Browse too): \u003cstrong>Last import\u003c/strong>, \u003cstrong>Missing artist, album or artwork\u003c/strong>, \u003cstrong>Can't be played\u003c/strong>, \u003cstrong>Missing audio\u003c/strong>, \u003cstrong>Damaged files\u003c/strong>, \u003cstrong>Kept originals\u003c/strong> (each track's current file beside the original it was converted from: under the name in Browse; in Table, what changed shows as c: over o:), and in a shared library \u003cstrong>Not on this device\u003c/strong>, each with its count; Library cleanup's lists have \u003cstrong>Show in Table\u003c/strong> to get there. In the bar below, \u003cstrong>Columns\u003c/strong> chooses what shows, \u003cstrong>Wrap\u003c/strong> shows long names in full, \u003cstrong>Waveforms\u003c/strong> puts each track's waveform behind its name, and \u003cstrong>Fit\u003c/strong>, \u003cstrong>Scroll\u003c/strong> or \u003cstrong>Full\u003c/strong> chooses how wide the columns are. Select tracks that can't be played and \u003cstrong>Convert\u003c/strong> appears beside the count of what's selected; a track's details (✎) offer it too. Selecting, ✎, Delete, Enter, Space and Export work as they do in Browse. On a narrow screen, swipe the table sideways; the name stays in view. It remembers the view, the sort and the columns on this device.\u003c/li>\n\u003cli>\u003cstrong>Splitting a recording\u003c/strong> — no need for Audacity. Open a track's details (✎) and choose \u003cstrong>Split…\u003c/strong>, \u003cstrong>Split track…\u003c/strong> in its ⋯ menu in 'Library', or \u003cstrong>Split\u003c/strong> in the bar along the top of 'Library' or 'Edit Playlists'. The splitter shows the whole track, and below it a close-up with a detailed waveform. The close-up draws each moment's loudest point faintly and its average level solid inside it, so even a heavily compressed song, whose peaks fill the height, shows its shape. Click to put the cursor where a cut should go, then move it a few milliseconds at a time with the arrow keys or the −10 ms / +10 ms buttons, so a cut can sit just before a breath; \u003cstrong>Up to here\u003c/strong> and \u003cstrong>From here\u003c/strong> play the two seconds either side of the cursor, at half speed if you like, or two or three times faster to find your place. \u003cstrong>Mark here\u003c/strong> (or \u003ckbd>M\u003c/kbd>) cuts there; add as many marks as you need, and drag one to move it. Each piece has its own colour, on both waveforms and in the list below, is kept or left out, and has its own name, track number, artist and album. Marks dropped while listening go to the quietest moment nearby (\u003cstrong>Find the quiet\u003c/strong> does the same for a mark you've selected). Opened from a playlist in 'Edit Playlists', it asks at the end whether that entry should become the pieces; other playlists keep the original, which always stays in the library, and one Undo takes the whole split back. The pieces keep the original's loudness and volume, so they sound as it did, and each gets a waveform of its own. Nothing is encoded again unless your File conversion settings would have converted the original: WAV and MP3 are cut where they stand, at any length, even on a phone or iPad (with a 5 ms fade at a WAV's cut, and the one MP3 frame either side of the cut silenced, so it can't click); other formats are cut by the converter without re-encoding their sound; and a file the settings would convert (a WAV under \"Make big files smaller\", say) becomes pieces in the preferred format straight away.\u003c/li>\n\u003cli>\u003cstrong>Stitching tracks together\u003c/strong> — the opposite of splitting. In 'Edit Playlists', select tracks that follow each other, with any silences between them, and choose \u003cstrong>Stitch\u003c/strong> in the bar along the top. They become one new track, in their place in the playlist or only in your library; the originals stay. MP3s that are alike are joined without being re-encoded.\u003c/li>\n\u003cli>\u003cstrong>Bells\u003c/strong> — \u003cstrong>Bell\u003c/strong>, beside Silence and Stop in 'Edit Playlists', puts a bell in the playlist. One comes with PujaPlayer, and you can add your own, from a file or from a track in your library. A bell stays soft when loudness is evened out. \u003cstrong>Volume\u003c/strong> in the same dialog makes a bell louder or softer everywhere it's used.\u003c/li>\n\u003cli>\u003cstrong>Center or Personal\u003c/strong> — the first setting in Settings → All settings, and a menu on the bar on 'Player', says what this device is for. \u003cstrong>Center\u003c/strong>, as every device begins, is for a Center's pujas: after a call or an alarm, playing carries on by itself, and an audio file opened from outside PujaPlayer (double-clicked on a computer, say) is asked about first, and never stops what's playing: if you play it, both are heard. \u003cstrong>Personal\u003c/strong> is for listening by yourself: a Speed menu appears on the bar on 'Player', for teachings, and each playlist keeps its own speed; you can leave a teaching halfway, play something else, and go on later from where you were; and after another app has used the sound (a voice message, a call), PujaPlayer waits for you to press play; and an audio file you double-click on a computer plays at once, in a little player of its own, while what was playing is paused and keeps its place until you press play again. Only for this device.\u003c/li>\n\u003cli>\u003cstrong>Library cleanup\u003c/strong> — \u003cstrong>Duplicates\u003c/strong>, in the bar along the top of the 'Library' tab, goes through copies of the same recording one group at a time (the kind left by importing the same CDs more than once), with each copy's artwork and details side by side, the albums they come from below, and a player to compare them. It starts with a copy chosen to keep, one whose audio is on this device and whose format is nearest your preferred one (Settings → File conversion), and fills in what that copy lacks, such as its artwork or artist, from the others; a copy with no audio here says so. Change any of it: mark each copy Keep, Delete or Ignore, and choose what to take from a copy before it goes. Playlists that used a deleted copy switch to the one you keep. Settings → Library cleanup starts with \u003cstrong>Check library\u003c/strong>, which looks at every track as an import would today and fixes what it can (it never changes names, artists, albums, artwork or track numbers). Each of its checks has a switch, says when it last ran on this device, and is marked \u003cstrong>(recommended)\u003c/strong> when it's worth running now; those start switched on, and the button runs the ones switched on. Library cleanup also lists tracks whose audio is missing and tracks that can't be played. \u003cstrong>Convert\u003c/strong> turns a format a browser can't play (Windows Media Audio, Apple Lossless, compressed AIFF) into an MP3 that plays everywhere, keeping the track in its playlists; \u003cstrong>Check again\u003c/strong> looks at each stored file afresh and repairs what it can (an AIFF an older version left at 0:00 comes back as WAV); nothing is removed without your say.\u003c/li>\n\u003cli>\u003cstrong>Tags that stay with the files\u003c/strong> — change a track's name, artist, album, track number or artwork, and the audio file itself is updated to match, so an exported copy or another music player shows the same thing. The audio is never re-encoded for this, and every other tag the file holds (year, genre, comments, lyrics…) is kept. Works for MP3, M4A, FLAC, Opus, Ogg, WAV and AIFF, and for WebM without artwork. For files that never had their details inside them (imported without any, or pieces of a recording split before late December 2026), Settings → Library cleanup → \u003cstrong>Check library\u003c/strong> has a check that writes them in. When Standardize makes a file smaller, it copies all of the original's tags onto the new file. Portable exports also put a cover.jpg in each album folder. Importing a folder works the other way: its picture (cover.jpg, folder.jpg and the like, or the folder's only picture, or one in the folder above it) goes to any track that has none of its own, and into the track's file too.\u003c/li>\n\u003cli>\u003cstrong>Printable playlists\u003c/strong> — in 'Edit Playlists', the print button on a playlist (or on a folder, for every playlist in it) makes a page for planning a session with the teacher: each prayer's title and length in large type, and at every stop the time played so far, with the time still to come on the line after it. Print it, or save it as a PDF from the print dialog.\u003c/li>\n\u003cli>\u003cstrong>Side-by-side playlist editing\u003c/strong> — the 'Edit Playlists' screen's two-pane layout makes it easy to build a playlist while browsing your library right alongside it. Drag a whole album, or another playlist, from the right-hand list into the playlist to add everything in it, in order, wherever you drop it. With no playlist open in the middle, dropping there makes a new one and asks its name. The magnifier at the top of a list filters it as you type, showing everything inside a folder that matches; in the left-hand list, click what you were looking for and the filter clears, leaving you at that spot in the whole list. \u003cstrong>Select all\u003c/strong> at the top of the right-hand list selects everything it shows. An album name used by different artists is listed once for each, with the artist under it.\u003c/li>\n\u003cli>\u003cstrong>Folder lines\u003c/strong> — in the playlist lists, an open folder's contents hang from a thin line down from the folder, and an open folder inside it has its own, so it's always clear what belongs where.\u003c/li>\n\u003cli>\u003cstrong>Copy between libraries\u003c/strong> — 'Import / Export' → \u003cstrong>Copy to another library\u003c/strong> copies tracks, playlists or folders into another library on this device. See 'Libraries'.\u003c/li>\n\u003cli>\u003cstrong>Export\u003c/strong> — two different formats, depending on what you need. One is a .zip meant purely for re-importing into PujaPlayer. The other unpacks into a plain folder structure any other player can use (volume adjustments and evening out stay behind in PujaPlayer — they aren't written into the files as ReplayGain tags):\u003c/li>\n\u003c/ul>\n\u003cpre style=\"background:var(--bg-panel); padding:12px 14px; border-radius:8px; overflow-x:auto; font-size:13px; line-height:1.6;\">\u003ccode>music/artist/album/files\nplaylists/(your own folder structure)/playlist.m3u8\n\u003c/code>\u003c/pre>"
+    "bodyHtml": "\u003ch3>Safety\u003c/h3>\n\u003cul>\n\u003cli>\u003cstrong>No editing on 'Player'\u003c/strong> — the 'Player' tab never lets you change a playlist, so an operator who's unsure or unpracticed can't accidentally break anything just by using it.\u003c/li>\n\u003cli>\u003cstrong>PIN lockout\u003c/strong> — set a PIN in Settings and both 'Edit Playlists' and 'Library' (under \u003cstrong>Manage\u003c/strong> on 'Player') will ask for it before they open, if you want to keep them out of reach.\u003c/li>\n\u003cli>\u003cstrong>Undo and redo\u003c/strong> — on 'Edit Playlists' and 'Library', ↶ and ↷ beside Settings (or Ctrl/⌘-Z) take back and redo your last changes, even after reopening PujaPlayer; History (Settings → Undo history) goes further: a shared library can be rolled back to any version from the last 30 days, or one playlist or track brought back as it was. See 'History and Undo'.\u003c/li>\n\u003cli>\u003cstrong>10-minute revert\u003c/strong> — leave 'Edit Playlists' or 'Library' untouched for 10 minutes and the app quietly switches the display back to 'Player' on its own — it doesn't start any playback, just brings that tab back to the front — so whoever finds it next isn't looking at an editing screen they didn't expect. An import still checking its files keeps it waiting, and an import's \u003cstrong>Review before importing\u003c/strong> isn't lost: it waits in the status bar and comes back the next time you open 'Library' or 'Edit Playlists'.\u003c/li>\n\u003c/ul>\n\u003ch3>Handy features\u003c/h3>\n\u003cul>\n\u003cli>\u003cstrong>Look ahead without losing your place\u003c/strong> — while something is playing, clicking another playlist opens it over the playing one, which stays live underneath with its waveform in view. Pick a track, see its waveform, and click in it to choose where to start; then the play button (or Enter, from the top of the track) switches to it. Click its title to make it the active playlist, ready at its first track without playing (you're asked first if something is playing), or double-click the title to start it straight away. Escape, ✕, or a click outside closes it with nothing changed.\u003c/li>\n\u003cli>\u003cstrong>Waveform seekbar\u003c/strong> — the waveform on the 'Player' screen shows the shape of the verses and silences in the track, so you can click straight to the right spot when you need to.\u003c/li>\n\u003cli>\u003cstrong>Even loudness\u003c/strong> — recordings from different sources can be much louder or softer than each other. \u003cstrong>Even out loudness\u003c/strong>, in the bar along the top of 'Player', evens them out as they play: \u003cstrong>By album\u003c/strong> (recommended: an album, meaning its name and its artist, moves as a whole, so its own quiet and loud parts stay as recorded), \u003cstrong>Off\u003c/strong>, or \u003cstrong>By track\u003c/strong>. Any single track can be turned up or down in its details (✎). \u003cstrong>Loudness\u003c/strong>, beside \u003cstrong>Wrap\u003c/strong> and \u003cstrong>Album\u003c/strong> in the same bar, shows how much each track is turned up or down, in whole decibels, and a track's own setting always shows in bold, for example \"+3 \u003cstrong>−2\u003c/strong>\". Evening out (and turning a track up yourself) can go past a quiet track's loudest moment, which helps on small speakers; its loudest moments then start to distort, and the track's details say by how much, so you can turn it down a touch. Every player in the app follows the same levels, and the files themselves are never changed. To see each track's measured loudness, turn on \u003cstrong>Loudness\u003c/strong> in the bar along the top of 'Library'; Browse's Albums then show what By album does to each album.\u003c/li>\n\u003cli>\u003cstrong>Stop\u003c/strong> — put a Stop wherever you need one in a playlist and give it a name, like \"Stop for meditation.\" Playback pauses there and waits for a click to continue — no more prayers starting up while someone's teaching.\u003c/li>\n\u003cli>\u003cstrong>Browse's bars\u003c/strong> — in 'Library' → Browse, each column has a heading and its own bar: Artists and Albums have \u003cstrong>Edit\u003c/strong> and \u003cstrong>Delete\u003c/strong> for those selected (select several albums and Edit gives them one name, merging them; the same for artists), and Tracks has the count and length of what's selected, Undo, Redo, \u003cstrong>Make playlist\u003c/strong> (of the selected tracks, or of every track of the selected albums or artists), Edit, Split, Delete, and \u003cstrong>Player\u003c/strong> and \u003cstrong>Loudness\u003c/strong>. To select several artists, albums or Table rows, drag the mouse over them, or use Shift or Ctrl (⌘ on a Mac) and click. The bar along the top chooses what's shown: Browse or Table, search, Show, and Duplicates. The Library's player is one line along the bottom of the page, in Browse and Table alike: ⏮ ▶ ⏭, the album and the track's name, the time, and the waveform to click to a spot (on a narrow screen the waveform takes a second line); \u003cstrong>Player\u003c/strong> shows or hides it.\u003c/li>\n\u003cli>\u003cstrong>Library as a table\u003c/strong> — on the 'Library' tab, \u003cstrong>Table\u003c/strong> (beside \u003cstrong>Browse\u003c/strong>) shows every track in one list with details the browser leaves out: loudness, how many playlists use it, and (under \u003cstrong>Columns\u003c/strong>) type, size, bit rate, sample rate and channels, and, in a shared library, whether its audio is on this device. Click any heading to sort by it (again to reverse): Size, largest first, finds the giant files; \u003cstrong>Changed\u003c/strong>, newest first, finds what was just split, converted or renamed. The search box and \u003cstrong>Show\u003c/strong> above filter it (in Browse too): \u003cstrong>Last import\u003c/strong>, \u003cstrong>Missing artist, album or artwork\u003c/strong>, \u003cstrong>Can't be played\u003c/strong>, \u003cstrong>Missing audio\u003c/strong>, \u003cstrong>Damaged files\u003c/strong>, \u003cstrong>Kept originals\u003c/strong> (each track's current file beside the original it was converted from: under the name in Browse; in Table, what changed shows as c: over o:), and in a shared library \u003cstrong>Not on this device\u003c/strong>, each with its count; Library cleanup's lists have \u003cstrong>Show in Table\u003c/strong> to get there. In the bar below, \u003cstrong>Columns\u003c/strong> chooses what shows, \u003cstrong>Wrap\u003c/strong> shows long names in full, \u003cstrong>Waveforms\u003c/strong> puts each track's waveform behind its name, and \u003cstrong>Fit\u003c/strong>, \u003cstrong>Scroll\u003c/strong> or \u003cstrong>Full\u003c/strong> chooses how wide the columns are. Select tracks that can't be played and \u003cstrong>Convert\u003c/strong> appears beside the count of what's selected; a track's details (✎) offer it too. Selecting, ✎, Delete, Enter, Space and Export work as they do in Browse. On a narrow screen, swipe the table sideways; the name stays in view. It remembers the view, the sort and the columns on this device.\u003c/li>\n\u003cli>\u003cstrong>Splitting a recording\u003c/strong> — no need for Audacity. Open a track's details (✎) and choose \u003cstrong>Split…\u003c/strong>, \u003cstrong>Split track…\u003c/strong> in its ⋯ menu in 'Library', or \u003cstrong>Split\u003c/strong> in the bar along the top of 'Library' or 'Edit Playlists'. The splitter shows the whole track, and below it a close-up with a detailed waveform. The close-up draws each moment's loudest point faintly and its average level solid inside it, so even a heavily compressed song, whose peaks fill the height, shows its shape. Click to put the cursor where a cut should go, then move it a few milliseconds at a time with the arrow keys or the −10 ms / +10 ms buttons, so a cut can sit just before a breath; \u003cstrong>Up to here\u003c/strong> and \u003cstrong>From here\u003c/strong> play the two seconds either side of the cursor, at half speed if you like, or two or three times faster to find your place. \u003cstrong>Mark here\u003c/strong> (or \u003ckbd>M\u003c/kbd>) cuts there; add as many marks as you need, and drag one to move it. Each piece has its own colour, on both waveforms and in the list below, is kept or left out, and has its own name, track number, artist and album. Marks dropped while listening go to the quietest moment nearby (\u003cstrong>Find the quiet\u003c/strong> does the same for a mark you've selected). Opened from a playlist in 'Edit Playlists', it asks at the end whether that entry should become the pieces; other playlists keep the original, which always stays in the library, and one Undo takes the whole split back. The pieces keep the original's loudness and volume, so they sound as it did, and each gets a waveform of its own. Nothing is encoded again unless your File conversion settings would have converted the original: WAV and MP3 are cut where they stand, at any length, even on a phone or iPad (with a 5 ms fade at a WAV's cut, and the one MP3 frame either side of the cut silenced, so it can't click); other formats are cut by the converter without re-encoding their sound; and a file the settings would convert (a WAV under \"Make big files smaller\", say) becomes pieces in the preferred format straight away.\u003c/li>\n\u003cli>\u003cstrong>Stitching tracks together\u003c/strong> — the opposite of splitting. In 'Edit Playlists', select tracks that follow each other, with any silences between them, and choose \u003cstrong>Stitch\u003c/strong> in the bar along the top. They become one new track, in their place in the playlist or only in your library; the originals stay. MP3s that are alike are joined without being re-encoded.\u003c/li>\n\u003cli>\u003cstrong>Bells\u003c/strong> — \u003cstrong>Bell\u003c/strong>, beside Silence and Stop in 'Edit Playlists', puts a bell in the playlist. One comes with PujaPlayer, and you can add your own, from a file or from a track in your library. A bell stays soft when loudness is evened out. \u003cstrong>Volume\u003c/strong> in the same dialog makes a bell louder or softer everywhere it's used.\u003c/li>\n\u003cli>\u003cstrong>Center or Personal\u003c/strong> — the first setting in Settings → All settings, and a menu on the bar on 'Player', says what this device is for. \u003cstrong>Center\u003c/strong>, as every device begins, is for a Center's pujas: after a call or an alarm, playing carries on by itself, and an audio file opened from outside PujaPlayer (double-clicked on a computer, say) is asked about first, and never stops what's playing: if you play it, both are heard. \u003cstrong>Personal\u003c/strong> is for listening by yourself: a Speed menu appears on the bar on 'Player', for teachings, and each playlist keeps its own speed; you can leave a teaching halfway, play something else, and go on later from where you were; and after another app has used the sound (a voice message, a call), PujaPlayer waits for you to press play; and an audio file you double-click on a computer plays at once, in a little player of its own, while what was playing is paused and keeps its place until you press play again. Only for this device.\u003c/li>\n\u003cli>\u003cstrong>Library cleanup\u003c/strong> — \u003cstrong>Duplicates\u003c/strong>, in the bar along the top of the 'Library' tab, goes through copies of the same recording one group at a time (the kind left by importing the same CDs more than once), with each copy's artwork and details side by side, the albums they come from below, and a player to compare them. It starts with a copy chosen to keep, one whose audio is on this device and whose format is nearest your preferred one (Settings → File conversion), and fills in what that copy lacks, such as its artwork or artist, from the others; a copy with no audio here says so. Change any of it: mark each copy Keep, Delete or Ignore, and choose what to take from a copy before it goes. Playlists that used a deleted copy switch to the one you keep. Settings → Library cleanup starts with \u003cstrong>Check library\u003c/strong>, which looks at every track as an import would today and fixes what it can (it never changes names, artists, albums or track numbers). Each of its checks has a switch, says when it last ran on this device, and is marked \u003cstrong>(recommended)\u003c/strong> when it's worth running now; those start switched on, and the button runs the ones switched on. Its summary is short; \u003cstrong>Show the report\u003c/strong> names every track it changed, with what was changed and why, and can be copied or saved as a file. The last report stays there, under the button. Where a file says something different from your library (a title someone edited in another program, say), nothing is changed until you choose, in the report: \u003cstrong>Keep the library's\u003c/strong> writes yours into the file, \u003cstrong>Keep the file's\u003c/strong> takes the file's into the library. Library cleanup also lists tracks whose audio is missing and tracks that can't be played. \u003cstrong>Convert\u003c/strong> turns a format a browser can't play (Windows Media Audio, Apple Lossless, compressed AIFF) into an MP3 that plays everywhere, keeping the track in its playlists; \u003cstrong>Check again\u003c/strong> looks at each stored file afresh and repairs what it can (an AIFF an older version left at 0:00 comes back as WAV); nothing is removed without your say.\u003c/li>\n\u003cli>\u003cstrong>Tags that stay with the files\u003c/strong> — change a track's name, artist, album, track number or artwork, and the audio file itself is updated to match, so an exported copy or another music player shows the same thing. The audio is never re-encoded for this, and every other tag the file holds (year, genre, comments, lyrics…) is kept. Works for MP3, M4A, FLAC, Opus, Ogg, WAV and AIFF, and for WebM without artwork. For files that never had their details inside them (imported without any, or pieces of a recording split before late December 2026), Settings → Library cleanup → \u003cstrong>Check library\u003c/strong> has a check that writes them in. When Standardize makes a file smaller, it copies all of the original's tags onto the new file. Portable exports also put a cover.jpg in each album folder. Importing a folder works the other way: its picture (cover.jpg, folder.jpg and the like, or the folder's only picture, or one in the folder above it) goes to any track that has none of its own, and into the track's file too.\u003c/li>\n\u003cli>\u003cstrong>Printable playlists\u003c/strong> — in 'Edit Playlists', the print button on a playlist (or on a folder, for every playlist in it) makes a page for planning a session with the teacher: each prayer's title and length in large type, and at every stop the time played so far, with the time still to come on the line after it. Print it, or save it as a PDF from the print dialog.\u003c/li>\n\u003cli>\u003cstrong>Side-by-side playlist editing\u003c/strong> — the 'Edit Playlists' screen's two-pane layout makes it easy to build a playlist while browsing your library right alongside it. Drag a whole album, or another playlist, from the right-hand list into the playlist to add everything in it, in order, wherever you drop it. With no playlist open in the middle, dropping there makes a new one and asks its name. The magnifier at the top of a list filters it as you type, showing everything inside a folder that matches; in the left-hand list, click what you were looking for and the filter clears, leaving you at that spot in the whole list. \u003cstrong>Select all\u003c/strong> at the top of the right-hand list selects everything it shows. An album name used by different artists is listed once for each, with the artist under it.\u003c/li>\n\u003cli>\u003cstrong>Folder lines\u003c/strong> — in the playlist lists, an open folder's contents hang from a thin line down from the folder, and an open folder inside it has its own, so it's always clear what belongs where.\u003c/li>\n\u003cli>\u003cstrong>Copy between libraries\u003c/strong> — 'Import / Export' → \u003cstrong>Copy to another library\u003c/strong> copies tracks, playlists or folders into another library on this device. See 'Libraries'.\u003c/li>\n\u003cli>\u003cstrong>Export\u003c/strong> — two different formats, depending on what you need. One is a .zip meant purely for re-importing into PujaPlayer. The other unpacks into a plain folder structure any other player can use (volume adjustments and evening out stay behind in PujaPlayer — they aren't written into the files as ReplayGain tags):\u003c/li>\n\u003c/ul>\n\u003cpre style=\"background:var(--bg-panel); padding:12px 14px; border-radius:8px; overflow-x:auto; font-size:13px; line-height:1.6;\">\u003ccode>music/artist/album/files\nplaylists/(your own folder structure)/playlist.m3u8\n\u003c/code>\u003c/pre>"
   },
   {
     "id": "runs-in-a-browser",
@@ -58120,7 +58662,11 @@ function zeroLengthTracks(){ return root.library.filter(tr=> !(tr.duration > 0) 
 // fine here but in a format some browsers can't play keeps its mark, so
 // devices that can't play it still say so.
 // onStep(done, total) reports progress. Returns {fixed, left, noFile}.
-async function recheckStoredAudio(ids, onStep){
+// how: an object given by Check library, filled as it goes with what came of
+// each track ("fixed", "left", "noFile", "noWave", "incomplete"), so a Stop
+// keeps what was known by then.
+async function recheckStoredAudio(ids, onStep, how){
+  how = how || {};
   let fixed = 0, left = 0, noFile = 0, noWave = 0, incomplete = 0, done = 0;
   const noWaveList = []; // {id, kind, label, why}: which, and why, for the summary
   for(const id of ids){
@@ -58132,11 +58678,11 @@ async function recheckStoredAudio(ids, onStep){
     if(!tr) continue;
     let rec = null;
     try{ rec = await idbGet("audio", id); }catch(err){}
-    if(!rec || !rec.blob || !rec.blob.size){ noFile++; continue; }
+    if(!rec || !rec.blob || !rec.blob.size){ noFile++; how[id] = "noFile"; continue; }
     // One whose file can't be read just now (used in place, and the app
     // kept out of its folder, say) is left as it is: not marked as a format
     // this device can't play (2.12.031).
-    if(await fileCantBeRead(rec.blob)){ noFile++; continue; }
+    if(await fileCantBeRead(rec.blob)){ noFile++; how[id] = "noFile"; continue; }
     try{
       let blob = rec.blob, convertedFromAiff = false;
       if(await isAiffFile(blob)){
@@ -58155,7 +58701,7 @@ async function recheckStoredAudio(ids, onStep){
       const a = await analyzeAudio(blob);
       if(a.likelyUnplayable){
         await markNeedsConvert(tr, blob);
-        left++;
+        left++; how[id] = "left";
         continue;
       }
       tr.duration = a.duration;
@@ -58169,19 +58715,19 @@ async function recheckStoredAudio(ids, onStep){
       if(objectUrlCache[id]){ URL.revokeObjectURL(objectUrlCache[id]); delete objectUrlCache[id]; }
       say("chkTaskFormat");
       const problem = await describeFormatProblem(blob, tr.filename);
-      if(problem && problem !== NEEDS_CONVERT_PLAYLIST){ tr.needsConvert = problem; left++; }
+      if(problem && problem !== NEEDS_CONVERT_PLAYLIST){ tr.needsConvert = problem; left++; how[id] = "left"; }
       else {
         delete tr.needsConvert;
-        if(isStandInPeaks(tr.peaks)){ noWave++; noWaveList.push(await whyNoWaveform(blob, a)); noWaveList[noWaveList.length - 1].id = id; }
+        if(isStandInPeaks(tr.peaks)){ noWave++; how[id] = "noWave"; noWaveList.push(await whyNoWaveform(blob, a)); noWaveList[noWaveList.length - 1].id = id; }
         // Fixed only if what it was looked at for is there now (2.9.041: a
         // WebM with no sample rate was "fixed" at every run).
-        else if(!(tr.duration > 0) || !tr.loudness || !tr.sampleRate) incomplete++;
-        else fixed++;
+        else if(!(tr.duration > 0) || !tr.loudness || !tr.sampleRate){ incomplete++; how[id] = "incomplete"; }
+        else { fixed++; how[id] = "fixed"; }
       }
       if(convertedFromAiff) setTimeout(()=> rewriteFileTagsIfPossible(id), 0);
     }catch(err){
       console.warn("Check again failed for", tr.name, err);
-      left++;
+      left++; how[id] = "left";
     }
     if(done % 5 === 0){ if(onStep) onStep(done - 1, ids.length, "", "chkTaskSaving"); await saveState(); }
   }
@@ -58255,7 +58801,7 @@ let checkLibraryRunning = false;
 // to decide which checks, and give info on when the check was last completed
 // and whether we recommend doing the check"). Each one's last run on this
 // device is kept in the library's state record "checkLibrary"
-// ({version: 2, runs: {step: when}, ua, left, detailsLeft}); a record of version 1 had
+// ({version: 2, runs: {step: when}, ua, left, detailsLeft, reportAt}; reportAt: the last report's run, chkReportKeep); a record of version 1 had
 // only when the whole check last ran ({at}), which counts for every step.
 const CHECK_LIBRARY_STEPS = ["dates", "files", "reread", "kinds", "playable", "sizes", "rates", "lengths", "pictures", "ownfiles"];
 const CHECK_LIBRARY_NAMES = {dates: "chkNameDates", files: "chkNameFiles", reread: "chkNameReread", kinds: "chkNameKinds", playable: "chkNamePlayable", sizes: "chkNameSizes", rates: "chkNameRates", lengths: "chkNameLengths", pictures: "chkNameArtwork", ownfiles: "chkNameDetails"};
@@ -58263,7 +58809,7 @@ async function checkLibraryRecord(){
   let v = null;
   try{ const r = await idbGet("state", "checkLibrary"); v = r && r.value || null; }catch(err){}
   if(!v) return {runs: {}, ua: "", left: [], detailsLeft: []};
-  if(v.version >= 2) return {runs: v.runs || {}, ua: v.ua || "", left: v.left || [], detailsLeft: v.detailsLeft || []};
+  if(v.version >= 2) return {runs: v.runs || {}, ua: v.ua || "", left: v.left || [], detailsLeft: v.detailsLeft || [], reportAt: v.reportAt || 0};
   const runs = {};
   if(v.at) CHECK_LIBRARY_STEPS.forEach(k=>{ if(k !== "pictures" && k !== "ownfiles") runs[k] = v.at; }); // (steps it never had)
   return {runs, ua: "", left: [], detailsLeft: []};
@@ -58329,10 +58875,13 @@ async function checkLibraryRecommended(rec){
 // library sends it to every device, and written into the track's recording in
 // place of the old one (artworkRetag). Pictures waiting to come from the
 // shared library are left: the device that has them does it.
-async function shrinkLibraryArtwork(out, onStep, saving){
+// Each recording is written before the next picture (2.17.045; until then they
+// were all written behind, so the tracks' own files step could find one not
+// yet done, and call it left as it was).
+async function shrinkLibraryArtwork(out, onStep, saving, note){
   const ids = root.library.filter(tr=> tr.hasArtwork).map(tr=> tr.id);
   let n = 0;
-  for(let i = 0; i < ids.length; i++){
+  try{ for(let i = 0; i < ids.length; i++){
     onStep(i, ids.length);
     const tr = findLibraryTrack(ids[i]); if(!tr || !tr.hasArtwork) continue;
     let rec = null, is = "none"; try{ rec = await idbGet("artwork", tr.id); if(rec && rec.blob) is = await artworkBlobMime(rec.blob); }catch(err){}
@@ -58343,11 +58892,16 @@ async function shrinkLibraryArtwork(out, onStep, saving){
     await idbPut("artwork", {id: tr.id, blob: small});
     if(artworkUrlCache[tr.id]){ URL.revokeObjectURL(artworkUrlCache[tr.id]); delete artworkUrlCache[tr.id]; }
     if(odd) out.artKind++; else { out.artShrunk++; out.artBefore += rec.blob.size; out.artAfter += small.size; }
-    artworkRetag(tr.id, rec.blob.size);
-    if(++n % 25 === 0) await saving();
-  }
-  if(n) await saving();
+    n++;
+    note(tr.id, [{w: odd ? "artKind" : "artBig", was: odd ? pictureKindWord(is) : fmtBytes(rec.blob.size), now: fmtBytes(small.size)}]);
+    note(tr.id, [chkRetagged(tr.id, await artworkRetag(tr.id, rec.blob.size, {noSave: true}))]);
+    if(n % 25 === 0) await saving();
+  } }finally{ if(n) await saveState(); } // (a Stop included)
 }
+// The report's word on a picture whose recording didn't get it at once.
+function chkRetagged(id, done){ return done ? null : {w: retagWaiting.has(id) ? "artLater" : "artNot"}; }
+// A picture's kind in a word, for the report: JPEG, WEBP, or what a file called it.
+function pictureKindWord(mime){ const m = String(mime || "").toLowerCase(); return /jpe?g/.test(m) ? "JPEG" : m === "image/webp" ? "WebP" : /^image\/(x-)?[a-z0-9]+$/.test(m) ? m.replace(/^image\/(x-)?/, "").toUpperCase() : m || "–"; }
 // ---- Details the files lack (2.15.020; kr37, 30 Dec 2026: "add a Check
 // Library step that would write details into tracks that don't have them").
 // A person can take a track's file straight from the library's folder, into
@@ -58370,12 +58924,18 @@ function detailsBehind(tr){
 // named in the summary (differs, 2.17.040; kr37, 2 Jan 2027): someone may
 // have edited the file in another program, and only a person knows. Only the details are read, never the sound (an Ogg's reader reads
 // it all, so a very big one is left).
+// lacks (2.17.045): each detail it lacks and why, for the report
+// (whatFileLacks); why: for one that's left, "kind", "big" or "place".
+const FILE_DETAILS = [["name", "TITLE", "libColName"], ["artist", "ARTIST", "libColArtist"], ["album", "ALBUM", "libColAlbum"], ["trackNo", "TRACKNUMBER", "libColTrackNo"]];
+async function fileTagSet(blob, filename, fmt){
+  fmt = fmt || await sniffAudioFormat(blob, filename);
+  return readTagSet(isDiskBlob(blob) ? blob.slice(0, blob.size, fmt.mime) : blob, fmt.kind);
+}
 async function detailsLacking(tr, blob){
   const fmt = await sniffAudioFormat(blob, tr.filename), big = tooBigForDetails(blob, fmt.kind);
-  if(!TAG_WRITABLE_KINDS.has(fmt.kind) || (fmt.kind === "ogg" && blob.size > BIG_REWRITE_BYTES)) return {how: "left", differs: []};
+  if(!TAG_WRITABLE_KINDS.has(fmt.kind) || (fmt.kind === "ogg" && blob.size > BIG_REWRITE_BYTES)) return {how: "left", why: TAG_WRITABLE_KINDS.has(fmt.kind) ? "big" : "kind", lacks: [], differs: []};
   { const own = trackTagsHere(tr); tr = Object.assign({}, tr); delete tr.tagsHere; if(own) tr.fileTags = own; else delete tr.fileTags; } // (what this device's file holds: trackTagsHere)
-  const typed = isDiskBlob(blob) ? blob.slice(0, blob.size, fmt.mime) : blob;
-  const set = await readTagSet(typed, fmt.kind);
+  const set = await fileTagSet(blob, "", fmt);
   // (A WebM has no place for a picture, so it isn't lacking one: it would be
   // written again at every run.)
   if(fmt.kind === "webm" && tr.hasArtwork) tr = Object.assign({}, tr, {hasArtwork: false}, tr.fileTags ? {fileTags: Object.assign({}, tr.fileTags, {art: null})} : {});
@@ -58384,36 +58944,356 @@ async function detailsLacking(tr, blob){
   const {meta} = await effectiveTagMeta(as, set, fmt.kind);
   // (A file used in place is a person's own; the library's details were never meant for it.)
   const inPlace = isDiskBlob(blob) && blob.inPlace, differs = inPlace ? [] : fileSaysOther(tr, art, meta, set);
-  return {how: tagMetaInFile(meta, set) ? false : big || inPlace ? "left" : "lacks", differs};
+  if(tagMetaInFile(meta, set)) return {how: false, lacks: [], differs, big};
+  return {how: big || inPlace ? "left" : "lacks", why: inPlace ? "place" : big ? "big" : "", lacks: whatFileLacks(meta, set), differs, big};
+}
+// What writing these details would change in the file, each {w, f, was, now}
+// as the report says it (CHK_SAYS): missing from it, still as it was before
+// a change made here, or to be taken out; the picture missing, under a wrong
+// label, of a kind other players may not show, too big, or an older one.
+// The same comparisons as tagMetaInFile, which only says whether.
+function whatFileLacks(meta, set){
+  const out = [];
+  for(const [k, tag, f] of FILE_DETAILS){
+    const num = v=>{ const n = parseInt(v, 10); return isNaN(n) ? "" : String(n); }, plain = v=> v == null ? "" : String(v);
+    const was = (k === "trackNo" ? num : plain)(tagSetGet(set, tag)), now = (k === "trackNo" ? num : plain)(meta[k]);
+    if(was !== now) out.push({w: !was ? "missing" : !now ? "gone" : "edited", f, was, now});
+  }
+  const pic = tagSetFrontPicture(set), had = pic && pic.bytes && pic.bytes.length, a = meta.artworkBytes, f = "artworkLabel";
+  if(!(a && a.length)){ if(had) out.push({w: "artGone", f}); return out; }
+  if(!had){ out.push({w: "artMissing", f}); return out; }
+  if(pictureKept(pic, a)) return out;
+  const is = sniffImageMime(pic.bytes);
+  if(!pictureKindPlain(is)) out.push({w: "artKind", f, was: pictureKindWord(is)});
+  else if(sameBytes(pic.bytes, a)) out.push({w: "artLabel", f, was: pic.said || "–", now: pictureKindWord(is)});
+  else if(pic.bytes.length > ARTWORK_SMALL_BYTES && a.length < pic.bytes.length) out.push({w: "artBig", f, was: fmtBytes(pic.bytes.length), now: fmtBytes(a.length)});
+  else out.push({w: "artOld", f});
+  return out;
 }
 // Where the file says something else than the library and is to keep it:
-// [{field: its name's word, file, lib}], a picture with neither.
+// [{k: the detail, word: its name's, file, lib}], a picture with neither but
+// its size in both (sizes).
 function fileSaysOther(tr, art, meta, set){
   const plain = v=> String(v == null ? "" : v).normalize("NFC").replace(/\s+/g, " ").trim(), out = [];
-  for(const [k, tag, word] of [["name", "TITLE", "libColName"], ["artist", "ARTIST", "libColArtist"], ["album", "ALBUM", "libColAlbum"], ["trackNo", "TRACKNUMBER", "libColTrackNo"]]){
+  for(const [k, tag, word] of FILE_DETAILS){
     const file = plain(k === "trackNo" ? parseInt(tagSetGet(set, tag), 10) || "" : tagSetGet(set, tag)), lib = plain(tr[k]);
-    if(file && file !== lib && plain(meta[k]) === file) out.push({word, file, lib});
+    if(file && file !== lib && plain(meta[k]) === file) out.push({k, word, file, lib});
   }
-  if(art && meta.artworkBytes && tagSetFrontPicture(set) && !sameBytes(meta.artworkBytes, art.bytes)) out.push({word: "artworkLabel"});
+  const pic = tagSetFrontPicture(set);
+  if(art && meta.artworkBytes && pic && !sameBytes(meta.artworkBytes, art.bytes)) out.push({k: "art", word: "artworkLabel", sizes: [pic.bytes.length, art.bytes.length]});
   return out;
 }
 // Writes them, one file at a time, the library saved every 25 and at the
 // end, a Stop included (onStep throws it). A track in the player gets its
-// own once it has left it (retagWaiting).
-async function writeLackingDetails(ids, onStep){
+// own once it has left it (retagWaiting). onDone(id, "written" | "later" |
+// "failed"): for the report.
+// A track with no record of what its file holds (an old import) gets one
+// first, the one detailsLacking judged by (2.17.045): without it the
+// writer's rule for an MP3 or M4A is that the library is right in
+// everything (effectiveTagMeta), so a file that lacked its artist and had
+// another title got the library's title too, while the summary named the
+// title as left alone.
+async function writeLackingDetails(ids, onStep, onDone){
   const did = {written: 0, later: 0, failed: []};
   try{
     for(let i = 0; i < ids.length; i++){
       const tr = findLibraryTrack(ids[i]); if(!tr) continue;
       onStep(i, ids.length, tr.name || tr.filename || "");
-      if(await rewriteFileTagsIfPossible(ids[i], {noSave: true})) did.written++;
-      else if(retagWaiting.has(ids[i])) did.later++;
-      else did.failed.push(ids[i]);
+      const given = await fileTagsGiven(ids[i]);
+      let how = "failed";
+      if(await rewriteFileTagsIfPossible(ids[i], {noSave: true})){ how = "written"; did.written++; }
+      else if(retagWaiting.has(ids[i])){ how = "later"; did.later++; }
+      else { did.failed.push(ids[i]); const now = findLibraryTrack(ids[i]); if(given && now) delete now.tagsHere; } // (nothing is known of its file, as before)
+      if(onDone) onDone(ids[i], how);
       if(did.written && did.written % 25 === 0) await saveState();
     }
   }finally{ if(did.written) await saveState(); }
   bgLog("Check library: details written into " + did.written + " files" + (did.later ? ", " + did.later + " once out of the player" : "") + (did.failed.length ? ", " + did.failed.length + " couldn't be" : ""));
   return did;
+}
+async function fileTagsGiven(id){
+  const was = findLibraryTrack(id); if(!was || trackTagsHere(was)) return false;
+  const art = await libraryArtworkFor(was), tr = findLibraryTrack(id);
+  if(!tr || trackTagsHere(tr)) return false;
+  trackCopyIs(tr, 0, librarySnapshot(tr, art ? art.bytes.length : null));
+  return true;
+}
+/* ---- Check library's report (2.17.045; kr37, 2 Jan 2027, after a run that
+   said "Files made complete: 31": "the answer is a bit vague, so probably it
+   fixed the artwork, but I wouldn't know"). Every track a run changed or
+   found something about, by name, with what and why: for each step, all of
+   them. The summary stays short; the report opens from it, and the last one
+   from Library cleanup afterwards. A run with nothing to tell doesn't
+   replace it, so running one more step doesn't lose what the whole check said.
+   Kept on this device in the library's state record "checkLibraryReport":
+   {v, at, ver, lib, steps, rows, stopped, error}, a row {s: the step, id,
+   n, a, b: its name, artist and album then, c: [{w: what, f: the detail's
+   word, was, now…}], found: 1 where nothing was changed}. In codes and
+   values, not sentences, so it reads in whatever language is set. */
+const CHK_SAYS = {
+  date: "chkSayDate", missing: "chkSayMissing", wrong: "chkSayWrong", edited: "chkSayEdited", gone: "chkSayGone",
+  wave: "chkSayWave", again: "chkSayAgain", plays: "chkSayPlays", aiff: "chkSayAiff", kind: "chkSayKind", kindName: "chkSayKindName", retry: "chkSayRetry",
+  artMissing: "chkSayArtMissing", artLabel: "chkSayArtLabel", artKind: "chkSayArtKind", artBig: "chkSayArtBig", artOld: "chkSayArtOld", artGone: "chkSayArtGone",
+  artFound: "chkSayArtFound", artLater: "chkSayArtLater", artNot: "chkSayArtNot",
+  damaged: "chkSayDamaged", unread: "chkSayUnread", still: "chkSayStill", noWave: "chkSayNoWave", cant: "chkSayCant", length: "chkSayLength",
+  artNone: "chkSayArtNone", artChanged: "chkSayArtChanged", leftKind: "chkSayLeftKind", leftBig: "chkSayLeftBig", leftPlace: "chkSayLeftPlace",
+  failed: "chkSayFailed", later: "chkSayLater", differs: "chkDifferPair", differsArt: "chkDifferArt",
+};
+// What came of a detail the person settled (a differs' done).
+const CHK_SETTLED = {lib: "chkSetLib", file: "chkSetFile", later: "chkSetLater", agree: "chkSetAgree", failed: "chkSayFailed", changed: "chkSetChanged"};
+let chkReportNow = null; // {lib: the library's id, report}: the last one, in memory
+async function chkReportRead(){
+  if(chkReportNow && chkReportNow.lib === LIBRARY_ID) return chkReportNow.report;
+  let r = null; try{ r = await idbGet("state", "checkLibraryReport"); }catch(err){}
+  if(r && r.value) chkReportNow = {lib: LIBRARY_ID, report: r.value};
+  return r && r.value || null;
+}
+// A newer run's report isn't replaced by an older one still being settled.
+async function chkReportKeep(report){
+  const was = await chkReportRead();
+  if(was && was.at > report.at) return false;
+  chkReportNow = {lib: LIBRARY_ID, report};
+  try{ await idbPut("state", {key: "checkLibraryReport", value: report}); }catch(err){ console.warn("Check library's report wasn't kept:", err); }
+  return true;
+}
+// What the reread and length steps can change in a track, before and after.
+function chkSoundOf(tr){
+  return {dur: tr.duration > 0 ? tr.duration : 0, wave: !isStandInPeaks(tr.peaks), loud: tr.loudness && tr.loudness.i != null ? tr.loudness.i : null, rate: tr.sampleRate || 0, ch: tr.channels || 0, cant: tr.needsConvert || "", type: tr.fileType || ""};
+}
+function chkRateChanges(a, b){
+  const out = [], hz = n=> n ? n.toLocaleString() + " Hz" : "";
+  for(const [f, was, now] of [["fmtRateLabel", hz(a.rate), hz(b.rate)], ["fmtChannelsLabel", String(a.ch || ""), String(b.ch || "")]])
+    if(now && was !== now) out.push(was ? {w: "wrong", f, was, now} : {w: "missing", f, now});
+  return out;
+}
+function chkSoundChanges(a, b){
+  const out = [], lufs = v=> v == null ? "" : fmtLufs(v) + " LUFS", time = v=> v ? fmtTimeLong(v) : "";
+  if(a.type !== "wav" && /^aif/.test(a.type) && b.type === "wav") out.push({w: "aiff"});
+  for(const [f, was, now] of [["libColLength", time(a.dur), time(b.dur)], ["libColLoudness", lufs(a.loud), lufs(b.loud)]])
+    if(now && was !== now) out.push(was ? {w: "wrong", f, was, now} : {w: "missing", f, now});
+  if(!a.wave && b.wave) out.push({w: "wave"});
+  out.push(...chkRateChanges(a, b));
+  if(a.cant && !b.cant) out.push({w: "plays"});
+  return out;
+}
+function chkSoundLeft(tr, how, why){
+  if(how === "noFile") return [{w: "unread"}];
+  if(how === "left") return [tr.needsConvert ? {w: "cant", was: tr.needsConvert} : {w: "unread"}];
+  if(how === "noWave") return [{w: "noWave", was: why ? why.label : "?", long: why && why.why === "long" ? 1 : 0}];
+  if(how !== "incomplete") return [];
+  return [{w: "still", fs: [!(tr.duration > 0) && "libColLength", !tr.loudness && "libColLoudness", !tr.sampleRate && "fmtRateLabel"].filter(Boolean)}];
+}
+// (Two sizes that read the same, "5.2 MB", are given to the byte.)
+function chkSizeChange(was, now){
+  const same = was > 0 && fmtBytes(was) === fmtBytes(now), say = n=> same ? n.toLocaleString() + " B" : fmtBytes(n);
+  return was > 0 ? {w: "wrong", f: "sizeLabel", was: say(was), now: say(now)} : {w: "missing", f: "sizeLabel", now: say(now)};
+}
+function chkDifferNote(d, big){
+  const c = d.k === "art" ? {w: "differsArt", k: d.k, was: d.sizes[0], now: d.sizes[1]} : {w: "differs", k: d.k, f: d.word, was: d.file, now: d.lib};
+  if(big) c.big = 1; // (its file can't be written, so only the file's can be taken)
+  return c;
+}
+function chkSays(c){
+  const v = {field: c.f ? t(c.f) : "", was: c.was == null ? "" : c.was, now: c.now == null ? "" : c.now};
+  if(c.w === "date") v.now = new Date(c.now).toLocaleDateString();
+  if(c.w === "still") v.fields = c.fs.map(f=> t(f)).join(", ");
+  if(c.w === "differs"){ v.file = c.was; v.lib = c.now || "–"; }
+  let s = t(CHK_SAYS[c.w] || "chkSayFailed", v);
+  if(c.w === "noWave") s += " " + t(c.long ? "chkWhyLong" : "chkWhyDecode");
+  if(c.w === "differsArt") s = t("artworkLabel") + ": " + s;
+  return s;
+}
+function chkRowName(row){ const tr = findLibraryTrack(row.id); return tr ? {n: tr.name || tr.filename || "", a: tr.artist || "", b: tr.album || ""} : row; }
+// The sections: each step that has something to tell, and the names of those that don't.
+function chkReportSections(report){
+  const of = k=> report.rows.map((row, i)=> ({row, i})).filter(x=> x.row.s === k), full = [], none = [];
+  report.steps.forEach(k=>{ const all = of(k); if(all.length) full.push({k, changed: all.filter(x=> !x.row.found), found: all.filter(x=> x.row.found)}); else none.push(k); });
+  return {full, none};
+}
+function chkReportHead(report){
+  const ids = f=> new Set(report.rows.filter(r=> !!r.found === f).map(r=> r.id)).size;
+  return {when: new Date(report.at).toLocaleString() + " · " + report.lib + " · PujaPlayer " + report.ver,
+    stopped: report.stopped ? t("chkRepStopped") + (report.error ? " (" + report.error + ")" : "") : "",
+    totals: t("chkRepTotals", {n: ids(false), m: ids(true)})};
+}
+// The whole of it as text: for Copy all and Save.
+function chkReportText(report){
+  const h = chkReportHead(report), {full, none} = chkReportSections(report), out = [t("chkRepTitle"), h.when, h.totals];
+  if(h.stopped) out.push(h.stopped);
+  const list = xs=> xs.forEach(({row})=>{
+    const who = chkRowName(row);
+    out.push("", "  " + who.n + ([who.a, who.b].some(Boolean) ? " (" + [who.a, who.b].filter(Boolean).join(" · ") + ")" : ""));
+    row.c.forEach(c=> out.push("    - " + chkSays(c) + (c.done ? " → " + t(CHK_SETTLED[c.done]) : "")));
+  });
+  full.forEach(s=>{
+    out.push("", "", "== " + t(CHECK_LIBRARY_NAMES[s.k]) + " ==");
+    if(s.changed.length){ out.push("", t("chkRepChanged", {n: s.changed.length})); list(s.changed); }
+    if(s.found.length){ out.push("", t("chkRepFound", {n: s.found.length})); list(s.found); }
+  });
+  if(none.length) out.push("", "", t("chkRepNone"), ...none.map(k=> "  " + t(CHECK_LIBRARY_NAMES[k])));
+  return out.join("\n") + "\n";
+}
+const chkUnsettled = c=> (c.w === "differs" || c.w === "differsArt") && (!c.done || c.done === "changed" || c.done === "failed");
+// The details still to settle, each {row, i, c}; keep: only those that can be settled that way.
+function chkToSettle(report, keep){
+  const out = [];
+  if(!libraryReadOnlyWhy()) report.rows.forEach((row, i)=>{ if(row.found && findLibraryTrack(row.id)) row.c.forEach(c=>{ if(chkUnsettled(c) && !chkSettling.busy.has(c) && !(keep === "lib" && c.big)) out.push({row, i, c}); }); });
+  return out;
+}
+function chkRowHtml(report, row, i){
+  const who = chkRowName(row), can = !libraryReadOnlyWhy() && !!findLibraryTrack(row.id), esc = escapeHtmlText;
+  return `<li data-row="${i}"><b>${esc(who.n)}</b> <span class="settings-note">${esc([who.a, who.b].filter(Boolean).join(" · "))}</span>${row.c.map((c, k)=>{
+    const open = can && chkUnsettled(c), busy = chkSettling.busy.has(c), off = busy ? " disabled" : "", pics = chkPictures.get(c);
+    const pic = (url, word)=> `<figure>${url ? `<img src="${url}" alt="">` : `<span class="chk-rep-nopic"></span>`}<figcaption>${esc(t(word))}</figcaption></figure>`;
+    return `<div>${esc(chkSays(c))}</div>${c.done ? `<div class="chk-rep-done">${esc(t(CHK_SETTLED[c.done]))}</div>` : ""}${open && c.w === "differsArt" ? `<div class="chk-rep-pics" data-pics="${k}">${pic(pics && pics[0], "chkPicLib")}${pic(pics && pics[1], "chkPicFile")}</div>` : ""}${open ? `<div class="chk-rep-settle">${c.big ? "" : `<button class="btn ghost" type="button" data-settle="lib" data-c="${k}"${off}>${esc(t("chkKeepLib"))}</button>`}<button class="btn ghost" type="button" data-settle="file" data-c="${k}"${off}>${esc(t("chkKeepFile"))}</button></div>` : ""}`;
+  }).join("")}</li>`;
+}
+// back: what to open again when the person is done with it (the summary it was opened from).
+const CHK_REPORT_FOLD = 300; // a longer list starts folded
+function openCheckReport(report, back){
+  const h = chkReportHead(report), {full, none} = chkReportSections(report), esc = escapeHtmlText;
+  const list = xs=> `<ul>${xs.map(x=> chkRowHtml(report, x.row, x.i)).join("")}</ul>`;
+  openModal(`<h3>${esc(t("chkRepTitle"))}</h3>
+    <p class="settings-note" style="margin:0 0 6px;">${esc(h.when)}</p>${h.stopped ? `<p style="margin:0 0 6px;">${esc(h.stopped)}</p>` : ""}
+    <div class="chk-rep-tools"><span>${esc(h.totals)}</span><button class="btn" type="button" id="chkRepCopy">${esc(t("logCopyAll"))}</button><button class="btn" type="button" id="chkRepSave">${esc(logCanShareFiles() ? t("logShare") : t("logSaveFile"))}</button></div>
+    <div class="chk-rep-list" id="chkRepList" data-at="${report.at}">${full.map(s=> `<details class="chk-rep-sec"${s.changed.length + s.found.length <= CHK_REPORT_FOLD ? " open" : ""}><summary>${esc(t(CHECK_LIBRARY_NAMES[s.k]))}</summary>
+      ${s.changed.length ? `<h4>${esc(t("chkRepChanged", {n: s.changed.length}))}</h4>${list(s.changed)}` : ""}
+      ${s.found.length ? `<h4>${esc(t("chkRepFound", {n: s.found.length}))}</h4>${s.k === "ownfiles" ? `<div class="chk-rep-settle" id="chkSettleAll"></div>` : ""}${list(s.found)}` : ""}</details>`).join("")}
+      ${none.length ? `<h4>${esc(t("chkRepNone"))}</h4><ul>${none.map(k=> `<li>${esc(t(CHECK_LIBRARY_NAMES[k]))}</li>`).join("")}</ul>` : ""}</div>
+    <div class="modal-actions" style="margin-top:12px;">${back ? `<button class="btn" type="button" id="chkRepBack">${esc(t("chkRepBack"))}</button>` : ""}<button class="btn primary" type="button" data-close>${esc(t("closeBtn"))}</button></div>`, "chk-report");
+  const box = document.getElementById("chkRepList");
+  modalBody.scrollTop = 0;
+  if(back) document.getElementById("chkRepBack").addEventListener("click", ()=>{ closeModal(); back(); });
+  const copy = document.getElementById("chkRepCopy");
+  copy.addEventListener("click", async ()=>{
+    const ok = await copyTextToClipboard(chkReportText(report));
+    copy.textContent = ok ? t("copiedBtn") : "✕";
+    setTimeout(()=>{ copy.textContent = t("logCopyAll"); }, 1500);
+  });
+  document.getElementById("chkRepSave").addEventListener("click", async ()=>{
+    const d = new Date(report.at), p = n=> String(n).padStart(2, "0"), lib = report.lib.replace(/[^\p{L}\p{M}\p{N}]+/gu, "-").replace(/^-|-$/g, "");
+    const name = "PujaPlayer-check-library-" + (lib ? lib + "-" : "") + d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate()) + "-" + p(d.getHours()) + p(d.getMinutes()) + ".txt";
+    const file = new File([chkReportText(report)], name, {type: "text/plain"});
+    if(logCanShareFiles()){
+      try{ await navigator.share({files: [file], title: name}); return; }catch(err){ if(err && err.name === "AbortError") return; }
+    }
+    downloadBlob(file, name);
+  });
+  box.addEventListener("click", async e=>{
+    const all = e.target.closest("[data-settle-all]"), one = e.target.closest("[data-settle]");
+    if(all){
+      const keep = all.dataset.settleAll, n = chkToSettle(report, keep).length, at = box.scrollTop;
+      const yes = await askChoice(t(keep === "lib" ? "chkKeepLibAll" : "chkKeepFileAll", {n}), `<p>${esc(t(keep === "lib" ? "chkKeepLibAsk" : "chkKeepFileAsk", {n}))}</p>`, [{label: t(keep === "lib" ? "chkKeepLibAll" : "chkKeepFileAll", {n}), value: "go", kind: "primary"}, {label: t("cancel"), value: null}]);
+      if(yes === "go") chkSettleThese(report, chkToSettle(report, keep), keep);
+      openCheckReport(report, back);
+      const again = document.getElementById("chkRepList"); if(again) again.scrollTop = at;
+    } else if(one){
+      const i = +one.closest("[data-row]").dataset.row, row = report.rows[i], c = row && row.c[+one.dataset.c];
+      if(c && chkUnsettled(c) && !chkSettling.busy.has(c)) chkSettleThese(report, [{row, i, c}], one.dataset.settle);
+    }
+  });
+  chkSettleAllShow(report);
+  chkReportPictures(report);
+}
+// The two buttons for all that's left, while there is more than one.
+function chkSettleAllShow(report){
+  const el = document.querySelector(`#chkRepList[data-at="${report.at}"] #chkSettleAll`); if(!el) return;
+  el.innerHTML = ["lib", "file"].map(keep=>{ const n = chkToSettle(report, keep).length; return n > 1 ? `<button class="btn ghost" type="button" data-settle-all="${keep}">${escapeHtmlText(t(keep === "lib" ? "chkKeepLibAll" : "chkKeepFileAll", {n}))}</button>` : ""; }).join("");
+}
+function chkRowDraw(report, row, i){
+  const li = document.querySelector(`#chkRepList[data-at="${report.at}"] li[data-row="${i}"]`);
+  if(li) li.outerHTML = chkRowHtml(report, row, i);
+}
+// Both pictures, small, for the rows whose pictures differ: nobody can
+// choose between two they can't see. One row at a time, only while the
+// report is open, and let go of when it closes.
+const chkPictures = new Map(); // a row's detail → [the library's, the file's] addresses
+async function chkReportPictures(report){
+  const box = document.getElementById("chkRepList"); if(!box) return;
+  const let_go = ()=>{ for(const two of chkPictures.values()) two.forEach(u=> u && URL.revokeObjectURL(u)); chkPictures.clear(); };
+  modalCloseCallbacks.push(let_go);
+  const small = async pic=>{ const r = pic ? await drawArtworkScaled(new Blob([pic.bytes], {type: pic.mime || sniffImageMime(pic.bytes)}), ARTWORK_THUMB_PX * 2, 0.8).catch(()=> null) : null; return r ? URL.createObjectURL(r.blob) : ""; };
+  for(let i = 0; i < report.rows.length; i++){
+    const row = report.rows[i], c = row.c.find(c=> c.w === "differsArt" && chkUnsettled(c));
+    if(!c || chkPictures.has(c)) continue;
+    const tr = findLibraryTrack(row.id); if(!tr) continue;
+    let two = null;
+    try{ const rec = await idbGet("audio", row.id), blob = rec && rec.blob; two = [await small(await libraryArtworkFor(tr)), await small(blob ? tagSetFrontPicture(await fileTagSet(blob, tr.filename)) : null)]; }catch(err){ continue; }
+    if(!box.isConnected){ two.forEach(u=> u && URL.revokeObjectURL(u)); return; }
+    chkPictures.set(c, two);
+    chkRowDraw(report, row, i);
+  }
+}
+/* Settling a file that says something else than the library (kr37, 2 Jan
+   2027: "a way to settle it, keeping the library's version or the file's").
+   The library's: written into the file. The file's: the library takes it,
+   as an edit made here (Undo has it, a shared library sends it on), and the
+   file is left as it is. Pressed one after another they wait in one line;
+   the work goes on if the report is closed, with Stop in the status bar. */
+const chkSettling = {todo: [], busy: new Set(), running: false};
+async function chkSettleThese(report, these, keep){
+  these.forEach(x=>{ chkSettling.busy.add(x.c); chkSettling.todo.push({...x, report, keep}); chkRowDraw(report, x.row, x.i); });
+  chkSettleAllShow(report);
+  if(chkSettling.running || !chkSettling.todo.length) return;
+  chkSettling.running = true;
+  let did = 0, unsaved = 0, last = null;
+  const stop = ()=>{ chkSettling.todo.splice(0).forEach(x=>{ chkSettling.busy.delete(x.c); chkRowDraw(x.report, x.row, x.i); }); };
+  try{
+    while(chkSettling.todo.length){
+      const x = last = chkSettling.todo.shift();
+      setActiveOperationProgress(t("chkSettling", {done: ++did, total: did + chkSettling.todo.length}), stop);
+      try{ x.c.done = await settleFileDiffers(x.row.id, x.c, x.keep); }
+      catch(err){ console.warn("Settling a file's details:", err); x.c.done = "failed"; }
+      chkSettling.busy.delete(x.c);
+      chkRowDraw(x.report, x.row, x.i);
+      if(++unsaved >= 25){ unsaved = 0; await saveState(); }
+    }
+  }finally{
+    chkSettling.running = false;
+    clearActiveOperation(stop);
+    await saveState();
+    if(last){ await chkReportKeep(last.report); chkSettleAllShow(last.report); }
+    refreshCurrentView();
+  }
+}
+// One of them. c: as the report has it (chkDifferNote). Answers "lib" or
+// "file" (done), "later" (the track is in the player: its file is written
+// when it has left), "agree" (they say the same by now), "changed" (one of
+// them has another value than the person was shown: c is brought up to date
+// and nothing is done; not for a picture, drawn afresh each time the report
+// opens), "failed". The two are compared as they are now, whichever would
+// win at the next write. The caller saves the library.
+async function settleFileDiffers(id, c, keep){
+  const rec = await idbGet("audio", id);
+  if(!findLibraryTrack(id) || !rec || !rec.blob || !rec.blob.size) return "failed";
+  const set = await fileTagSet(rec.blob, findLibraryTrack(id).filename), pic = tagSetFrontPicture(set);
+  const art = c.k === "art" ? await libraryArtworkFor(findLibraryTrack(id)) : null, own = {artworkBytes: pic && pic.bytes};
+  for(const [k, tag] of FILE_DETAILS) own[k] = k === "trackNo" ? parseInt(tagSetGet(set, tag), 10) : tagSetGet(set, tag);
+  const d = fileSaysOther(findLibraryTrack(id), art, own, set).find(d=> d.k === c.k);
+  if(!d) return "agree";
+  const now = chkDifferNote(d);
+  if(c.k !== "art" && (now.was !== c.was || now.now !== c.now)){ c.was = now.was; c.now = now.now; return "changed"; }
+  await fileTagsGiven(id); // (from here on what the file holds is said, so only this detail is touched)
+  const tr = findLibraryTrack(id); if(!tr) return "failed";
+  const value = c.k === "trackNo" ? parseInt(d.file, 10) : d.file, holds = {...trackTagsHere(tr)};
+  if(keep === "lib"){
+    // The file's value, said to be what it holds: the library's is then a
+    // change not yet written (effectiveTagMeta). A picture is known by its
+    // size, so one of the same size is said to be another.
+    holds[c.k] = art ? (d.sizes[0] === art.bytes.length ? 0 : d.sizes[0]) : value;
+    trackCopyIs(tr, 0, holds);
+    return await rewriteFileTagsIfPossible(id, {noSave: true}) === true ? "lib" : retagWaiting.has(id) ? "later" : "failed";
+  }
+  if(c.k !== "art"){ tr[c.k] = value; holds[c.k] = value; trackCopyIs(tr, 0, holds); return "file"; }
+  const whole = new Blob([pic.bytes], {type: sniffImageMime(pic.bytes)}), small = await shrinkArtworkBlob(whole).catch(()=> null);
+  await undoKeepFile(tr, "art");
+  await idbPut("artwork", {id, blob: small || whole});
+  const tr2 = findLibraryTrack(id); if(!tr2) return "failed";
+  tr2.hasArtwork = true;
+  if(artworkUrlCache[id]){ URL.revokeObjectURL(artworkUrlCache[id]); delete artworkUrlCache[id]; }
+  holds.art = whole.size; trackCopyIs(tr2, 0, holds);
+  if(small) await rewriteFileTagsIfPossible(id, {noSave: true}); // (too big, or of a kind other players may not show: the file gets the one made of it)
+  return "file";
 }
 // Settings → Library cleanup's Check library box (2.9.078): one line for
 // each step, beginning with its switch, then its name, when it last ran on
@@ -58439,6 +59319,12 @@ async function renderCheckLibrarySteps(){
   const show = ()=>{ const n = picked().size; btn.disabled = checkLibraryRunning || !n; none.textContent = n ? "" : t("chkNoneChosen"); };
   box.querySelectorAll("input[data-step]").forEach(i=> i.addEventListener("change", ()=>{ chkChosen = picked(); show(); }));
   btn.onclick = ()=>{ const s = picked(); if(!s.size) return; chkChosen = null; checkLibrary(s); };
+  const rb = document.getElementById("chkReportBtn");
+  if(rb && rec.reportAt){
+    rb.textContent = t("chkRepLast", {date: new Date(rec.reportAt).toLocaleString()});
+    rb.onclick = async ()=>{ const r = await chkReportRead(); if(r) openCheckReport(r); };
+    document.getElementById("chkReportRow").hidden = false;
+  }
   show();
 }
 // chosen: the steps to run (a Set of CHECK_LIBRARY_STEPS); all of them when
@@ -58457,31 +59343,53 @@ async function checkLibrary(chosen){
   const out = {dated: 0, damaged: 0, fixed: 0, left: 0, noWave: 0, noWaveList: [], incomplete: 0, typed: 0, mistyped: 0, cantHere: 0, cantHereKinds: [], cantHereIds: [], sized: 0, artFound: 0, artNone: 0, artChanged: 0, artShrunk: 0, artBefore: 0, artAfter: 0, artKind: 0, detDiffer: [], lengthList: [], lengthLeft: 0, detWritten: 0, detLater: 0, detLeft: 0};
   // Each step's run noted as it ends, so a Stop keeps those that finished.
   const rec = await checkLibraryRecord();
+  const keepRec = ()=> idbPut("state", {key: "checkLibrary", value: {version: 2, runs: rec.runs, ua: rec.ua, left: rec.left, detailsLeft: rec.detailsLeft, reportAt: rec.reportAt || 0}}).catch(()=>{});
   const ran = async (k, extra)=>{
     rec.runs[k] = Date.now();
     Object.assign(rec, extra || {});
-    await idbPut("state", {key: "checkLibrary", value: {version: 2, runs: rec.runs, ua: rec.ua, left: rec.left, detailsLeft: rec.detailsLeft}}).catch(()=>{});
+    await keepRec();
   };
-  const begin = k=>{ if(!want(k)) return false; stage++; return true; };
+  // The report (2.17.045): every track by name, what was done to it or found
+  // about it, and why, noted as it happens, so a Stop has what was done by then.
+  const report = {v: 1, at: Date.now(), ver: APP_VERSION, lib: currentLibraryName(), steps: [], rows: []}, rowOf = new Map();
+  const note = (id, changes, found)=>{
+    const c = changes.filter(Boolean), s = report.steps[report.steps.length - 1], tr = findLibraryTrack(id);
+    if(!c.length || !tr) return;
+    const key = s + (found ? " found " : " ") + id;
+    if(rowOf.has(key)){ rowOf.get(key).c.push(...c); return; }
+    const row = {s, id, n: tr.name || tr.filename || "", a: tr.artist || "", b: tr.album || "", c};
+    if(found) row.found = 1;
+    rowOf.set(key, row); report.rows.push(row);
+  };
+  const keepReport = async ()=>{ if(report.rows.length && await chkReportKeep(report)){ rec.reportAt = report.at; await keepRec(); } };
+  const begin = k=>{ if(!want(k)) return false; stage++; report.steps.push(k); return true; };
   try{
     const btn = document.getElementById("chkLibraryBtn"); if(btn) btn.disabled = true;
     if(begin("dates")){
       step(t("chkStepDates"));
       const now = Date.now();
-      root.library.forEach(tr=>{ if(!tr.addedAt){ tr.addedAt = now; out.dated++; } });
+      root.library.forEach(tr=>{ if(!tr.addedAt){ tr.addedAt = now; out.dated++; note(tr.id, [{w: "date", now}]); } });
       if(out.dated) await saving();
       await ran("dates");
     }
     if(begin("files")){
       const damaged = await checkStoredFiles((i, n, name)=> step(t(name ? "chkStepFilesNamed" : "chkStepFiles", {done: i + 1, total: n, name})));
       out.damaged = damaged.length;
+      damaged.forEach(id=> note(id, [{w: "damaged"}], true));
       await ran("files");
     }
     if(begin("reread")){
       const look = chkLookIds();
       if(look.length){
-        const r = await recheckStoredAudio(look, (d, n, name, task)=> step(name ? t("chkStepTrack", {done: Math.min(d + 1, n), total: n, name, task: t(task)}) : t(task === "chkTaskSaving" ? "chkStepSaving" : "chkStepTracks", {done: Math.min(d + 1, n), total: n})));
-        out.fixed = r.fixed; out.left = r.left; out.noWave = r.noWave; out.noWaveList = r.noWaveList; out.incomplete = r.incomplete;
+        const was = new Map(look.map(id=> [id, chkSoundOf(findLibraryTrack(id))])), how = {};
+        let r = null;
+        try{
+          r = await recheckStoredAudio(look, (d, n, name, task)=> step(name ? t("chkStepTrack", {done: Math.min(d + 1, n), total: n, name, task: t(task)}) : t(task === "chkTaskSaving" ? "chkStepSaving" : "chkStepTracks", {done: Math.min(d + 1, n), total: n})), how);
+          out.fixed = r.fixed; out.left = r.left; out.noWave = r.noWave; out.noWaveList = r.noWaveList; out.incomplete = r.incomplete;
+        }finally{
+          const why = new Map((r ? r.noWaveList : []).map(x=> [x.id, x]));
+          for(const id in how){ const tr = findLibraryTrack(id); if(!tr) continue; note(id, chkSoundChanges(was.get(id), chkSoundOf(tr))); note(id, chkSoundLeft(tr, how[id], why.get(id)), true); }
+        }
       }
       // Those still wanting after this run aren't a reason to recommend it again.
       await ran("reread", {left: chkLookIds()});
@@ -58494,7 +59402,9 @@ async function checkLibrary(chosen){
         const tr = unkinded[i];
         if(!(await recordTrackKind(tr))) continue;
         out.typed++;
-        if(kindOf(fileExt(tr.filename)) !== kindOf(tr.fileType)) out.mistyped++;
+        const ext = fileExt(tr.filename), mis = kindOf(ext) !== kindOf(tr.fileType);
+        if(mis) out.mistyped++;
+        note(tr.id, [{w: mis && ext ? "kindName" : "kind", was: ext, now: playableKindLabel(tr.fileType)}]);
         if(out.typed % 25 === 0) await saving();
       }
       if(out.typed) await saving();
@@ -58505,7 +59415,7 @@ async function checkLibrary(chosen){
       step(t("chkStepPlayable"));
       await checkPlayableHere(true);
       const kinds = new Set();
-      for(const tr of root.library){ const k = trackKindCantPlayHere(tr); if(k && !tr.needsConvert){ out.cantHere++; out.cantHereIds.push(tr.id); kinds.add(playableKindLabel(k)); } }
+      for(const tr of root.library){ const k = trackKindCantPlayHere(tr); if(k && !tr.needsConvert){ out.cantHere++; out.cantHereIds.push(tr.id); kinds.add(playableKindLabel(k)); note(tr.id, [{w: "cant", was: playableKindLabel(k)}], true); } }
       out.cantHereKinds = [...kinds];
       await ran("playable", {ua: navigator.userAgent});
     }
@@ -58520,7 +59430,7 @@ async function checkLibrary(chosen){
         const tr = findLibraryTrack(sizeIds[i]); // (looked up again: a sync may have replaced the library meanwhile)
         // (This device's own size where the library has a source: the recorded
         // one travels, and every device compares by it. trackCopyIs, 2.17.003.)
-        if(tr && size && trackSizeHere(tr) !== size && pend.audio[tr.id] === undefined){ trackCopyIs(tr, size); out.sized++; }
+        if(tr && size && trackSizeHere(tr) !== size && pend.audio[tr.id] === undefined){ note(tr.id, [chkSizeChange(trackSizeHere(tr), size)]); trackCopyIs(tr, size); out.sized++; }
       }
       if(out.sized) await saving();
       await ran("sizes");
@@ -58528,8 +59438,10 @@ async function checkLibrary(chosen){
     // 7. Old tracks' sample rates, read again from their files (2.9.040; it
     // was a background scan from 1.2.018 until then).
     if(begin("rates")){
-      if(await rescanNativeSampleRates((i, n)=> step(t("chkStepRates", {done: i + 1, total: n})),
+      const was = new Map(root.library.map(tr=> [tr.id, {rate: tr.sampleRate || 0, ch: tr.channels || 0, failed: !!tr.standardizeLastError}]));
+      try{ if(await rescanNativeSampleRates((i, n)=> step(t("chkStepRates", {done: i + 1, total: n})),
         tr=> damagedAudio.ids.has(tr.id) || pend.audio[tr.id] !== undefined || (typeof sharedTrackMissing === "function" && sharedTrackMissing(tr.id)))) await saving();
+      }finally{ for(const tr of root.library){ const a = was.get(tr.id); if(a) note(tr.id, [...chkRateChanges(a, {rate: tr.sampleRate || 0, ch: tr.channels || 0}), a.failed && !tr.standardizeLastError ? {w: "retry"} : null]); } }
       await ran("rates");
     }
     // 8. Each track's length against its recording's own (2.12.019; kp's
@@ -58553,12 +59465,14 @@ async function checkLibrary(chosen){
         if(tr && lengthsDisagree(tr.duration, own)){ off.push(tr.id); seen.set(tr.id, {before: tr.duration, own}); }
       }
       if(off.length){
-        await recheckStoredAudio(off, (d, n, name, task)=> step(name ? t("chkStepTrack", {done: Math.min(d + 1, n), total: n, name, task: t(task)}) : t(task === "chkTaskSaving" ? "chkStepSaving" : "chkStepTracks", {done: Math.min(d + 1, n), total: n})));
-        for(const id of off){
+        const how = {};
+        try{ await recheckStoredAudio(off, (d, n, name, task)=> step(name ? t("chkStepTrack", {done: Math.min(d + 1, n), total: n, name, task: t(task)}) : t(task === "chkTaskSaving" ? "chkStepSaving" : "chkStepTracks", {done: Math.min(d + 1, n), total: n})), how);
+        }finally{ for(const id of off){
           const tr = findLibraryTrack(id), s = seen.get(id);
-          if(tr && !lengthsDisagree(tr.duration, s.own)) out.lengthList.push({id, before: s.before, after: tr.duration});
-          else if(tr) out.lengthLeft++;
-        }
+          if(!tr || !how[id]) continue; // (gone, or stopped before it)
+          if(!lengthsDisagree(tr.duration, s.own)){ out.lengthList.push({id, before: s.before, after: tr.duration}); note(id, [{w: "wrong", f: "libColLength", was: fmtTimeLong(s.before), now: fmtTimeLong(tr.duration)}, {w: "again"}]); }
+          else { out.lengthLeft++; note(id, [{w: "length", was: fmtTimeLong(tr.duration), now: fmtTimeLong(s.own)}], true); }
+        } }
       }
       await ran("lengths");
     }
@@ -58589,52 +59503,69 @@ async function checkLibrary(chosen){
         step(t("chkStepArtwork", {done: i + 1, total: artIds.length}));
         const tr = findLibraryTrack(artIds[i]);
         if(!tr || !tr.hasArtwork) continue;
-        if(sharedRev(tr.artRev) !== "0"){ out.artChanged++; continue; }
+        if(sharedRev(tr.artRev) !== "0"){ out.artChanged++; note(tr.id, [{w: "artChanged"}], true); continue; }
         let rec = null; try{ rec = await idbGet("audio", tr.id); }catch(err){}
         if(!rec || !rec.blob) continue;
         let tags = null; try{ tags = await parseAudioTags(rec.blob); }catch(err){}
-        if(!(tags && tags.artwork)){ out.artNone++; continue; }
-        await idbPut("artwork", {id: tr.id, blob: await artworkToStore(new Blob([tags.artwork.bytes], {type: tags.artwork.mime}), tr.id)});
+        if(!(tags && tags.artwork)){ out.artNone++; note(tr.id, [{w: "artNone"}], true); continue; }
+        // (Made what an import makes it, and stored, before the recording is
+        // given the smaller one: it's read from the store then.)
+        const pic = new Blob([tags.artwork.bytes], {type: tags.artwork.mime}), small = await shrinkArtworkBlob(pic).catch(()=> null), is = await artworkBlobMime(pic);
+        await idbPut("artwork", {id: tr.id, blob: small || await typedArtworkBlob(pic)});
+        note(tr.id, [{w: "artFound"}, small ? {w: pictureKindPlain(is) ? "artBig" : "artKind", was: pictureKindPlain(is) ? fmtBytes(pic.size) : pictureKindWord(is), now: fmtBytes(small.size)} : null]);
+        if(small) note(tr.id, [chkRetagged(tr.id, await artworkRetag(tr.id, pic.size, {noSave: true}))]);
         if(artworkUrlCache[tr.id]){ URL.revokeObjectURL(artworkUrlCache[tr.id]); delete artworkUrlCache[tr.id]; }
         out.artFound++;
         if(out.artFound % 25 === 0) await saving();
       }
       if(out.artFound) await saving();
       // Then what's here: too big (2.9.057), or of a kind other players may not show.
-      await shrinkLibraryArtwork(out, (i, n)=> step(t("chkStepArtwork", {done: i + 1, total: n})), saving);
+      await shrinkLibraryArtwork(out, (i, n)=> step(t("chkStepArtwork", {done: i + 1, total: n})), saving, note);
       await ran("pictures");
     }
     // 10. The tracks' own files, complete and right for other players
     // (2.15.020, 2.17.040): each read, then what's lacking written in. In a shared library too (kr37, 30 Dec
     // 2026: "I think, just write them"): since 2.17.005 nothing written is
     // sent, so it is each device's own step.
-    if(begin("ownfiles") && !libraryReadOnlyWhy()){
+    const own = begin("ownfiles");
+    if(own && libraryReadOnlyWhy()) report.steps.pop(); // (a library that only receives: nothing is written)
+    else if(own){
       const ids = root.library.filter(tr=> !chkSkipTrack(tr) && pend.audio[tr.id] === undefined && !convertQueue.includes(tr.id)).map(tr=> tr.id);
-      const lacks = [], left = [];
+      const lacks = [], left = [], lacking = new Map(), LEFT = {kind: "leftKind", big: "leftBig", place: "leftPlace"};
+      const still = list=> list.length ? {w: "still", fs: list.map(c=> c.f)} : null;
       for(let i = 0; i < ids.length; i++){
         step(t("chkStepDetails", {done: i + 1, total: ids.length}));
         try{
           const rec = await idbGet("audio", ids[i]), tr = findLibraryTrack(ids[i]);
           if(!tr || !rec || !rec.blob || !rec.blob.size) continue;
-          const {how, differs} = await detailsLacking(tr, rec.blob);
-          if(how) (how === "lacks" ? lacks : left).push(tr.id);
-          if(differs.length) out.detDiffer.push({id: tr.id, differs});
+          const {how, why, lacks: list, differs, big} = await detailsLacking(tr, rec.blob);
+          if(how === "lacks"){ lacks.push(tr.id); lacking.set(tr.id, list); }
+          else if(how){ left.push(tr.id); note(tr.id, [{w: LEFT[why] || "failed"}, still(list)], true); }
+          if(differs.length){ out.detDiffer.push({id: tr.id, differs}); note(tr.id, differs.map(d=> chkDifferNote(d, big)), true); }
         }catch(err){ console.warn("Couldn't read the details in a track's file:", ids[i], err); }
       }
       if(lacks.length){
-        const did = await writeLackingDetails(lacks, (i, n, name)=> step(t("chkStepDetailsWrite", {done: i + 1, total: n, name})));
+        const did = await writeLackingDetails(lacks, (i, n, name)=> step(t("chkStepDetailsWrite", {done: i + 1, total: n, name})),
+          (id, how)=> how === "written" ? note(id, lacking.get(id)) : note(id, [{w: how}, still(lacking.get(id))], true));
         out.detWritten = did.written; out.detLater = did.later; left.push(...did.failed);
       }
       out.detLeft = left.length;
       await ran("ownfiles", {detailsLeft: left});
     }
   }catch(err){
-    if(err && err.stopped){ if(settingsPageOpen() && settingsSection === "cleanup") renderSettingsSection(); return; } // Stop: no summary
+    if(err && err.stopped){ // Stop: no summary, but the report has what was done by then
+      report.stopped = 1;
+      await keepReport();
+      if(settingsPageOpen() && settingsSection === "cleanup") renderSettingsSection();
+      return;
+    }
     console.warn("Check library:", err);
+    report.stopped = 1; report.error = String((err && err.message) || err);
   }finally{
     clearActiveOperation(stop);
     checkLibraryRunning = false;
   }
+  await keepReport();
   refreshCurrentView();
   if(settingsPageOpen() && settingsSection === "cleanup") await renderSettingsSection();
   const lines = [];
@@ -58657,7 +59588,9 @@ async function checkLibrary(chosen){
   if(out.detLater) lines.push(t("chkDetailsLater", {n: out.detLater}));
   if(out.detLeft) lines.push(t("chkDetailsLeft", {n: out.detLeft}));
   if(out.detDiffer.length) lines.push(t("chkDetailsDiffer", {n: out.detDiffer.length})); // (last: its list follows)
-  if(!lines.length) lines.push(t("chkNothing"));
+  // (Some steps put things right without a line of their own here: kinds noted, sample rates.)
+  const quiet = lines.length ? 0 : report.rows.filter(r=> !r.found).length;
+  if(!lines.length) lines.push(quiet ? t("chkRepSmall", {n: quiet}) : t("chkNothing"));
   // The tracks whose length was corrected, by name, before and after.
   const lenFixed = out.lengthList.map(x=> ({...x, tr: findLibraryTrack(x.id)})).filter(x=> x.tr);
   // The files that say something else than the library, each with both (2.17.040).
@@ -58670,13 +59603,16 @@ async function checkLibrary(chosen){
   const nwHtml = nw.length ? `<ul class="chk-nowave">${nw.map(x=> `<li><b>${escapeHtmlText(x.tr.name || x.tr.filename || "")}</b> · ${escapeHtmlText(x.label)} · ${escapeHtmlText(fmtTimeLong(x.tr.duration || 0))}<br><span class="settings-note">${escapeHtmlText(t(x.why === "long" ? "chkWhyLong" : "chkWhyDecode"))}</span></li>`).join("")}</ul>` : "";
   // The tracks of a kind this device can't play: converted from here, as from a playlist's banner.
   const hereConv = (out.cantHereIds || []).filter(id=> trackCanBeConverted(findLibraryTrack(id)) && !convertQueue.includes(id));
-  whenNoModal(()=>{
-    openModal(`<h3>${escapeHtmlText(t("chkDoneTitle"))}</h3>${lines.map(l=> `<p>${escapeHtmlText(l)}</p>`).join("")}${differHtml}${lenHtml}${nwHtml}<div class="modal-actions">${hereConv.length ? `<button class="btn" id="chkConvertHere">${escapeHtmlText(t(hereConv.length === 1 ? "convertItNowBtn" : "convertThemNowBtn"))}</button>` : ""}${nw.length ? `<button class="btn" id="chkShowNoWave">${escapeHtmlText(t("chkShowInLibrary"))}</button>` : ""}<button class="btn primary" data-close>${t("ok")}</button></div>`);
+  const summary = ()=>{
+    openModal(`<h3>${escapeHtmlText(t("chkDoneTitle"))}</h3>${lines.map(l=> `<p>${escapeHtmlText(l)}</p>`).join("")}${differHtml}${lenHtml}${nwHtml}<div class="modal-actions" style="flex-wrap:wrap;">${report.rows.length ? `<button class="btn" id="chkShowReport">${escapeHtmlText(t("chkRepBtn"))}</button>` : ""}${hereConv.length ? `<button class="btn" id="chkConvertHere">${escapeHtmlText(t(hereConv.length === 1 ? "convertItNowBtn" : "convertThemNowBtn"))}</button>` : ""}${nw.length ? `<button class="btn" id="chkShowNoWave">${escapeHtmlText(t("chkShowInLibrary"))}</button>` : ""}<button class="btn primary" data-close>${t("ok")}</button></div>`);
     const b = document.getElementById("chkShowNoWave");
     if(b) b.addEventListener("click", ()=>{ closeModal(); if(settingsPageOpen()) closeSettingsPage(); showTracksInLibrary(nw.map(x=> x.id)); });
     const cv = document.getElementById("chkConvertHere");
     if(cv) cv.addEventListener("click", ()=>{ closeModal(); convertTracks(hereConv); });
-  });
+    const rb = document.getElementById("chkShowReport");
+    if(rb) rb.addEventListener("click", ()=> openCheckReport(report, summary));
+  };
+  whenNoModal(summary);
 }
 // One row of a Library cleanup list: the track, where it's used (each
 // playlist a link), and Remove — plus Replace file for a track whose audio
@@ -58743,7 +59679,7 @@ async function renderOrphanList(ids){
       const id = ids.find(x=> !tried.has(x)); if(id == null) return false;
       tried.add(id);
       const row = await orphanRow(id, removed);
-      if(!list.isConnected) return false; // the section was closed meanwhile
+      if(!more.isConnected) return false; // the section was closed meanwhile, or its list begun again
       if(row && ids.includes(id)){ list.insertBefore(row, more); return true; }
     }
   };
@@ -59238,6 +60174,7 @@ async function renderSettingsSection(fromTimer){
       <p class="settings-note">${escapeHtmlText(t("chkBody"))} ${escapeHtmlText(t("chkChooseNote"))}</p>
       <div class="chk-steps" id="chkSteps"></div>
       <div class="settings-row"><button class="btn primary" type="button" id="chkLibraryBtn" disabled>${t("chkTitle")}</button><span class="settings-note" id="chkNoneNote" style="margin:0;"></span></div>
+      <div class="settings-row" id="chkReportRow" hidden><button class="btn" type="button" id="chkReportBtn"></button></div>
       </section>
       <h3 class="settings-h3">${t("missingAudioTitle")}</h3>
       <p class="settings-note" id="missingAudioNote">${t("checkingLabel")}</p>
