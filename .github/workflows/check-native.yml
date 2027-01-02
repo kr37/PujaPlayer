@@ -1,0 +1,41 @@
+# Temporary: does the apps' own player compile? (branch check-previews-over, deleted after)
+name: Native player compiles
+on:
+  push:
+    branches: [check-previews-over]
+permissions:
+  contents: read
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - run: |
+          set -e
+          curl -sSL https://static.crates.io/crates/tauri/tauri-2.12.5.crate | tar xz -C "$RUNNER_TEMP"
+          G=desktop/src-tauri/gen/android; A="$RUNNER_TEMP/a"; mkdir -p "$A"
+          cp -r $G/gradlew $G/gradle $G/gradle.properties "$A/"
+          sed -e '/rustPlugin/d' $G/build.gradle.kts > "$A/build.gradle.kts"
+          cat > "$A/settings.gradle" <<S
+          include ':tauri-android'
+          project(':tauri-android').projectDir = new File('$RUNNER_TEMP/tauri-2.12.5/mobile/android')
+          include ':native'
+          project(':native').projectDir = new File('$GITHUB_WORKSPACE/desktop/src-tauri/native-audio/android')
+          S
+          cd "$A" && chmod +x gradlew && ./gradlew --no-daemon :native:compileDebugKotlin 2>&1 | tail -60
+          test "${PIPESTATUS[0]}" = 0
+  ios:
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          set -e
+          curl -sSL https://static.crates.io/crates/tauri/tauri-2.12.5.crate | tar xz -C "$RUNNER_TEMP"
+          cd desktop/src-tauri/native-audio; mkdir -p .tauri; cp -r "$RUNNER_TEMP/tauri-2.12.5/mobile/ios-api" .tauri/tauri-api
+          cd ios
+          swift build --sdk "$(xcrun --sdk iphonesimulator --show-sdk-path)" --triple arm64-apple-ios15.0-simulator -Xswiftc -target -Xswiftc arm64-apple-ios15.0-simulator 2>&1 | tail -80
+          test "${PIPESTATUS[0]}" = 0

@@ -36,8 +36,10 @@ pub fn init<R: Runtime>() -> TauriPlugin<R> {
     // page's speed control waits for. And that it can be told whether to
     // wait for a press of play after an interruption (shell 2.14.9:
     // `waits`, and `waits` with `play`; the page's Use of this device).
+    // And that it can play on under the page's other players (shell 2.17.8:
+    // `over`; the page's iosNativeOver).
     #[cfg(mobile)]
-    let b = b.js_init_script("window.__p37NativeAudio = true; window.__p37NativeSpeed = true; window.__p37NativeWaits = true;".to_string());
+    let b = b.js_init_script("window.__p37NativeAudio = true; window.__p37NativeSpeed = true; window.__p37NativeWaits = true; window.__p37NativeOver = true;".to_string());
     b
         .setup(|app, api| {
             #[cfg(target_os = "ios")]

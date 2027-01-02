@@ -31,6 +31,15 @@
 //    the page's Use of this device; kr37, 27 Dec 2026) the player is paused
 //    at the loss's start, and only a person starts it again. Headphones
 //    pulled out pause.
+//  - A player of the page's own (a preview, the Splitter's) never stops this
+//    one (`over`, shell 2.17.8; kr37, 2 Jan 2027). To Android the web view's
+//    sound is another app's: it takes the audio focus, and ExoPlayer paused.
+//    So the page says 1 before its player starts, and the focus is given up
+//    and not minded while it plays (ExoPlayer plays on without it); and 0
+//    once none has played for a second, and it is asked for again. Only
+//    meanwhile: without it a call wouldn't pause this player. Play here and
+//    the lock screen's take it back too, which stops the page's player.
+//    `release` pauses this one: a page from before 2.17.038 asks for it.
 //  - Speed (shell 2.14.6; `rate`, and with `play`): 0.25 to 4×, the pitch
 //    kept (ExoPlayer's own, Sonic), for tracks only: a silence and a stop
 //    are played at 1×, so a silence keeps its length.
@@ -239,6 +248,15 @@ class NativeAudioPlugin(private val activity: Activity) : Plugin(activity) {
   @Command fun next(invoke: Invoke) = button(invoke) { P37.step(1) }
   @Command fun previous(invoke: Invoke) = button(invoke) { P37.step(-1) }
   @Command fun release(invoke: Invoke) = button(invoke) { P37.release() }
+
+  // A player of the page's own is about to play over this one (1), or none has for a second (0). Answered once
+  // ExoPlayer has done it, on its own thread: the web view asks for the audio focus right after.
+  @Command
+  fun over(invoke: Invoke) {
+    val v = try { invoke.parseArgs(ValueArgs::class.java).value ?: 0.0 } catch (e: Exception) { 0.0 }
+    P37.main.post { P37.over(v != 0.0) { invoke.resolve(P37.stateNow(Int.MAX_VALUE)) } }
+  }
+
   @Command fun halt(invoke: Invoke) = button(invoke) { P37.halt() }
 
   @Command
@@ -532,6 +550,8 @@ object P37 {
   lateinit var exo: ExoPlayer
   lateinit var sessionPlayer: SessionPlayer
   private val gain = GainProcessor()
+  private val attrs = AudioAttributes.Builder().setUsage(C.USAGE_MEDIA).setContentType(C.AUDIO_CONTENT_TYPE_MUSIC).build()
+  private var sharing = false // the audio focus given up: a player of the page's own plays over this one (`over`)
   private var controller: ListenableFuture<MediaController>? = null
   private var items: List<NItem> = emptyList()
   private var index = 0
@@ -563,7 +583,6 @@ object P37 {
       override fun buildAudioSink(context: Context, enableFloatOutput: Boolean, enableAudioTrackPlaybackParams: Boolean): AudioSink =
         DefaultAudioSink.Builder(context).setAudioProcessors(arrayOf<AudioProcessor>(gain)).build()
     }
-    val attrs = AudioAttributes.Builder().setUsage(C.USAGE_MEDIA).setContentType(C.AUDIO_CONTENT_TYPE_MUSIC).build()
     exo = ExoPlayer.Builder(app, renderers)
       .setAudioAttributes(attrs, true) // a call or another app's sound pauses
       .setHandleAudioBecomingNoisy(true) // headphones pulled out pause
@@ -619,6 +638,7 @@ object P37 {
   fun play(list: List<NItem>, i: Int, position: Double, playing: Boolean) {
     items = list
     has = true
+    if (playing) over(false)
     val it = list.getOrNull(i)
     note("given ${list.size} items: ${if (playing) "play" else "queue"} ${name(it)}${if (position > 0.5) " at ${position.toInt()} s" else ""}")
     go(i, at = position, play = playing)
@@ -674,6 +694,7 @@ object P37 {
     o.put("heldPlay", heldPlay)
     o.put("heldFor", if (held > 0) (SystemClock.elapsedRealtime() - heldAt) / 1000.0 else 0.0)
     o.put("active", has)
+    o.put("over", sharing)
     o.put("rate", speed.toDouble())
     o.put("logTo", logSeq)
     o.put("events", tellPage != null)
@@ -867,6 +888,7 @@ object P37 {
   fun resume() {
     val c = cur ?: return
     if (!has || atEnd) return
+    over(false)
     if (held > 0) { go(index, play = true); return } // the track waited at: tried again, never passed by
     if (c.kind == "stop") { go(index + 1, play = true); return } // Play goes on past a stop
     if (exo.playbackState == Player.STATE_IDLE) exo.prepare()
@@ -896,13 +918,27 @@ object P37 {
     go(max(0, index + dir), play = keep)
   }
 
-  // A player of the page's own (a preview) plays: this one pauses where it was.
+  // The audio focus given up and not minded (on), or asked for again (off). `done` once ExoPlayer, which
+  // does it on a thread of its own, is past it: before that, the web view's taking it would still pause this one.
+  fun over(on: Boolean, done: () -> Unit = {}) {
+    if (ctx == null || !has || on == sharing) { done(); return }
+    // (Silenced by a call just now: without the focus it would sound again in the middle of it.)
+    if (on && exo.playbackSuppressionReason != Player.PLAYBACK_SUPPRESSION_REASON_NONE) { done(); return }
+    sharing = on
+    note(if (on) "plays on under a player of the page's own" else "has the sound to itself again")
+    exo.setAudioAttributes(attrs, !on)
+    changed()
+    Handler(exo.playbackLooper).post { main.post { done() } }
+  }
+
+  // A player of the page's own (a preview) plays, and the page is one that can't say `over`: this one pauses where it was.
   fun release() {
     if (playing()) note("paused for a player of the page's own")
     pause()
   }
 
   fun halt() {
+    over(false)
     held = 0
     exo.stop()
     exo.clearMediaItems()
