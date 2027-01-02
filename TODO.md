@@ -42,7 +42,7 @@ when it finishes, and brings the rest up to date.
   is sent, and a folder library writes what comes into its own files),
   a followed library let go of its offering (.013), and the data-safety
   audit's fixes 1 to 4, after kr37's trial on his Mac and Surface.
-- **On `dev`:** 2.17.035 (the page sticking while files arrive; kr37 on
+- **In a pull request to `main`:** 2.17.035 (the page sticking while files arrive; kr37 on
   the Surface, 1 Jan: "nice and snappy"), .036 (Play undone after a
   stall), .037 (receiving with no network).
 - **Builds** (Releases page): 127m (page 2.15.010, shell 2.15.1) follows
