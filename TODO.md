@@ -42,8 +42,9 @@ when it finishes, and brings the rest up to date.
   is sent, and a folder library writes what comes into its own files),
   a followed library let go of its offering (.013), and the data-safety
   audit's fixes 1 to 4, after kr37's trial on his Mac and Surface.
-- **On `dev`, to try on the Surface:** 2.17.035, the page sticking while
-  files arrive.
+- **On `dev`:** 2.17.035 (the page sticking while files arrive; kr37 on
+  the Surface, 1 Jan: "nice and snappy"), .036 (Play undone after a
+  stall), .037 (receiving with no network).
 - **Builds** (Releases page): 127m (page 2.15.010, shell 2.15.1) follows
   `main` and is on the public home page since 28 Dec; kr37, 29 Dec: "127m
   works on all devices". 134m (page 2.17.002, shell 2.17.0, for dragging
@@ -419,8 +420,6 @@ section above, or deletes it.
     - …
 
 ### Menus that closed as files arrived (1 Jan 2027)
-- **In progress, on `dev`:** Play undone after a stall; receiving that
-  goes on trying with no network (kr37, 1 Jan).
 - **A picture's kind is lost in a shared library** (found in report
   2027-01-02-012603-67d617; kr37: "don't do the artwork yet"): stored as
   octet-stream, so Split and Stitch label it so and iTunes shows none.

@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.17.035">
+<meta name="app-version" content="2.17.037">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">PujaPlayer</title>
@@ -55066,16 +55066,22 @@ let mainWantsPlaying = false;
    player, which the shell pauses and starts; and Playing paused by
    PujaPlayer itself for a silenced sound engine (levelInterruptionPause),
    which carries on when the engine runs again. */
-let phoneTookAt = 0, phoneGaveBackAt = 0, pagePausedAt = 0, phoneRepausedAt = 0; // (phoneRepausedAt: that pause is PujaPlayer's own, whatever "playing" says after it)
+// pagePausedAt, pagePlayedAt: when the page itself last asked, on the clock the
+// browser stamps its events with. A "pause" is told by when it happened, not
+// by when the page hears of it (2.17.036): with the page held up, kr37's own
+// Pause was heard 27 s late, taken for another app's, and each Play after it
+// undone (report 2027-01-02-033902-24672a).
+let pagePausedAt = -1e9, pagePlayedAt = -1e9;
+let phoneTookAt = 0, phoneGaveBackAt = 0, phoneRepausedAt = 0; // (phoneRepausedAt: that pause is PujaPlayer's own, whatever "playing" says after it)
 (function(){
   const play = audioEl.play, pause = audioEl.pause;
   audioEl.play = function(){
     mainWantsPlaying = true;
-    phoneTookAt = 0;
+    phoneTookAt = 0; pagePlayedAt = performance.now();
     try{ if(navigator.userActivation && navigator.userActivation.isActive) primeSilentLoop(); }catch(err){}
     return play.apply(this, arguments);
   };
-  audioEl.pause = function(){ mainWantsPlaying = false; pagePausedAt = Date.now(); return pause.apply(this, arguments); };
+  audioEl.pause = function(){ mainWantsPlaying = false; pagePausedAt = performance.now(); return pause.apply(this, arguments); };
   audioEl.addEventListener("ended", ()=>{ mainWantsPlaying = false; });
   const phoneStarts = ()=>{
     if(!mainWantsPlaying || audioEl.paused || !phoneTookAt) return false;
@@ -55089,8 +55095,9 @@ let phoneTookAt = 0, phoneGaveBackAt = 0, pagePausedAt = 0, phoneRepausedAt = 0;
   audioEl.addEventListener("playing", phoneStarts);
   // (not the apps' own player: its lock screen's pause and play reach the page the same way as the phone's own, iosNativeElement)
   // On screen it is said here (2.14.031): another app beside PujaPlayer on an iPad, a call, a headset. Off screen, "paused by the phone" says it.
-  audioEl.addEventListener("pause", ()=>{
-    if(audioEl.ended || Date.now() - pagePausedAt <= 250 || iosNativeOn()) return;
+  audioEl.addEventListener("pause", (e)=>{
+    const at = Math.min(e.timeStamp || Infinity, performance.now()); // (Firefox stamps it as it's heard)
+    if(audioEl.ended || at - pagePausedAt <= 250 || at < pagePlayedAt || iosNativeOn()) return; // the page's own, or played again by it since
     phoneTookAt = Date.now();
     // On a Personal device, off an iPhone or iPad, paused by the page as well, at once (2.14.034), and the silent
     // loop with it (2.14.035), so the browser doesn't start them again at the interruption's end. Not in Safari
@@ -55105,10 +55112,10 @@ let phoneTookAt = 0, phoneGaveBackAt = 0, pagePausedAt = 0, phoneRepausedAt = 0;
     if(!document.hidden) playLog("paused from outside PujaPlayer at " + fmtTime(audioEl.currentTime || 0) + ", on screen (the device or another app took the sound" + (ses ? "; the browser's audio session: " + ses : "") + ")", libOfId(currentItemId));
   });
   audioEl.addEventListener("play", ()=>{
-    if(phoneStarts() || mainWantsPlaying) return;
+    if(phoneStarts() || mainWantsPlaying || audioEl.paused) return; // (paused: a Play heard of late, its Pause already pressed)
     let what = "?"; try{ what = playerStateNote(); }catch(err){}
     playLog("the player started without PujaPlayer asking (" + (document.hidden ? "off screen" : "on screen") + "): paused again. " + what, libOfId(currentItemId));
-    pagePausedAt = Date.now();
+    pagePausedAt = performance.now();
     pause.call(audioEl); // not through the wrapper: 37 Player still wants it paused
   });
 })();
@@ -72014,6 +72021,13 @@ function sharedReceiveDelay(){
 // Asked again while a pass is under way (it may have listed its files before
 // something new was taken): another pass follows straight after.
 let sharedDownloadAgain = false, sharedUploadAgain = false;
+// Stopped for want of a network: nothing is asked again until it's back.
+let sharedNetAwaited = false;
+function sharedReceiveWhenOnline(){
+  if(sharedNetAwaited) return;
+  sharedNetAwaited = true;
+  boardWhen("online", ()=>{ sharedNetAwaited = false; if(sharedConfig()) sharedDownloadPending(sharedConfig()); }, "receiving, with no network");
+}
 function sharedDownloadPending(cfg){
   if(sharedDeviceUnconfirmed()) return;
   if(sharedDownloading){ sharedDownloadAgain = true; return; }
@@ -72072,13 +72086,15 @@ async function sharedDownloadPendingHere(cfg){
     sharedNotOnServer = notOn;
     if(changed) sharedRefreshSoon();
     if(list.length) bgLog("receiving " + list.length + " files" + (waiting ? ", " + waiting + " still on their way" : ""));
-    let done = 0, storeFailsInRow = 0;
+    let done = 0, storeFailsInRow = 0, netFailsInRow = 0;
+    // Asked when files fail one after another: the network, or these files?
+    const answers = ()=> sharedFetch(cfg, {op: "list"}).then(r=> r.ok, ()=> false);
     for(const [kind, id] of list){
       // With the track's name (2.4.001, kr37, 13 Nov 2026: a long download, and no way to tell which file).
       if(list.length > 1){ const nt = findLibraryTrack(id); sharedSetStatus({transfer: {kind: "down", done, total: list.length, name: nt && nt.name ? nt.name : ""}}); }
       await sharedWaitForTransfers();
       if(!sharedConfig()) break;
-      try{ await sharedFetchFile(cfg, kind, id); storeFailsInRow = 0; }
+      try{ await sharedFetchFile(cfg, kind, id); storeFailsInRow = netFailsInRow = 0; }
       catch(err){
         console.warn("Download failed:", id, err);
         const ft = findLibraryTrack(id);
@@ -72108,11 +72124,26 @@ async function sharedDownloadPendingHere(cfg){
           bgLog("couldn't store " + what + ": " + errText(err.inner) + (isQuotaError(err) ? " (this device is full)" : "") + "; receiving tries again in " + Math.round(sharedStoreBackoff / 60000) + " min, or at Sync now");
           break;
         }
-        waiting++;
-        if(err && (err.netGivenUp || err instanceof TypeError)) netFails++;
+        // No network, or a shared library that doesn't answer: the rest wait
+        // (2.17.037). Until then each was asked for in turn: 754 failures in
+        // 41 s in airplane mode, three quarters of the log (report
+        // 2027-01-02-012603-67d617). Files that can't be had while the
+        // library does answer don't hold up the ones after them.
+        const net = !!err && (err.netGivenUp || err instanceof TypeError);
+        if(net) netFails++;
+        netFailsInRow = net ? netFailsInRow + 1 : 0;
+        const offline = net && navigator.onLine === false;
         // Said once per file and reason, not at every retry.
         const note = id + " " + errText(err);
-        if(!sharedFetchErrorsSaid.has(note) && !pageGoing()){ sharedFetchErrorsSaid.add(note); bgLog("couldn't receive " + what + ": " + errText(err)); }
+        if(!offline && !sharedFetchErrorsSaid.has(note) && !pageGoing()){ sharedFetchErrorsSaid.add(note); bgLog("couldn't receive " + what + ": " + errText(err)); }
+        if(offline || (netFailsInRow >= 3 && !await answers())){
+          waiting += list.length - done;
+          if(!pageGoing()) bgLog((offline ? "no network" : "the shared library doesn't answer") + ": receiving stops, " + (list.length - done) + " files still to come" + (offline ? "; it goes on when the network is back" : ""));
+          if(offline) sharedReceiveWhenOnline();
+          break;
+        }
+        if(netFailsInRow >= 3) netFailsInRow = 0;
+        waiting++;
       }
       done++;
     }
@@ -72126,7 +72157,7 @@ async function sharedDownloadPendingHere(cfg){
     if(sharedDownloadAgain){ sharedDownloadAgain = false; setTimeout(()=>{ if(sharedConfig()) sharedDownloadPending(sharedConfig()); }, 0); }
     sharedSetStatus({transfer: sharedStatus.transfer && sharedStatus.transfer.kind === "down" ? null : sharedStatus.transfer, arriving: waiting, storeFull: full && waiting > 0});
     clearTimeout(sharedRetryTimer);
-    if(waiting && sharedConfig()) sharedRetryTimer = setTimeout(()=> sharedDownloadPending(sharedConfig()), sharedReceiveDelay());
+    if(waiting && sharedConfig() && !sharedNetAwaited) sharedRetryTimer = setTimeout(()=> sharedDownloadPending(sharedConfig()), sharedReceiveDelay());
   }
 }
 // After a file couldn't be stored, receiving waits 2, 4, 8 … up to 30

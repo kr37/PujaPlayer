@@ -408,13 +408,12 @@ Comparing each with the base says who changed what.
   for ten minutes after something lively (a file arrived, a new version,
   Sync now, a press, a Choose or Review, the start: `sharedReceiveBrisk`),
   then every 3 minutes (`sharedReceiveDelay`), when the sync round runs
-  one too; the log says so once. Nothing a
-  person asks for waits: a press, Get them now and a Choose fetch
+  one too. Nothing a person asks for waits: a press, Get them now and a Choose fetch
   at once (2.8.019, 2.8.020; kr37, 1 Dec 2026: joining a big library
-  anywhere and playing a playlist within a minute must stay as it is). A
-  file that becomes available after ten quiet minutes comes up to 3
-  minutes later than it would have: the sender sends a recording after
-  the version naming it, so only asking finds it. [2.8 · 2.8.028]
+  anywhere and playing a playlist within a minute must stay as it is).
+  **With no network** the pass ends at the first failure, and waits on
+  the board's `online` (`sharedReceiveWhenOnline`, 2.17.037); three
+  failures in a row end it if the library doesn't answer. [2.8 · 2.8.028]
 - **In pieces** of 16 MB by Range requests (`sharedReceive`). In a browser
   each piece is a state record until the file is put together (on WebKit
   copied 32 MB at a time, platforms.md, 2.9.049) and checked
@@ -980,7 +979,7 @@ and a new library, `new-library.sh`).
 - Tracks not arrived: miss, missdel, missreplace, plmiss.
 - Leaving: leave, leaveunsent; engine/filled-test (a track deleted
   elsewhere isn't kept for its filled-in details).
-- Transfers: received, presscoming, receivepace, pieces, piecesup, piecesdisk, dlcrash, dbl, netlimits, outlimits,
+- Transfers: received, presscoming, receivepace, pieces, piecesup, piecesdisk, dlcrash, dbl, netlimits, netgone, outlimits,
   sendyield, relink, switchsend, bigfile, pickerhold.
 - A full device: full, fullowned.
 - The guards: latestgone, wentback, brake, undosync, twowin; earlyend

@@ -399,7 +399,10 @@ silence, or a track not routed, plays on. [2.6-2.7 · 2.7.012, 2.7.020]
   "paused" and later started again, never which app took the sound or
   whether it has finished. So after a pause PujaPlayer didn't make
   (`phoneTookAt`: a "pause" with none of the page's own just before
-  it; the page often pauses and plays again in one breath),
+  it; the page often pauses and plays again in one breath; told by when
+  the pause happened, the event's own time, since with the page held up
+  it can be heard of half a minute late, and kr37's own Pause was taken
+  for another app's and his Play undone, 2.17.036),
   a start it didn't ask for is paused again, at once or minutes later,
   with no pause hold, and the "play" WebKit sends with that start is
   ignored; a pressed play, on the lock screen or in the app, plays.
@@ -665,7 +668,8 @@ Run the ones for what you changed (tests/README.md).
   silenceshell (the shell's silence, the fallback, an older shell).
 - The screen off and the lock screen, run as an iPad: ph, stoplock,
   bridge3, lockguard (the guard, the tap, ±10 s, a silence paused off
-  screen), awk2, pausesync, phonetakes (the phone taking the sound). Computers: noloop, wakeplay.
+  screen), awk2, pausesync, phonetakes (the phone taking the sound). Computers: noloop, wakeplay,
+  latepause (Pause and Play while the page is held up).
 - Speed and places: personal. Bells: bell.
 - Loudness: playloud, hookin (the hold, hooking in, the engine at start),
   levelwatch, soundinterrupt, mp3turnup, mp3turnshell, mp3gain and
