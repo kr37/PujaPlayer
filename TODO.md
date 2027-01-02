@@ -48,6 +48,11 @@ when it finishes, and brings the rest up to date.
     playing, Library's and Edit Playlists' players over it, several in a
     row, the screen locked during one, and at a stop. On the Surface: Open
     with, and a file double-clicked while a playlist plays, both modes.
+  - **Being decided with kr37** (2 Jan, on his Surface): files opened from
+    Explorer. "Play and import" (to be "Import and play") plays in the
+    Library's player: hidden if that's hidden, stopped by going to Playing,
+    over Playing even on Personal. Would touch `openWithFiles`,
+    `openFilePlayer`, `recordLastImport`, `playLibraryPreview`.
   - `check-previews-over` only compiled it on GitHub; can be deleted.
   [2.17 · 2.17.038, .038.1, .041 (Help); docs/history/shell.md there]
 - **On `dev`, whole, to try:** 2.17.039 and .040, "Menus that closed as
