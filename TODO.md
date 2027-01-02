@@ -31,9 +31,8 @@ when it finishes, and brings the rest up to date.
   desktop/STORE-LISTING.md. Left: kr37's answers there, a try on a real
   device, then the upload (page 2.15.017 is on `main` since #94). Google Play is another
   conversation's.
-- **On `desktop`, in no build on the home page yet:** the stability
-  audit's shell fixes (2.17.1 to .7, #97 merged 1 Jan), tried well on the
-  Pixel and an iPad.
+- **Merged into `desktop`:** #97, shell 2.17.7, 1 Jan: the stability
+  audit's shell fixes, tried well on the Pixel and the iPad.
 - **Released:** #100, page 2.17.037, 1 Jan: the page sticking while files
   arrive (.035; tried on kr37's Surface and iPad), Play undone after a
   stall (.036), receiving with no network (.037). Before it: #99, .034:
