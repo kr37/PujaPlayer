@@ -19,7 +19,9 @@
 //    turned up as well as down. Loud moments clip, as the page's do.
 //  - A media service (P37Service, Media3's MediaSessionService) holds the
 //    player: the notification and the lock screen's controls, and the
-//    service in the foreground while it plays. Their buttons come here
+//    service in the foreground while it plays, and held there as the iPad
+//    holds its player (shell 2.17.2, `holdNow`): without limit at a stop, 30
+//    minutes after a pause or the playlist's end. Their buttons come here
 //    through SessionPlayer, the same code as the page's buttons: Play goes
 //    on past a stop, previous first goes back to an item's start, ±10 s.
 //  - Audio focus: a call or another app's sound pauses (ExoPlayer's own
@@ -51,9 +53,11 @@ import android.content.pm.PackageManager
 import android.content.pm.ServiceInfo
 import android.os.IBinder
 import android.app.PendingIntent
+import android.content.BroadcastReceiver
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
 import android.net.Uri
 import android.os.Build
 import android.os.Environment
@@ -95,6 +99,7 @@ import app.tauri.annotation.PermissionCallback
 import app.tauri.PermissionState
 import app.tauri.annotation.InvokeArg
 import app.tauri.annotation.TauriPlugin
+import app.tauri.plugin.Channel
 import app.tauri.plugin.Invoke
 import app.tauri.plugin.JSArray
 import app.tauri.plugin.JSObject
@@ -170,6 +175,11 @@ class AskArgs {
   var ask: Boolean = false
 }
 
+@InvokeArg
+class TellArgs {
+  lateinit var handler: Channel
+}
+
 @TauriPlugin(permissions = [
   Permission(strings = ["android.permission.READ_MEDIA_AUDIO"], alias = "audio"),
   Permission(strings = ["android.permission.READ_EXTERNAL_STORAGE"], alias = "storage"),
@@ -195,6 +205,14 @@ class NativeAudioPlugin(private val activity: Activity) : Plugin(activity) {
       P37.play(a.items.toList(), a.index, a.position, a.playing)
       invoke.resolve()
     }
+  }
+
+  // Where the player's changes are told (the plugin's Rust half, at the start).
+  @Command
+  fun tellChanges(invoke: Invoke) {
+    val a = invoke.parseArgs(TellArgs::class.java)
+    P37.main.post { P37.tellPage = { a.handler.send(JSObject()) } }
+    invoke.resolve()
   }
 
   @Command
@@ -512,7 +530,7 @@ object P37 {
   val main = Handler(Looper.getMainLooper())
   private var ctx: Context? = null
   lateinit var exo: ExoPlayer
-  lateinit var sessionPlayer: Player
+  lateinit var sessionPlayer: SessionPlayer
   private val gain = GainProcessor()
   private var controller: ListenableFuture<MediaController>? = null
   private var items: List<NItem> = emptyList()
@@ -531,6 +549,7 @@ object P37 {
   private var speed = 1f // tracks only
   private val log = ArrayDeque<Pair<Int, String>>()
   private var logSeq = 0
+  private var logTaken = 0 // the last line a page has had
   private val clock = SimpleDateFormat("HH:mm:ss", Locale.ROOT)
 
   fun ready() = ctx != null && has
@@ -539,6 +558,7 @@ object P37 {
     if (ctx != null) return
     val app = c.applicationContext
     ctx = app
+    app.registerReceiver(screenOn, IntentFilter(Intent.ACTION_SCREEN_ON)) // (only the system sends it)
     val renderers = object : DefaultRenderersFactory(app) {
       override fun buildAudioSink(context: Context, enableFloatOutput: Boolean, enableAudioTrackPlaybackParams: Boolean): AudioSink =
         DefaultAudioSink.Builder(context).setAudioProcessors(arrayOf<AudioProcessor>(gain)).build()
@@ -553,12 +573,14 @@ object P37 {
       .build()
     exo.addListener(object : Player.Listener {
       override fun onPlaybackStateChanged(state: Int) {
+        if (state == Player.STATE_READY) changed() // (its length is known now)
         if (state == Player.STATE_ENDED && has && !atEnd) {
           if (cur?.kind == "silence") note("silence over")
           go(index + 1, play = true)
         }
       }
       override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) {
+        holdNow()
         when (reason) {
           Player.PLAY_WHEN_READY_CHANGE_REASON_AUDIO_FOCUS_LOSS -> note("interrupted (a call, another app's sound…)" + if (playWhenReady) "" else ": paused")
           Player.PLAY_WHEN_READY_CHANGE_REASON_AUDIO_BECOMING_NOISY -> note("headphones or speaker gone: paused")
@@ -583,6 +605,7 @@ object P37 {
       }
     })
     sessionPlayer = SessionPlayer(exo)
+    PageEnds.fromBefore(app)
   }
 
   // The media service, started by a controller's connection to it (Media3
@@ -653,8 +676,12 @@ object P37 {
     o.put("active", has)
     o.put("rate", speed.toDouble())
     o.put("logTo", logSeq)
+    o.put("events", tellPage != null)
     val lines = JSArray()
-    if (since != Int.MAX_VALUE) for ((n, s) in log) if (n > since) lines.put(s)
+    if (since != Int.MAX_VALUE) {
+      for ((n, s) in log) if (n > since) lines.put(s)
+      if (PageEnds.taken()) logTaken = logSeq
+    }
     o.put("log", lines)
     return o
   }
@@ -709,6 +736,7 @@ object P37 {
       cur = items.lastOrNull()
       exo.playWhenReady = false
       note("end of the playlist")
+      holdNow()
       return
     }
     atEnd = false
@@ -750,6 +778,72 @@ object P37 {
         note("at the stop “${it.title ?: "Stop"}”: waits for Play")
       }
     }
+    holdNow()
+  }
+
+  // The service kept in the foreground while nothing plays (shell 2.17.2;
+  // desktop/AUDIT-stability.md on dev, S2). Media3 lets go 10 minutes after a
+  // pause, a stop here being one, and allows no more; then Android may freeze
+  // or end the app, and the lock screen's Play has no player behind it. As on
+  // the iPad: at a stop, or a track waited at, without limit; else 30 minutes.
+  // Only what has played is held: a playlist only queued isn't.
+  private const val HOLD_MS = 30 * 60_000L
+  private var holding = false
+  private val rest = Runnable {
+    holding = false
+    keepShown()
+    note("nothing played for 30 minutes: the app may rest")
+    P37Service.letGo()
+  }
+
+  fun holds() = holding
+
+  // Android has a clock of its own beside Media3's (shell 2.17.6): ten minutes
+  // after a player says "paused" its card leaves the lock screen, and only
+  // "playing" starts that clock again. So while the player is held here, it
+  // says "playing" for a moment every nine minutes. Both clocks stand still
+  // while the device sleeps, but on waking Android counts the sleep too, and
+  // takes the card away then. So it's said again when the screen comes on
+  // (shell 2.17.7), which brings the card back, or comes before it goes.
+  private const val SHOWN_MS = 9 * 60_000L
+  private const val MOMENT_MS = 300L
+  private var showing = false // the clock runs: not begun again by a change made while paused, as Android's isn't
+  private val show = object : Runnable {
+    override fun run() {
+      if (!holding || exo.playWhenReady) { showing = false; return }
+      main.removeCallbacks(shown)
+      sessionPlayer.sayPlaying(true)
+      main.postDelayed(shown, MOMENT_MS)
+      main.removeCallbacks(this)
+      main.postDelayed(this, SHOWN_MS)
+    }
+  }
+  private val screenOn = object : BroadcastReceiver() {
+    override fun onReceive(c: Context?, i: Intent?) { if (showing) show.run() }
+  }
+  private val shown = Runnable { sessionPlayer.sayPlaying(false) }
+  private fun keepShown() {
+    val want = holding && !exo.playWhenReady
+    if (want && !showing) { showing = true; main.postDelayed(show, SHOWN_MS) }
+    if (!want && showing) { showing = false; main.removeCallbacks(show) }
+  }
+
+  // Something other than the clock changed (shell 2.17.4): told once for all
+  // that changes at one go. One too many only makes the page look once more.
+  var tellPage: (() -> Unit)? = null
+  private val tell = Runnable { try { tellPage?.invoke() } catch (e: Exception) { android.util.Log.i("p37", "tell the page: $e") } }
+  private fun changed() {
+    main.removeCallbacks(tell)
+    main.post(tell)
+  }
+
+  private fun holdNow() {
+    changed()
+    main.removeCallbacks(rest)
+    if (!has) holding = false
+    else if (exo.playWhenReady) holding = true
+    else if (holding && (atEnd || (held == 0 && cur?.kind != "stop"))) main.postDelayed(rest, HOLD_MS)
+    keepShown()
   }
 
   // Waits at a track that can't be played, paused, as at a stop, until Play tries it again. The page
@@ -767,6 +861,7 @@ object P37 {
     exo.playWhenReady = false
     exo.setMediaSource(silence(it, 24L * 3600 * 1_000_000, "?"), 0)
     exo.prepare()
+    holdNow()
   }
 
   fun resume() {
@@ -790,6 +885,7 @@ object P37 {
     val d = duration()
     if (d > 0 && to >= d - 0.05) { go(index + 1, play = true); return }
     exo.seekTo((max(0.0, to) * 1000).toLong())
+    changed()
   }
 
   fun step(dir: Int) {
@@ -814,6 +910,8 @@ object P37 {
     cur = null
     items = emptyList()
     atEnd = false
+    holdNow()
+    P37Service.letGo()
   }
 
   // The lock screen's and the notification's buttons, and a headset's.
@@ -830,7 +928,65 @@ object P37 {
     while (log.size > 300) log.removeFirst()
   }
 
+  // A page made again asks for the lines from the first: only those the page before hadn't had.
+  fun logForNewPage() { while (log.isNotEmpty() && log.first().first <= logTaken) log.removeFirst() }
+
   fun isPlaying() = playing()
+}
+
+// The page's process ending (MainActivity, onPageProcessGone; shell 2.17.1):
+// a line for the playback log, and how often it happened lately. The line is
+// one of the player's own, which the page made again takes; kept on disk too
+// until it has, in case the app itself goes first (found at its next start).
+// On the main thread.
+object PageEnds {
+  private const val WITHIN_MS = 120_000L // as watch.rs: RELOADS_WITHIN_MS, RELOADS_AT_MOST
+  private const val AT_MOST = 2
+  private var ctx: Context? = null
+  private val recent = ArrayList<Long>()
+  private var dead = false // no page now: nobody takes the lines
+  private var kept = false // lines on disk that no page has had
+
+  private fun prefs() = ctx?.getSharedPreferences("p37-page-ends", Context.MODE_PRIVATE)
+  private fun lines() = (prefs()?.getString("lines", "") ?: "").split("\n").filter { it.isNotEmpty() }
+
+  fun ended(c: Context, crashed: Boolean, offScreen: Boolean) {
+    ctx = c.applicationContext
+    dead = true
+    val now = SystemClock.elapsedRealtime()
+    recent.removeAll { now - it >= WITHIN_MS }
+    recent.add(now)
+    val what = "the page's process ended " + (if (offScreen) "off screen" else "on screen") +
+      (if (crashed) " (it crashed)" else " (Android ended it, most likely for memory)") +
+      (if (P37.isPlaying()) "; playing goes on" else "")
+    P37.note(what)
+    val at = SimpleDateFormat("d MMM HH:mm:ss", Locale.ENGLISH).format(Date())
+    prefs()?.edit()?.putString("lines", (lines() + "$at $what").takeLast(20).joinToString("\n"))?.apply()
+    kept = true
+  }
+
+  // Whether the page is made again without asking.
+  fun byItself() = recent.size <= AT_MOST
+  fun forget() = recent.clear()
+
+  fun madeAgain(ok: Boolean) {
+    P37.logForNewPage()
+    P37.note(if (ok) "the page made again" else "the page couldn't be made again")
+    dead = !ok
+  }
+
+  // The app's start: what no page was told before the app itself ended.
+  fun fromBefore(c: Context) {
+    ctx = c.applicationContext
+    for (s in lines()) { P37.note("before this start: $s"); kept = true }
+  }
+
+  // The page took the player's lines. False: it is the one that ended (its last ask, answered after it), so they're still to be told.
+  fun taken(): Boolean {
+    if (dead) return false
+    if (kept) { kept = false; prefs()?.edit()?.remove("lines")?.apply() }
+    return true
+  }
 }
 
 // The player as the media session sees it: its buttons go to P37, as the
@@ -843,13 +999,30 @@ class SessionPlayer(p: Player) : ForwardingPlayer(p) {
     Player.COMMAND_SEEK_TO_NEXT_MEDIA_ITEM, Player.COMMAND_SEEK_TO_PREVIOUS_MEDIA_ITEM,
     Player.COMMAND_SEEK_BACK, Player.COMMAND_SEEK_FORWARD, Player.COMMAND_SEEK_IN_CURRENT_MEDIA_ITEM).build()
 
+  // "Playing", said for a moment while paused (P37.keepShown). Only the session hears it: P37 asks ExoPlayer itself.
+  private val hearers = java.util.concurrent.CopyOnWriteArrayList<Player.Listener>()
+  private var says = false
+  override fun addListener(listener: Player.Listener) { super.addListener(listener); hearers.add(listener) }
+  override fun removeListener(listener: Player.Listener) { super.removeListener(listener); hearers.remove(listener) }
+  override fun getPlayWhenReady() = says || super.getPlayWhenReady()
+  override fun isPlaying() = playbackState == Player.STATE_READY && playWhenReady && playbackSuppressionReason == Player.PLAYBACK_SUPPRESSION_REASON_NONE
+  fun sayPlaying(yes: Boolean) {
+    if (says == yes) return
+    says = yes
+    for (l in hearers) {
+      l.onPlayWhenReadyChanged(playWhenReady, Player.PLAY_WHEN_READY_CHANGE_REASON_REMOTE)
+      l.onIsPlayingChanged(isPlaying)
+    }
+  }
+
   override fun getAvailableCommands(): Player.Commands = super.getAvailableCommands().buildUpon().addAll(extra).build()
   override fun isCommandAvailable(command: Int): Boolean = extra.contains(command) || super.isCommandAvailable(command)
   override fun hasNextMediaItem() = true
   override fun hasPreviousMediaItem() = true
 
   override fun play() = P37.fromOutside("lock screen: play" + if (P37.isPlaying()) " (already playing: ignored)" else "") { if (!P37.isPlaying()) P37.resume() }
-  override fun pause() = P37.fromOutside("lock screen: pause") { P37.pause() }
+  // (Pressed in the moment "playing" is only said, when nothing plays: Play was meant.)
+  override fun pause() { if (says) play() else P37.fromOutside("lock screen: pause") { P37.pause() } }
   override fun setPlayWhenReady(playWhenReady: Boolean) { if (playWhenReady) play() else pause() }
   override fun seekToNext() = P37.fromOutside("lock screen: next") { P37.step(1) }
   override fun seekToNextMediaItem() = seekToNext()
@@ -867,7 +1040,23 @@ class SessionPlayer(p: Player) : ForwardingPlayer(p) {
 // The media service: the session (notification, lock screen) around the player.
 @OptIn(UnstableApi::class)
 class P37Service : MediaSessionService() {
+  companion object {
+    private var here: P37Service? = null
+
+    // Held no longer (P37.holdNow): said to Media3, which won't ask again by itself.
+    fun letGo() {
+      val s = here ?: return
+      s.session?.let { s.onUpdateNotification(it, false) }
+    }
+  }
+
   private var session: MediaSession? = null
+
+  // Media3 asks this at each change, and once more when its 10 minutes after
+  // a pause are up, to leave the foreground: not while P37 holds it.
+  override fun onUpdateNotification(session: MediaSession, startInForegroundRequired: Boolean) {
+    super.onUpdateNotification(session, startInForegroundRequired || P37.holds())
+  }
 
   override fun onCreate() {
     super.onCreate()
@@ -877,11 +1066,13 @@ class P37Service : MediaSessionService() {
       b.setSessionActivity(PendingIntent.getActivity(this, 0, it, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT))
     }
     session = b.build()
+    here = this
   }
 
   override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaSession? = session
 
   override fun onDestroy() {
+    here = null
     session?.release()
     session = null
     super.onDestroy()

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- MainActivity's question when the page keeps ending: the page's own words (pageEndedTitle and the rest), for when there is no page to say them. -->
+<resources>
+    <string name="page_ended_title">A janela do PujaPlayer continua a parar</string>
+    <string name="page_ended_body">A sua página parou três vezes em dois minutos, por isso não foi reiniciada sozinha. Recarregue-a ou saia do PujaPlayer.</string>
+    <string name="page_ended_reload">Recarregar</string>
+    <string name="page_ended_quit">Sair</string>
+</resources>

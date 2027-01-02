@@ -40,6 +40,15 @@ pub(crate) fn run(app: &tauri::AppHandle, cmd: &'static str, payload: serde_json
     na.0.run_mobile_plugin::<serde_json::Value>(cmd, payload).map_err(|e| e.to_string())
 }
 
+/// A line of the shell's in the app's player's log (shell 2.17.3). On a
+/// thread of its own: the player answers on the main thread, which may be the
+/// one asking.
+#[cfg(target_os = "ios")]
+pub(crate) fn note(app: &tauri::AppHandle, text: &'static str) {
+    let app = app.clone();
+    std::thread::spawn(move || { let _ = run(&app, "say", serde_json::json!({ "text": text })); });
+}
+
 #[cfg(mobile)]
 fn with_files(app: &tauri::AppHandle, items: Vec<Item>) -> Vec<serde_json::Value> {
     items.into_iter().map(|it| {

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- MainActivity's question when the page keeps ending: the page's own words (pageEndedTitle and the rest), for when there is no page to say them. -->
+<resources>
+    <string name="page_ended_title">PujaPlayer\'s window keeps stopping</string>
+    <string name="page_ended_body">Its page has stopped three times in two minutes, so it hasn\'t been started again by itself. Reload it, or quit PujaPlayer.</string>
+    <string name="page_ended_reload">Reload</string>
+    <string name="page_ended_quit">Quit</string>
+</resources>

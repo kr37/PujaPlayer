@@ -32,6 +32,13 @@ impl Default for Texts {
             ended_title: ENDED_TITLE.into(), ended_body: ENDED_BODY.into(), reload: "Reload".into() }
     }
 }
+/// The question's words without its last sentence ("Reload it, or quit
+/// PujaPlayer."), for the iPad and iPhone, where there is only Reload (shell
+/// 2.17.5). In each of the page's languages it is two sentences.
+#[cfg_attr(not(target_os = "ios"), allow(dead_code))]
+pub fn without_quit(body: &str) -> &str {
+    body.find(". ").map(|i| i + 1).or_else(|| body.find('。').map(|i| i + '。'.len_utf8())).map(|end| &body[..end]).unwrap_or(body)
+}
 const ENDED_TITLE: &str = "PujaPlayer's window keeps stopping";
 const ENDED_BODY: &str = "Its page has stopped three times in two minutes, so it hasn't been started again by itself. Reload it, or quit PujaPlayer.";
 
@@ -80,6 +87,12 @@ impl Closing {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn the_ipads_question_says_nothing_of_quitting() {
+        assert_eq!(without_quit(ENDED_BODY), "Its page has stopped three times in two minutes, so it hasn't been started again by itself.");
+        assert_eq!(without_quit("它的页面停止了三次。请重新载入，或退出 PujaPlayer。"), "它的页面停止了三次。");
+        assert_eq!(without_quit("One only."), "One only.");
+    }
     #[test]
     fn a_page_that_answers_is_always_asked() {
         let c = Closing::default();

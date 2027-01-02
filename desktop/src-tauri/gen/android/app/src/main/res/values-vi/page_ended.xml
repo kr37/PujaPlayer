@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- MainActivity's question when the page keeps ending: the page's own words (pageEndedTitle and the rest), for when there is no page to say them. -->
+<resources>
+    <string name="page_ended_title">Cửa sổ của PujaPlayer cứ dừng lại</string>
+    <string name="page_ended_body">Trang của nó đã dừng ba lần trong hai phút, nên không tự khởi động lại. Hãy tải lại, hoặc thoát PujaPlayer.</string>
+    <string name="page_ended_reload">Tải lại</string>
+    <string name="page_ended_quit">Thoát</string>
+</resources>

@@ -643,3 +643,79 @@ Topics: desktop-app, screens
 - **The version:** 2.17.0 in tauri.conf.json and the iOS project's Info.plist.
 - **Stability:** 3 and 6 (the folders are made off the main thread; the clipboard on it, a tenth of a second at the most); no step can panic.
 - **Tests:** `cargo test`, 134: `folders_are_made_and_the_same_name_twice_is_kept_apart` (and an edit in the library afterwards doesn't reach what went out), `where_no_link_can_be_made_the_files_go_as_they_are`, `only_folders_of_ours_a_day_old_are_removed`; on Windows also `the_clipboards_list_of_files`. **Tried in the Linux app itself,** on a virtual screen: an artist with two albums dragged onto another program, which got one folder with both albums and all three files; Copy and Ctrl+C read back by another program, the same. **Not tried:** the Mac's and Windows' halves, compiled by their builds only; a library on another drive.
+
+### Shell 2.17.1 · 1 Jan 2027 · Android: the app stays, and plays on, when its page's process ends
+Topics: desktop-app, playback
+- **Asked:** kr37, 1 Jan, of the stability audit's fix 1 (desktop/AUDIT-stability.md on `dev`, S1): "Please go ahead with fix 1." With it, fix 3's record line, for Android.
+- **What was wrong:** the page runs in a process of its own, which can crash, or which Android may end for memory. Nothing answered Android's question about it (`onRenderProcessGone`), so Android ended the whole app, the player with it: on kr37's Pixel 6a, 31 Dec, sound stopped within a second.
+- **Now** (MainActivity.kt, `onPageProcessGone`): the dead web view is taken out, and the page alone is made again in the same screen. The player lives in the app's process and isn't touched, so a puja goes on. On screen the page comes back at once. Off screen it waits until PujaPlayer is next opened: memory was most likely short, and the player needs no page to go through its playlist (a track with no recording here is waited at, as always, and fetched once there is a page).
+- **The audit's two choices** were to start afresh at once, or to play on and start the app afresh later. This is the second, better: the app never needs starting afresh.
+- **A page that dies at every start:** the third end within two minutes asks "PujaPlayer's window keeps stopping" (Reload / Quit), as on a computer, in nine languages (`page_ended.xml`, the page's own words), by the device's language, since there is no page to ask.
+- **The log** (`PageEnds`, NativeAudioPlugin.kt): "the page's process ended on screen (it crashed); playing goes on" and "the page made again", among the player's lines, which the new page puts in its playback log. Kept on disk too until a page has it, for when the app itself goes first. The new page gets only the lines the one before hadn't had.
+- **wry, patched a fourth time** (PATCHED-FOR-37-PLAYER.md): `onRenderProcessGone` asks the activity, and `remakeWebView` makes another web view from the attributes wry keeps. Not `recreate()`: the plugins would keep the old activity.
+- **Lost with the page:** whatever it was in the middle of (an import, a conversion); its notification is taken away.
+- **Not done:** the playback service taking up the track again after the whole app ended. With this the app no longer ends by this road; what is left is Android ending the app itself, which is the audit's fix 2.
+- **Needs page 2.17.023** for one thing: a page made again while the player is paused or at a stop shows the player's place, not an older one.
+- **The version:** 2.17.1 in tauri.conf.json and the iOS project's Info.plist.
+- **Stability:** 1 (the point of it); 3 (no wait added); 7 (it's logged); 8.
+- **Tests:** wry checked for Android (`cargo check`), and the new Kotlin compiled against Android 17's classes with stand-ins for the libraries. Built whole with 2.17.2 on kr37's Mac. **Not tried on a phone yet.** To try: `Page.crash` by the web view's DevTools socket, on screen and off, playing, at a stop, and three times over.
+
+### Shell 2.17.2 · 1 Jan 2027 · Android: a stop is held as long as it lasts
+Topics: desktop-app, playback
+- **Asked:** kr37, 1 Jan, of the stability audit's S2 (desktop/AUDIT-stability.md on `dev`): "some centers will be using Android tablets … if fixable without too much complexity, that's preferable"; then, of the whole audit, "I'm happy for you to build everything". Its fix 2.
+- **What was wrong:** Media3 keeps the player's service in the foreground 10 minutes after playing pauses, its own most, and a stop is a pause to it. After that Android may freeze or end the app, and the lock screen's Play has no player behind it.
+- **Now** (NativeAudioPlugin.kt): `holdNow` keeps count, and `P37Service.onUpdateNotification` tells Media3 to stay in the foreground while it holds. At a stop, or a track waited at, without limit; after a pause or the playlist's end, 30 minutes: as on the iPad. Then `letGo`, with a line in the log. Only what has played is held, not a playlist only queued.
+- **What it costs:** the notification can't be swiped away meanwhile, and the app stays in memory. Nothing runs: no wake lock, no clock but the one for the 30 minutes (which stands still while the phone sleeps deeply, so they can come out longer).
+- **Android 17's advice** is to let go after a pause. A stop isn't the person's pause: the playlist waits for its next press of Play.
+- **The version:** 2.17.2 in tauri.conf.json and the iOS project's Info.plist.
+- **Stability:** 1 (the point of it); 4 (one timer, only after a pause); 5; 8.
+- **Tests:** the whole Android app builds with it on kr37's Mac (1 Jan, no errors), and Media3 1.8.0's compiled code shows its 10 minutes' end going through `onUpdateNotification`. Not tried on a phone yet. To try: a stop of over 20 minutes with the phone locked and other apps used, then Play on the lock screen; whether the service is still in the foreground after 10 minutes (`dumpsys activity services`), and no longer 30 minutes after a pause.
+
+### Shell 2.17.3 · 1 Jan 2027 · iPad and iPhone: the page's process ending is logged, and doesn't loop
+Topics: desktop-app
+- **Asked:** kr37, 1 Jan, of the stability audit: "I'm happy for you to build everything". The rest of its fix 3 (desktop/AUDIT-stability.md on `dev`, S3); Android's is in 2.17.1.
+- **What was wrong:** the page is made again there when iOS ends its process, but nothing said so, and the rule against a loop never acted: it is kept by the watch, which runs only on computers.
+- **Now** (`page_process_ended`): without a watch the ends are kept there, and said in the app's player's log (`ios_native::note`, the Swift plugin's `say`), which the page made again takes into its playback log. A third within two minutes asks "PujaPlayer's window keeps stopping", with Reload alone, since an app there isn't quit.
+- **Not kept on disk,** as Android's is: the page is made again at once, and takes the line within a second of its start.
+- **The version:** 2.17.3 in tauri.conf.json and the iOS project's Info.plist.
+- **Stability:** 3 (no reload without end); 7 (it's logged).
+- **Tests:** none yet: not compiled, not tried on an iPad.
+
+### Shell 2.17.4 · 1 Jan 2027 · The apps' player tells the page when something changes
+Topics: desktop-app, playback
+- **Asked:** kr37, 1 Jan: "I'm happy for you to build everything in the stability audit". The apps' half of its fix 4 (desktop/AUDIT-stability.md on `dev`, S4); the page's is 2.17.025, on `dev`.
+- **What was wrong:** the page asked the player where it was twice a second all day, playing or not.
+- **Now:** the iPad's and Android's players say when something other than the clock changes: playing or paused, another item, the playlist's end, a track waited at, a failure, a place moved to. Changes at one go are told once. The player tells the shell by a channel (`tellChanges`, set at the start by `tell_page`, native-audio/src/lib.rs), which sends the page "p37-native-changed", with nothing in it; the page then looks. `events` in the player's state says it does so, and a page that doesn't see it asks as before. An older page ignores both.
+- **Swift:** `changed`, by the properties themselves (`didSet`), so no place that changes one can forget it. **Kotlin:** from `holdNow`, which every such change passes, and a move.
+- **The version:** 2.17.4 in tauri.conf.json and the iOS project's Info.plist.
+- **Stability:** 4 and 5 (the point of it); 3 (an event lost costs up to 5 s, the page's own look).
+- **Tests:** the plugin's Rust checked for Android (`cargo check`). The page's side: tests/iosnative.js, with a stand-in. Not tried on a device when this was written.
+
+### Shell 2.17.5 · 1 Jan 2027 · iPad and iPhone: the question without "quit", and no log line twice
+Topics: desktop-app
+- **Found** trying 2.17.4 in the iPad Simulator (1 Jan), its page's process ended three times: made again by itself twice, about a second the first time, then the question, and Reload brought it back; all three in the playback log. 2.17.4 also went on kr37's iPad (iPad Air, 3rd generation) that day, and its page opened.
+- **The question** said "Reload it, or quit PujaPlayer" over a Reload alone: there it leaves out its last sentence (`without_quit`).
+- **The player's lines** came into the playback log again each time the page was made again, or only reloaded: a page that asks from the first line now gets those no page has had (`logTaken`, Swift). Android has had its own way since 2.17.1.
+- **The version:** 2.17.5 in tauri.conf.json and the iOS project's Info.plist.
+- **Stability:** 7.
+- **Tests:** `the_ipads_question_says_nothing_of_quitting` in `cargo test`.
+
+### Shell 2.17.6 · 1 Jan 2027 · Android: the lock screen keeps the player past ten minutes
+Topics: desktop-app, playback
+- **Found** by kr37's trial of a long stop on a Pixel 6a (Android 17, shell 2.15.5, locked from 07:33): after 20 minutes "I don't see PujaPlayer playing controls on the lock screen." Measured: at the tenth minute Android's own screen marked the player `timedOut`, 0.1 s later the service left the foreground (Media3's ten minutes, 2.17.2's matter), 10 s later the app was frozen. It was not ended, and its session and notification were still there.
+- **Why 2.17.2 isn't enough:** there are two clocks. Android's own (MediaTimeoutListener in its SystemUI) starts when a player says "paused", and only "playing" starts it again; "buffering" counts as not playing.
+- **Now** while the player is held (a stop or a track waited at: no limit; a pause: 30 minutes) the media session says "playing" for 0.3 s every nine minutes (`keepShown`, `sayPlaying`), and nothing plays. Saying "playing" all through a stop was not chosen: the lock screen would show Pause where Play is wanted.
+- **The version:** 2.17.6 in tauri.conf.json and the iOS project's Info.plist (nothing else changes there).
+- **Stability:** 6.
+- **Tests:** none by machine. Tried on the Pixel 6a, 1 Jan: 2.17.1's page crashes, playing, at a stop, on and off screen, and three in two minutes: the sound went on each time, in the same process. The stop: awake and on its cable, the card was there 36 minutes in; unplugged, it was gone within 14 (2.17.7).
+
+### Shell 2.17.7 · 1 Jan 2027 · Android: the player's card is there when a sleeping device is woken
+Topics: desktop-app, playback
+- **Found** by kr37 on the Pixel 6a with 2.17.6, unplugged and locked at a stop: "I already don't see the card on the lock screen", 14 minutes after the cable came out.
+- **Why** (from the source of Android's SystemUI, MediaTimeoutListener): its ten minutes are also kept as a time that counts sleep, looked at when the screen wakes ("We dozed too long"). 2.17.6's nine minutes stand still while the device sleeps.
+- **Now** the "playing" of 0.3 s is also said when the screen comes on, while the player is held (`screenOn`): said before Android's look it starts the ten minutes again, said after it the card comes back. A device kept awake by a wake lock at every stop, or by alarms, was not chosen: it costs battery through a stop of hours, and Android holds alarms back in deep sleep.
+- A press of Pause in that moment, when nothing plays, is taken as Play.
+- **The version:** 2.17.7 in tauri.conf.json and the iOS project's Info.plist.
+- **Stability:** 6.
+- **Tests:** none by machine. Tried by kr37 on the Pixel 6a, 1 Jan, unplugged and carried about: at a stop from 9:32 AM, the card was on the lock screen at 1:48 PM and its Play went on to the next track (report 2027-01-01-204906-6337c7).
+- **Tried on an iPad** (Air, 3rd generation; page 2.17.031), 1 Jan: its page's process ended from the Mac while a track played: back in about a second at the right place, and kr37 heard "perfect sound"; Previous started the track again.

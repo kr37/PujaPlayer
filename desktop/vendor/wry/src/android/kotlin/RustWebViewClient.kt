@@ -13,7 +13,7 @@ import android.os.Looper
 import androidx.webkit.WebViewAssetLoader
 import java.io.InputStream
 
-class RustWebViewClient(webView: RustWebView, context: Context): WebViewClient() {
+class RustWebViewClient(webView: RustWebView, private val context: Context): WebViewClient() {
     private val interceptedState = mutableMapOf<String, Boolean>()
     var currentUrl: String = "about:blank"
     private var lastInterceptedUrl: Uri? = null
@@ -77,6 +77,14 @@ class RustWebViewClient(webView: RustWebView, context: Context): WebViewClient()
 
     override fun onPageFinished(view: WebView, url: String) {
         Rust.onPageLoaded((view as RustWebView).id, url)
+    }
+
+    // 37 Player's patch (PATCHED-FOR-37-PLAYER.md, 4): the page's process ended
+    // (it crashed, or Android ended it for memory). Left unanswered, Android
+    // ends the whole app. The activity says whether it deals with it.
+    @android.annotation.TargetApi(26)
+    override fun onRenderProcessGone(view: WebView, detail: RenderProcessGoneDetail): Boolean {
+        return (context as? WryActivity)?.onPageProcessGone(view, detail.didCrash()) ?: false
     }
 
     override fun onReceivedError(

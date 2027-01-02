@@ -42,6 +42,15 @@ macro_rules! android_binding {
       onWebviewDestroy,
       [JObject, JString]
     );
+    // 37 Player's patch (PATCHED-FOR-37-PLAYER.md, 4)
+    android_fn!(
+      $domain,
+      $package,
+      Rust,
+      onWebviewRemake,
+      [JObject],
+      jboolean
+    );
 
     android_fn!(
       $domain,
@@ -316,6 +325,20 @@ pub unsafe fn onWebviewDestroy(mut env: JNIEnv, _: JClass, activity: JObject, we
       is_changing_configurations,
     },
   );
+}
+
+// 37 Player's patch (PATCHED-FOR-37-PLAYER.md, 4): the activity's web view
+// made again after its page's process ended, from the attributes kept for an
+// activity made again (android_setup). False: none are kept.
+#[allow(non_snake_case)]
+pub unsafe fn onWebviewRemake(mut env: JNIEnv, _: JClass, activity: JObject) -> jboolean {
+  let Ok(activity_id) = env
+    .call_method(&activity, "getId", "()I", &[])
+    .and_then(|v| v.i())
+  else {
+    return false.into();
+  };
+  super::remake_webview(activity_id).into()
 }
 
 #[allow(non_snake_case)]

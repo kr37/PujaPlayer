@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- MainActivity's question when the page keeps ending: the page's own words (pageEndedTitle and the rest), for when there is no page to say them. -->
+<resources>
+    <string name="page_ended_title">Το παράθυρο του PujaPlayer σταματά ξανά και ξανά</string>
+    <string name="page_ended_body">Η σελίδα του σταμάτησε τρεις φορές σε δύο λεπτά, γι\' αυτό δεν ξεκίνησε ξανά μόνη της. Φορτώστε τη ξανά ή κλείστε το PujaPlayer.</string>
+    <string name="page_ended_reload">Επαναφόρτωση</string>
+    <string name="page_ended_quit">Έξοδος</string>
+</resources>

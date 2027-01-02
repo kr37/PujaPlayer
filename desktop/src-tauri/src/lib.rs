@@ -560,13 +560,30 @@ fn page_process_ended(app: &tauri::AppHandle, reload: Arc<dyn Fn() + Send + Sync
     let now = watch::now_ms();
     let again = match watch::get() {
         Some(w) => { w.page_ended(now); watch::should_reload(&mut w.recent_ends.lock().unwrap(), now) }
-        None => true,
+        // The iPad and iPhone have no watch: the ends are kept here, and said
+        // in the app's player's log, which the page made again takes into its
+        // playback log (shell 2.17.3; the stability audit's fix 3).
+        None => {
+            static ENDS: std::sync::Mutex<Vec<u64>> = std::sync::Mutex::new(Vec::new());
+            let again = ENDS.lock().map(|mut e| { let again = watch::should_reload(&mut e, now); if !again { e.clear(); } again }).unwrap_or(true);
+            #[cfg(target_os = "ios")]
+            ios_native::note(app, if again { "the page's process ended (it crashed, or iOS ended it, perhaps for memory): the page made again" }
+                else { "the page's process ended a third time in two minutes: asked before it's made again" });
+            again
+        }
     };
     if again && can_reload { reload(); return; }
-    // iOS: no dialog plugin there, and an app isn't quit:
-    // the third end in two minutes leaves the page as it is.
-    #[cfg(mobile)]
-    { let _ = app; }
+    // The iPad and iPhone: the same question, with Reload alone, since an app
+    // there isn't quit. (The ends were forgotten above, so it may reload twice
+    // by itself again.)
+    #[cfg(target_os = "ios")]
+    {
+        use tauri_plugin_dialog::{DialogExt, MessageDialogButtons, MessageDialogKind};
+        let t = app.state::<Arc<closing::Closing>>().texts();
+        app.dialog().message(closing::without_quit(&t.ended_body)).title(t.ended_title).kind(MessageDialogKind::Error)
+            .buttons(MessageDialogButtons::OkCustom(t.reload))
+            .show(move |_| reload());
+    }
     #[cfg(desktop)]
     {
         use tauri_plugin_dialog::{DialogExt, MessageDialogButtons, MessageDialogKind};

@@ -98,6 +98,16 @@ pub fn destroy_webview(activity_id: ActivityId, webview_id: &WebviewId) {
   ASSET_LOADER_DOMAIN.lock().unwrap().remove(webview_id);
 }
 
+// 37 Player's patch (PATCHED-FOR-37-PLAYER.md, 4).
+pub(crate) fn remake_webview(activity_id: ActivityId) -> bool {
+  let attributes = WEBVIEW_ATTRIBUTES.lock().unwrap().get(&activity_id).cloned();
+  let Some(attributes) = attributes else {
+    return false;
+  };
+  MainPipe::send(activity_id, WebViewMessage::CreateWebView(attributes));
+  true
+}
+
 /// Sets up the necessary logic for wry to be able to create the webviews later.
 ///
 /// This function must be run on the thread where the [`JNIEnv`] is registered and the looper is local,
