@@ -649,3 +649,7 @@ window.__stateFormat = n=>{ const real = window.__fetchWas || (window.__fetchWas
 window.__sprint = {of: b=> soundPrintOf(b), track: id=> trackPrint(findLibraryTrack(id)), forCopy: id=> trackForCopy(findLibraryTrack(id)), heads: 0,
   same: (id, blob, usePrint)=>{ const t = findLibraryTrack(id); return sharedSameAsServer(sharedConfig(), sharedAudioName(t), blob, null, usePrint ? t : null); }};
 { const _h = sharedServerHead; sharedServerHead = function(){ window.__sprint.heads++; return _h.apply(this, arguments); }; }
+// The players that aren't Playing's (mainplays.js, 2.17.038): the Library's, the duplicates page's, "Play it now", and a
+// recording not in the library (Library cleanup's row, on a list of its own here).
+window.__playersTry = {library: id=> playLibraryPreview(id), duplicate: id=> dupPlay(id), file: f=> openFilePlayer([f]), use: u=> setDeviceUse(u),
+  orphan: async id=>{ const d = document.createElement("div"); d.id = "orphanList"; document.body.appendChild(d); await renderOrphanList([id]); }, orphanPress: ()=> document.querySelector('#orphanList [data-act="play"]').click(), orphanGone: ()=> document.getElementById("orphanList").remove()};
