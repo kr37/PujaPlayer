@@ -301,6 +301,9 @@ A change here can reach these; read that file's part first.
     (256 MB) in WebKit's browser storage, and an Ogg or WebM that big in
     the apps (`tooBigForDetails`). The other kinds have no limit there
     since 2.15.026, given room on the disk. [1.x · 1.4.187; 1.x · 1.4.199]
+  - **A picture goes in as a JPEG or PNG, called what it is** by its
+    bytes, never what it was stored as (`pictureForFile`, 2.17.039); one
+    there under a wrong name is replaced (`pictureKept`, `pictureSaysSo`).
   - **Nor when the file already holds these details** (`tagMetaInFile`:
     title, artist, album, number and picture). Exports and converting
     still write. [2.9 · 2.9.019]
@@ -604,7 +607,7 @@ Settings → Library cleanup, in order:
 
 - **Check library** (`checkLibrary`, "a fixer meant to grow as 37 Player
   changes"; new checks go at its end, in `CHECK_LIBRARY_STEPS`). Its box
-  in Library cleanup lists the eleven steps, each line beginning with its
+  in Library cleanup lists the ten steps, each line beginning with its
   switch, then its name, when it last ran on this device and
   "(recommended)" (`renderCheckLibrarySteps`); the recommended ones start
   switched on, a person's own choice lasts while the page is open
@@ -626,28 +629,25 @@ Settings → Library cleanup, in order:
   (`chkIncomplete`, 2.9.041); (4) what each
   track's file is, for tracks without a record (`recordTrackKind`); (5)
   what this device can play, tried again, and the tracks it can't, with
-  Convert them now; (6) the size check (below); (7) a track marked with
-  artwork whose picture isn't here and isn't in the shared library gets
-  the one in its recording's tags, if its artwork was never changed since
-  its import (version 0; a changed one is counted, since the file may hold
-  the older picture), saved under a new version so a shared library sends
-  it (2.8.027); (8) each track's sample rate read from the start of its
-  file, once on each device (`rescanNativeSampleRates`; tracks added before
-  1.2.018 had the sound card's; the header reader, `readNativeAudioParams`,
-  knows MP3, WAV, AIFF, FLAC, Ogg, M4A, WebM and plain AAC), and
-  conversion attempts an old browser's
-  missing AAC encoder used up given back; (9) artwork over 300 KB made
-  smaller as an import now makes it, saved under a new version (so a
-  shared library sends it) and written into its recording
-  (`shrinkLibraryArtwork`, 2.9.057); (10) each track's length against its
-  recording's own (`recordingOwnLength`, reading the whole of an MP3
-  without a header to trust), only those that disagree read again
-  (`recheckStoredAudio`), and the summary names them with their lengths
-  before and after (2.12.019; recommended until it has run once here);
-  (11) details the library has and a track's file lacks, or an edit never
-  written, written into it (`detailsLacking`, `writeLackingDetails`,
-  2.15.020); a value that only differs is left. In a shared library too
-  (kr37, 30 Dec: "just write them"). Recommended only in a library kept as files (`detailsBehind`). The library's own names, artists, albums and
+  Convert them now; (6) the size check (below); (7) each track's
+  sample rate read from the start of its file, once on each device
+  (`rescanNativeSampleRates`, for tracks from before 1.2.018;
+  `readNativeAudioParams` knows MP3, WAV, AIFF, FLAC, Ogg, M4A, WebM and
+  plain AAC); (8) each track's length against its recording's own
+  (`recordingOwnLength`, reading the whole of an MP3 without a header to
+  trust), those that disagree read again and named in the summary with
+  both (2.12.019); (9) **artwork**, one step since 2.17.040: listed but not
+  here nor in the shared library, taken from its recording's tags if never
+  changed since its import (2.8.027); over 300 KB, or a kind other players
+  may not show (WebP, AVIF, GIF, BMP), made what an import makes it now,
+  under a new version, and put into its recording (`shrinkLibraryArtwork`);
+  (10) **the tracks' own files**, for other players (`detailsLacking`,
+  `writeLackingDetails`, 2.15.020, 2.17.040): a detail the file lacks, an
+  edit never written, or a picture that doesn't say what it is, is put
+  right; a file that says something else than the library is named with
+  both and left, since only a person knows (`fileSaysOther`). In a shared
+  library too. Recommended only in a library kept as files (`detailsBehind`).
+  The library's own names, artists, albums and
   track numbers are never touched. The status names the stage, starting with which of
   the chosen steps it is, "3 of 5 – " (2.9.042, kr37; `STAGES` counts the
   chosen ones since 2.9.078), the track and the task;
@@ -957,7 +957,7 @@ converted: a test that needs one kept sets `when: 'untouched'`.
 - Damaged files: damaged, dbl, zipwebkit.
 - Library cleanup: miss, missreplace, dup, table.
 - Check library: chksteps, chkdetails, checkwave, chkart, nativerate, sizecheck,
-  chkincomplete, lengths (the tenth step).
+  chkincomplete, lengths; filepics (pictures in the files).
 - Stitch: stitch. The Splitter: split, splitter, splittags (the pieces' files, by ffprobe), splreplay, mp3crc (needs `lame`).
 - Export: exportfile, silencemp3; big files: diskblob, bigfile.
 - names (no top-level name declared twice; 2.5.037).

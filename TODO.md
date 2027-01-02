@@ -46,20 +46,15 @@ when it finishes, and brings the rest up to date.
     row, the screen locked during one, and at a stop.
   - `check-previews-over` only compiled it on GitHub; can be deleted.
   [2.17 · 2.17.038; docs/history/shell.md on that branch]
-- **In progress, on `dev`:** "Menus that closed as files arrived" (2 Jan,
-  kr37): a library's files complete and right for other players, to copy
-  from Finder. Takes pages 2.17.039 on; the page only. In this order:
-  1. the rule: any picture PujaPlayer writes into a file is a JPEG or PNG
-     with its own label (import, edit, Split, Stitch, from a shared
-     library). Touches `sniffImageMime`, `libraryArtworkFor`,
-     `effectiveTagMeta`, `tagMetaInFile`, `artworkToStore`,
-     `sharedFetchFileOnce`, and only the picture's lines in
-     `splitTrackInto` and `stitchTracks` (not the Splitter's playing);
-  2. Check library's "details" step: the file's picture too; files that
-     disagree with the library listed by name and left (`detailsLacking`,
-     `checkLibrary`);
-  3. its two artwork steps in one switch: missing, too big, wrong format.
-  New words in nine languages. **Where it's at:** 1 is being built.
+- **On `dev`, whole, to try:** 2.17.039 and .040, "Menus that closed as
+  files arrived" (2 Jan): a library's files right for other players. Every
+  picture goes into a file as a JPEG or PNG that says so; Check library has
+  one artwork step and one for the tracks' own files. **Nothing more of it
+  is being worked on; .041 on is free.** Left, kr37's: split a track from a
+  shared library, copy a piece from Finder or Explorer into iTunes, and see
+  its picture; run the two steps on his own library. Left to build, if he
+  wants it: a button in the summary that settles a file that says
+  something else than the library (the library's, or the file's).
 - **Merged into `desktop`:** #97, shell 2.17.7, 1 Jan: the stability
   audit's shell fixes.
 - **Released** (docs/history/2.17.md): #100, page 2.17.037, 1 Jan: the

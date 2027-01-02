@@ -128,6 +128,7 @@ bkcheck         backups            nofirefox     # Playwright's file chooser in 
 split           import-and-files
 splitter        import-and-files
 splittags       import-and-files
+filepics        import-and-files
 dbl             sync
 hist            history-and-undo
 rollback        history-and-undo
