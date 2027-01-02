@@ -45,7 +45,7 @@ const clickText = (p, sel, src) => p.evaluate((sel, src)=>{ const re=new RegExp(
   ok(r.read < 200000, 'and reads no recordings (' + r.read + ' bytes read; they hold ' + (4 * MB) + ')');
   // Check library: each track gets its file's size.
   await p.evaluate(()=>{ window.__fakeShellReadBytes = 0; });
-  await p.evaluate(()=> window.__check.runBut('details')); await sleep(500); // (not the details' step, which would give these files a name, and another size)
+  await p.evaluate(()=> window.__check.runBut('ownfiles')); await sleep(500); // (not the details' step, which would give these files a name, and another size)
   await p.evaluate(()=> document.querySelector('.modal [data-close]')?.click());
   const c = await p.evaluate(()=> ({sizes: window.__dbg.getRoot().library.map(t=> window.__here.size(t)), rated: window.__dbg.getRoot().library.filter(t=> t.nativeRateChecked).length, read: window.__fakeShellReadBytes}));
   ok(JSON.stringify(c.sizes) === JSON.stringify([MB, MB + 1, MB + 2, MB + 3]), 'Check library gives each track its file\'s size, as this device\'s own (' + c.sizes.join(', ') + ')');

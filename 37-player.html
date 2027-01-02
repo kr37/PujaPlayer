@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.17.037">
+<meta name="app-version" content="2.17.040">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">PujaPlayer</title>
@@ -9772,8 +9772,7 @@ const STRINGS = {
     "chkStepSaving": "Checking the library: saving…",
     "chkStepPlayable": "Checking the library: what this device can play…",
     "chkStepSizes": "Checking the library: the recorded sizes, {done} of {total}…",
-    "chkStepArtwork": "Checking the library: artwork the library says is there, {done} of {total}…",
-    "chkStepShrinkArt": "Checking the library: artwork too big, made smaller, {done} of {total}…",
+    "chkStepArtwork": "Checking the library: artwork, {done} of {total}…",
     "chkChooseNote": "Choose the checks to run; those marked recommended are chosen to begin with. The dates are for this device.",
     "chkLastRun": "last run {date}",
     "chkNeverRun": "not yet run on this device",
@@ -9785,19 +9784,22 @@ const STRINGS = {
     "chkNameKinds": "What kind of file each track really is",
     "chkNamePlayable": "What this device can play",
     "chkNameSizes": "Each track's recorded size, against its file",
-    "chkNameArtwork": "Artwork the library lists but hasn't got, taken from the recordings",
+    "chkNameArtwork": "Artwork: missing, too big, or in a format other players may not show",
     "chkNameRates": "Sample rates, read from the files",
-    "chkNameBigArt": "Artwork that's too big, made smaller",
     "chkNameLengths": "Each track's length, against its recording",
     "chkStepLengths": "Checking the library: each track's length, against its recording, {done} of {total}…",
     "chkLengthsFixed": "Tracks whose length wasn't their recording's, read again and corrected: {n}. Their waveforms now keep pace with the sound.",
     "chkLengthsLeft": "Tracks whose length still doesn't match their recording after reading them again: {n}.",
-    "chkNameDetails": "Details the tracks' own files lack (name, artist, album, number, artwork), written into them",
+    "chkNameDetails": "The tracks' own files, complete and right for other players (name, artist, album, number, artwork)",
     "chkStepDetails": "Checking the library: the details in each track's file, {done} of {total}…",
     "chkStepDetailsWrite": "Writing the details into the tracks' files, {done} of {total}: {name}",
-    "chkDetailsWritten": "Files given the details they lacked: {n}. Other players and Finder or Explorer now see them too.",
+    "chkDetailsWritten": "Files made complete: {n}. They lacked a detail, or had a picture other players couldn't show. Other players and Finder or Explorer now see it all.",
     "chkDetailsLater": "Files that get their details once their track has left the player: {n}.",
     "chkDetailsLeft": "Files that lack details and were left as they are: {n}. They're used in place, very big, of a kind that can't hold details, or couldn't be written.",
+    "chkArtKind": "Artwork made a JPEG: {n}. It was in a format other players may not show. The recordings get the JPEG too.",
+    "chkDetailsDiffer": "Files that say something different from the library: {n}. Nothing was changed, since only you know which is right.",
+    "chkDifferPair": "{field}: “{file}” in the file, “{lib}” in the library",
+    "chkDifferArt": "a different picture in the file",
     "chkCantPlayHere": "Tracks of a kind this device can't play ({kinds}): {n}. They're marked here as unplayable; converting makes them play everywhere.",
     "endedTitle": "PujaPlayer closed unexpectedly",
     "endedAt": "It closed at {time} while it was on screen, without being closed or put away.",
@@ -12723,8 +12725,7 @@ const STRINGS = {
     "chkStepSaving": "Revisando la biblioteca: guardando…",
     "chkStepPlayable": "Revisando la biblioteca: qué puede reproducir este dispositivo…",
     "chkStepSizes": "Revisando la biblioteca: los tamaños registrados, {done} de {total}…",
-    "chkStepArtwork": "Revisando la biblioteca: la carátula que la biblioteca dice tener, {done} de {total}…",
-    "chkStepShrinkArt": "Revisando la biblioteca: carátulas demasiado grandes, reduciéndolas, {done} de {total}…",
+    "chkStepArtwork": "Revisando la biblioteca: carátulas, {done} de {total}…",
     "chkChooseNote": "Elige las revisiones que quieres hacer; las marcadas como recomendadas vienen elegidas. Las fechas son de este dispositivo.",
     "chkLastRun": "última vez: {date}",
     "chkNeverRun": "aún no se ha hecho en este dispositivo",
@@ -12736,19 +12737,22 @@ const STRINGS = {
     "chkNameKinds": "Qué tipo de archivo es realmente cada pista",
     "chkNamePlayable": "Qué puede reproducir este dispositivo",
     "chkNameSizes": "El tamaño registrado de cada pista, comparado con su archivo",
-    "chkNameArtwork": "Carátulas que la biblioteca indica pero no tiene, tomadas de las grabaciones",
+    "chkNameArtwork": "Carátulas: que faltan, demasiado grandes o en un formato que otros reproductores quizá no muestren",
     "chkNameRates": "Frecuencias de muestreo, leídas de los archivos",
-    "chkNameBigArt": "Carátulas demasiado grandes, reducidas",
     "chkNameLengths": "La duración de cada pista, comparada con su grabación",
     "chkStepLengths": "Revisando la biblioteca: la duración de cada pista, comparada con su grabación, {done} de {total}…",
     "chkLengthsFixed": "Pistas cuya duración no era la de su grabación, leídas de nuevo y corregidas: {n}. Sus formas de onda ahora siguen el ritmo del sonido.",
     "chkLengthsLeft": "Pistas cuya duración sigue sin coincidir con su grabación después de leerlas de nuevo: {n}.",
-    "chkNameDetails": "Datos que faltan en los propios archivos de las pistas (nombre, artista, álbum, número, carátula), escritos en ellos",
+    "chkNameDetails": "Los propios archivos de las pistas, completos y correctos para otros reproductores (nombre, artista, álbum, número, carátula)",
     "chkStepDetails": "Revisando la biblioteca: los datos en el archivo de cada pista, {done} de {total}…",
     "chkStepDetailsWrite": "Escribiendo los datos en los archivos de las pistas, {done} de {total}: {name}",
-    "chkDetailsWritten": "Archivos que han recibido los datos que les faltaban: {n}. Ahora también los ven otros reproductores y Finder o el Explorador.",
+    "chkDetailsWritten": "Archivos completados: {n}. Les faltaba algún dato, o tenían una imagen que otros reproductores no podían mostrar. Ahora otros reproductores y Finder o el Explorador lo ven todo.",
     "chkDetailsLater": "Archivos que recibirán sus datos cuando su pista haya salido del reproductor: {n}.",
     "chkDetailsLeft": "Archivos a los que les faltan datos y que se han dejado como están: {n}. Se usan en su sitio, son muy grandes, son de un tipo que no puede contener datos o no se pudieron escribir.",
+    "chkArtKind": "Carátulas convertidas a JPEG: {n}. Estaban en un formato que otros reproductores quizá no muestren. Las grabaciones también reciben el JPEG.",
+    "chkDetailsDiffer": "Archivos que dicen algo distinto de la biblioteca: {n}. No se ha cambiado nada, porque solo tú sabes qué es lo correcto.",
+    "chkDifferPair": "{field}: «{file}» en el archivo, «{lib}» en la biblioteca",
+    "chkDifferArt": "otra imagen en el archivo",
     "chkCantPlayHere": "Pistas de un tipo que este dispositivo no puede reproducir ({kinds}): {n}. Aquí aparecen como no reproducibles; convertirlas hace que suenen en todas partes.",
     "endedTitle": "PujaPlayer se cerró de forma inesperada",
     "endedAt": "Se cerró a las {time} mientras estaba en pantalla, sin que nadie lo cerrara ni lo dejara.",
@@ -15674,8 +15678,7 @@ const STRINGS = {
     "chkStepSaving": "Vérification de la bibliothèque : enregistrement…",
     "chkStepPlayable": "Vérification de la bibliothèque : ce que cet appareil peut lire…",
     "chkStepSizes": "Vérification de la bibliothèque : les tailles enregistrées, {done} sur {total}…",
-    "chkStepArtwork": "Vérification de la bibliothèque : les pochettes que la bibliothèque dit avoir, {done} sur {total}…",
-    "chkStepShrinkArt": "Vérification de la bibliothèque : pochettes trop grandes, réduites, {done} sur {total}…",
+    "chkStepArtwork": "Vérification de la bibliothèque : pochettes, {done} sur {total}…",
     "chkChooseNote": "Choisissez les vérifications à faire ; celles marquées recommandées sont choisies au départ. Les dates sont celles de cet appareil.",
     "chkLastRun": "dernière fois : {date}",
     "chkNeverRun": "pas encore faite sur cet appareil",
@@ -15687,19 +15690,22 @@ const STRINGS = {
     "chkNameKinds": "Quel type de fichier est vraiment chaque piste",
     "chkNamePlayable": "Ce que cet appareil peut lire",
     "chkNameSizes": "La taille enregistrée de chaque piste, comparée à son fichier",
-    "chkNameArtwork": "Pochettes que la bibliothèque indique sans les avoir, prises dans les enregistrements",
+    "chkNameArtwork": "Pochettes : manquantes, trop grandes ou dans un format que d'autres lecteurs n'affichent peut-être pas",
     "chkNameRates": "Fréquences d'échantillonnage, lues dans les fichiers",
-    "chkNameBigArt": "Pochettes trop grandes, réduites",
     "chkNameLengths": "La durée de chaque piste, comparée à son enregistrement",
     "chkStepLengths": "Vérification de la bibliothèque : la durée de chaque piste, comparée à son enregistrement, {done} sur {total}…",
     "chkLengthsFixed": "Pistes dont la durée n'était pas celle de leur enregistrement, relues et corrigées : {n}. Leurs formes d'onde suivent maintenant le son.",
     "chkLengthsLeft": "Pistes dont la durée ne correspond toujours pas à leur enregistrement après une nouvelle lecture : {n}.",
-    "chkNameDetails": "Informations absentes des fichiers des pistes (nom, artiste, album, numéro, pochette), écrites dedans",
+    "chkNameDetails": "Les fichiers des pistes eux-mêmes, complets et corrects pour d'autres lecteurs (nom, artiste, album, numéro, pochette)",
     "chkStepDetails": "Vérification de la bibliothèque : les informations dans le fichier de chaque piste, {done} sur {total}…",
     "chkStepDetailsWrite": "Écriture des informations dans les fichiers des pistes, {done} sur {total} : {name}",
-    "chkDetailsWritten": "Fichiers ayant reçu les informations qui leur manquaient : {n}. Les autres lecteurs et le Finder ou l'Explorateur les voient maintenant aussi.",
+    "chkDetailsWritten": "Fichiers complétés : {n}. Il leur manquait une information, ou leur image ne pouvait pas être affichée par d'autres lecteurs. Les autres lecteurs et le Finder ou l'Explorateur voient maintenant tout.",
     "chkDetailsLater": "Fichiers qui recevront leurs informations quand leur piste aura quitté le lecteur : {n}.",
     "chkDetailsLeft": "Fichiers auxquels il manque des informations et laissés tels quels : {n}. Ils sont utilisés sur place, très gros, d'un type qui ne peut pas contenir d'informations, ou n'ont pas pu être écrits.",
+    "chkArtKind": "Pochettes converties en JPEG : {n}. Elles étaient dans un format que d'autres lecteurs n'affichent peut-être pas. Les enregistrements reçoivent aussi le JPEG.",
+    "chkDetailsDiffer": "Fichiers qui disent autre chose que la bibliothèque : {n}. Rien n'a été changé, car vous seul savez ce qui est juste.",
+    "chkDifferPair": "{field} : « {file} » dans le fichier, « {lib} » dans la bibliothèque",
+    "chkDifferArt": "une autre image dans le fichier",
     "chkCantPlayHere": "Pistes d'un type que cet appareil ne peut pas lire ({kinds}) : {n}. Elles sont marquées ici comme illisibles ; les convertir les rend lisibles partout.",
     "endedTitle": "PujaPlayer s'est fermé de façon inattendue",
     "endedAt": "Il s'est fermé à {time} alors qu'il était à l'écran, sans avoir été fermé ni mis de côté.",
@@ -18625,8 +18631,7 @@ const STRINGS = {
     "chkStepSaving": "Verificando a biblioteca: guardando…",
     "chkStepPlayable": "Verificando a biblioteca: o que este dispositivo consegue tocar…",
     "chkStepSizes": "Verificando a biblioteca: os tamanhos registrados, {done} de {total}…",
-    "chkStepArtwork": "Verificando a biblioteca: a capa que a biblioteca diz ter, {done} de {total}…",
-    "chkStepShrinkArt": "Verificando a biblioteca: capas grandes demais, a reduzir, {done} de {total}…",
+    "chkStepArtwork": "Verificando a biblioteca: capas, {done} de {total}…",
     "chkChooseNote": "Escolha as verificações a fazer; as marcadas como recomendadas já vêm escolhidas. As datas são deste dispositivo.",
     "chkLastRun": "última vez: {date}",
     "chkNeverRun": "ainda não feita neste dispositivo",
@@ -18638,19 +18643,22 @@ const STRINGS = {
     "chkNameKinds": "Que tipo de arquivo é realmente cada faixa",
     "chkNamePlayable": "O que este dispositivo consegue tocar",
     "chkNameSizes": "O tamanho registrado de cada faixa, comparado com o arquivo",
-    "chkNameArtwork": "Capas que a biblioteca indica mas não tem, tiradas das gravações",
+    "chkNameArtwork": "Capas: em falta, grandes demais ou num formato que outros reprodutores talvez não mostrem",
     "chkNameRates": "Taxas de amostragem, lidas dos arquivos",
-    "chkNameBigArt": "Capas grandes demais, reduzidas",
     "chkNameLengths": "A duração de cada faixa, comparada com a sua gravação",
     "chkStepLengths": "Verificando a biblioteca: a duração de cada faixa, comparada com a sua gravação, {done} de {total}…",
     "chkLengthsFixed": "Faixas cuja duração não era a da sua gravação, lidas de novo e corrigidas: {n}. As suas formas de onda agora acompanham o som.",
     "chkLengthsLeft": "Faixas cuja duração ainda não corresponde à sua gravação depois de lidas de novo: {n}.",
-    "chkNameDetails": "Dados em falta nos próprios ficheiros das faixas (nome, artista, álbum, número, capa), escritos neles",
+    "chkNameDetails": "Os próprios arquivos das faixas, completos e corretos para outros reprodutores (nome, artista, álbum, número, capa)",
     "chkStepDetails": "Verificando a biblioteca: os dados no ficheiro de cada faixa, {done} de {total}…",
     "chkStepDetailsWrite": "A escrever os dados nos ficheiros das faixas, {done} de {total}: {name}",
-    "chkDetailsWritten": "Ficheiros que receberam os dados que lhes faltavam: {n}. Outros leitores e o Finder ou o Explorador também já os veem.",
+    "chkDetailsWritten": "Arquivos completados: {n}. Faltava algum dado, ou a imagem não podia ser mostrada por outros reprodutores. Agora outros reprodutores e o Finder ou o Explorador veem tudo.",
     "chkDetailsLater": "Ficheiros que recebem os seus dados quando a faixa sair do leitor: {n}.",
     "chkDetailsLeft": "Ficheiros a que faltam dados e que ficaram como estão: {n}. São usados no lugar, muito grandes, de um tipo que não pode conter dados, ou não puderam ser escritos.",
+    "chkArtKind": "Capas convertidas em JPEG: {n}. Estavam num formato que outros reprodutores talvez não mostrem. As gravações também recebem o JPEG.",
+    "chkDetailsDiffer": "Arquivos que dizem algo diferente da biblioteca: {n}. Nada foi alterado, pois só você sabe o que está certo.",
+    "chkDifferPair": "{field}: “{file}” no arquivo, “{lib}” na biblioteca",
+    "chkDifferArt": "outra imagem no arquivo",
     "chkCantPlayHere": "Faixas de um tipo que este dispositivo não consegue tocar ({kinds}): {n}. Aparecem aqui como não reproduzíveis; convertê-las faz com que toquem em todo o lado.",
     "endedTitle": "O PujaPlayer fechou inesperadamente",
     "endedAt": "Fechou às {time} enquanto estava no ecrã, sem ter sido fechado nem posto de lado.",
@@ -21576,8 +21584,7 @@ const STRINGS = {
     "chkStepSaving": "Bibliothek wird geprüft: wird gespeichert…",
     "chkStepPlayable": "Bibliothek wird geprüft: was dieses Gerät abspielen kann…",
     "chkStepSizes": "Bibliothek wird geprüft: die gespeicherten Größen, {done} von {total}…",
-    "chkStepArtwork": "Bibliothek wird geprüft: Cover, die die Bibliothek nennt, {done} von {total}…",
-    "chkStepShrinkArt": "Bibliothek wird geprüft: zu große Cover werden verkleinert, {done} von {total}…",
+    "chkStepArtwork": "Bibliothek wird geprüft: Cover, {done} von {total}…",
     "chkChooseNote": "Wählen Sie die Prüfungen aus; die empfohlenen sind schon gewählt. Die Daten gelten für dieses Gerät.",
     "chkLastRun": "zuletzt {date}",
     "chkNeverRun": "auf diesem Gerät noch nicht gelaufen",
@@ -21589,19 +21596,22 @@ const STRINGS = {
     "chkNameKinds": "Welche Art Datei jeder Titel wirklich ist",
     "chkNamePlayable": "Was dieses Gerät abspielen kann",
     "chkNameSizes": "Die gespeicherte Größe jedes Titels, mit seiner Datei verglichen",
-    "chkNameArtwork": "Cover, die die Bibliothek nennt, aber nicht hat, aus den Aufnahmen genommen",
+    "chkNameArtwork": "Cover: fehlend, zu groß oder in einem Format, das andere Player vielleicht nicht anzeigen",
     "chkNameRates": "Abtastraten, aus den Dateien gelesen",
-    "chkNameBigArt": "Zu große Cover, verkleinert",
     "chkNameLengths": "Die Länge jedes Titels, mit seiner Aufnahme verglichen",
     "chkStepLengths": "Bibliothek wird geprüft: die Länge jedes Titels, mit seiner Aufnahme verglichen, {done} von {total}…",
     "chkLengthsFixed": "Titel, deren Länge nicht die ihrer Aufnahme war, erneut gelesen und korrigiert: {n}. Ihre Wellenformen halten jetzt mit dem Klang Schritt.",
     "chkLengthsLeft": "Titel, deren Länge auch nach erneutem Lesen nicht zu ihrer Aufnahme passt: {n}.",
-    "chkNameDetails": "Angaben, die in den Dateien der Titel fehlen (Name, Interpret, Album, Nummer, Cover), hineingeschrieben",
+    "chkNameDetails": "Die Dateien der Titel selbst, vollständig und richtig für andere Player (Name, Interpret, Album, Nummer, Cover)",
     "chkStepDetails": "Bibliothek wird geprüft: die Angaben in der Datei jedes Titels, {done} von {total}…",
     "chkStepDetailsWrite": "Angaben werden in die Dateien der Titel geschrieben, {done} von {total}: {name}",
-    "chkDetailsWritten": "Dateien, die ihre fehlenden Angaben bekommen haben: {n}. Andere Player und Finder oder Explorer sehen sie jetzt auch.",
+    "chkDetailsWritten": "Vervollständigte Dateien: {n}. Ihnen fehlte eine Angabe, oder ihr Bild konnten andere Player nicht anzeigen. Andere Player und Finder oder Explorer sehen jetzt alles.",
     "chkDetailsLater": "Dateien, die ihre Angaben bekommen, sobald ihr Titel nicht mehr im Player ist: {n}.",
     "chkDetailsLeft": "Dateien, denen Angaben fehlen und die unverändert blieben: {n}. Sie werden an ihrem Ort verwendet, sind sehr groß, von einer Art, die keine Angaben aufnehmen kann, oder ließen sich nicht schreiben.",
+    "chkArtKind": "In JPEG umgewandelte Cover: {n}. Sie hatten ein Format, das andere Player vielleicht nicht anzeigen. Die Aufnahmen bekommen das JPEG ebenfalls.",
+    "chkDetailsDiffer": "Dateien, die etwas anderes sagen als die Bibliothek: {n}. Nichts wurde geändert, denn nur Sie wissen, was richtig ist.",
+    "chkDifferPair": "{field}: „{file}“ in der Datei, „{lib}“ in der Bibliothek",
+    "chkDifferArt": "ein anderes Bild in der Datei",
     "chkCantPlayHere": "Titel einer Art, die dieses Gerät nicht abspielen kann ({kinds}): {n}. Sie sind hier als nicht abspielbar markiert; umgewandelt spielen sie überall.",
     "endedTitle": "PujaPlayer wurde unerwartet beendet",
     "endedAt": "Er wurde um {time} beendet, während er auf dem Bildschirm war, ohne geschlossen oder weggelegt zu werden.",
@@ -24527,8 +24537,7 @@ const STRINGS = {
     "chkStepSaving": "正在检查资料库：正在保存…",
     "chkStepPlayable": "正在检查资料库：此设备能播放什么…",
     "chkStepSizes": "正在检查资料库：记录的大小，第 {done} 个，共 {total} 个…",
-    "chkStepArtwork": "正在检查资料库：资料库所说的封面，第 {done} 个，共 {total} 个…",
-    "chkStepShrinkArt": "正在检查资料库：过大的封面正在缩小，第 {done} 个，共 {total} 个…",
+    "chkStepArtwork": "正在检查资料库：封面，第 {done} 个，共 {total} 个…",
     "chkChooseNote": "选择要运行的检查；标为推荐的已预先选中。日期指本设备上的。",
     "chkLastRun": "上次运行：{date}",
     "chkNeverRun": "尚未在本设备上运行",
@@ -24540,19 +24549,22 @@ const STRINGS = {
     "chkNameKinds": "每首曲目实际是哪种文件",
     "chkNamePlayable": "本设备能播放什么",
     "chkNameSizes": "核对每首曲目记录的大小与其文件",
-    "chkNameArtwork": "曲库列出但没有的封面，从录音中取出",
+    "chkNameArtwork": "封面：缺失、过大，或其他播放器可能无法显示的格式",
     "chkNameRates": "从文件读取采样率",
-    "chkNameBigArt": "缩小过大的封面",
     "chkNameLengths": "核对每首曲目的时长与其录音",
     "chkStepLengths": "正在检查资料库：核对每首曲目的时长与其录音，第 {done} 个，共 {total} 个…",
     "chkLengthsFixed": "时长与录音不符的曲目，已重新读取并更正：{n}。它们的波形现在与声音同步。",
     "chkLengthsLeft": "重新读取后时长仍与录音不符的曲目：{n}。",
-    "chkNameDetails": "把曲目文件本身缺少的信息（名称、艺人、专辑、编号、封面）写入文件",
+    "chkNameDetails": "曲目文件本身：对其他播放器而言完整且正确（名称、艺人、专辑、编号、封面）",
     "chkStepDetails": "正在检查资料库：每首曲目文件中的信息，第 {done} 个，共 {total} 个…",
     "chkStepDetailsWrite": "正在把信息写入曲目文件，第 {done} 个，共 {total} 个：{name}",
-    "chkDetailsWritten": "已补上所缺信息的文件：{n}。其他播放器以及访达或文件资源管理器现在也能看到这些信息。",
+    "chkDetailsWritten": "已补全的文件：{n}。它们缺少某项信息，或者图片无法在其他播放器中显示。其他播放器以及访达或文件资源管理器现在都能看到全部内容。",
     "chkDetailsLater": "等曲目离开播放器后再写入信息的文件：{n}。",
     "chkDetailsLeft": "缺少信息但保持原样的文件：{n}。它们是就地使用的、非常大的、属于无法存放信息的类型，或无法写入。",
+    "chkArtKind": "已转换为 JPEG 的封面：{n}。它们原来的格式，其他播放器可能无法显示。录音文件也会得到 JPEG 封面。",
+    "chkDetailsDiffer": "与资料库内容不一致的文件：{n}。没有做任何更改，因为只有你知道哪个是对的。",
+    "chkDifferPair": "{field}：文件中为“{file}”，资料库中为“{lib}”",
+    "chkDifferArt": "文件中是另一张图片",
     "chkCantPlayHere": "此设备无法播放的类型的曲目（{kinds}）：{n}。它们在这里被标为无法播放；转换后到处都能播放。",
     "endedTitle": "PujaPlayer 意外关闭",
     "endedAt": "它在 {time} 显示在屏幕上时关闭了，并没有被关闭或切到后台。",
@@ -27478,8 +27490,7 @@ const STRINGS = {
     "chkStepSaving": "Đang kiểm tra thư viện: đang lưu…",
     "chkStepPlayable": "Đang kiểm tra thư viện: thiết bị này phát được gì…",
     "chkStepSizes": "Đang kiểm tra thư viện: kích thước đã ghi, {done} trên {total}…",
-    "chkStepArtwork": "Đang kiểm tra thư viện: ảnh bìa mà thư viện nói là có, {done} trên {total}…",
-    "chkStepShrinkArt": "Đang kiểm tra thư viện: ảnh bìa quá lớn, đang thu nhỏ, {done} trên {total}…",
+    "chkStepArtwork": "Đang kiểm tra thư viện: ảnh bìa, {done} trên {total}…",
     "chkChooseNote": "Chọn các mục kiểm tra cần chạy; những mục được khuyên dùng đã được chọn sẵn. Ngày giờ là của thiết bị này.",
     "chkLastRun": "lần chạy trước: {date}",
     "chkNeverRun": "chưa chạy trên thiết bị này",
@@ -27491,19 +27502,22 @@ const STRINGS = {
     "chkNameKinds": "Mỗi bài thực sự là loại tệp gì",
     "chkNamePlayable": "Thiết bị này phát được gì",
     "chkNameSizes": "So kích thước đã ghi của mỗi bài với tệp của nó",
-    "chkNameArtwork": "Ảnh bìa thư viện ghi là có nhưng chưa có, lấy từ bản ghi",
+    "chkNameArtwork": "Ảnh bìa: bị thiếu, quá lớn, hoặc ở định dạng mà trình phát khác có thể không hiển thị",
     "chkNameRates": "Tần số lấy mẫu, đọc từ tệp",
-    "chkNameBigArt": "Thu nhỏ ảnh bìa quá lớn",
     "chkNameLengths": "So độ dài của mỗi bản nhạc với bản ghi của nó",
     "chkStepLengths": "Đang kiểm tra thư viện: so độ dài của mỗi bản nhạc với bản ghi của nó, {done} trên {total}…",
     "chkLengthsFixed": "Bản nhạc có độ dài khác với bản ghi của nó, đã đọc lại và sửa: {n}. Dạng sóng của chúng nay đi khớp với âm thanh.",
     "chkLengthsLeft": "Bản nhạc vẫn có độ dài không khớp với bản ghi sau khi đọc lại: {n}.",
-    "chkNameDetails": "Thông tin còn thiếu trong chính tệp của các bản nhạc (tên, nghệ sĩ, album, số thứ tự, ảnh bìa), được ghi vào tệp",
+    "chkNameDetails": "Chính tệp của các bản nhạc, đầy đủ và đúng cho trình phát khác (tên, nghệ sĩ, album, số thứ tự, ảnh bìa)",
     "chkStepDetails": "Đang kiểm tra thư viện: thông tin trong tệp của mỗi bản nhạc, {done} trên {total}…",
     "chkStepDetailsWrite": "Đang ghi thông tin vào tệp của các bản nhạc, {done} trên {total}: {name}",
-    "chkDetailsWritten": "Số tệp đã được ghi thông tin còn thiếu: {n}. Các trình phát khác và Finder hoặc Explorer giờ cũng thấy được.",
+    "chkDetailsWritten": "Số tệp đã được bổ sung đầy đủ: {n}. Chúng thiếu một thông tin, hoặc có ảnh mà trình phát khác không hiển thị được. Các trình phát khác và Finder hoặc Explorer giờ thấy được tất cả.",
     "chkDetailsLater": "Số tệp sẽ được ghi thông tin khi bản nhạc rời khỏi trình phát: {n}.",
     "chkDetailsLeft": "Số tệp thiếu thông tin và được giữ nguyên: {n}. Chúng được dùng tại chỗ, rất lớn, thuộc loại không chứa được thông tin, hoặc không ghi được.",
+    "chkArtKind": "Ảnh bìa đã chuyển sang JPEG: {n}. Chúng ở định dạng mà trình phát khác có thể không hiển thị. Các bản ghi cũng nhận ảnh JPEG.",
+    "chkDetailsDiffer": "Số tệp ghi khác với thư viện: {n}. Không có gì bị thay đổi, vì chỉ bạn mới biết đâu là đúng.",
+    "chkDifferPair": "{field}: “{file}” trong tệp, “{lib}” trong thư viện",
+    "chkDifferArt": "một ảnh khác trong tệp",
     "chkCantPlayHere": "Bài thuộc loại thiết bị này không phát được ({kinds}): {n}. Ở đây chúng được đánh dấu là không phát được; chuyển đổi sẽ phát được ở mọi nơi.",
     "endedTitle": "PujaPlayer đã đóng bất ngờ",
     "endedAt": "Nó đã đóng lúc {time} khi đang hiện trên màn hình, mà không ai đóng hay chuyển nó đi.",
@@ -30429,8 +30443,7 @@ const STRINGS = {
     "chkStepSaving": "Έλεγχος βιβλιοθήκης: αποθήκευση…",
     "chkStepPlayable": "Έλεγχος βιβλιοθήκης: τι μπορεί να παίξει αυτή η συσκευή…",
     "chkStepSizes": "Έλεγχος βιβλιοθήκης: τα καταγεγραμμένα μεγέθη, {done} από {total}…",
-    "chkStepArtwork": "Έλεγχος βιβλιοθήκης: εξώφυλλα που η βιβλιοθήκη λέει ότι υπάρχουν, {done} από {total}…",
-    "chkStepShrinkArt": "Έλεγχος βιβλιοθήκης: εξώφυλλα πολύ μεγάλα, μικραίνουν, {done} από {total}…",
+    "chkStepArtwork": "Έλεγχος βιβλιοθήκης: εξώφυλλα, {done} από {total}…",
     "chkChooseNote": "Επιλέξτε τους ελέγχους που θα γίνουν· όσοι σημειώνονται ως προτεινόμενοι είναι ήδη επιλεγμένοι. Οι ημερομηνίες αφορούν αυτή τη συσκευή.",
     "chkLastRun": "τελευταία φορά: {date}",
     "chkNeverRun": "δεν έχει γίνει ακόμη σε αυτή τη συσκευή",
@@ -30442,19 +30455,22 @@ const STRINGS = {
     "chkNameKinds": "Τι είδος αρχείου είναι πραγματικά κάθε κομμάτι",
     "chkNamePlayable": "Τι μπορεί να παίξει αυτή η συσκευή",
     "chkNameSizes": "Το καταγεγραμμένο μέγεθος κάθε κομματιού, σε σύγκριση με το αρχείο του",
-    "chkNameArtwork": "Εξώφυλλα που αναφέρει η βιβλιοθήκη αλλά δεν έχει, από τις ηχογραφήσεις",
+    "chkNameArtwork": "Εξώφυλλα: που λείπουν, πολύ μεγάλα ή σε μορφή που άλλα προγράμματα ίσως δεν δείχνουν",
     "chkNameRates": "Ρυθμοί δειγματοληψίας, διαβασμένοι από τα αρχεία",
-    "chkNameBigArt": "Εξώφυλλα πολύ μεγάλα, μικρότερα",
     "chkNameLengths": "Η διάρκεια κάθε κομματιού, σε σύγκριση με την ηχογράφησή του",
     "chkStepLengths": "Έλεγχος της βιβλιοθήκης: η διάρκεια κάθε κομματιού, σε σύγκριση με την ηχογράφησή του, {done} από {total}…",
     "chkLengthsFixed": "Κομμάτια των οποίων η διάρκεια δεν ήταν της ηχογράφησής τους, διαβασμένα ξανά και διορθωμένα: {n}. Οι κυματομορφές τους συμβαδίζουν πλέον με τον ήχο.",
     "chkLengthsLeft": "Κομμάτια των οποίων η διάρκεια εξακολουθεί να μην ταιριάζει με την ηχογράφησή τους μετά από νέα ανάγνωση: {n}.",
-    "chkNameDetails": "Στοιχεία που λείπουν από τα ίδια τα αρχεία των κομματιών (όνομα, καλλιτέχνης, άλμπουμ, αριθμός, εξώφυλλο), γραμμένα μέσα τους",
+    "chkNameDetails": "Τα ίδια τα αρχεία των κομματιών, πλήρη και σωστά για άλλα προγράμματα (όνομα, καλλιτέχνης, άλμπουμ, αριθμός, εξώφυλλο)",
     "chkStepDetails": "Έλεγχος της βιβλιοθήκης: τα στοιχεία στο αρχείο κάθε κομματιού, {done} από {total}…",
     "chkStepDetailsWrite": "Εγγραφή των στοιχείων στα αρχεία των κομματιών, {done} από {total}: {name}",
-    "chkDetailsWritten": "Αρχεία που πήραν τα στοιχεία που τους έλειπαν: {n}. Τώρα τα βλέπουν και άλλα προγράμματα αναπαραγωγής, καθώς και το Finder ή η Εξερεύνηση.",
+    "chkDetailsWritten": "Αρχεία που συμπληρώθηκαν: {n}. Τους έλειπε κάποιο στοιχείο ή είχαν εικόνα που άλλα προγράμματα δεν μπορούσαν να δείξουν. Τώρα τα βλέπουν όλα και άλλα προγράμματα, το Finder ή η Εξερεύνηση αρχείων.",
     "chkDetailsLater": "Αρχεία που θα πάρουν τα στοιχεία τους μόλις το κομμάτι τους φύγει από την αναπαραγωγή: {n}.",
     "chkDetailsLeft": "Αρχεία από τα οποία λείπουν στοιχεία και έμειναν όπως ήταν: {n}. Χρησιμοποιούνται στη θέση τους, είναι πολύ μεγάλα, είναι τύπου που δεν μπορεί να περιέχει στοιχεία ή δεν ήταν δυνατή η εγγραφή τους.",
+    "chkArtKind": "Εξώφυλλα που έγιναν JPEG: {n}. Ήταν σε μορφή που άλλα προγράμματα ίσως δεν δείχνουν. Το JPEG μπαίνει και στις ηχογραφήσεις.",
+    "chkDetailsDiffer": "Αρχεία που λένε κάτι διαφορετικό από τη βιβλιοθήκη: {n}. Δεν άλλαξε τίποτα, γιατί μόνο εσείς ξέρετε ποιο είναι σωστό.",
+    "chkDifferPair": "{field}: «{file}» στο αρχείο, «{lib}» στη βιβλιοθήκη",
+    "chkDifferArt": "άλλη εικόνα στο αρχείο",
     "chkCantPlayHere": "Κομμάτια ενός είδους που αυτή η συσκευή δεν παίζει ({kinds}): {n}. Εδώ σημειώνονται ως μη αναπαραγώγιμα· η μετατροπή τα κάνει να παίζουν παντού.",
     "endedTitle": "Το PujaPlayer έκλεισε απροσδόκητα",
     "endedAt": "Έκλεισε στις {time} ενώ ήταν στην οθόνη, χωρίς να το κλείσει ή να το βάλει κανείς στην άκρη.",
@@ -33380,8 +33396,7 @@ const STRINGS = {
     "chkStepSaving": "Controllo della libreria: salvataggio…",
     "chkStepPlayable": "Controllo della libreria: cosa può riprodurre questo dispositivo…",
     "chkStepSizes": "Controllo della libreria: le dimensioni registrate, {done} di {total}…",
-    "chkStepArtwork": "Controllo della libreria: le copertine che la libreria dice di avere, {done} di {total}…",
-    "chkStepShrinkArt": "Controllo della libreria: copertine troppo grandi, in riduzione, {done} di {total}…",
+    "chkStepArtwork": "Controllo della libreria: copertine, {done} di {total}…",
     "chkChooseNote": "Scegli i controlli da fare; quelli indicati come consigliati sono già scelti. Le date si riferiscono a questo dispositivo.",
     "chkLastRun": "ultima volta: {date}",
     "chkNeverRun": "non ancora fatto su questo dispositivo",
@@ -33393,19 +33408,22 @@ const STRINGS = {
     "chkNameKinds": "Che tipo di file è davvero ogni brano",
     "chkNamePlayable": "Cosa può riprodurre questo dispositivo",
     "chkNameSizes": "La dimensione registrata di ogni brano, confrontata con il suo file",
-    "chkNameArtwork": "Copertine che la libreria indica ma non ha, prese dalle registrazioni",
+    "chkNameArtwork": "Copertine: mancanti, troppo grandi o in un formato che altri lettori potrebbero non mostrare",
     "chkNameRates": "Frequenze di campionamento, lette dai file",
-    "chkNameBigArt": "Copertine troppo grandi, rimpicciolite",
     "chkNameLengths": "La durata di ogni brano, confrontata con la sua registrazione",
     "chkStepLengths": "Controllo della libreria: la durata di ogni brano, confrontata con la sua registrazione, {done} di {total}…",
     "chkLengthsFixed": "Brani la cui durata non era quella della loro registrazione, riletti e corretti: {n}. Le loro forme d'onda ora seguono il suono.",
     "chkLengthsLeft": "Brani la cui durata ancora non corrisponde alla loro registrazione dopo una nuova lettura: {n}.",
-    "chkNameDetails": "Dati che mancano nei file stessi dei brani (nome, artista, album, numero, copertina), scritti al loro interno",
+    "chkNameDetails": "I file stessi dei brani, completi e corretti per altri lettori (nome, artista, album, numero, copertina)",
     "chkStepDetails": "Controllo della libreria: i dati nel file di ogni brano, {done} di {total}…",
     "chkStepDetailsWrite": "Scrittura dei dati nei file dei brani, {done} di {total}: {name}",
-    "chkDetailsWritten": "File che hanno ricevuto i dati che mancavano: {n}. Ora li vedono anche altri lettori e il Finder o Esplora file.",
+    "chkDetailsWritten": "File completati: {n}. Mancava loro un dato, o avevano un'immagine che altri lettori non potevano mostrare. Ora altri lettori e il Finder o Esplora file vedono tutto.",
     "chkDetailsLater": "File che riceveranno i loro dati quando il brano avrà lasciato il lettore: {n}.",
     "chkDetailsLeft": "File a cui mancano dei dati e lasciati come sono: {n}. Sono usati sul posto, molto grandi, di un tipo che non può contenere dati, oppure non è stato possibile scriverli.",
+    "chkArtKind": "Copertine convertite in JPEG: {n}. Erano in un formato che altri lettori potrebbero non mostrare. Anche le registrazioni ricevono il JPEG.",
+    "chkDetailsDiffer": "File che dicono qualcosa di diverso dalla libreria: {n}. Non è stato cambiato nulla, perché solo tu sai qual è giusto.",
+    "chkDifferPair": "{field}: «{file}» nel file, «{lib}» nella libreria",
+    "chkDifferArt": "un'altra immagine nel file",
     "chkCantPlayHere": "Tracce di un tipo che questo dispositivo non riproduce ({kinds}): {n}. Qui sono segnate come non riproducibili; convertirle le fa suonare ovunque.",
     "endedTitle": "PujaPlayer si è chiuso in modo imprevisto",
     "endedAt": "Si è chiuso alle {time} mentre era sullo schermo, senza essere chiuso né messo da parte.",
@@ -40416,7 +40434,54 @@ function sniffImageMime(b, fallback){
   if(b && b[0] === 0x89 && b[1] === 0x50) return "image/png";
   if(b && b[0] === 0xFF && b[1] === 0xD8) return "image/jpeg";
   if(b && b[0] === 0x47 && b[1] === 0x49) return "image/gif";
+  if(b && b.length >= 12){ // (2.17.039: until then these passed for JPEG)
+    const head = latin1Str(b.subarray(0, 12)), brand = head.slice(4, 8) === "ftyp" ? head.slice(8, 12) : "";
+    if(head.startsWith("RIFF") && head.endsWith("WEBP")) return "image/webp";
+    if(/^avi[fs]$/.test(brand)) return "image/avif";
+    if(/^(hei[cxms]|hev[cx]|mif1|msf1)$/.test(brand)) return "image/heic";
+    if(head.startsWith("BM")) return "image/bmp";
+    if(head.startsWith("II*\0") || head.startsWith("MM\0*")) return "image/tiff";
+  }
   return fallback || "image/jpeg";
+}
+// The kinds every player shows, and the only ones PujaPlayer writes into a file.
+function pictureKindPlain(mime){ return mime === "image/jpeg" || mime === "image/png"; }
+/* A picture on its way into a recording's file (2.17.039; kr37, 2 Jan 2027:
+   "we're trying hard to have the recordings on disk … be full, perfect
+   MP3/M4A/etc files so that people using other players can just copy their
+   files from Finder"). Always a JPEG or a PNG, labelled as what its bytes
+   are, never as what it was stored under: a picture from a shared library
+   comes with no kind of its own, and a piece made by Split, labelled
+   "application/octet-stream", showed none in iTunes (report
+   2027-01-02-012603-67d617). Any other kind is drawn again as a JPEG; one
+   this browser can't read (a HEIC in Chrome) goes as it is, rightly
+   labelled. {bytes, mime}; the last few drawn are kept, as an album's
+   tracks share one. */
+const pictureForFileMade = new Map(); // content key → promise of {bytes, mime}
+async function pictureForFile(bytes){
+  if(!bytes || !bytes.length) return null;
+  const mime = sniffImageMime(bytes);
+  if(pictureKindPlain(mime)) return {bytes, mime};
+  const blob = new Blob([bytes], {type: mime}), key = await artworkContentKey(blob);
+  if(!pictureForFileMade.has(key)){
+    pictureForFileMade.set(key, (async()=>{
+      const r = await drawArtworkScaled(blob, ARTWORK_MAX_PX).catch(()=> null);
+      return r ? {bytes: new Uint8Array(await r.blob.arrayBuffer()), mime: "image/jpeg"} : {bytes, mime};
+    })());
+    while(pictureForFileMade.size > 6) pictureForFileMade.delete(pictureForFileMade.keys().next().value);
+  }
+  return pictureForFileMade.get(key);
+}
+function mp4PictureSaid(type){ return type === 14 ? "image/png" : type === 13 ? "image/jpeg" : null; }
+// The picture a file already has stays as it is when it's the same one and says so.
+function pictureKept(pic, bytes){ return sameBytes(pic.bytes, bytes) && pictureSaysSo(pic); }
+// Whether a picture in a file says what it is. said: the file's own word
+// (null where the format leaves it open: an M4A's may). "image/jpg" is
+// written by many programs and read by every player.
+function pictureSaysSo(pic){
+  if(pic.said == null) return true;
+  const said = pic.said.toLowerCase(), is = sniffImageMime(pic.bytes);
+  return said === is || (is === "image/jpeg" && /^(image\/p?jpe?g|jpe?g)$/.test(said)) || (is === "image/png" && /^(image\/(x-)?png|png)$/.test(said));
 }
 function splitNumTotal(v){ const m = String(v || "").match(/^\s*(\d*)\s*(?:\/\s*(\d*))?/); return {num: (m && m[1]) || "", total: (m && m[2]) || ""}; }
 function newTagSet(){ return {fields: [], pictures: []}; }
@@ -40558,7 +40623,7 @@ function parseId3Picture(version, f){
   const type = p[pos];
   const d = id3ReadTerminated(enc, p, pos + 1);
   const bytes = p.slice(d.next);
-  return {type, mime: (mime && mime.includes("/")) ? mime : sniffImageMime(bytes), desc: d.str, bytes};
+  return {type, mime: (mime && mime.includes("/")) ? mime : sniffImageMime(bytes), said: mime || "", desc: d.str, bytes};
 }
 const ID3_FIELD_KEYS = {
   TIT2:"TITLE", TPE1:"ARTIST", TALB:"ALBUM", TPE2:"ALBUMARTIST", TCOM:"COMPOSER", TCON:"GENRE", TYER:"DATE", TDRC:"DATE",
@@ -40677,7 +40742,7 @@ function overlayId3Frames(version, frames, meta){
   else {
     const pics = out.map((f, i)=> f.id === ids.PIC ? {i, p: parseId3Picture(version, f)} : null).filter(Boolean);
     const target = pics.find(x=> x.p && x.p.type === 3) || pics[0];
-    if(!(target && target.p && sameBytes(target.p.bytes, meta.artworkBytes))){
+    if(!(target && target.p && pictureKept(target.p, meta.artworkBytes))){
       const data = id3PictureFrameData(version, meta.artworkMime, meta.artworkBytes, 3, target && target.p ? target.p.desc : "");
       if(target) out[target.i] = {id: ids.PIC, flags: null, data}; else out.push({id: ids.PIC, flags: null, data});
     }
@@ -40748,7 +40813,7 @@ async function readMp4TagSet(blob){
   const moov = new Uint8Array(await blob.slice(moovA.start, moovA.start + moovA.size).arrayBuffer());
   for(const it of mp4IlstItems(moov, moovA.hdr)){
     const parts = mp4ItemParts(it.bytes), datas = parts.filter(p=> p.type === "data");
-    if(it.type === "covr"){ datas.forEach((d, i)=> d.payload.length && set.pictures.push({type: i === 0 ? 3 : 0, mime: d.typeInd === 14 ? "image/png" : sniffImageMime(d.payload), desc: "", bytes: d.payload.slice()})); continue; }
+    if(it.type === "covr"){ datas.forEach((d, i)=> d.payload.length && set.pictures.push({type: i === 0 ? 3 : 0, mime: d.typeInd === 14 ? "image/png" : sniffImageMime(d.payload), said: mp4PictureSaid(d.typeInd), desc: "", bytes: d.payload.slice()})); continue; }
     if(it.type === "trkn" || it.type === "disk"){
       const d = datas[0]; if(!d || d.payload.length < 4) continue;
       const num = (d.payload[2] << 8) | d.payload[3], total = d.payload.length >= 6 ? ((d.payload[4] << 8) | d.payload[5]) : 0;
@@ -40839,7 +40904,7 @@ function parseFlacPicture(b){
   const len = dv.getUint32(p); p += 4;
   if(p + len > b.length) throw new Error("damaged picture");
   const bytes = b.slice(p, p + len);
-  return {type, mime: mime || sniffImageMime(bytes), desc, bytes};
+  return {type, mime: mime || sniffImageMime(bytes), said: mime, desc, bytes};
 }
 function buildFlacPicture(pic){
   const mime = latin1Bytes(pic.mime || sniffImageMime(pic.bytes)), desc = utf8Bytes(pic.desc || ""), dims = imageDims(pic.bytes);
@@ -40895,7 +40960,7 @@ function overlayVorbisComments(comments, meta, withPictures){
     else {
       const pics = out.map((c, i)=>{ if(vcKey(c) !== "METADATA_BLOCK_PICTURE") return null; let p = null; try{ p = parseFlacPicture(base64ToBytes(vcVal(c))); }catch(e){} return {i, p}; }).filter(Boolean);
       const target = pics.find(x=> x.p && x.p.type === 3) || pics[0];
-      if(!(target && target.p && sameBytes(target.p.bytes, meta.artworkBytes))){
+      if(!(target && target.p && pictureKept(target.p, meta.artworkBytes))){
         const val = "METADATA_BLOCK_PICTURE=" + bytesToBase64(buildFlacPicture({type: 3, mime: meta.artworkMime, desc: target && target.p ? target.p.desc : "", bytes: meta.artworkBytes}));
         if(target) out[target.i] = val; else out.push(val);
         out = out.filter(c=> !legacy.includes(vcKey(c)));
@@ -40954,7 +41019,7 @@ async function rewriteFlacTags(blob, meta){
   const dropPics = !meta.artworkBytes;
   if(!dropPics){
     const target = pics.find(x=> x.p && x.p.type === 3) || pics[0];
-    if(!(target && target.p && sameBytes(target.p.bytes, meta.artworkBytes))){
+    if(!(target && target.p && pictureKept(target.p, meta.artworkBytes))){
       newPic = buildFlacPicture({type: 3, mime: meta.artworkMime, desc: target && target.p ? target.p.desc : "", bytes: meta.artworkBytes});
       if(target) replaceIdx = target.i; else appendPic = newPic;
     }
@@ -41672,7 +41737,7 @@ async function rewriteMp4Tags(blob, meta, carry){
         if(!meta.artworkBytes) continue;
         const datas = mp4ItemParts(it.bytes).filter(p=> p.type === "data");
         const extra = extraCarriedCovers().filter(x=> !datas.some(d=> sameBytes(d.raw, x)));
-        if(datas[0] && sameBytes(datas[0].payload, meta.artworkBytes) && !extra.length) items.push(it.bytes);
+        if(datas[0] && pictureKept({bytes: datas[0].payload, said: mp4PictureSaid(datas[0].typeInd)}, meta.artworkBytes) && !extra.length) items.push(it.bytes);
         else items.push(buildAtom("covr", concatUint8([coverData(), ...datas.slice(1).map(d=> d.raw), ...extra])));
       }
       continue;
@@ -42017,11 +42082,7 @@ async function libraryArtworkFor(track){
   if(!track.hasArtwork) return null;
   const rec = await idbGet("artwork", track.id);
   if(!rec || !rec.blob) return null;
-  // (A picture received from a shared library is stored with no kind of
-  // its own, or the server's "application/octet-stream": written into a
-  // file under that, other players don't take it for a picture. 2.17.005.)
-  const bytes = new Uint8Array(await rec.blob.arrayBuffer());
-  return {bytes, mime: /^image\//.test(rec.blob.type || "") ? rec.blob.type : sniffImageMime(bytes)};
+  return pictureForFile(new Uint8Array(await rec.blob.arrayBuffer()));
 }
 /* This device's own copy of a recording (2.17.003; desktop/PLAN-details-alone.md,
    step 3). A track's fileSize and fileTags say what the recording was when
@@ -42066,7 +42127,7 @@ async function effectiveTagMeta(track, fileSet, kind){
   const allFromLibrary = !snap && (kind === "mp3" || kind === "mp4");
   const norm = v=> (v == null || v === "") ? null : v;
   const fromLibrary = f=> allFromLibrary || file[f] == null || (!!snap && norm(snap[f]) !== norm(lib[f]));
-  const art = fromLibrary("art") ? libArt : {bytes: filePic.bytes, mime: filePic.mime};
+  const art = fromLibrary("art") ? libArt : await pictureForFile(filePic.bytes); // (the file's own too: its label put right, 2.17.039)
   return {
     meta: {
       name: fromLibrary("name") ? (lib.name || "") : file.name,
@@ -42203,7 +42264,7 @@ function tagMetaInFile(meta, fileSet){
   if(!(a && a.length) || !(f && f.length)) return !(a && a.length) && !(f && f.length);
   if(a.length !== f.length) return false;
   for(let i = 0; i < a.length; i++) if(a[i] !== f[i]) return false;
-  return true;
+  return pictureSaysSo(pic); // (the same picture under the wrong name isn't there for other players)
 }
 // Kinds whose new details go in with the sound copied on the disk by the app,
 // never through the page (2.5.035, 2.5.038): an Ogg's or a WebM's writer
@@ -45374,10 +45435,11 @@ async function splitTrackInto(sourceTrack, cuts, pieces, opts){
   const fmt = await sniffAudioFormat(blob, sourceTrack.filename);
   let artworkBlob = null;
   if(sourceTrack.hasArtwork){ const artRec = await idbGet("artwork", sourceTrack.id); artworkBlob = artRec && artRec.blob; }
-  const art = artworkBlob ? new Uint8Array(await artworkBlob.arrayBuffer()) : null;
+  const pic = artworkBlob ? await pictureForFile(new Uint8Array(await artworkBlob.arrayBuffer())) : null, art = pic && pic.bytes;
+  if(pic) artworkBlob = new Blob([pic.bytes], {type: pic.mime}); // the pieces' tracks keep the same picture as their files
   // What each piece's track and its file say (detailsIntoNew).
   for(const s of segs) s.meta = {name: s.fields.name || sourceTrack.name, artist: s.fields.artist || "", album: s.fields.album || "", trackNo: s.fields.trackNo != null ? s.fields.trackNo : null,
-    artworkBytes: art, artworkMime: art ? artworkBlob.type || sniffImageMime(art) : null, trackTotal: ""};
+    artworkBytes: art, artworkMime: pic ? pic.mime : null, trackTotal: ""};
   const convert = trackMatchesPolicy(sourceTrack);
   const conv = opts.noConverter ? null : await converterStored();
   const ids = segs.map(()=> uid()), created = [];
@@ -45619,9 +45681,10 @@ async function stitchTracks(job){
   let art = null;
   for(const tr of tracks) if(tr.hasArtwork && !art){ const r = await idbGet("artwork", tr.id); art = r && r.blob; }
   // Its details go into the file before it's stored, as a split's pieces' do (detailsIntoNew).
-  const artBytes = art ? new Uint8Array(await art.arrayBuffer()) : null;
+  const pic = art ? await pictureForFile(new Uint8Array(await art.arrayBuffer())) : null, artBytes = pic && pic.bytes;
+  if(pic) art = new Blob([pic.bytes], {type: pic.mime});
   const tagged = await detailsIntoNew(made.blob, (await sniffAudioFormat(made.blob, "stitched" + made.ext)).kind,
-    {name: f.name || "", artist: f.artist || "", album: f.album || "", trackNo: f.trackNo != null ? f.trackNo : null, artworkBytes: artBytes, artworkMime: artBytes ? art.type || sniffImageMime(artBytes) : null, trackTotal: ""});
+    {name: f.name || "", artist: f.artist || "", album: f.album || "", trackNo: f.trackNo != null ? f.trackNo : null, artworkBytes: artBytes, artworkMime: pic ? pic.mime : null, trackTotal: ""});
   if(tagged) made.blob = tagged;
   await idbPut("audio", {id, blob: new File([made.blob], "stitched" + made.ext, {type: made.blob.type, lastModified: Date.now()})});
   let put = false;
@@ -48301,17 +48364,21 @@ async function drawArtworkScaled(blob, maxPx, quality){
     return out && out.size ? {blob: out, w0, h0, w, h} : null;
   }finally{ if(pic.close) pic.close(); }
 }
-// A smaller picture for one too big, or null to keep it as it is (small
-// enough already, not made smaller, or unreadable).
+// A smaller picture for one too big, a JPEG for one of a kind other players
+// may not show (2.17.039), or null to keep it as it is (small enough and a
+// JPEG or PNG already, not made smaller, or unreadable).
 const artworkShrinkMemo = new Map(); // content key → promise of {blob} or null (the last few)
+async function artworkBlobMime(blob){ return sniffImageMime(new Uint8Array(await blob.slice(0, 16).arrayBuffer()), "none"); }
 async function shrinkArtworkBlob(blob){
-  if(!blob || !(blob.size > ARTWORK_SMALL_BYTES)) return null;
+  if(!blob || !blob.size) return null;
+  const was = await artworkBlobMime(blob).catch(()=> "none"), odd = was !== "none" && !pictureKindPlain(was);
+  if(!odd && !(blob.size > ARTWORK_SMALL_BYTES)) return null;
   let key = null; try{ key = await artworkContentKey(blob); }catch(_){}
   if(key && artworkShrinkMemo.has(key)) return artworkShrinkMemo.get(key);
   const made = (async()=>{
     const r = await drawArtworkScaled(blob, ARTWORK_MAX_PX).catch(()=> null);
-    if(!r || r.blob.size >= blob.size * 0.9) return null;
-    bgLog("artwork made smaller: " + fmtBytes(blob.size) + ", " + r.w0 + "×" + r.h0 + " → " + fmtBytes(r.blob.size) + ", " + r.w + "×" + r.h);
+    if(!r || (!odd && r.blob.size >= blob.size * 0.9)) return null;
+    bgLog((odd ? "artwork made a JPEG, from " + was.slice(6) + ": " : "artwork made smaller: ") + fmtBytes(blob.size) + ", " + r.w0 + "×" + r.h0 + " → " + fmtBytes(r.blob.size) + ", " + r.w + "×" + r.h);
     return r.blob;
   })();
   if(key){ artworkShrinkMemo.set(key, made); while(artworkShrinkMemo.size > 6) artworkShrinkMemo.delete(artworkShrinkMemo.keys().next().value); }
@@ -48324,9 +48391,19 @@ async function shrinkArtworkBlob(blob){
 // first bytes aren't megabytes of picture (artworkRetag).
 async function artworkToStore(blob, retagId){
   const small = await shrinkArtworkBlob(blob).catch(()=> null);
-  if(!small) return blob;
+  if(!small) return typedArtworkBlob(blob);
   if(retagId) artworkRetag(retagId, blob.size);
   return small;
+}
+// A picture stored under what it is (2.17.039). From a shared library it
+// comes as "application/octet-stream": neither sync.php nor Google Drive
+// keeps the kind (the recordings' is found the same way: typedAudioBlob).
+async function typedArtworkBlob(blob){
+  if(!blob || !blob.size) return blob;
+  const is = await artworkBlobMime(blob).catch(()=> "none");
+  if(is === "none" || blob.type === is) return blob;
+  if(isDiskBlob(blob)){ blob.type = is; return blob; }
+  return new Blob([blob], {type: is});
 }
 // The recording's picture brought in line with the library's smaller one,
 // one at a time (an album's worth can come in at once), a moment after the
@@ -58131,17 +58208,24 @@ async function whyNoWaveform(blob, a){
 //      agreed on 20 Nov 2026 (kr37: it "isn't sync-state aware"), and
 //      skips a track whose recording is still on its way, since the file
 //      here is then the old one (desktop/AUDIT-timing.md, 2.11 e).
-//   7. a track marked with artwork whose picture isn't here and isn't in
-//      the shared library has it read from its recording, if its artwork
-//      was never changed since its import (2.8.027).
-//   8. tracks whose sample rate hasn't been read from their own files on
+//   7. tracks whose sample rate hasn't been read from their own files on
 //      this device have it read (rescanNativeSampleRates; tracks added
 //      before 1.2.018 had the sound card's), and conversion attempts used
 //      up by an old browser's missing AAC encoder are given back (2.9.040;
 //      a background scan until then).
-//   11. a track's file that lacks a detail the library has (its name,
-//      artist, album, number or picture), or was never given one changed
-//      here, has the library's written into it (detailsLacking, 2.15.020).
+//   8. each track's length against its recording's own (2.12.019).
+//   9. artwork (one step since 2.17.040): a track marked with artwork whose
+//      picture isn't here and isn't in the shared library has it read from
+//      its recording, if it was never changed since its import (2.8.027);
+//      a picture too big (2.9.057) or of a kind other players may not show
+//      is made what an import makes it now (shrinkLibraryArtwork).
+//   10. the tracks' own files, for other players (kr37, 2 Jan 2027: "full,
+//      perfect MP3/M4A/etc files so that people using other players can just
+//      copy their files from Finder"): a file that lacks a detail the library
+//      has, was never given one changed here, or has a picture that doesn't
+//      say what it is, has the library's written into it (detailsLacking,
+//      2.15.020, 2.17.040); one that says something else is named and left.
+//      After the artwork, whose new pictures it then finds in the files.
 // Add new checks at the end, in CHECK_LIBRARY_STEPS (with a name and a
 // recommendation in checkLibraryRecommended): the status starts with which
 // of the chosen checks is under way, "3 of 5 – " (2.9.042; since 2.9.078
@@ -58159,15 +58243,15 @@ let checkLibraryRunning = false;
 // device is kept in the library's state record "checkLibrary"
 // ({version: 2, runs: {step: when}, ua, left, detailsLeft}); a record of version 1 had
 // only when the whole check last ran ({at}), which counts for every step.
-const CHECK_LIBRARY_STEPS = ["dates", "files", "reread", "kinds", "playable", "sizes", "artwork", "rates", "bigart", "lengths", "details"];
-const CHECK_LIBRARY_NAMES = {dates: "chkNameDates", files: "chkNameFiles", reread: "chkNameReread", kinds: "chkNameKinds", playable: "chkNamePlayable", sizes: "chkNameSizes", artwork: "chkNameArtwork", rates: "chkNameRates", bigart: "chkNameBigArt", lengths: "chkNameLengths", details: "chkNameDetails"};
+const CHECK_LIBRARY_STEPS = ["dates", "files", "reread", "kinds", "playable", "sizes", "rates", "lengths", "pictures", "ownfiles"];
+const CHECK_LIBRARY_NAMES = {dates: "chkNameDates", files: "chkNameFiles", reread: "chkNameReread", kinds: "chkNameKinds", playable: "chkNamePlayable", sizes: "chkNameSizes", rates: "chkNameRates", lengths: "chkNameLengths", pictures: "chkNameArtwork", ownfiles: "chkNameDetails"};
 async function checkLibraryRecord(){
   let v = null;
   try{ const r = await idbGet("state", "checkLibrary"); v = r && r.value || null; }catch(err){}
   if(!v) return {runs: {}, ua: "", left: [], detailsLeft: []};
   if(v.version >= 2) return {runs: v.runs || {}, ua: v.ua || "", left: v.left || [], detailsLeft: v.detailsLeft || []};
   const runs = {};
-  if(v.at) CHECK_LIBRARY_STEPS.forEach(k=>{ if(k !== "details") runs[k] = v.at; }); // (a step it never had: 2.15.020)
+  if(v.at) CHECK_LIBRARY_STEPS.forEach(k=>{ if(k !== "pictures" && k !== "ownfiles") runs[k] = v.at; }); // (steps it never had)
   return {runs, ua: "", left: [], detailsLeft: []};
 }
 // The tracks each step would look at (the same filters the steps use), for
@@ -58204,7 +58288,7 @@ async function checkLibraryRecommended(rec){
   // its rate is right: only tracks from before 1.2.018 need this, so it's
   // recommended until it has run once here.)
   if(never("rates")) want.add("rates");
-  if(never("bigart")) want.add("bigart");
+  if(never("pictures")) want.add("pictures");
   if(never("lengths")) want.add("lengths"); // (it reads every recording to know)
   // Only where people can see the files: a library kept as files. Then until
   // it has run once here, and while the library knows of files not in step
@@ -58212,47 +58296,43 @@ async function checkLibraryRecommended(rec){
   // less those the last run had to leave.
   if(libStore instanceof FolderLibraryStore && !libraryReadOnlyWhy()){
     const dl = new Set(rec.detailsLeft || []);
-    if(never("details") || root.library.some(tr=> !dl.has(tr.id) && !chkSkipTrack(tr) && detailsBehind(tr))) want.add("details");
+    if(never("ownfiles") || root.library.some(tr=> !dl.has(tr.id) && !chkSkipTrack(tr) && detailsBehind(tr))) want.add("ownfiles");
   }
   try{
     const pend = sharedConfig() ? await sharedLoadPending() : {audio: {}, art: {}};
     const listed = root.library.filter(tr=> tr.hasArtwork && pend.audio[tr.id] === undefined && !(pend.art && pend.art[tr.id] !== undefined) && !chkSkipTrack(tr));
     if(listed.length){
       const artHere = new Set(await libStore.keys("artwork")), audHere = new Set(await storedAudioIds());
-      if(listed.some(tr=> !artHere.has(tr.id) && audHere.has(tr.id))) want.add("artwork");
+      if(listed.some(tr=> !artHere.has(tr.id) && audHere.has(tr.id))) want.add("pictures");
     }
   }catch(err){}
   return want;
 }
-// Check library's last stage: every stored picture bigger than an import
-// would keep (ARTWORK_SMALL_BYTES) made smaller (shrinkArtworkBlob), saved
-// as a new revision (idbPut), so a shared library sends the small one to
-// every device, and written into the track's recording in place of the big
-// one (artworkRetag). Pictures waiting to come from the shared library are
-// left: the device that has them shrinks them.
+// Check library's artwork step, its second half: every stored picture bigger
+// than an import would keep (ARTWORK_SMALL_BYTES), or of a kind other players
+// may not show (2.17.040: WebP, AVIF, GIF, BMP…), made what an import makes
+// it now (shrinkArtworkBlob), saved as a new revision (idbPut), so a shared
+// library sends it to every device, and written into the track's recording in
+// place of the old one (artworkRetag). Pictures waiting to come from the
+// shared library are left: the device that has them does it.
 async function shrinkLibraryArtwork(out, onStep, saving){
-  const big = [];
-  for(const tr of root.library){
-    if(!tr.hasArtwork) continue;
-    let size = null;
-    try{ if(libStore instanceof FolderLibraryStore) size = await libStore.blobSize("artwork", tr.id);
-         else { const rec = await idbGet("artwork", tr.id); size = rec && rec.blob ? rec.blob.size : null; } }catch(err){}
-    if(size > ARTWORK_SMALL_BYTES) big.push(tr.id);
-  }
-  for(let i = 0; i < big.length; i++){
-    onStep(i, big.length);
-    const tr = findLibraryTrack(big[i]); if(!tr || !tr.hasArtwork) continue;
-    let rec = null; try{ rec = await idbGet("artwork", tr.id); }catch(err){}
-    if(!rec || !rec.blob) continue;
+  const ids = root.library.filter(tr=> tr.hasArtwork).map(tr=> tr.id);
+  let n = 0;
+  for(let i = 0; i < ids.length; i++){
+    onStep(i, ids.length);
+    const tr = findLibraryTrack(ids[i]); if(!tr || !tr.hasArtwork) continue;
+    let rec = null, is = "none"; try{ rec = await idbGet("artwork", tr.id); if(rec && rec.blob) is = await artworkBlobMime(rec.blob); }catch(err){}
+    const odd = is !== "none" && !pictureKindPlain(is);
+    if(!rec || !rec.blob || !(odd || rec.blob.size > ARTWORK_SMALL_BYTES)) continue;
     const small = await shrinkArtworkBlob(rec.blob).catch(()=> null);
     if(!small) continue;
     await idbPut("artwork", {id: tr.id, blob: small});
     if(artworkUrlCache[tr.id]){ URL.revokeObjectURL(artworkUrlCache[tr.id]); delete artworkUrlCache[tr.id]; }
-    out.artShrunk++; out.artBefore += rec.blob.size; out.artAfter += small.size;
+    if(odd) out.artKind++; else { out.artShrunk++; out.artBefore += rec.blob.size; out.artAfter += small.size; }
     artworkRetag(tr.id, rec.blob.size);
-    if(out.artShrunk % 25 === 0) await saving();
+    if(++n % 25 === 0) await saving();
   }
-  if(out.artShrunk) await saving();
+  if(n) await saving();
 }
 // ---- Details the files lack (2.15.020; kr37, 30 Dec 2026: "add a Check
 // Library step that would write details into tracks that don't have them").
@@ -58267,17 +58347,18 @@ function detailsBehind(tr){
   const norm = v=> (v == null || v === "") ? null : v;
   return ["name", "artist", "album", "trackNo"].some(k=> norm(f[k]) !== norm(tr[k])) || !!(tr.hasArtwork && !f.art && tr.fileType !== "webm"); // (a WebM can't hold a picture)
 }
-// What the file itself says: false when it has every detail the library
-// has; "lacks" when writing would put some in; "left" when it lacks some and
-// is one that's left as it is (rewriteFileTagsIfPossible's own rules). A
-// value the file has and the library's differs from counts only where the
-// library knows it was changed here and never written: anything else is
-// left (a rule from when each file written was a new revision, sent whole
-// to a shared library; kept, since the file's own value may be meant). Only the details are read, never the sound (an Ogg's reader reads
+// What the file itself says. how: false when it has every detail the library
+// has, and a picture that says what it is (pictureSaysSo, 2.17.040); "lacks"
+// when writing would put some in; "left" when it lacks some and is one
+// that's left as it is (rewriteFileTagsIfPossible's own rules). A value the
+// file has and the library's differs from is written only where the library
+// knows it was changed here and never written. Anything else is left and
+// named in the summary (differs, 2.17.040; kr37, 2 Jan 2027): someone may
+// have edited the file in another program, and only a person knows. Only the details are read, never the sound (an Ogg's reader reads
 // it all, so a very big one is left).
 async function detailsLacking(tr, blob){
   const fmt = await sniffAudioFormat(blob, tr.filename), big = tooBigForDetails(blob, fmt.kind);
-  if(!TAG_WRITABLE_KINDS.has(fmt.kind) || (fmt.kind === "ogg" && blob.size > BIG_REWRITE_BYTES)) return "left";
+  if(!TAG_WRITABLE_KINDS.has(fmt.kind) || (fmt.kind === "ogg" && blob.size > BIG_REWRITE_BYTES)) return {how: "left", differs: []};
   { const own = trackTagsHere(tr); tr = Object.assign({}, tr); delete tr.tagsHere; if(own) tr.fileTags = own; else delete tr.fileTags; } // (what this device's file holds: trackTagsHere)
   const typed = isDiskBlob(blob) ? blob.slice(0, blob.size, fmt.mime) : blob;
   const set = await readTagSet(typed, fmt.kind);
@@ -58287,8 +58368,20 @@ async function detailsLacking(tr, blob){
   const art = await libraryArtworkFor(tr);
   const as = tr.fileTags ? tr : Object.assign({}, tr, {fileTags: librarySnapshot(tr, art ? art.bytes.length : null)});
   const {meta} = await effectiveTagMeta(as, set, fmt.kind);
-  if(tagMetaInFile(meta, set)) return false;
-  return big || (isDiskBlob(blob) && blob.inPlace) ? "left" : "lacks";
+  // (A file used in place is a person's own; the library's details were never meant for it.)
+  const inPlace = isDiskBlob(blob) && blob.inPlace, differs = inPlace ? [] : fileSaysOther(tr, art, meta, set);
+  return {how: tagMetaInFile(meta, set) ? false : big || inPlace ? "left" : "lacks", differs};
+}
+// Where the file says something else than the library and is to keep it:
+// [{field: its name's word, file, lib}], a picture with neither.
+function fileSaysOther(tr, art, meta, set){
+  const plain = v=> String(v == null ? "" : v).normalize("NFC").replace(/\s+/g, " ").trim(), out = [];
+  for(const [k, tag, word] of [["name", "TITLE", "libColName"], ["artist", "ARTIST", "libColArtist"], ["album", "ALBUM", "libColAlbum"], ["trackNo", "TRACKNUMBER", "libColTrackNo"]]){
+    const file = plain(k === "trackNo" ? parseInt(tagSetGet(set, tag), 10) || "" : tagSetGet(set, tag)), lib = plain(tr[k]);
+    if(file && file !== lib && plain(meta[k]) === file) out.push({word, file, lib});
+  }
+  if(art && meta.artworkBytes && tagSetFrontPicture(set) && !sameBytes(meta.artworkBytes, art.bytes)) out.push({word: "artworkLabel"});
+  return out;
 }
 // Writes them, one file at a time, the library saved every 25 and at the
 // end, a Stop included (onStep throws it). A track in the player gets its
@@ -58347,7 +58440,7 @@ async function checkLibrary(chosen){
   const STAGES = CHECK_LIBRARY_STEPS.filter(want).length; let stage = 0;
   const step = (text)=>{ if(stopped) throw {stopped: true}; setActiveOperationProgress((stage ? t("chkStageOf", {n: stage, total: STAGES}) : "") + text, stop); };
   const saving = async ()=>{ step(t("chkStepSaving")); await saveState(); };
-  const out = {dated: 0, damaged: 0, fixed: 0, left: 0, noWave: 0, noWaveList: [], incomplete: 0, typed: 0, mistyped: 0, cantHere: 0, cantHereKinds: [], cantHereIds: [], sized: 0, artFound: 0, artNone: 0, artChanged: 0, artShrunk: 0, artBefore: 0, artAfter: 0, lengthList: [], lengthLeft: 0, detWritten: 0, detLater: 0, detLeft: 0};
+  const out = {dated: 0, damaged: 0, fixed: 0, left: 0, noWave: 0, noWaveList: [], incomplete: 0, typed: 0, mistyped: 0, cantHere: 0, cantHereKinds: [], cantHereIds: [], sized: 0, artFound: 0, artNone: 0, artChanged: 0, artShrunk: 0, artBefore: 0, artAfter: 0, artKind: 0, detDiffer: [], lengthList: [], lengthLeft: 0, detWritten: 0, detLater: 0, detLeft: 0};
   // Each step's run noted as it ends, so a Stop keeps those that finished.
   const rec = await checkLibraryRecord();
   const ran = async (k, extra)=>{
@@ -58418,59 +58511,14 @@ async function checkLibrary(chosen){
       if(out.sized) await saving();
       await ran("sizes");
     }
-    // 7. Artwork the library says is there, with no picture here and none
-    // coming (2.8.027): read from the recording's tags, as an import took it.
-    // kr37's test library on Google Drive had 188 tracks marked with
-    // artwork that never reached the shared library (their importer, "Rz
-    // HP", most likely closed before sending it), so a device without them
-    // waited for them for ever, and his Safari logged "sending 188 files"
-    // every round (2.8.026's line, 3 Dec 2026). kr37 chose this narrow case
-    // over reading every track without artwork from its file, since Check
-    // library otherwise never reads artwork from the files (an edit may not
-    // be written into them): "Yes, go ahead". Only artwork never changed
-    // since its import (version 0) is taken; a changed one is counted, as
-    // its recording may hold the older picture. The picture saved here gets
-    // a new version (idbPut), so a shared library sends it to every device.
-    if(begin("artwork")){
-      const artHere = new Set(await libStore.keys("artwork").catch(()=> []));
-      const audHere = new Set(await storedAudioIds().catch(()=> []));
-      let sharedArt = null;
-      if(sharedConfig()){
-        try{ const r = await sharedFetch(sharedConfig(), {op: "list"}); if(r.ok) sharedArt = new Set((await r.json()).artwork || []); }catch(err){}
-      }
-      const artIds = (!sharedConfig() || sharedArt) ? root.library.filter(tr=> tr.hasArtwork && !artHere.has(tr.id) && audHere.has(tr.id) && pend.audio[tr.id] === undefined && !damagedAudio.ids.has(tr.id)
-        && !(sharedArt && sharedArt.has(sharedArtName(tr)))).map(tr=> tr.id) : [];
-      for(let i = 0; i < artIds.length; i++){
-        step(t("chkStepArtwork", {done: i + 1, total: artIds.length}));
-        const tr = findLibraryTrack(artIds[i]);
-        if(!tr || !tr.hasArtwork) continue;
-        if(sharedRev(tr.artRev) !== "0"){ out.artChanged++; continue; }
-        let rec = null; try{ rec = await idbGet("audio", tr.id); }catch(err){}
-        if(!rec || !rec.blob) continue;
-        let tags = null; try{ tags = await parseAudioTags(rec.blob); }catch(err){}
-        if(!(tags && tags.artwork)){ out.artNone++; continue; }
-        await idbPut("artwork", {id: tr.id, blob: await artworkToStore(new Blob([tags.artwork.bytes], {type: tags.artwork.mime}), tr.id)});
-        if(artworkUrlCache[tr.id]){ URL.revokeObjectURL(artworkUrlCache[tr.id]); delete artworkUrlCache[tr.id]; }
-        out.artFound++;
-        if(out.artFound % 25 === 0) await saving();
-      }
-      if(out.artFound) await saving();
-      await ran("artwork");
-    }
-    // 8. Old tracks' sample rates, read again from their files (2.9.040; it
+    // 7. Old tracks' sample rates, read again from their files (2.9.040; it
     // was a background scan from 1.2.018 until then).
     if(begin("rates")){
       if(await rescanNativeSampleRates((i, n)=> step(t("chkStepRates", {done: i + 1, total: n})),
         tr=> damagedAudio.ids.has(tr.id) || pend.audio[tr.id] !== undefined || (typeof sharedTrackMissing === "function" && sharedTrackMissing(tr.id)))) await saving();
       await ran("rates");
     }
-    // 9. Artwork too big (2.9.057): made smaller as an import now makes it
-    // (shrinkLibraryArtwork).
-    if(begin("bigart")){
-      await shrinkLibraryArtwork(out, (i, n)=> step(t("chkStepShrinkArt", {done: i + 1, total: n})), saving);
-      await ran("bigart");
-    }
-    // 10. Each track's length against its recording's own (2.12.019; kp's
+    // 8. Each track's length against its recording's own (2.12.019; kp's
     // report 2026-12-22-064552-e7941f: an album of .m4a files with every
     // length stored at double, so its waveforms ran at half the sound's
     // pace). The recording's own length (recordingOwnLength) is read for
@@ -58500,11 +58548,53 @@ async function checkLibrary(chosen){
       }
       await ran("lengths");
     }
-    // 11. Details the tracks' own files lack (2.15.020): looked for in every
-    // file here, then written in. In a shared library too (kr37, 30 Dec
+    // 9. Artwork, one step since 2.17.040 (kr37, 2 Jan 2027: "Maybe those
+    // could be in the same switch"). First, artwork the library says is there, with no picture here and none
+    // coming (2.8.027): read from the recording's tags, as an import took it.
+    // kr37's test library on Google Drive had 188 tracks marked with
+    // artwork that never reached the shared library (their importer, "Rz
+    // HP", most likely closed before sending it), so a device without them
+    // waited for them for ever, and his Safari logged "sending 188 files"
+    // every round (2.8.026's line, 3 Dec 2026). kr37 chose this narrow case
+    // over reading every track without artwork from its file, since Check
+    // library otherwise never reads artwork from the files (an edit may not
+    // be written into them): "Yes, go ahead". Only artwork never changed
+    // since its import (version 0) is taken; a changed one is counted, as
+    // its recording may hold the older picture. The picture saved here gets
+    // a new version (idbPut), so a shared library sends it to every device.
+    if(begin("pictures")){
+      const artHere = new Set(await libStore.keys("artwork").catch(()=> []));
+      const audHere = new Set(await storedAudioIds().catch(()=> []));
+      let sharedArt = null;
+      if(sharedConfig()){
+        try{ const r = await sharedFetch(sharedConfig(), {op: "list"}); if(r.ok) sharedArt = new Set((await r.json()).artwork || []); }catch(err){}
+      }
+      const artIds = (!sharedConfig() || sharedArt) ? root.library.filter(tr=> tr.hasArtwork && !artHere.has(tr.id) && audHere.has(tr.id) && pend.audio[tr.id] === undefined && !damagedAudio.ids.has(tr.id)
+        && !(sharedArt && sharedArt.has(sharedArtName(tr)))).map(tr=> tr.id) : [];
+      for(let i = 0; i < artIds.length; i++){
+        step(t("chkStepArtwork", {done: i + 1, total: artIds.length}));
+        const tr = findLibraryTrack(artIds[i]);
+        if(!tr || !tr.hasArtwork) continue;
+        if(sharedRev(tr.artRev) !== "0"){ out.artChanged++; continue; }
+        let rec = null; try{ rec = await idbGet("audio", tr.id); }catch(err){}
+        if(!rec || !rec.blob) continue;
+        let tags = null; try{ tags = await parseAudioTags(rec.blob); }catch(err){}
+        if(!(tags && tags.artwork)){ out.artNone++; continue; }
+        await idbPut("artwork", {id: tr.id, blob: await artworkToStore(new Blob([tags.artwork.bytes], {type: tags.artwork.mime}), tr.id)});
+        if(artworkUrlCache[tr.id]){ URL.revokeObjectURL(artworkUrlCache[tr.id]); delete artworkUrlCache[tr.id]; }
+        out.artFound++;
+        if(out.artFound % 25 === 0) await saving();
+      }
+      if(out.artFound) await saving();
+      // Then what's here: too big (2.9.057), or of a kind other players may not show.
+      await shrinkLibraryArtwork(out, (i, n)=> step(t("chkStepArtwork", {done: i + 1, total: n})), saving);
+      await ran("pictures");
+    }
+    // 10. The tracks' own files, complete and right for other players
+    // (2.15.020, 2.17.040): each read, then what's lacking written in. In a shared library too (kr37, 30 Dec
     // 2026: "I think, just write them"): since 2.17.005 nothing written is
     // sent, so it is each device's own step.
-    if(begin("details") && !libraryReadOnlyWhy()){
+    if(begin("ownfiles") && !libraryReadOnlyWhy()){
       const ids = root.library.filter(tr=> !chkSkipTrack(tr) && pend.audio[tr.id] === undefined && !convertQueue.includes(tr.id)).map(tr=> tr.id);
       const lacks = [], left = [];
       for(let i = 0; i < ids.length; i++){
@@ -58512,8 +58602,9 @@ async function checkLibrary(chosen){
         try{
           const rec = await idbGet("audio", ids[i]), tr = findLibraryTrack(ids[i]);
           if(!tr || !rec || !rec.blob || !rec.blob.size) continue;
-          const how = await detailsLacking(tr, rec.blob);
+          const {how, differs} = await detailsLacking(tr, rec.blob);
           if(how) (how === "lacks" ? lacks : left).push(tr.id);
+          if(differs.length) out.detDiffer.push({id: tr.id, differs});
         }catch(err){ console.warn("Couldn't read the details in a track's file:", ids[i], err); }
       }
       if(lacks.length){
@@ -58521,7 +58612,7 @@ async function checkLibrary(chosen){
         out.detWritten = did.written; out.detLater = did.later; left.push(...did.failed);
       }
       out.detLeft = left.length;
-      await ran("details", {detailsLeft: left});
+      await ran("ownfiles", {detailsLeft: left});
     }
   }catch(err){
     if(err && err.stopped){ if(settingsPageOpen() && settingsSection === "cleanup") renderSettingsSection(); return; } // Stop: no summary
@@ -58545,14 +58636,19 @@ async function checkLibrary(chosen){
   if(out.artNone) lines.push(t("chkArtNone", {n: out.artNone}));
   if(out.artChanged) lines.push(t("chkArtChanged", {n: out.artChanged}));
   if(out.artShrunk) lines.push(t("chkArtShrunk", {n: out.artShrunk, before: fmtBytes(out.artBefore), after: fmtBytes(out.artAfter)}));
+  if(out.artKind) lines.push(t("chkArtKind", {n: out.artKind}));
   if(out.lengthList.length) lines.push(t("chkLengthsFixed", {n: out.lengthList.length}));
   if(out.lengthLeft) lines.push(t("chkLengthsLeft", {n: out.lengthLeft}));
   if(out.detWritten) lines.push(t("chkDetailsWritten", {n: out.detWritten}));
   if(out.detLater) lines.push(t("chkDetailsLater", {n: out.detLater}));
   if(out.detLeft) lines.push(t("chkDetailsLeft", {n: out.detLeft}));
+  if(out.detDiffer.length) lines.push(t("chkDetailsDiffer", {n: out.detDiffer.length})); // (last: its list follows)
   if(!lines.length) lines.push(t("chkNothing"));
   // The tracks whose length was corrected, by name, before and after.
   const lenFixed = out.lengthList.map(x=> ({...x, tr: findLibraryTrack(x.id)})).filter(x=> x.tr);
+  // The files that say something else than the library, each with both (2.17.040).
+  const differ = out.detDiffer.map(x=> ({...x, tr: findLibraryTrack(x.id)})).filter(x=> x.tr);
+  const differHtml = differ.length ? `<ul class="chk-nowave" id="chkDiffer">${differ.slice(0, 50).map(x=> `<li><b>${escapeHtmlText(x.tr.name || x.tr.filename || "")}</b><br><span class="settings-note">${x.differs.map(d=> escapeHtmlText(d.file == null ? t("chkDifferArt") : t("chkDifferPair", {field: t(d.word), file: d.file, lib: d.lib || "–"}))).join("<br>")}</span></li>`).join("")}${differ.length > 50 ? "<li>…</li>" : ""}</ul>` : "";
   const lenHtml = lenFixed.length ? `<ul class="chk-nowave">${lenFixed.slice(0, 50).map(x=> `<li><b>${escapeHtmlText(x.tr.name || x.tr.filename || "")}</b> · ${escapeHtmlText(fmtTimeLong(x.before))} → ${escapeHtmlText(fmtTimeLong(x.after))}</li>`).join("")}${lenFixed.length > 50 ? `<li>…</li>` : ""}</ul>` : "";
   // The tracks still without a waveform, by name, with their format, length
   // and why (1.4.108), and a way to find them.
@@ -58561,7 +58657,7 @@ async function checkLibrary(chosen){
   // The tracks of a kind this device can't play: converted from here, as from a playlist's banner.
   const hereConv = (out.cantHereIds || []).filter(id=> trackCanBeConverted(findLibraryTrack(id)) && !convertQueue.includes(id));
   whenNoModal(()=>{
-    openModal(`<h3>${escapeHtmlText(t("chkDoneTitle"))}</h3>${lines.map(l=> `<p>${escapeHtmlText(l)}</p>`).join("")}${lenHtml}${nwHtml}<div class="modal-actions">${hereConv.length ? `<button class="btn" id="chkConvertHere">${escapeHtmlText(t(hereConv.length === 1 ? "convertItNowBtn" : "convertThemNowBtn"))}</button>` : ""}${nw.length ? `<button class="btn" id="chkShowNoWave">${escapeHtmlText(t("chkShowInLibrary"))}</button>` : ""}<button class="btn primary" data-close>${t("ok")}</button></div>`);
+    openModal(`<h3>${escapeHtmlText(t("chkDoneTitle"))}</h3>${lines.map(l=> `<p>${escapeHtmlText(l)}</p>`).join("")}${differHtml}${lenHtml}${nwHtml}<div class="modal-actions">${hereConv.length ? `<button class="btn" id="chkConvertHere">${escapeHtmlText(t(hereConv.length === 1 ? "convertItNowBtn" : "convertThemNowBtn"))}</button>` : ""}${nw.length ? `<button class="btn" id="chkShowNoWave">${escapeHtmlText(t("chkShowInLibrary"))}</button>` : ""}<button class="btn primary" data-close>${t("ok")}</button></div>`);
     const b = document.getElementById("chkShowNoWave");
     if(b) b.addEventListener("click", ()=>{ closeModal(); if(settingsPageOpen()) closeSettingsPage(); showTracksInLibrary(nw.map(x=> x.id)); });
     const cv = document.getElementById("chkConvertHere");
@@ -63665,7 +63761,7 @@ function exportFileName(format, scope){
   return ["lib", format, scope.fileKind || kinds[scope.type] || scope.type, safe, date].filter(Boolean).join("-") + (format === "native" ? ".37p" : ".zip");
 }
 function imageExtensionFor(blob){
-  const map = {"image/png":".png","image/jpeg":".jpg","image/jpg":".jpg","image/webp":".webp","image/gif":".gif"};
+  const map = {"image/png":".png","image/jpeg":".jpg","image/jpg":".jpg","image/webp":".webp","image/gif":".gif","image/avif":".avif","image/heic":".heic","image/bmp":".bmp","image/tiff":".tif"};
   return (blob && map[blob.type]) || ".img";
 }
 // An artwork file's ending in a library's folder (2.14.017): what the picture
@@ -63677,15 +63773,11 @@ function imageExtensionFor(blob){
 async function artworkExtFor(blob){
   const named = imageExtensionFor(blob);
   if(named !== ".img" || !blob || typeof blob.slice !== "function") return named;
-  let b = null;
-  try{ b = new Uint8Array(await blob.slice(0, 12).arrayBuffer()); }catch(err){ return named; }
-  if(b.length >= 12 && latin1Str(b.subarray(0, 4)) === "RIFF" && latin1Str(b.subarray(8, 12)) === "WEBP") return ".webp";
-  const m = b.length >= 2 ? sniffImageMime(b, "none") : "none";
-  return m === "image/png" ? ".png" : m === "image/jpeg" ? ".jpg" : m === "image/gif" ? ".gif" : named;
+  try{ return imageExtensionFor({type: await artworkBlobMime(blob)}); }catch(err){ return named; }
 }
 function imageMimeForFilename(name){
   const ext = (name.match(/\.([a-z0-9]+)$/i)||[])[1]||"";
-  return {png:"image/png", jpg:"image/jpeg", jpeg:"image/jpeg", webp:"image/webp", gif:"image/gif"}[ext.toLowerCase()] || "application/octet-stream";
+  return {png:"image/png", jpg:"image/jpeg", jpeg:"image/jpeg", webp:"image/webp", gif:"image/gif", avif:"image/avif", heic:"image/heic", bmp:"image/bmp", tif:"image/tiff"}[ext.toLowerCase()] || "application/octet-stream";
 }
 // The native (37 Player-format) archive: every in-scope track's audio as
 // audio/<id>.<ext>, its artwork (if any) as artwork/<id>.<ext>, and one
@@ -72478,7 +72570,7 @@ async function sharedFetchFileOnce(cfg, kind, id){
     // this device for good (1.4.082, four files on kr37's iPad).
     const doubledAlready = pieces && pieces.length ? await looksDoubled(pieces[0]) : false;
     const before = got.pieceKeys || got.diskFile ? await idbGet(store, id).catch(()=> null) : null;
-    if(store === "audio") blob = await typedAudioBlob(blob, trackFileName(id)); // the server sends every file as application/octet-stream
+    blob = store === "audio" ? await typedAudioBlob(blob, trackFileName(id)) : await typedArtworkBlob(blob); // the server sends every file as application/octet-stream
     // Downloaded but not stored (a full device): marked, so the pass stops
     // instead of downloading it again every 30 seconds.
     try{ await idbPutReceived(store, {id, blob}); }

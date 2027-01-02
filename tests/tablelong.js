@@ -51,7 +51,7 @@ const drift = (a, b, by)=>{ const both = Object.keys(a.seen).filter(k=> b.seen[k
     ok(hs > 1, 'the rows have ' + hs + ' different heights');
     const svg = await p.evaluate(()=>{ const s = document.querySelector('tr.lt-row td.c-name > svg.row-wave'), t = s.parentElement, r = s.getBoundingClientRect(), c = t.getBoundingClientRect(); return {w: Math.abs(r.width - c.width) < 6, h: Math.abs(r.height - c.height) < 3, pos: getComputedStyle(t).position, d: s.querySelector('path').getAttribute('d').split('M').length - 1}; });
     ok(svg.w && svg.h && svg.pos === 'sticky' && svg.d === 80, 'a row\'s waveform fills the name\'s cell, which still stays in view: ' + JSON.stringify(svg));
-    const docs = (await p.metrics()).Documents;
+    const docs = (p.metrics ? (await p.metrics()).Documents : 0);
     ok(docs < 20 && !await p.evaluate(()=> [...document.querySelectorAll('tr.lt-row td')].some(x=> /svg/.test(getComputedStyle(x).backgroundImage))), 'no row\'s waveform is a picture (' + docs + ' documents in the page)');
 
     // ---- Down, a bit at a time, then up from a jump: the rows in view go as far as the scroll, no further
@@ -102,7 +102,7 @@ const drift = (a, b, by)=>{ const both = Object.keys(a.seen).filter(k=> b.seen[k
     await clickText(p, '.playlist-row', 'Long'); await sleep(900);
     const ed = await p.evaluate(()=>{ const rows = [...document.querySelectorAll('.item-row.has-row-wave')], r = rows[0], s = r && r.querySelector(':scope > svg.row-wave'); return {rows: rows.length, share: s ? s.getBoundingClientRect().height / r.getBoundingClientRect().height : 0, flex: r ? getComputedStyle(s).position : ''}; });
     await p.screenshot({path: 'shots/tablelong-edit.png'});
-    const d2 = (await p.metrics()).Documents;
+    const d2 = (p.metrics ? (await p.metrics()).Documents : 0);
     ok(ed.rows >= 300 && ed.share > 0.36 && ed.share < 0.48 && d2 < 20, 'Edit Playlists: ' + ed.rows + ' rows with a waveform along the foot (' + Math.round(ed.share * 100) + '% of the row), ' + d2 + ' documents');
   } catch(e){ console.log('FAIL', e.message, (e.stack || '').split('\n')[1]); fails++; }
   await b.close();

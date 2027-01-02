@@ -42,7 +42,7 @@ const clickText = (p, sel, src) => p.evaluate((sel, src)=>{ const re=new RegExp(
   // (Not the eleventh step, which writes these files' names into them: they're told apart by size.)
   const run = async()=>{
     await p.evaluate(()=> document.querySelectorAll('.modal [data-close]').forEach(x=> x.click())); await sleep(300);
-    await p.evaluate(()=>{ window.__chkDone = false; window.__check.runBut('details').then(()=> window.__chkDone = true, ()=> window.__chkDone = true); });
+    await p.evaluate(()=>{ window.__chkDone = false; window.__check.runBut('ownfiles').then(()=> window.__chkDone = true, ()=> window.__chkDone = true); });
     for(let k = 0; k < 240; k++){ if(await p.evaluate(()=> window.__chkDone && !!document.querySelector('.modal h3'))) break; await sleep(250); }
     return p.evaluate(()=> ({loud: Object.fromEntries(window.__dbg.getRoot().library.map(t=> [t.id, t.loudness && t.loudness.i != null ? Math.round(t.loudness.i) : null])), text: (document.querySelector('.modal') || {}).innerText || ''}));
   };

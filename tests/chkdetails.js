@@ -1,4 +1,4 @@
-// Check library's eleventh step (2.15.020; kr37, 30 Dec 2026): details the
+// Check library's last step, "ownfiles" ("details" until 2.17.040; 2.15.020; kr37, 30 Dec 2026): details the
 // library has and a track's own file lacks are written into the file, so one
 // taken from the library's folder into another player says what it is. By
 // ffprobe, in every kind with a writer. What isn't touched: a file that has
@@ -67,7 +67,7 @@ const get = async (p, id)=>{
 const tagsOf = async (p, id, ext)=>{ const f = T('got-' + id + '.' + ext); fs.writeFileSync(f, await get(p, id)); return probe(f); };
 const watch = p=> p.evaluate(()=>{ window.__stored = []; if(!window.__unwatch) window.__unwatch = window.__storePutWatch(r=> window.__stored.push(r.id)); });
 const stored = p=> p.evaluate(()=> window.__stored);
-const runStep = async p=>{ await p.evaluate(()=>{ window.__check.runSteps(['details']); }); const x = await waitModal(p, /Library checked/); return x; };
+const runStep = async p=>{ await p.evaluate(()=>{ window.__check.runSteps(['ownfiles']); }); const x = await waitModal(p, /Library checked/); return x; };
 
 (async()=>{
   const b = await puppeteer.launch({executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--no-sandbox'], protocolTimeout: 120000});
@@ -81,8 +81,9 @@ const runStep = async p=>{ await p.evaluate(()=>{ window.__check.runSteps(['deta
   // ---- A library of one's own, in the browser
   let p = await start(b); await put(p, LIST); await watch(p);
   let x = await runStep(p), wrote = await stored(p);
-  ok(/Files given the details they lacked: 8\b/.test(x), 'the summary: eight files given their details (' + x.replace(/\s+/g, ' ').slice(0, 330) + ')');
+  ok(/Files made complete: 8\b/.test(x), 'the summary: eight files given their details (' + x.replace(/\s+/g, ' ').slice(0, 330) + ')');
   ok(/left as they are: 1\b/.test(x), 'and one left: raw AAC can\'t hold any');
+  ok(/different from the library: 1\b/.test(x) && /Name: “Differs in the file” in the file, “As the library has it” in the library/.test(x), 'the one that says something else is named, with both (2.17.040)');
   ok(wrote.slice().sort().join() === [...kinds, 'edited'].sort().join(), 'only those were written, each once (' + wrote.join(', ') + ')');
   for(const k of kinds){
     const q = await tagsOf(p, k, k), g = q.tags;
@@ -96,13 +97,13 @@ const runStep = async p=>{ await p.evaluate(()=>{ window.__check.runSteps(['deta
   ok(lib.every(l=> l[2]) && lib.find(l=> l[0] === 'mp3')[1] === 'Refuge mp3', 'the library\'s details are unchanged, and it has each file\'s new size (as this device\'s own: trackSizeHere)');
   await closeModal(p); await watch(p);
   x = await runStep(p);
-  ok(!(await stored(p)).length && !/given the details/.test(x), 'run again, nothing is written (' + x.replace(/\s+/g, ' ').slice(0, 120) + ')');
+  ok(!(await stored(p)).length && !/made complete/.test(x), 'run again, nothing is written (' + x.replace(/\s+/g, ' ').slice(0, 120) + ')');
   await closeModal(p);
 
   // Stop: what's written stays, and is saved.
   await p.evaluate(async()=>{ const r = window.__dbg.getRoot(); r.library = []; r.tree = []; await window.__dbg.saveState(); });
   await put(p, Array.from({length: 12}, (_, i)=> ({id: 's' + i, file: 'bare.mp3'})));
-  await p.evaluate(()=>{ window.__stored = []; window.__check.runSteps(['details']); });
+  await p.evaluate(()=>{ window.__stored = []; window.__check.runSteps(['ownfiles']); });
   for(let k = 0; k < 400 && (await stored(p)).length < 3; k++) await sleep(5);
   const pressed = await p.evaluate(()=>{ const b = [...document.querySelectorAll('button')].find(e=> e.offsetParent !== null && /^Stop$/.test(e.textContent.trim())); if(b) b.click(); return !!b; });
   await sleep(1500);
@@ -117,19 +118,19 @@ const runStep = async p=>{ await p.evaluate(()=>{ window.__check.runSteps(['deta
   const big = T('big.mp3'); execFileSync('ffmpeg', ['-loglevel', 'error', '-y', '-f', 'lavfi', '-i', 'sine=f=300:d=200', '-ac', '2', '-c:a', 'libmp3lame', '-b:a', '128k', '-map_metadata', '-1', '-id3v2_version', '0', big]);
   await put(p, [{id: 'piece', file: 'bare.mp3', art: true, track: {fileTags: {name: null, artist: null, album: null, trackNo: null, art: null}}}, {id: 'm4a', file: 'bare.m4a', art: true}, {id: 'big', file: 'big.mp3', track: {duration: 200, fileTags: {name: null, artist: null, album: null, trackNo: null, art: null}}}]);
   const how = await p.evaluate(async()=>{ const r = await window.__disk.idbGet('audio', 'piece'), tr = window.__dbg.getRoot().library.find(t=> t.id === 'piece'); const own = await window.__check.lacking(tr, r.blob), c = r.blob.slice(0, r.blob.size, r.blob.type); c.inPlace = true; return {disk: r.blob instanceof window.__disk.DiskBlob, own, place: await window.__check.lacking(tr, c)}; });
-  ok(how.disk && how.own === 'lacks' && how.place === 'left', '[desktop] a file of the library\'s own is one to write, the same used in place is left');
-  ok((await p.evaluate(()=> window.__check.recommended())).includes('details'), '[desktop] the step is recommended');
+  ok(how.disk && how.own.how === 'lacks' && how.place.how === 'left', '[desktop] a file of the library\'s own is one to write, the same used in place is left');
+  ok((await p.evaluate(()=> window.__check.recommended())).includes('ownfiles'), '[desktop] the step is recommended');
   // With an app from before 2.5.3, which can't copy the sound on the disk, the big one is left.
   await p.evaluate(()=>{ window.__disk.shell().append_range = false; });
   await watch(p); x = await runStep(p);
-  ok(/given the details they lacked: 2\b/.test(x) && /left as they are: 1\b/.test(x), '[desktop] two written, the very big one left by an older app');
+  ok(/made complete: 2\b/.test(x) && /left as they are: 1\b/.test(x), '[desktop] two written, the very big one left by an older app');
   const g = await tagsOf(p, 'piece', 'mp3');
   ok(g.tags.title === 'Refuge piece' && g.art, '[desktop] a piece from an older split now says what it is');
-  ok(!(await p.evaluate(()=> window.__check.recommended())).includes('details'), '[desktop] and the step isn\'t recommended any more, the big one notwithstanding');
+  ok(!(await p.evaluate(()=> window.__check.recommended())).includes('ownfiles'), '[desktop] and the step isn\'t recommended any more, the big one notwithstanding');
   await closeModal(p); await p.evaluate(()=>{ window.__disk.shell().append_range = true; });
   x = await runStep(p);
   const bg = await tagsOf(p, 'big', 'mp3');
-  ok(/given the details they lacked: 1\b/.test(x) && !/left as they are/.test(x) && bg.tags.title === 'Refuge big' && Math.abs(bg.dur - 200) < 1, '[desktop] by an app that can, the big one is written too (2.15.026; ' + JSON.stringify(bg.tags) + ', ' + bg.dur.toFixed(1) + ' s)');
+  ok(/made complete: 1\b/.test(x) && !/left as they are/.test(x) && bg.tags.title === 'Refuge big' && Math.abs(bg.dur - 200) < 1, '[desktop] by an app that can, the big one is written too (2.15.026; ' + JSON.stringify(bg.tags) + ', ' + bg.dur.toFixed(1) + ' s)');
   await closeModal(p); await p.close();
 
   // ---- A shared library: written there too, on each device for itself
@@ -139,7 +140,7 @@ const runStep = async p=>{ await p.evaluate(()=>{ window.__check.runSteps(['deta
   const B = await start(b); await B.evaluate((c, u)=> window.__dbg3.join(u, c, 'Phone'), CODE, URL_SYNC); await sleep(5000); await idle(B); await closeModal(B);
   ok(!!(await get(B, 'one')) && !(await tagsOf(B, 'one', 'mp3')).tags.title, '[shared] the other device has the recording, with no details in it');
   await watch(A); x = await runStep(A);
-  ok(/given the details they lacked: 2\b/.test(x) && (await stored(A)).slice().sort().join() === 'one,two', '[shared] the two that lack them are written, with nothing asked (kr37: "just write them")');
+  ok(/made complete: 2\b/.test(x) && (await stored(A)).slice().sort().join() === 'one,two', '[shared] the two that lack them are written, with nothing asked (kr37: "just write them")');
   await closeModal(A);
   // Nothing written is sent (2.17.005: a recording's revision means its
   // sound). The other device's files are its own to write: its own check.
@@ -151,13 +152,13 @@ const runStep = async p=>{ await p.evaluate(()=>{ window.__check.runSteps(['deta
   ok(!q.tags.title && await revOf(B) === revA && (await tagsOf(A, 'one', 'mp3')).tags.title === 'Refuge one', '[shared] nothing is sent: the other device\'s file is as it was, and the revisions are the same on both');
   await watch(B); await watch(A); x = await runStep(B);
   q = await tagsOf(B, 'one', 'mp3');
-  ok(/given the details they lacked: 2\b/.test(x) && (await stored(B)).slice().sort().join() === 'one,two' && q.tags.title === 'Refuge one' && q.art, '[shared] the other device\'s own check writes its own files (' + JSON.stringify(q.tags) + ', art ' + q.art + ', stored ' + (await stored(B)).join() + ', B has the picture: ' + await B.evaluate(async()=>{ const r = await window.__disk.idbGet('artwork', 'one'); return !!(r && r.blob) + ' pending ' + JSON.stringify(window.__dbg3.pending()); }) + ', ' + x.replace(/\s+/g, ' ').slice(0, 200) + ')');
+  ok(/made complete: 2\b/.test(x) && (await stored(B)).slice().sort().join() === 'one,two' && q.tags.title === 'Refuge one' && q.art, '[shared] the other device\'s own check writes its own files (' + JSON.stringify(q.tags) + ', art ' + q.art + ', stored ' + (await stored(B)).join() + ', B has the picture: ' + await B.evaluate(async()=>{ const r = await window.__disk.idbGet('artwork', 'one'); return !!(r && r.blob) + ' pending ' + JSON.stringify(window.__dbg3.pending()); }) + ', ' + x.replace(/\s+/g, ' ').slice(0, 200) + ')');
   await closeModal(B);
   for(let k = 0; k < 4; k++){ await B.evaluate(()=> window.__dbg3.sync && window.__dbg3.sync()).catch(()=>{}); await A.evaluate(()=> window.__dbg3.sync && window.__dbg3.sync()).catch(()=>{}); await sleep(1000); }
   await idle(A); await idle(B);
   ok(!(await stored(A)).length && await revOf(A) === revA && await revOf(B) === revA, '[shared] and nothing of that reaches the first device');
   x = await runStep(B);
-  ok(!/given the details/.test(x) && !/lack details/.test(x), '[shared] where a second run finds nothing to do');
+  ok(!/made complete/.test(x) && !/lack details/.test(x), '[shared] where a second run finds nothing to do');
   await b.close(); fs.rmSync(tmp, {recursive: true, force: true});
   console.log(fails ? fails + ' FAILED' : 'ALL OK'); process.exit(fails ? 1 : 0);
 })().catch(e=>{ console.log('ERR', e, '\n1 FAILED'); process.exit(1); });
