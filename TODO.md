@@ -31,12 +31,30 @@ when it finishes, and brings the rest up to date.
   desktop/STORE-LISTING.md. Left: kr37's answers there, a try on a real
   device, then the upload. Google Play is another conversation's.
 - **In progress:** "Other players don't interrupt the main player" (2 Jan,
-  kr37): no other player stops Playing's. The page on `dev` (the Splitter,
-  "Play it now", the previews in the phone and tablet apps); the apps'
-  shell on a branch of its own, `previews-over`.
+  kr37): no other player ever stops Playing's. In detail, for the other
+  conversation on `dev` (kr37, 2 Jan, 12:28 AM: "be verbose"):
+  - **Takes page 2.17.038 and shell 2.17.8.** Please use .039 on. As of
+    12:35 AM the page's change is written and its tests pass, not yet on
+    `dev`: being written up, then pushed in one commit.
+  - **Touched in 37-player.html:** `splitPlayRange` and `openFilePlayer`
+    (each loses its line that paused Playing); the apps' own player:
+    `iosNativeElement` (the wrapped `play`), the new `iosNativeOver`, one
+    call to it in `iosNativeSync` and in `iosNativeSnapshot`,
+    `iosNativeTick`'s idle test, three fields of `iosNative`. Nothing in
+    `activateItem`, `togglePlay`, the previews' own code, sync or redraws.
+  - **Other files:** help/100 Setup.md (one phrase; help.json and the
+    built-in Help made again), tests/mainplays.js (new), iosnative.js,
+    debug-hooks.js (at its end), topics.txt, README.md; docs/notes/playback.md
+    and import-and-files.md, NOTES.md (one standing decision), the end of
+    docs/history/2.17.md.
+  - **Shell:** branch `previews-over`, from `desktop`: the Swift and Kotlin
+    players (`over`), ios_native.rs, native-audio/src/lib.rs. Both compile
+    on GitHub. Not pushed to `desktop` (that starts a build) till kr37 says.
+  - **Left:** the write-up, the push, kr37's trial on the iPad and the Pixel.
+  - `check-previews-over` was for that compiling only; can be deleted.
 - **In progress, on `dev`:** "Menus that closed as files arrived" (2 Jan,
   kr37): a library's files complete and right for other players, to copy
-  from Finder. The page only. In this order:
+  from Finder. Takes pages 2.17.039 on; the page only. In this order:
   1. the rule: any picture PujaPlayer writes into a file is a JPEG or PNG
      with its own label (import, edit, Split, Stitch, from a shared
      library). Touches `sniffImageMime`, `libraryArtworkFor`,
@@ -426,28 +444,9 @@ section above, or deletes it.
     - …
 
 ### Cleanup 9p (11 Dec 2026)
-- **Big files on a phone or tablet, the import's side** (agreed with kr37,
-  not built; converting big files on an iPad works, report
-  2026-12-11-193853-433c16, so the wording can be calm): a warning in the
-  import's review before anything is stored, naming the big files, that
-  they might be better converted on another device (or imported and
-  converted on another device, in a shared library); if imported anyway, a
-  dialog at the end: imported, now converting them to smaller files to save
-  space on this device, so the library isn't put at risk if it runs short;
-  if PujaPlayer closes meanwhile, just open it again (OK / Cancel; "right
-  then" means as soon as nothing plays). The next start, after a
-  conversion that ended PujaPlayer, says so and that the file was left as
-  it is (Library cleanup can try again). On a phone or tablet, after such
-  a conversion, the original isn't kept and "Keep the originals?" isn't
-  asked. On a computer's browser, one quiet line in the review, without
-  "with a warning" (kr37: "why scare them twice?"). With 2.9.050's 4
-  hours, "big" means long. kr37 rejected a backup as the protection: on a
-  full device it only takes more space.
-- **A big file that couldn't be converted, or was cancelled, on a phone
-  or tablet in a shared library:** send it up as it is, to protect the
-  track, or hold it back? Leaning to send (kr37: "if it can handle the
-  WAV, why wouldn't it send some version of that audio track up?"), and
-  with the "Bigger option" (Big features) a computer converts it.
+- **Big files imported on a phone or tablet:** the warning and dialogs
+  agreed with kr37, not built; and what to do with one that couldn't be
+  converted there, in a shared library. [2.9, its last entry]
 
 ### Cleanup 9m (10 Dec 2026)
 - Check library's stage 2 (`checkStoredFiles`) reads every file whole:
