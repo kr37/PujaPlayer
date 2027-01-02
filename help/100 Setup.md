@@ -52,7 +52,7 @@ Browsers are more likely to mark an installed app's storage **persistent**, prot
 
 Installed as an app, PujaPlayer can open audio files from outside it:
 
-- **On a computer** (Chrome, Edge or Brave): it's offered under **Open with** for MP3, M4A, WAV, FLAC and the other audio types. It can be made the default for a type the usual way: Default apps on Windows, Get Info → Open with → Change All on a Mac, or the file manager's settings on Linux. The first time, the browser asks once whether to allow it.
+- **On a computer:** it's offered under **Open with** for MP3, M4A, WAV, FLAC and the other audio types, both the PujaPlayer app for Windows and Mac and a PujaPlayer installed from Chrome, Edge or Brave. It never makes itself the default. To make it the default for a type: on Windows, right-click a file → **Open with** → **Choose another app** → PujaPlayer → **Always**; on a Mac, Get Info → Open with → Change All; on Linux, the file manager's settings. Installed from a browser, the browser asks once, the first time, whether to allow it.
 - **On Android:** it's in the **Share** menu, so a recording can be shared to it from Files, a chat, or a recorder app.
 
 Either way, PujaPlayer asks: **Play it now** (in a little player of its own; the library stays as it is, and anything playing in PujaPlayer plays on, or is paused on a device set to **Personal**), **Import** (the usual import, behind the PIN), or **Play and import** (imported, then played from the Library). This isn't possible on an iPad or iPhone, in Safari on a Mac, or in Firefox.

@@ -908,9 +908,8 @@ happens by itself. [1.x · 1.4.194; 2.0-2.4 · 2.2.010]
   Nov 2026). Not done (he wasn't sure it helps): Escape offering to go on
   with the files looked through so far. [2.0-2.4 · 2.2.037]
 - **Opening files in the desktop app:** offered under Open with on the
-  Mac, never made the default by itself; Windows and Linux installers
-  register nothing (they could take over the .mp3 default unasked).
-  [2.6-2.7 · 2.6.000]
+  Mac and Windows (shell 2.17.8), never made the default by itself; not
+  on Linux. [2.6-2.7 · 2.6.000; 2.17 · 2.17.041]
 - **Waveforms in their own record** (kr37, 18 Nov 2026, his option A, for
   the list's size: 22 MB with 2,803 tracks, written at every save).
   Reading them after the screen is drawn gains nothing. [2.5 · 2.5.044;

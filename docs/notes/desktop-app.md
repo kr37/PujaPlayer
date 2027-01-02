@@ -830,9 +830,14 @@ A change here can reach these; read the other file's part first.
   everything in font-relative units as the more coherent within one app;
   everything grows together and narrow-window rules go by the real room.
   [2.0-2.4 · 2.4.000]
-- **Open with never takes over** (20 Nov 2026): rank Alternate on the Mac;
-  the Windows installers could take over the .mp3 default, not wanted
-  unasked. [2.6-2.7 · 2.6.000]
+- **Open with never takes over** (20 Nov 2026): rank Alternate on the Mac.
+  Windows listed PujaPlayer nowhere until shell 2.17.8, since Tauri's
+  `fileAssociations` would take the .mp3 default, not wanted unasked; now
+  the installer (windows/hooks.nsh) offers it, under Open with and in
+  Default apps, and touches no type's default (kr37, 2 Jan 2027: "how to
+  get us registered as a player for audio files?"). The .msi doesn't; nor
+  does Linux. Several files opened together on Windows come one by one,
+  and each asks. [2.6-2.7 · 2.6.000; 2.17 · 2.17.041; shell · 2.17.8]
 - **The audit** (kr37, 20 Nov 2026: "finding a place where the
   communication between two processes can fail seems like one of the most
   important stability improvements"). He trusted its order of fixes
