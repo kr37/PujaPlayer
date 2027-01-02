@@ -84,13 +84,13 @@ Each decision is written in the background log, naming the track. And if the sha
 
 A track whose audio isn't on this device yet shows its name in **bold**, with the reason under it:
 
-- **"On its way from the shared library"** means the shared library has the audio, and it's downloading. On Playing, **Get them now** above the list fetches a playlist's missing tracks straight away, even while something plays.
+- **"On its way from the shared library"** means the shared library has the audio, and it's downloading. On 'Player', **Get them now** above the list fetches a playlist's missing tracks straight away, even while something plays.
 - **"Waiting for Office laptop to send it"** means the device that added the track hasn't sent its audio yet, perhaps because it was closed too soon. It arrives once that device is open and online again.
 - **"It was to send this copy, but no longer has it"** means this device itself was the one to send it, and that copy is gone. Use **Find or replace…** with a good copy, or delete the track.
 
 Big recordings are sent in pieces of 16 MB (from version 1.4.187, with a server that's been updated too). If the connection drops part-way, sending carries on from where it stopped instead of starting again, and Safari, iPads and the Mac app can send files of a gigabyte or more.
 
-Playing also says above the list how many of the playlist's tracks can't play yet, so check before a session starts.
+'Player' also says above the list how many of the playlist's tracks can't play yet, so check before a session starts.
 
 Pressing play on a track that's on its way fetches it at once. If it arrives within a few seconds, it plays. If not, a message says it's still coming. Press play again once it's here. It never starts by itself later, so it can't interrupt whatever you've moved on to.
 

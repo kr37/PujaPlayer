@@ -2,7 +2,7 @@ Keyboard Shortcuts
 
 <p>A few keys work everywhere: <kbd>Escape</kbd> closes whatever dialog is open, and <kbd>Enter</kbd> inside any dialog's text field submits it.</p>
 
-<h3 style="margin:24px 0 8px 0;">Playing</h3>
+<h3 style="margin:24px 0 8px 0;">Player</h3>
 <table style="width:100%; border-collapse:collapse; margin-bottom:20px;">
 <tr><td style="padding:6px 14px 6px 0; vertical-align:top; white-space:nowrap;"><kbd>Enter</kbd></td><td style="padding:6px 0;">Starts a track from the beginning — the highlighted one if there is one, otherwise whatever's currently queued. With another playlist open over the playing one, it starts that playlist instead: its highlighted track, or else its first.</td></tr>
 <tr><td style="padding:6px 14px 6px 0; vertical-align:top; white-space:nowrap;"><kbd>Escape</kbd></td><td style="padding:6px 0;">Closes another playlist opened over the playing one, without changing anything.</td></tr>

@@ -1,6 +1,6 @@
 Libraries
 
-One device can hold more than one library: a Center's library and your own, say, or your Dharma recordings and everything else. Each library has its own tracks, playlists, backups, PIN and sharing. Only one is open at a time, and switching never loses anything: the others are put aside until you open them again, though their playlists can still be played from 'Playing' (below).
+One device can hold more than one library: a Center's library and your own, say, or your Dharma recordings and everything else. Each library has its own tracks, playlists, backups, PIN and sharing. Only one is open at a time, and switching never loses anything: the others are put aside until you open them again, though their playlists can still be played from 'Player' (below).
 
 ### Making one
 
@@ -23,7 +23,7 @@ PujaPlayer opens the library chosen most recently. It's open in one tab or windo
 
 ### Playing from another library
 
-Once there's more than one library, 'Playing' lists them all: each library has a heading bar above its playlists, with the open library on top. Press a heading to see that library's playlists (one heading is open at a time), and play any of them as usual. A heading that's closed while its library plays shows the green playing bars.
+Once there's more than one library, 'Player' lists them all: each library has a heading bar above its playlists, with the open library on top. Press a heading to see that library's playlists (one heading is open at a time), and play any of them as usual. A heading that's closed while its library plays shows the green playing bars.
 
 Only the open library can be edited, and only it syncs. Another library's playlists are as they were when that library was last open; they have no **Edit** button, and a track whose recording isn't on this device is marked "Not on this device" and passed by when the playlist comes to it. To change anything in that library, or to fetch what's missing, switch to it (its ⋯, below).
 
@@ -34,7 +34,7 @@ The ✓ marks the open library. The **⋯** at the end of each heading has:
 - **Shared on Google Drive…** (or **Shared on pCloud…**, or the server's name; **Sharing…** when it isn't shared): how it's shared. For the open library that's Settings → Shared library.
 - **Rename…**: a good place for it, with the library's playlists in sight. A library with a PIN asks for it.
 
-A greyed heading says why under it: a drive that isn't connected, or, in a browser tab, a library folder that needs your permission again. Press it to try again. With only one library, 'Playing' looks as it always has, with no headings.
+A greyed heading says why under it: a drive that isn't connected, or, in a browser tab, a library folder that needs your permission again. Press it to try again. With only one library, 'Player' looks as it always has, with no headings.
 
 ### Keeping a library in a folder (Chrome and Edge on a computer)
 
@@ -108,7 +108,7 @@ To copy tracks or playlists from the open library into another one on this devic
 - **Each library has its own:** tracks and playlists, the PIN, the backup folder, the File conversion settings, and its shared library, if any, with What's on this device, Review changes and Receive updates only.
 - **The device keeps for all of them:** the language, display settings, the screen-off playback settings, this device's name for shared libraries, and the converter.
 
-**The PIN** is set in Settings → **Library**, for the open library on this device; the same library can have another PIN, or none, on another device. A library with a PIN asks for it before it's renamed, removed or copied into from another library, so an unlocked library can't change a locked one. Switching to it and playing its playlists from 'Playing' never ask; editing it asks, as always.
+**The PIN** is set in Settings → **Library**, for the open library on this device; the same library can have another PIN, or none, on another device. A library with a PIN asks for it before it's renamed, removed or copied into from another library, so an unlocked library can't change a locked one. Switching to it and playing its playlists from 'Player' never ask; editing it asks, as always.
 
 ### Syncing
 

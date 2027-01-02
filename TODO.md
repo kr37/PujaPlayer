@@ -32,20 +32,20 @@ when it finishes, and brings the rest up to date.
   device, then the upload (page 2.15.017 is on `main` since #94). Google Play is another
   conversation's.
 - **Waiting for kr37's merge:** the stability audit's shell fixes (2.17.1
-  to .7, #97 into `desktop`), tried well on the Pixel, 1 Jan.
-- **Released:** #96, page 2.17.014, 31 Dec: details travel alone
+  to .7, #97 into `desktop`), tried well on the Pixel, 1 Jan; its page
+  is on `main` since #98.
+- **Released:** #98, page 2.17.031, 1 Jan: 2.17.015 to .021, the
+  data-safety audit's other fixes (sync.php changed in .020); .023 and
+  .029, a page made again takes up the app's player; .024, an export
+  past 100 MB in WebKit; .025 to .031, the stability audit's page
+  fixes, 4 to 8. Before it: #96, page 2.17.014, 31 Dec: details travel alone
   (2.17.003 to .007, desktop/PLAN-details-alone.md: a title, artist,
   album, number or picture changed is no new revision, so no recording
   is sent, and a folder library writes what comes into its own files),
   a followed library let go of its offering (.013), and the data-safety
   audit's fixes 1 to 4, after kr37's trial on his Mac and Surface.
-  Before it: #95, page 2.17.002.1, the audit's fixes 1 to 3 alone.
-- **In a pull request to `main`** (1 Jan, for kr37's merge; #97 waits
-  for it): 2.17.015 to .021, the audit's other
-  fixes (kr37, 31 Dec: "happy for all of the first audit's fixes to
-  proceed"; sync.php changed in .020); .022, words; .023, a page made
-  again takes up the app's player; .024, an export past 100 MB in
-  WebKit; .025 to .031, the stability audit's page fixes, 4 to 8.
+- **In a pull request to `main`:** 2.17.032 and .033 (the top bar),
+  .034 (an open menu stays open while files arrive).
 - **Builds** (Releases page): 127m (page 2.15.010, shell 2.15.1) follows
   `main` and is on the public home page since 28 Dec; kr37, 29 Dec: "127m
   works on all devices". 134m (page 2.17.002, shell 2.17.0, for dragging
@@ -420,6 +420,12 @@ section above, or deletes it.
     ### <the conversation's name> (date)
     - …
 
+### Menus that closed as files arrived (1 Jan 2027)
+- Report 2027-01-02-012603-67d617, the Windows app put in airplane mode
+  while receiving: search and Browse | Table dead for about a minute (the
+  log: "didn't answer the app for 90 s"). And a split track pasted into
+  iTunes came without its picture.
+
 ### Cleanup 9p (11 Dec 2026)
 - **Big files on a phone or tablet, the import's side** (agreed with kr37,
   not built; converting big files on an iPad works, report
@@ -473,8 +479,6 @@ a device since. Delete what's done or no longer wanted; the rest moves up.
   line.
 
 ### Audit data safety, then stability (31 Dec)
-- Report 2026-12-31-194038-4b8468: a library header's ⋯ menu closes at
-  each redraw as files arrive.
 - Report 2026-12-31-213923-ec4edc: a library let go of its offering and
   joined to the giver's shared library keeps both of each playlist the
   offering had left tracks out of (those with no recording).

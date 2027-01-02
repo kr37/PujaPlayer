@@ -89,27 +89,30 @@ A change here can reach these; read the other file's part first.
 
 ### The frame: top bar, three tabs, the PIN
 
-- **The top bar** (never redrawn as a whole), the same on every tab and
-  screen: **☰** at the far left (46×42, for a thumb), the name, the tabs
-  **Playing**, **Edit Playlists**, **Library** (`.mode-tab`), ? (Help), and
-  the indicator buttons (Not saving, Moved, Update, shared changes, the
-  backup button that also reads In sync / In a folder / Still saving,
-  Install). On a phone, two rows: ☰ with the indicators at its right, then
-  the tabs and ?. ↶ ↷ live in the toolbars.
-- **The ☰ menu** (`toggleMainMenu`; kr37, 13 Dec 2026: "move other things
-  into it to clean up the top bar"): the version and where it runs from;
+- **The top bar** (never redrawn as a whole), the same on every
+  screen: **☰** at the far left (46×42), the name, the page
+  buttons, ? (Help), and the indicator buttons (Not saving, Moved,
+  Update, shared changes, the backup button that also reads In sync / In a
+  folder / Still saving, Install). On an upright phone, two rows: ☰ and
+  the indicators, then the page buttons and ?. ↶ ↷ live in the toolbars.
+- **The bar says which kind of screen this is** (kr37 and kr62, 1 Jan
+  2027): **plain green** on Player, with **Player** and **Manage** (a menu
+  of the other two, `openRowMenu`); **blue with soft stripes** on those
+  (`body.edit-mode`), with **← Back to Player** ("← Player" at 760px and
+  under) and both (`#topTabs`). Filled is where you are, outlined where you
+  can go; nothing rests on colour alone. [2.17 · 2.17.032]
+- **The ☰ menu** (`toggleMainMenu`): the version and where it runs from;
   the open library (once there's more than one; opens the switcher);
   Display; Import / Export and Settings, which ask for the PIN on Playing
   (`withPin`); Help, About (Help's), Send feedback, Check for updates (or
   Update now, when a version waits), Refresh. Escape, ☰ again or a press
-  elsewhere closes it. The old top bar buttons (the version, the library's
-  name, Import / Export, ⚙, ◐) stay in the page, hidden (`topbar-retired`),
-  and the menu presses them, so each keeps its handler (on a test copy the
-  version shows again, right of ☰ at every size: `onTestChannel`, 2.9.071); the display
-  settings and the switcher open under ☰ (`displayAnchor`). ☰ no longer
-  opens the playlists on a phone (their tab does). ? and Settings close
-  their page when it's open. [2.9 · 2.9.063]
-- **The tabs:** `appMode` is "playing", "editing" or "library";
+  elsewhere closes it. Their old top bar buttons stay in the page, hidden
+  (`topbar-retired`), and the menu presses them, so each keeps its handler
+  (on a test copy the version shows, right of ☰: `onTestChannel`, 2.9.071);
+  the display settings and the switcher open under ☰ (`displayAnchor`).
+  ? and Settings close their page when it's open. [2.9 · 2.9.063]
+- **The screens:** Player was Playing until 2.17.032; the notes and the
+  code still say Playing. `appMode` is "playing", "editing" or "library";
   `applyAppMode` shows one screen and draws it; `editMode` is true on the
   two editing tabs. Leaving Playing ends the overlay; leaving Library stops
   its preview. Playing never lets anything be edited.
@@ -202,8 +205,8 @@ A change here can reach these; read the other file's part first.
   the Jump to target, and links (`a`, the bare element so a link with a
   class of its own keeps that; 2.9.053: the browser's blue was hard to read
   in dark mode). **Brown** (`--active-bg`) is the chosen option in a
-  toolbar or segmented group, the page tabs (`.mode-tabs`, also History's
-  and Library's Browse | Table) and Play: a rounded square with a white
+  toolbar or segmented group, the page tabs inside a screen (`.mode-tabs`:
+  History's and Library's Browse | Table) and Play: a rounded square with a white
   triangle, everywhere (Playing, Edit Playlists' preview, the overlay, the
   splitter). **Muted grey with a ✓** is already played.
 - A silence shows a clock and a stop a square, in the row's own text
@@ -472,7 +475,7 @@ A change here can reach these; read the other file's part first.
   Edit details… (all the selected, on one of several), Duplicate, Split track…,
   Delete…. Items hold IDs and find their things when chosen. Escape (back
   to the ⋯), Tab, a press elsewhere, the ⋯ again, a scroll, a resize, a
-  dialog, a tab change, or a redraw that takes its ⋯ away (a
+  dialog, a tab change, or a redraw a press set off (a
   `MutationObserver` on the list) close it. While it's open, ↑ ↓ Home End
   move through it and no other key reaches the screen behind it.
   [2.9 · 2.9.064]
@@ -684,20 +687,21 @@ A change here can reach these; read the other file's part first.
   fix 14); the times and the lock screen's position go on. A language change redraws what's showing
   (`refreshCurrentView`), with no reload. Measured on 2,800 tracks in
   Chrome: Playing 20–35 ms, Edit Playlists 55 ms, Table 25 ms, Browse
-  38 ms (it was 350 ms before its rows were filled as they're seen).
+  38 ms.
 - **Redraws nobody pressed for go through one gate** (`redrawSoon`): a
   file received, the shared library's changes, a library reloaded after a
   save refused as out of date, each conversion, Standardize, the
   missing-audio recount, the split queue, the "what can this device play"
   check, files opened from outside. It waits while a mouse button, a
   finger or a drag is down (`pressDownNow`) and 350 ms
-  after the release (`pressHeld`); merges asks into one; waits for a
+  after the release (`pressHeld`), and while a menu or `<select>` is open
+  (`menuOpenNow`, 60 s at most); merges asks into one; waits for a
   frame, so a hidden window draws once when shown; after a redraw that
   took T waits 9 T before the next (at most 5 s); and logs one over
   100 ms (at most a line a minute). A lost release only delays: a press is
   forgotten after 10 s, a drag after 60 s. `activateItem` still draws at
-  once, unless something is pressed or the window is hidden.
-  [2.6-2.7 · 2.7.036]
+  once, unless something is pressed or the window hidden; the rail
+  waits for a menu (`renderRailCalm`). [2.6-2.7 · 2.7.036]
 - **The start's jobs wait for a press too** (`startJobsRun`, 2.9.046; the
   timing audit's fix 13, home 1): once the screen is drawn, the folders
   used in place are read ahead of the first Play at once; the other ten run
@@ -854,7 +858,7 @@ A change here can reach these; read the other file's part first.
   [2.0-2.4 · 2.2.028]
 - **Every redraw is a whole one,** so the screen always matches the data
   (kr37, Cleanup 6: no targeted redraws that could leave something old on
-  screen). A held redraw is only later, by the length of the press.
+  screen).
   Playing in sections, and a comparing helper or a framework, were left
   alone. [2.6-2.7 · 2.7.036; desktop/PLAN-redraws.md, "Left alone"]
 - **Browse's rows are shells, not Table's rows that don't exist** until
@@ -953,7 +957,7 @@ Run the ones for what you changed (tests/README.md).
 - Dialogs and the status bar: opbar, dialogq, dlgfast, feedback (a new dialog
   starts at its top), analyzebar, saveslow, endwatch, setup (questions'
   buttons, the guide redrawn).
-- Redraws: redrawgate, keepplace, browsefill, thumbs, hiddenwave (the
+- Redraws: redrawgate, menuopen, keepplace, browsefill, thumbs, hiddenwave (the
   waveform while hidden), previewwait (Edit Playlists' preview's wait),
   startjobs (the start's list), housekeeping (its table: due and not
   before, heavy lines held while playing or pressed, errors by name, the
