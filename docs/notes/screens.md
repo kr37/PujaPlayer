@@ -695,7 +695,7 @@ A change here can reach these; read the other file's part first.
   check, files opened from outside. It waits while a mouse button, a
   finger or a drag is down (`pressDownNow`) and 350 ms
   after the release (`pressHeld`), and while a menu or `<select>` is open
-  (`menuOpenNow`, 60 s at most; 2.17.034); merges asks into one; waits for a
+  (`menuOpenNow`, 60 s at most); merges asks into one; waits for a
   frame, so a hidden window draws once when shown; after a redraw that
   took T waits 9 T before the next (at most 5 s); and logs one over
   100 ms (at most a line a minute). A lost release only delays: a press is

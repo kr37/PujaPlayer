@@ -44,6 +44,8 @@ when it finishes, and brings the rest up to date.
   is sent, and a folder library writes what comes into its own files),
   a followed library let go of its offering (.013), and the data-safety
   audit's fixes 1 to 4, after kr37's trial on his Mac and Surface.
+- **In a pull request to `main`:** 2.17.032 and .033 (the top bar),
+  .034 (an open menu stays open while files arrive).
 - **Builds** (Releases page): 127m (page 2.15.010, shell 2.15.1) follows
   `main` and is on the public home page since 28 Dec; kr37, 29 Dec: "127m
   works on all devices". 134m (page 2.17.002, shell 2.17.0, for dragging
