@@ -74,9 +74,14 @@ async function open(b, name){
   ok(!/This library is shared/.test(m) && /Restore exactly|exactly/i.test(m), 'restoring there skips "This library is shared" and goes straight to the restore: ' + m.slice(0, 80));
   await B.screenshot({path: 'shots/emptyshared-restore.png'});
   await B.evaluate(()=> document.getElementById('replaceGo').click());
-  for(let k = 0; k < 40; k++){ await clickText(B, '.modal button', '^Do it now$'); if(await B.evaluate(()=> !!(window.__dbg.getRoot().settings.sharedLibrary || {}).code) && !(await modal(B))) break; await sleep(250); }
+  // Until the backup's playlist is here and B has joined again. (Not just
+  // "joined and no dialog": since 2.17.021 the library here stays, joined,
+  // while the backup's recordings come in, and a moment with no dialog
+  // ended this wait before the restore; "Join … Do it now" then stood
+  // unanswered. In WebKit every other run, 2 Jan 2027.)
+  for(let k = 0; k < 80; k++){ await clickText(B, '.modal button', '^Do it now$'); if(await B.evaluate(()=> !!(window.__dbg.getRoot().settings.sharedLibrary || {}).code && /Morning/.test(JSON.stringify(window.__dbg.getRoot().tree))) && !(await modal(B))) break; await sleep(250); }
   await sleep(500); await waitIdle(B); await B.evaluate(()=> window.__dbg3.sync()); await waitIdle(B);
-  // (What it was doing, when this fails: in WebKit it has, every other run.)
+  // (What it was doing, when this fails.)
   const stillIn = await B.evaluate(()=> (window.__dbg.getRoot().settings.sharedLibrary || {}).code);
   ok(stillIn === CODE2, 'after the restore, B is still in the shared library' + (stillIn === CODE2 ? '' : ' (in: ' + stillIn + '; the dialog: ' + JSON.stringify((await modal(B)).slice(0, 160)) + '; the log: ' + (await B.evaluate(()=> (JSON.parse(localStorage.getItem('37player.backgroundLog') || '[]').map(e=> e.l || e)).slice(-8).join(' / '))) + ')'));
   ok(/Morning/.test(await B.evaluate(()=> JSON.stringify(window.__dbg.getRoot().tree))), 'with the restored playlist');
