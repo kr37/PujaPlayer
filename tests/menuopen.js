@@ -45,9 +45,12 @@ const arriving = (p, on)=> p.evaluate(on=>{ clearInterval(window.__arr); if(on) 
 const mode = async (p, m)=>{ await p.evaluate(m=> window.__dbg.setMode(m), m); await sleep(500); };
 const draws = (p, k)=> p.evaluate(k=> window.__n[k], k);
 const menuOpen = p=> p.evaluate(()=> !!document.getElementById('rowMenu'));
-// The pointer on the row (its ⋯ shows on hover), then the ⋯ pressed.
-const press = async (p, sel)=>{ const h = await p.$(sel); await h.hover(); const c = await p.evaluate(sel=>{ const r = document.querySelector(sel).getBoundingClientRect(); return {x: r.left + r.width/2, y: r.top + r.height/2}; }, sel); await p.mouse.click(c.x, c.y); await sleep(100); };
-const pressDots = async (p, row)=>{ const r = await p.$(row); await r.hover(); await press(p, row + ' [data-act="menu"]'); };
+// Pressed by its place on the screen, looked up in the page each time: an
+// element handle would be of a row that a redraw has replaced meanwhile.
+const place = (p, sel)=> p.evaluate(sel=>{ const r = document.querySelector(sel).getBoundingClientRect(); return {x: r.left + r.width/2, y: r.top + r.height/2}; }, sel);
+const press = async (p, sel)=>{ const c = await place(p, sel); await p.mouse.move(c.x, c.y); await p.mouse.click(c.x, c.y); await sleep(100); };
+// The pointer on the row first (its ⋯ shows on hover), then the ⋯ pressed.
+const pressDots = async (p, row)=>{ const r = await place(p, row); await p.mouse.move(r.x, r.y); await press(p, row + ' [data-act="menu"]'); };
 
 (async()=>{
   const b = await puppeteer.launch({executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--no-sandbox', '--blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4']});
@@ -105,7 +108,7 @@ const pressDots = async (p, row)=>{ const r = await p.$(row); await r.hover(); a
   await press(p, head + ' .rail-lib-menu'); await sleep(1500);
   // It can be chosen: the page comes back in the other library.
   const nav = p.waitForNavigation({waitUntil: 'networkidle0', timeout: 20000}).then(()=> true, ()=> false);
-  const item = await p.$('#rowMenu [data-act="active"]'); if(item) await item.click(); await sleep(400);
+  const item = await p.evaluate(()=> !!document.querySelector('#rowMenu [data-act="active"]')); if(item) await press(p, '#rowMenu [data-act="active"]'); await sleep(400);
   await clickText(p, '.modal-backdrop.show .modal button.primary', '.'); // (something's playing: it asks)
   ok(!!item && await nav && (await sleep(900), await p.evaluate(()=> JSON.parse(localStorage.getItem('37player.libraries')).last)) === 'other1', '"Make this the active library" is chosen and switches');
 
