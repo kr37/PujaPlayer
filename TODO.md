@@ -420,6 +420,12 @@ section above, or deletes it.
     ### <the conversation's name> (date)
     - …
 
+### Menus that closed as files arrived (1 Jan 2027)
+- Report 2027-01-02-012603-67d617, the Windows app put in airplane mode
+  while receiving: search and Browse | Table dead for about a minute (the
+  log: "didn't answer the app for 90 s"). And a split track pasted into
+  iTunes came without its picture.
+
 ### Cleanup 9p (11 Dec 2026)
 - **Big files on a phone or tablet, the import's side** (agreed with kr37,
   not built; converting big files on an iPad works, report
@@ -473,8 +479,6 @@ a device since. Delete what's done or no longer wanted; the rest moves up.
   line.
 
 ### Audit data safety, then stability (31 Dec)
-- Report 2026-12-31-194038-4b8468: a library header's ⋯ menu closes at
-  each redraw as files arrive.
 - Report 2026-12-31-213923-ec4edc: a library let go of its offering and
   joined to the giver's shared library keeps both of each playlist the
   offering had left tracks out of (those with no recording).

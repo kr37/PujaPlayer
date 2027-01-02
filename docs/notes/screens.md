@@ -472,7 +472,7 @@ A change here can reach these; read the other file's part first.
   Edit details… (all the selected, on one of several), Duplicate, Split track…,
   Delete…. Items hold IDs and find their things when chosen. Escape (back
   to the ⋯), Tab, a press elsewhere, the ⋯ again, a scroll, a resize, a
-  dialog, a tab change, or a redraw that takes its ⋯ away (a
+  dialog, a tab change, or a redraw a press set off (a
   `MutationObserver` on the list) close it. While it's open, ↑ ↓ Home End
   move through it and no other key reaches the screen behind it.
   [2.9 · 2.9.064]
@@ -691,13 +691,14 @@ A change here can reach these; read the other file's part first.
   missing-audio recount, the split queue, the "what can this device play"
   check, files opened from outside. It waits while a mouse button, a
   finger or a drag is down (`pressDownNow`) and 350 ms
-  after the release (`pressHeld`); merges asks into one; waits for a
+  after the release (`pressHeld`), and while a ⋯ menu or a `<select>` is
+  open (`menuOpenNow`, at most 60 s; 2.17.032); merges asks into one; waits for a
   frame, so a hidden window draws once when shown; after a redraw that
   took T waits 9 T before the next (at most 5 s); and logs one over
   100 ms (at most a line a minute). A lost release only delays: a press is
   forgotten after 10 s, a drag after 60 s. `activateItem` still draws at
-  once, unless something is pressed or the window is hidden.
-  [2.6-2.7 · 2.7.036]
+  once, unless something is pressed or the window is hidden; only the rail
+  waits for a menu (`renderRailCalm`). [2.6-2.7 · 2.7.036]
 - **The start's jobs wait for a press too** (`startJobsRun`, 2.9.046; the
   timing audit's fix 13, home 1): once the screen is drawn, the folders
   used in place are read ahead of the first Play at once; the other ten run
@@ -854,7 +855,7 @@ A change here can reach these; read the other file's part first.
   [2.0-2.4 · 2.2.028]
 - **Every redraw is a whole one,** so the screen always matches the data
   (kr37, Cleanup 6: no targeted redraws that could leave something old on
-  screen). A held redraw is only later, by the length of the press.
+  screen). A held redraw is only later.
   Playing in sections, and a comparing helper or a framework, were left
   alone. [2.6-2.7 · 2.7.036; desktop/PLAN-redraws.md, "Left alone"]
 - **Browse's rows are shells, not Table's rows that don't exist** until
@@ -953,7 +954,7 @@ Run the ones for what you changed (tests/README.md).
 - Dialogs and the status bar: opbar, dialogq, dlgfast, feedback (a new dialog
   starts at its top), analyzebar, saveslow, endwatch, setup (questions'
   buttons, the guide redrawn).
-- Redraws: redrawgate, keepplace, browsefill, thumbs, hiddenwave (the
+- Redraws: redrawgate, menuopen, keepplace, browsefill, thumbs, hiddenwave (the
   waveform while hidden), previewwait (Edit Playlists' preview's wait),
   startjobs (the start's list), housekeeping (its table: due and not
   before, heavy lines held while playing or pressed, errors by name, the

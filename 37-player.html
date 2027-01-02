@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.17.031">
+<meta name="app-version" content="2.17.032">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">PujaPlayer</title>
@@ -2947,7 +2947,7 @@ function writeLibraryList(reg){
   if(document.getElementById("btnLibrary")){
     updateLibrarySwitch();
     // Playing's rail has a header for each library (2.11.021): a library added, renamed or removed shows there.
-    try{ if(railOpenLib !== null && appMode === "playing") renderRail(); }catch(err){}
+    try{ if(railOpenLib !== null && appMode === "playing") renderRailCalm(); }catch(err){}
   }
 }
 function pickLibrary(){
@@ -35114,6 +35114,11 @@ function renderRail(){
   applyPlayingRailHidden(); // the tab's word follows the language (and a slide under way is left to finish)
 }
 
+// The same, when nobody pressed for it (an item ended and the next began, a
+// peek found something, a followed offering's news): with a menu open, it
+// goes to the gate and is drawn when the menu closes (2.17.032).
+function renderRailCalm(){ if(menuOpenNow()) redrawSoon("playing"); else renderRail(); }
+
 /* ===================== Several libraries on the rail (2.11.021; TODO #14) =====================
    kr37, 18-19 Dec 2026 (desktop/PLAN-playing-libraries.md): on Playing's
    rail, every library on this device under a header bar with a chevron,
@@ -36534,6 +36539,8 @@ function refreshCurrentView(){
    following the mouse. Now they ask redrawSoon(), which:
    - waits while a mouse button, a finger or a drag is down (pressHeld), and
      for REDRAW_AFTER_RELEASE_MS after it, then redraws at once;
+   - waits while a menu or a drop-down is open (menuOpenNow, 2.17.032), and
+     redraws when it closes;
    - merges: any number of asks before it runs make one redraw;
    - waits for a frame, so a hidden window (screen off, minimized) draws
      nothing until it's shown, then once;
@@ -36586,6 +36593,41 @@ document.addEventListener("dragstart", ()=> pressNote(()=>{ pressDown.dragging =
 for(const type of ["dragend", "drop"]) document.addEventListener(type, ()=> pressNote(()=>{ pressDown.dragging = false; }), true);
 window.addEventListener("blur", ()=> pressNote(pressLetGo));
 
+/* An open menu or drop-down holds redraws too (2.17.032). A redraw makes the
+   ⋯ and the <select> anew, so the menu lost its row and closed, and the
+   drop-down went with its element: with hundreds of files arriving, kr37
+   couldn't choose another library on Playing, or anything in Library's Show
+   (reports 2026-12-31-194038-4b8468, 2027-01-02-012603-67d617). Open means:
+   - a row's or a library header's ⋯ menu: rowMenuState;
+   - a <select>: :open says so where the browser knows it (Chrome and Edge,
+     so the Windows app too). Nothing tells the page that one was closed with
+     Escape, so the gate's own look each half second, which runs only while a
+     redraw waits, finds it. Elsewhere it counts as open from the press (or
+     the key) until a choice, leaving it, or a press somewhere else.
+   Left open, it holds them for MENU_HOLD_MAX_MS at most, a drop-down that
+   can't be seen for DROPDOWN_BLIND_MS; then the redraw comes, as before. */
+const MENU_HOLD_MAX_MS = window.__menuHoldMs || 60000, DROPDOWN_BLIND_MS = window.__dropDownBlindMs || 20000;
+const DROPDOWN_SAYS_OPEN = (()=>{ try{ return CSS.supports("selector(select:open)"); }catch(err){ return false; } })();
+let dropDown = null; // the <select> pressed last: {el, since, seen: the browser has said it's open}
+function menuOpenNow(){
+  const now = Date.now();
+  if(rowMenuState) return now - rowMenuState.since < MENU_HOLD_MAX_MS;
+  if(!dropDown) return false;
+  const open = DROPDOWN_SAYS_OPEN && dropDown.el.matches(":open");
+  if(open) dropDown.seen = true;
+  if(!dropDown.el.isConnected || (dropDown.seen && !open) || now - dropDown.since > (dropDown.seen ? MENU_HOLD_MAX_MS : DROPDOWN_BLIND_MS)) dropDown = null;
+  return !!dropDown;
+}
+function menuClosed(){ clearTimeout(redrawTimer); redrawTimer = null; redrawKick(); } // what waited for it comes now
+function dropDownLeft(){ if(dropDown){ dropDown = null; menuClosed(); } }
+document.addEventListener("pointerdown", (e)=>{ const el = e.target.closest && e.target.closest("select"); if(el) dropDown = {el, since: Date.now(), seen: false}; else dropDownLeft(); }, true);
+document.addEventListener("keydown", (e)=>{
+  if(e.target.tagName !== "SELECT") return;
+  if(e.key === "Escape" || e.key === "Tab") dropDownLeft();
+  else if(!dropDown && [" ", "Enter", "F4", "ArrowDown", "ArrowUp"].includes(e.key)) dropDown = {el: e.target, since: Date.now(), seen: false};
+}, true);
+for(const type of ["change", "focusout"]) document.addEventListener(type, (e)=>{ if(dropDown && e.target === dropDown.el) dropDownLeft(); }, true);
+
 let redrawWanted = null; // null, "any", or a Set of the screens it's wanted on (appMode values)
 let redrawTimer = null, redrawFrame = 0, redrawNotBefore = 0;
 const redrawSlow = {at: 0, n: 0, worst: 0};
@@ -36599,17 +36641,17 @@ function redrawSoon(screen){
 function redrawKick(){
   if(!redrawWanted || redrawFrame || redrawTimer) return;
   const now = Date.now();
-  // Held by a press: looked at again at the release (pressNote), and every
-  // half second too, so a release that goes unnoticed is let go by
-  // pressDownNow's limit.
-  const wait = pressDownNow() ? 500 : Math.max(redrawNotBefore - now, REDRAW_AFTER_RELEASE_MS - (now - pressDown.releasedAt));
+  // Held by a press or an open menu: looked at again at the release
+  // (pressNote) or the closing (menuClosed), and every half second too, so
+  // one that goes unnoticed is let go by pressDownNow's or menuOpenNow's limit.
+  const wait = pressDownNow() || menuOpenNow() ? 500 : Math.max(redrawNotBefore - now, REDRAW_AFTER_RELEASE_MS - (now - pressDown.releasedAt));
   if(wait > 0){ redrawTimer = setTimeout(()=>{ redrawTimer = null; redrawKick(); }, wait); return; }
   redrawFrame = requestAnimationFrame(redrawRun);
 }
 function redrawRun(){
   redrawFrame = 0;
   if(!redrawWanted) return;
-  if(pressHeld()) return redrawKick(); // pressed since the frame was asked for
+  if(pressHeld() || menuOpenNow()) return redrawKick(); // pressed, or a menu opened, since the frame was asked for
   const wanted = redrawWanted; redrawWanted = null;
   if(wanted !== "any" && !wanted.has(appMode)) return;
   const t0 = performance.now();
@@ -54476,7 +54518,7 @@ async function activateItem(itemId, autoplay, opts){
   // A press's own track change (Next, a double-click) comes after its
   // release, so it's drawn at once as before.
   if(pressDownNow() || document.hidden){ redrawSoon("playing"); return; }
-  if(appMode==="playing") renderRail(); // the ▶ beside the playlist that's now playing
+  if(appMode==="playing") renderRailCalm(); // the ▶ beside the playlist that's now playing
   renderPlayer();
   // Confirms exactly which row just actually started — a track playing, a
   // silence beginning, or arrival at a stop — at the moment it happened,
@@ -56383,7 +56425,8 @@ document.getElementById("railToggle").addEventListener("click", (e)=>{ e.stopPro
    Send this file with feedback). The ⋯ keeps its place on every row,
    hidden until hover or selection, so nothing moves; the item that
    deletes or removes comes last, under a line, in rust.
-   The rows are drawn again whole at any moment (a sync, the library read again),
+   A background redraw waits while a menu is open (menuOpenNow); one that a
+   press or a change of tab sets off doesn't, and draws the rows again whole,
    so a menu's items hold IDs and find their things when chosen
    (edFolderMenu and the rest), and the menu closes when its ⋯ leaves the
    page, on a scroll, a press elsewhere, Escape, a dialog or a tab. While
@@ -56400,7 +56443,7 @@ function rowMenuBtnHtml(){
   }
   return rowMenuBtnCache.html;
 }
-let rowMenuState = null; // the open one: {pop, anchor, row, watch, away, keys, moved}
+let rowMenuState = null; // the open one: {pop, anchor, row, watch, away, keys, moved, since}; while there is one, background redraws wait (menuOpenNow)
 function closeRowMenu(focusBack){
   const s = rowMenuState;
   if(!s) return;
@@ -56414,6 +56457,7 @@ function closeRowMenu(focusBack){
   document.removeEventListener("scroll", s.moved, true);
   window.removeEventListener("resize", s.moved);
   if(focusBack && s.anchor.isConnected) s.anchor.focus({preventScroll: true});
+  menuClosed();
 }
 // items: {act, label, run, danger, tip} or "-" for a line; null is left out.
 function openRowMenu(anchor, items){
@@ -56469,7 +56513,7 @@ function openRowMenu(anchor, items){
   // in, by the browser's own report, no clock.
   const watch = new MutationObserver(()=>{ if(!anchor.isConnected) closeRowMenu(); });
   watch.observe(anchor.closest("#editorColA, #editorColB, #editorColCList, #editorColD, #libColArtists, #libColAlbums, #libColTracks, #libTableWrap, #rail") || document.body, {childList: true, subtree: true});
-  rowMenuState = {pop, anchor, row, watch, away, keys, moved};
+  rowMenuState = {pop, anchor, row, watch, away, keys, moved, since: Date.now()};
   setTimeout(()=>{
     if(!rowMenuState || rowMenuState.pop !== pop) return;
     document.addEventListener("pointerdown", away, true);
@@ -77802,7 +77846,7 @@ async function followFree(why){
   followMark();
   scheduleBackupCheck(); // (its backups are its own from now on)
   redrawSoon();
-  if(appMode === "playing") renderRail();
+  if(appMode === "playing") renderRailCalm();
   if(settingsPageOpen()) renderSettingsPage(); // (its sections come back)
   return true;
 }
@@ -78080,7 +78124,7 @@ const FOLLOW_LOOK_EVERY_MS = window.__followLookMs || 6 * 3600000, FOLLOW_LOOK_A
 const FOLLOW_LOOK_AGAIN_MS = 240000; // after a look that got no answer at all: 4 minutes (housekeeping's next turn), doubling each time up to the six hours
 let followLookOwed = false, followLooking = false;
 let followLookSaid = null; // {text, at}: Settings' line after a look asked for there
-function followDrawn(){ try{ if(appMode === "playing") renderRail(); if(settingsPageOpen() && settingsSection === "shared") renderSettingsSection(); updateBackupIndicator(); }catch(err){} }
+function followDrawn(){ try{ if(appMode === "playing") renderRailCalm(); if(settingsPageOpen() && settingsSection === "shared") renderSettingsSection(); updateBackupIndicator(); }catch(err){} }
 // Has its offering ended? {how, date}: "off" (turned off: the offering's own
 // file says so), "ranOut" (its date passed: known from the date, looked at
 // or not), "gone" (no longer there). f: this library's, or another's short
