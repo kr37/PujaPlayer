@@ -32,9 +32,27 @@ when it finishes, and brings the rest up to date.
   device, then the upload (page 2.15.017 is on `main` since #94). Google Play is another
   conversation's.
 - **In progress:** "Other players don't interrupt the main player" (2 Jan,
-  kr37): no other player stops Playing's. The page on `dev` (the Splitter,
-  "Play it now", the previews in the phone and tablet apps); the apps'
-  shell on a branch of its own, `previews-over`.
+  kr37): no other player ever stops Playing's. In detail, for the other
+  conversation on `dev` (kr37, 2 Jan, 12:28 AM: "be verbose"):
+  - **Takes page 2.17.038 and shell 2.17.8.** Please use .039 on. As of
+    12:35 AM the page's change is written and its tests pass, not yet on
+    `dev`: being written up, then pushed in one commit.
+  - **Touched in 37-player.html:** `splitPlayRange` and `openFilePlayer`
+    (each loses its line that paused Playing); the apps' own player:
+    `iosNativeElement` (the wrapped `play`), the new `iosNativeOver`, one
+    call to it in `iosNativeSync` and in `iosNativeSnapshot`,
+    `iosNativeTick`'s idle test, three fields of `iosNative`. Nothing in
+    `activateItem`, `togglePlay`, the previews' own code, sync or redraws.
+  - **Other files:** help/100 Setup.md (one phrase; help.json and the
+    built-in Help made again), tests/mainplays.js (new), iosnative.js,
+    debug-hooks.js (at its end), topics.txt, README.md; docs/notes/playback.md
+    and import-and-files.md, NOTES.md (one standing decision), the end of
+    docs/history/2.17.md.
+  - **Shell:** branch `previews-over`, from `desktop`: the Swift and Kotlin
+    players (`over`), ios_native.rs, native-audio/src/lib.rs. Both compile
+    on GitHub. Not pushed to `desktop` (that starts a build) till kr37 says.
+  - **Left:** the write-up, the push, kr37's trial on the iPad and the Pixel.
+  - `check-previews-over` was for that compiling only; can be deleted.
 - **Merged into `desktop`:** #97, shell 2.17.7, 1 Jan: the stability
   audit's shell fixes, tried well on the Pixel and the iPad.
 - **Released:** #100, page 2.17.037, 1 Jan: the page sticking while files
