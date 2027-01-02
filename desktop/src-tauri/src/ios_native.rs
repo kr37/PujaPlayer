@@ -96,14 +96,15 @@ pub async fn p37_native_update(app: tauri::AppHandle, items: Vec<Item>, index: i
 
 // The player's buttons, its speed ("rate": `value` times, 0.25 to 4, tracks
 // only), whether it waits for a press after an interruption ("waits":
-// `value` 1 or 0), and where it is ("state", with its log lines after `value`).
+// `value` 1 or 0), whether a player of the page's own plays over it ("over":
+// 1 or 0, shell 2.17.8), and where it is ("state", with its log lines after `value`).
 #[tauri::command]
 pub async fn p37_native_cmd(app: tauri::AppHandle, cmd: String, value: Option<f64>) -> Result<serde_json::Value, String> {
     #[cfg(mobile)]
     {
         let name: &'static str = match cmd.as_str() {
             "state" => "state", "pause" => "pause", "resume" => "resume", "seek" => "seek",
-            "next" => "next", "previous" => "previous", "rate" => "rate", "waits" => "waits", "halt" => "halt", "release" => "release", "relayout" => "relayout",
+            "next" => "next", "previous" => "previous", "rate" => "rate", "waits" => "waits", "halt" => "halt", "release" => "release", "over" => "over", "relayout" => "relayout",
             _ => return Err(format!("no such command: {}", cmd)),
         };
         crate::blocking(move || run(&app, name, serde_json::json!({ "value": value.unwrap_or(0.0) }))).await

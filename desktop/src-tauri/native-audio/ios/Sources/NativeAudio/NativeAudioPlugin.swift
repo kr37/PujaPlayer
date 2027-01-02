@@ -47,11 +47,17 @@
 //    another). Headphones pulled out pause. A change of the sound's route
 //    restarts the engine where it was.
 //  - A player of the page's own (a preview, on Edit Playlists or the
-//    Library) asks this one to let go first (`release`: paused where it
-//    was, the engine stopped, the audio session given up), or iOS took
-//    WebKit's sound for another app's: this player was "interrupted", with
-//    a fade, and the preview's first tap didn't play (kr37's iPad, 16 Dec
-//    2026). Play here, or the lock screen's, takes the session back.
+//    Library, the Splitter's) never stops this one (`over`, shell 2.17.8;
+//    kr37, 2 Jan 2027). iOS takes WebKit's sound for another app's: started
+//    over this one it "interrupted" it, with a fade, and its own first tap
+//    didn't play (kr37's iPad, 16 Dec 2026). A session that mixes isn't
+//    interrupted by one that doesn't, so the page says 1 before its player
+//    starts and the session mixes while it plays, and 0 once none has played
+//    for a second. Only meanwhile: a session that mixes isn't on the lock
+//    screen. Play here, the lock screen's Play and leaving the screen take
+//    the sound back too, which stops the page's player. With nothing playing
+//    here the session is given up instead, the place kept (`letGo`).
+//    `release` does that always: a page from before 2.17.038 asks for it.
 //  - Speed (shell 2.14.6; `rate`, and with `play`): 0.25 to 4×, tracks
 //    only (a silence keeps its length), the pitch kept by Apple's time-pitch
 //    unit between the mixer and the EQ. The unit is in the sound's path only
@@ -123,6 +129,7 @@ struct NativeState: Encodable {
   let heldPlay: Bool  // it was to play
   let heldFor: Double  // seconds
   let active: Bool  // holds the app's audio session
+  let over: Bool  // shares the sound with a player of the page's own
   let rate: Double  // the speed tracks play at
   let events: Bool  // it tells its changes (tellChanges)
   let logTo: Int  // the number of the last log line
@@ -171,6 +178,7 @@ class NativeAudioPlugin: Plugin {
   private var logTaken = 0  // the last line a page has had
   private var commandsOn = false
   private var sessionActive = false
+  private var sharing = false { didSet { if sharing != oldValue { changed() } } }  // the session mixes: a player of the page's own plays over this one (`over`)
   // Told when something other than the clock changes (shell 2.17.4), once for
   // all that changes at one go: the shell passes it to the page, which looks.
   private var tellPage: Channel?
@@ -200,6 +208,7 @@ class NativeAudioPlugin: Plugin {
     nc.addObserver(self, selector: #selector(routeChanged(_:)), name: AVAudioSession.routeChangeNotification, object: session)
     nc.addObserver(self, selector: #selector(engineChanged(_:)), name: .AVAudioEngineConfigurationChange, object: engine)
     nc.addObserver(self, selector: #selector(servicesReset(_:)), name: AVAudioSession.mediaServicesWereResetNotification, object: session)
+    nc.addObserver(self, selector: #selector(leaving(_:)), name: UIApplication.willResignActiveNotification, object: nil)
     nc.addObserver(self, selector: #selector(comingBack(_:)), name: UIApplication.willEnterForegroundNotification, object: nil)
     nc.addObserver(self, selector: #selector(becameActive(_:)), name: UIApplication.didBecomeActiveNotification, object: nil)
   }
@@ -388,6 +397,15 @@ class NativeAudioPlugin: Plugin {
     DispatchQueue.main.async { self.step(-1); invoke.resolve(self.stateNow(since: Int.max)) }
   }
 
+  // A player of the page's own is about to play over this one (1), or none has for a second (0).
+  @objc public func over(_ invoke: Invoke) throws {
+    let on = ((try? invoke.parseArgs(ValueArgs.self))?.value ?? 0) != 0
+    DispatchQueue.main.async {
+      if on { self.share() } else { self.alone() }
+      invoke.resolve(self.stateNow(since: Int.max))
+    }
+  }
+
   @objc public func release(_ invoke: Invoke) throws {
     DispatchQueue.main.async {
       if self.has, self.playing { self.note("paused for a player of the page's own") }
@@ -400,6 +418,7 @@ class NativeAudioPlugin: Plugin {
   @objc public func halt(_ invoke: Invoke) throws {
     DispatchQueue.main.async {
       self.stopNode()
+      self.sharing = false  // (the session mixes until the next play sets it, sessionOn)
       self.has = false
       self.held = 0
       self.playing = false
@@ -424,7 +443,7 @@ class NativeAudioPlugin: Plugin {
     return NativeState(
       has: has, id: c?.id, kind: c?.kind, index: index, position: position(), duration: duration(),
       playing: playing, atEnd: atEnd, failed: failedId, held: held, heldWhy: heldWhy, heldPlay: heldPlay,
-      heldFor: held > 0 ? Date().timeIntervalSince(heldAt) : 0, active: sessionActive, rate: Double(speed), events: tellPage != nil, logTo: logSeq, log: lines)
+      heldFor: held > 0 ? Date().timeIntervalSince(heldAt) : 0, active: sessionActive, over: sharing, rate: Double(speed), events: tellPage != nil, logTo: logSeq, log: lines)
   }
 
   private func name(_ it: NativeItem?) -> String {
@@ -657,8 +676,13 @@ class NativeAudioPlugin: Plugin {
   }
 
   // The engine stopped and the session given up (the place kept: play starts the track again there).
+  // Paused just before, the place is the one `pause` noted: asked again in that moment, the node gave
+  // where its scheduled part began, and the track went back to where it had last been started or moved to
+  // (kr37's iPad, 16 Dec 2026, twice: eight and eleven seconds into it, back at 0:43; report
+  // 2026-12-17-152044-cf914e).
   private func letGo() {
-    if let c = cur, c.kind == "track", file != nil { lastPos = trackPos() }
+    if playing, let c = cur, c.kind == "track", file != nil { lastPos = trackPos() }
+    sharing = false
     gen += 1
     node.stop()
     scheduled = false
@@ -669,6 +693,37 @@ class NativeAudioPlugin: Plugin {
       sessionActive = false
     }
     nowPlaying()
+  }
+
+  // The sound shared with a player of the page's own, which starts once this is answered. Playing, or
+  // waiting at a stop or a track (whose lock-screen Play needs the session): it mixes, and nothing here
+  // stops. Otherwise nothing of this one's can be interrupted, and the session is given up, so that
+  // taking it back (`alone`) can't cut off another app's sound begun meanwhile.
+  private func share() {
+    guard has, sessionActive, !sharing else { return }
+    guard !atEnd, playing || held > 0 || cur?.kind == "stop" else { letGo(); return }
+    do {
+      try AVAudioSession.sharedInstance().setCategory(.playback, mode: .default, options: [.mixWithOthers])
+      sharing = true
+      note("plays on under a player of the page's own")
+    } catch {
+      note("sharing the sound: \(describe(error)); paused for the page's player")
+      pause()
+      letGo()
+    }
+  }
+
+  // The sound its own again. Refused (the app is no longer in front, say), it goes on mixing, and the page asks again.
+  private func alone() {
+    guard has, sharing, sessionOn() == nil else { return }
+    note("has the sound to itself again")
+    nowPlaying()
+  }
+
+  // Leaving the screen, while iOS still allows it: off screen the page sleeps and wouldn't say so, and the
+  // lock screen needs the session to be this player's alone.
+  @objc private func leaving(_ n: Notification) {
+    if Thread.isMainThread { alone() } else { DispatchQueue.main.async { self.alone() } }
   }
 
   // Every quarter second while there's a playlist: a silence's end, the
@@ -782,12 +837,13 @@ class NativeAudioPlugin: Plugin {
     return "\(error.localizedDescription) (\(code)\(fourOk ? ", '\(four!)'" : ""))"
   }
 
-  // Nil when the session is on; otherwise what went wrong.
+  // Nil when the session is on, and this player's alone (not mixing); otherwise what went wrong.
   private func sessionOn() -> String? {
     do {
       try AVAudioSession.sharedInstance().setCategory(.playback, mode: .default)
       try AVAudioSession.sharedInstance().setActive(true)
       sessionActive = true
+      sharing = false
       return nil
     } catch {
       let e = describe(error)
@@ -805,6 +861,7 @@ class NativeAudioPlugin: Plugin {
       if type == .began {
         if self.engine.isRunning == false { self.scheduled = false }  // the system stopped it: the node's place is gone
         self.sessionActive = false
+        self.sharing = false
         self.interruptedPlaying = self.playing
         if self.playing { self.pause() }
         // The node emptied, not only paused (shell 2.14.8): `pause` leaves it be when the system has
