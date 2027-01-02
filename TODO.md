@@ -40,11 +40,12 @@ when it finishes, and brings the rest up to date.
   a followed library let go of its offering (.013), and the data-safety
   audit's fixes 1 to 4, after kr37's trial on his Mac and Surface.
   Before it: #95, page 2.17.002.1, the audit's fixes 1 to 3 alone.
-- **On `dev`, not yet on `main`:** 2.17.015 to .021, the audit's other
+- **In a pull request to `main`** (1 Jan, for kr37's merge; #97 waits
+  for it): 2.17.015 to .021, the audit's other
   fixes (kr37, 31 Dec: "happy for all of the first audit's fixes to
   proceed"; sync.php changed in .020); .022, words; .023, a page made
   again takes up the app's player; .024, an export past 100 MB in
-  WebKit; .025 to .028, .030 and .031, the stability audit's fixes 4 to 8, the page's.
+  WebKit; .025 to .031, the stability audit's page fixes, 4 to 8.
 - **Builds** (Releases page): 127m (page 2.15.010, shell 2.15.1) follows
   `main` and is on the public home page since 28 Dec; kr37, 29 Dec: "127m
   works on all devices". 134m (page 2.17.002, shell 2.17.0, for dragging
