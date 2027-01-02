@@ -41,6 +41,8 @@ ffmpeg -loglevel error -y -f lavfi -i "sine=frequency=420:duration=3" -ac 2 -c:a
 ffmpeg -loglevel error -y -f lavfi -i "sine=frequency=430:duration=3" -ac 2 -ar 48000 -c:a mlp -strict -2 conv/more.mlp
 ffmpeg -loglevel error -y -f lavfi -i "sine=frequency=440:duration=3" -ac 2 -ar 48000 -c:a truehd -strict -2 conv/more.thd
 ffmpeg -loglevel error -y -f lavfi -i "sine=frequency=450:duration=3" -ac 2 -c:a aac -f ipod conv/more.m4r
+# Apple Lossless, in the M4A container it always comes in, named .alac as a few programs do (2.17.043).
+ffmpeg -loglevel error -y -f lavfi -i "sine=frequency=440:duration=4" -ac 2 -ar 44100 -c:a alac -f ipod conv/more.alac
 # GSM is written by hand, 150 frames of 20 ms (a buzz): Homebrew's ffmpeg has no
 # GSM encoder, and the frames are plain bits (GSM 06.10, 33 bytes each).
 python3 - conv/more.gsm <<'PY'

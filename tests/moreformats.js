@@ -1,13 +1,14 @@
 // The formats added in 2.10.007 (kr37, 17 Dec 2026: "37 Player would read any
 // file that ffmpeg can make playable", picked by extension): RF64, MLP,
 // TrueHD, an .m4r ringtone and GSM each come in, and each ends up a track
-// that plays here, converted where this browser can't play it.
+// that plays here, converted where this browser can't play it. And Apple
+// Lossless in a file named .alac (2.17.043).
 //   node moreformats.js     (servers from serve.sh; www/ffmpeg/ and www/conv/ from make-fixtures.sh)
 const puppeteer = require('puppeteer-core');
 const sleep = ms=>new Promise(r=>setTimeout(r,ms));
 let fails = 0; const ok=(c,m)=>{ console.log((c?'ok   ':'FAIL ')+m); if(!c) fails++; };
 const clickText = (p, sel, src) => p.evaluate((sel, src)=>{ const re=new RegExp(src); const el=[...document.querySelectorAll(sel)].find(e=>e.offsetParent!==null && re.test(e.textContent.trim())); if(el){ el.click(); return true; } return false; }, sel, src);
-const NAMES = ['more.rf64', 'more.mlp', 'more.thd', 'more.m4r', 'more.gsm'];
+const NAMES = ['more.rf64', 'more.mlp', 'more.thd', 'more.m4r', 'more.gsm', 'more.alac'];
 (async()=>{
   const b = await puppeteer.launch({executablePath: process.env.CHROME || '/usr/bin/google-chrome', args:['--no-sandbox','--autoplay-policy=no-user-gesture-required'], protocolTimeout: 120000});
   const p = await (await b.createBrowserContext()).newPage(); await p.setViewport({width:1300,height:900});
@@ -34,9 +35,9 @@ const NAMES = ['more.rf64', 'more.mlp', 'more.thd', 'more.m4r', 'more.gsm'];
     if(lib.length === NAMES.length && lib.every(t=> t.d > 2 && !t.nc) && !st.running && !st.queue.length) break;
   }
   console.log('library:', JSON.stringify(lib));
-  ok(lib.length === NAMES.length, 'five tracks: each taken in by its extension');
+  ok(lib.length === NAMES.length, 'six tracks: each taken in by its extension');
   ok(lib.every(t=> t.d > 2 && !t.nc), 'each a track that plays here, converted where it had to be');
-  ok(lib.filter(t=> t.file === 'more.mp3').length === 4 && lib.some(t=> t.file === 'more.m4a'), 'RF64, MLP, TrueHD and GSM converted; the ringtone, AAC already, as an .m4a');
+  ok(lib.filter(t=> t.file === 'more.mp3').length === 5 && lib.some(t=> t.file === 'more.m4a'), 'RF64, MLP, TrueHD, GSM and .alac converted; the ringtone, AAC already, as an .m4a');
   console.log(fails ? fails + ' FAILED' : 'ALL OK');
   await b.close();
 })().catch(e=>{ console.log('ERR', e); process.exit(1); });

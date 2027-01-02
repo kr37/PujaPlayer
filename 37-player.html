@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.17.042">
+<meta name="app-version" content="2.17.043">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">PujaPlayer</title>
@@ -65177,7 +65177,7 @@ async function buildZipBlob(entries, onProgress){
 // make playable", by the name's extension, never by ffmpeg looking: RF64,
 // DSD, Musepack, TAK, Shorten, ringtones, GSM, QCELP, ATRAC, MLP and TrueHD,
 // NIST SPHERE.)
-const AUDIO_EXTENSIONS = "mp3 wav m4a m4b aac ogg oga opus flac webm weba aif aiff aifc wma ape wv tta caf amr mka mp2 ac3 eac3 dts au snd voc w64 spx ra 3ga rf64 dsf dff mpc mpp tak shn m4r gsm qcp oma aa3 at3 mlp thd sph".split(" ");
+const AUDIO_EXTENSIONS = "mp3 wav m4a m4b aac ogg oga opus flac webm weba aif aiff aifc wma ape wv tta caf amr mka mp2 ac3 eac3 dts au snd voc w64 spx ra 3ga rf64 dsf dff mpc mpp tak shn m4r gsm qcp oma aa3 at3 mlp thd sph alac".split(" ");
 const VIDEO_EXTENSIONS = "mp4 m4v mov mkv avi wmv flv mpg mpeg 3gp mts m2ts ts vob".split(" ");
 const AUDIO_ACCEPT = "audio/*," + AUDIO_EXTENSIONS.map(e=> "." + e).join(",");
 const IMPORT_ACCEPT = AUDIO_ACCEPT + ",video/*," + VIDEO_EXTENSIONS.map(e=> "." + e).join(",");

@@ -77,7 +77,7 @@ A change here can reach these; read that file's part first.
 - **Audio:** `AUDIO_EXTENSIONS`, everything browsers play plus what the
   converter decodes (WMA, ALAC, AC-3, DTS, WavPack, TTA, CAF, MP2,
   RealAudio…; since 2.10.007
-  also RF64, DSD, Musepack, TAK, Shorten, .m4r, GSM, QCELP, ATRAC, MLP,
+  also RF64, DSD, Musepack, TAK, Shorten, .m4r, .alac, GSM, QCELP, ATRAC, MLP,
   TrueHD and NIST SPHERE, kr37 17 Dec 2026: "any file that ffmpeg can make
   playable", by the extension, never by ffmpeg looking; RF64, MLP, TrueHD,
   .m4r and GSM checked by moreformats.js, the rest trusted to
