@@ -56,4 +56,80 @@
   Pop $R9
   Pop $R8
   Pop $R7
+  !insertmacro P37_AUDIO_OFFER
+!macroend
+
+; An uninstall by hand; an update's keeps what the new version writes again.
+!macro NSIS_HOOK_POSTUNINSTALL
+  ${If} $UpdateMode <> 1
+    !insertmacro P37_AUDIO_WITHDRAW
+  ${EndIf}
+!macroend
+
+; PujaPlayer offered for audio files (shell 2.17.8; kr37, 2 Jan 2027: Explorer's
+; Open with didn't list it): under Open with, and in Settings > Apps > Default
+; apps, where a person can choose it for a type. Only offered: no type's own
+; default is touched (20 Nov 2026: never taken over unasked). So not by Tauri's
+; fileAssociations, whose APP_ASSOCIATE sets the type's default, which is right
+; for .37p alone (tauri.windows.conf.json). The same types as on the Mac
+; (tauri.macos.conf.json). A file comes on the command line (files_in_args).
+;
+; Three places, as Windows asks: a class of our own (PujaPlayer.Audio) that each
+; type names under OpenWithProgids; the program's own entry under Applications,
+; for its name there and the types it takes; and its Capabilities, listed in
+; RegisteredApplications, which Default apps reads. In the person's own part of
+; the registry (SHCTX), as the rest of this installer.
+;
+; Not in the .msi, which has no such step.
+!macro P37_AUDIO_TYPES DO
+  !insertmacro ${DO} "mp3"
+  !insertmacro ${DO} "m4a"
+  !insertmacro ${DO} "m4b"
+  !insertmacro ${DO} "aac"
+  !insertmacro ${DO} "wav"
+  !insertmacro ${DO} "aif"
+  !insertmacro ${DO} "aiff"
+  !insertmacro ${DO} "aifc"
+  !insertmacro ${DO} "flac"
+  !insertmacro ${DO} "ogg"
+  !insertmacro ${DO} "oga"
+  !insertmacro ${DO} "opus"
+  !insertmacro ${DO} "webm"
+  !insertmacro ${DO} "weba"
+  !insertmacro ${DO} "mka"
+  !insertmacro ${DO} "wma"
+  !insertmacro ${DO} "alac"
+  !insertmacro ${DO} "caf"
+!macroend
+!macro P37_AUDIO_TYPE_OFFER EXT
+  WriteRegStr SHCTX "Software\Classes\.${EXT}\OpenWithProgids" "PujaPlayer.Audio" ""
+  WriteRegStr SHCTX "Software\Classes\Applications\${MAINBINARYNAME}.exe\SupportedTypes" ".${EXT}" ""
+  WriteRegStr SHCTX "${MANUPRODUCTKEY}\Capabilities\FileAssociations" ".${EXT}" "PujaPlayer.Audio"
+!macroend
+; (The type's own keys stay, empty or not: other programs keep theirs there.)
+!macro P37_AUDIO_TYPE_WITHDRAW EXT
+  DeleteRegValue SHCTX "Software\Classes\.${EXT}\OpenWithProgids" "PujaPlayer.Audio"
+!macroend
+!macro P37_AUDIO_OFFER
+  WriteRegStr SHCTX "Software\Classes\PujaPlayer.Audio" "" "Audio file"
+  WriteRegStr SHCTX "Software\Classes\PujaPlayer.Audio\DefaultIcon" "" "$INSTDIR\${MAINBINARYNAME}.exe,0"
+  WriteRegStr SHCTX "Software\Classes\PujaPlayer.Audio\Application" "ApplicationName" "${PRODUCTNAME}"
+  WriteRegStr SHCTX "Software\Classes\PujaPlayer.Audio\Application" "ApplicationIcon" "$INSTDIR\${MAINBINARYNAME}.exe,0"
+  WriteRegStr SHCTX "Software\Classes\PujaPlayer.Audio\shell\open\command" "" "$\"$INSTDIR\${MAINBINARYNAME}.exe$\" $\"%1$\""
+  WriteRegStr SHCTX "Software\Classes\Applications\${MAINBINARYNAME}.exe" "FriendlyAppName" "${PRODUCTNAME}"
+  WriteRegStr SHCTX "Software\Classes\Applications\${MAINBINARYNAME}.exe\shell\open\command" "" "$\"$INSTDIR\${MAINBINARYNAME}.exe$\" $\"%1$\""
+  WriteRegStr SHCTX "${MANUPRODUCTKEY}\Capabilities" "ApplicationName" "${PRODUCTNAME}"
+  WriteRegStr SHCTX "${MANUPRODUCTKEY}\Capabilities" "ApplicationDescription" "Audio player with a waveform seekbar and playlists"
+  WriteRegStr SHCTX "${MANUPRODUCTKEY}\Capabilities" "ApplicationIcon" "$INSTDIR\${MAINBINARYNAME}.exe,0"
+  !insertmacro P37_AUDIO_TYPES P37_AUDIO_TYPE_OFFER
+  WriteRegStr SHCTX "Software\RegisteredApplications" "${PRODUCTNAME}" "${MANUPRODUCTKEY}\Capabilities"
+  !insertmacro UPDATEFILEASSOC
+!macroend
+!macro P37_AUDIO_WITHDRAW
+  DeleteRegValue SHCTX "Software\RegisteredApplications" "${PRODUCTNAME}"
+  DeleteRegKey SHCTX "${MANUPRODUCTKEY}\Capabilities"
+  !insertmacro P37_AUDIO_TYPES P37_AUDIO_TYPE_WITHDRAW
+  DeleteRegKey SHCTX "Software\Classes\Applications\${MAINBINARYNAME}.exe"
+  DeleteRegKey SHCTX "Software\Classes\PujaPlayer.Audio"
+  !insertmacro UPDATEFILEASSOC
 !macroend
