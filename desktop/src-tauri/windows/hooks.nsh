@@ -71,8 +71,13 @@
 ; apps, where a person can choose it for a type. Only offered: no type's own
 ; default is touched (20 Nov 2026: never taken over unasked). So not by Tauri's
 ; fileAssociations, whose APP_ASSOCIATE sets the type's default, which is right
-; for .37p alone (tauri.windows.conf.json). The same types as on the Mac
-; (tauri.macos.conf.json). A file comes on the command line (files_in_args).
+; for .37p alone (tauri.windows.conf.json). A file comes on the command line
+; (files_in_args).
+;
+; Only the types WebView2 plays as they are (kr37, 2 Jan 2027: "we only list
+; ourself to the OS as a player for files that we can play instantly, without
+; converting"): not .aif, .aiff, .aifc, .wma, .caf or .alac, which Import takes
+; and converts; nor .webm, which plays but is mostly video.
 ;
 ; Three places, as Windows asks: a class of our own (PujaPlayer.Audio) that each
 ; type names under OpenWithProgids; the program's own entry under Applications,
@@ -87,19 +92,12 @@
   !insertmacro ${DO} "m4b"
   !insertmacro ${DO} "aac"
   !insertmacro ${DO} "wav"
-  !insertmacro ${DO} "aif"
-  !insertmacro ${DO} "aiff"
-  !insertmacro ${DO} "aifc"
   !insertmacro ${DO} "flac"
   !insertmacro ${DO} "ogg"
   !insertmacro ${DO} "oga"
   !insertmacro ${DO} "opus"
-  !insertmacro ${DO} "webm"
   !insertmacro ${DO} "weba"
   !insertmacro ${DO} "mka"
-  !insertmacro ${DO} "wma"
-  !insertmacro ${DO} "alac"
-  !insertmacro ${DO} "caf"
 !macroend
 !macro P37_AUDIO_TYPE_OFFER EXT
   WriteRegStr SHCTX "Software\Classes\.${EXT}\OpenWithProgids" "PujaPlayer.Audio" ""
