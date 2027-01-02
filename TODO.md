@@ -43,7 +43,9 @@ when it finishes, and brings the rest up to date.
   - **Left, kr37's:** the word for `desktop`, and whether other shell
     changes go with it; then to try on the iPad and the Pixel: a playlist
     playing, Library's and Edit Playlists' players over it, several in a
-    row, the screen locked during one, and at a stop.
+    row, the screen locked during one, and at a stop. To decide: whether
+    "Play it now" (a file double-clicked) pauses Playing on a Personal
+    device; now both sound, and its dialog covers Playing's Pause.
   - `check-previews-over` only compiled it on GitHub; can be deleted.
   [2.17 · 2.17.038; docs/history/shell.md on that branch]
 - **In progress, on `dev`:** "Menus that closed as files arrived" (2 Jan,
