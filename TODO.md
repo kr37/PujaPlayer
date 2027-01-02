@@ -48,18 +48,17 @@ when it finishes, and brings the rest up to date.
     playing, Library's and Edit Playlists' players over it, several in a
     row, the screen locked during one, and at a stop. On the Surface: Open
     with, and a file double-clicked while a playlist plays, both modes.
-  - **Being decided with kr37** (2 Jan, on his Surface): files opened from
-    Explorer. "Play and import" (to be "Import and play") plays in the
-    Library's player: hidden if that's hidden, stopped by going to Playing,
-    over Playing even on Personal. Would touch `openWithFiles`,
-    `openFilePlayer`, `recordLastImport`, `playLibraryPreview`.
+  - **Files opened from outside, 2.17.042, on `dev`, whole:** one small
+    player for them; a Personal device plays at once, a Center's is asked.
+    kr37 to try on the Surface. He is looking over the list of file types
+    PujaPlayer is offered for on each system before `previews-over` is merged.
   - `check-previews-over` only compiled it on GitHub; can be deleted.
-  [2.17 · 2.17.038, .038.1, .041 (Help); docs/history/shell.md there]
+  [2.17 · 2.17.038, .038.1, .041, .042; docs/history/shell.md there]
 - **On `dev`, whole, to try:** 2.17.039 and .040, "Menus that closed as
   files arrived" (2 Jan): a library's files right for other players. Every
   picture goes into a file as a JPEG or PNG that says so; Check library has
   one artwork step and one for the tracks' own files. **Nothing more of it
-  is being worked on; .042 on is free.** Left, kr37's: split a track from a
+  is being worked on; .043 on is free.** Left, kr37's: split a track from a
   shared library, copy a piece from Finder or Explorer into iTunes, and see
   its picture; run the two steps on his own library. Left to build, if he
   wants it: a button in the summary that settles a file that says

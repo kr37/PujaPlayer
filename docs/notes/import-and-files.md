@@ -154,9 +154,9 @@ A change here can reach these; read that file's part first.
   desktop app (macOS lists it for audio as an alternate, never the default;
   Windows and Linux pass paths on the command line;
   `desktopOpenedFilesStart`, `desktopTakeOpenedFiles`). `openWithFiles`
-  asks Play it now (`openFilePlayer`: a player of its own, the library
-  untouched) / Import / Play and import (`playAfterImport`). Not on iOS,
-  iPadOS, Safari or Firefox. [1.x · 1.4.023; 2.6-2.7 · 2.6.000]
+  asks, or plays at once on a Personal device (playback.md, "Files opened
+  from outside"). Not on iOS, iPadOS, Safari or Firefox. [1.x · 1.4.023;
+  2.6-2.7 · 2.6.000; 2.17 · 2.17.042]
 - **An offering** (2.11.038): Import / Export → Open an offering, or its
   link opened in a browser, copies someone's playlists into a Received
   folder, their recordings arriving afterwards (`offeringImport`;

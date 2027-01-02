@@ -44,7 +44,7 @@ async function finishImport(p){
   await p.evaluate(()=>{ localStorage.setItem('__opened', '1'); localStorage.setItem('__fakeOpenAtStart', JSON.stringify(['Users/Me/Downloads/Opened talk.mp3'])); });
   await p.reload({waitUntil: 'networkidle0'});
   let m = await waitModal(p, /Open “Opened talk\.mp3”/);
-  ok(/Open “Opened talk\.mp3”/.test(m) && /Play it now/.test(m) && /Play and import/.test(m), 'a file the app was started with is asked about: Play it now, Import, Play and import');
+  ok(/Open “Opened talk\.mp3”/.test(m) && /Play it now/.test(m) && /Import and play/.test(m), 'a file the app was started with is asked about: Play it now, Import, Import and play');
   // The opened file's root reads that file only.
   const guard = await p.evaluate(async()=>{
     const inv = window.__TAURI_INTERNALS__.invoke, out = {};

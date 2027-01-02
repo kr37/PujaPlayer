@@ -342,12 +342,8 @@ the library (`orphanRow`) and "Play it now" (`openFilePlayer`).
   `togglePlay`; mainplays.js runs each (but the review's) over a playing
   playlist, and a new one gets its line there. Until 2.17.038 the Splitter and Play it now
   paused it. [2.17 · 2.17.038]
-- **But Play it now on a Personal device** (kr37, 2 Jan 2027) pauses
-  Playing, a silence too, keeping its place, and leaves it paused when it
-  closes: a person who opens a file means to hear it instead, and its
-  dialog covers Playing's Pause. On a Center's device both sound: a stray
-  double-click never stops a puja. Play and import plays in the Library,
-  over Playing, in both. [2.17 · 2.17.038.1]
+- **But a file opened from outside, on a Personal device,** pauses Playing
+  (below). [2.17 · 2.17.038.1]
 - **The other way round:** Play on Playing, and each new item there,
   stops Edit Playlists' preview; the Library's plays on. Opening the
   Splitter stops the Library's.
@@ -374,6 +370,35 @@ the library (`orphanRow`) and "Play it now" (`openFilePlayer`).
   plays over Playing pauses the preview, and then Android may refuse the
   sound to Playing, which stays paused. Another app's recording begun just
   then is cut off as Playing takes the sound back.
+
+### Files opened from outside
+
+Double-clicked in Explorer or Finder, or Open with (the apps, and one
+installed from Chrome, Edge or Brave), or shared from Android
+(`takeOpenedFiles`, `openWithFiles`). kr37's design with a session, 2 Jan
+2027, from his trials on the Surface ("very natural way to handle it").
+
+- **Always the small player** (`openFilePlayer`), whichever was chosen:
+  its controls are there as long as it sounds, and closing it ends it. Import
+  and play used the Library's player until 2.17.042: that can be hidden,
+  and going to Playing stops it.
+- **Personal: played at once, no question.** Playing is paused, a silence
+  too, keeps its place, and stays paused when the small player closes.
+  Import is a button there, which ends the sound.
+- **Center: asked first** (Play it now / Import / Import and play), so a
+  stray double-click never adds sound to a puja. Then both sound, and the
+  small player's dialog covers Playing's Pause until it's closed: fine, he
+  says, as playing without importing is outside PujaPlayer's way of working.
+- **Shared from Android: always asked,** Personal or not.
+- **Import and play** (`importOpenedFiles`, `playAfterImport`: that import's
+  own list of files, so never another's): the small player takes the
+  import's summary's place, with its lines, and plays what came in, or was
+  there already, from the library, evened out as anywhere.
+- **Several together** (Windows gives them one by one): added to the
+  question, or to the small player's list (`openedAsk`, `openedPlayer`).
+  One opened more than 2 s after the last is played at once.
+- **Over another dialog:** they wait for it to close.
+  [2.17 · 2.17.038.1, 2.17.042]
 
 ### Interruptions (a call, Siri, an alarm)
 
@@ -710,6 +735,7 @@ Run the ones for what you changed (tests/README.md).
 - The queue and steps: play, stop, nextready, restoreview, firstplay,
   stuckpause, delplaying, deltidy, readagain, presscoming, playread;
   another library's playlist: playlib.
+- Files opened from outside: openwith, openshell.
 - The other players over Playing: mainplays (each in turn, Center and
   Personal), iosnative (the apps': `release` and `over`).
 - Silences: silclock (no animation frames or timeupdates from page load),
