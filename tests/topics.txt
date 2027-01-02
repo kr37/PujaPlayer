@@ -78,6 +78,7 @@ allsettings     screens            quick
 table           screens            quick
 tablepath       screens
 tablewrap       screens
+tablelong       screens            quick
 folderpl        import-and-files   quick
 samename        import-and-files
 reviewlisten    import-and-files,playback
