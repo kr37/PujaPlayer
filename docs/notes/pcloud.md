@@ -226,8 +226,8 @@ version known here than listed there) deletes nothing.
 - **Buckets of a thousand** keep a listing small after years of
   versions.
 - **Tried at real pCloud** on every kind of device kr37 has: Mac, Windows,
-  Linux (.deb and .rpm), iPad and Android (28 Dec 2026). **Not yet**
-  (TODO.md): a VPN (pCloud ties a download link to the address that asked;
+  Linux (.deb and .rpm), iPad and Android (28 Dec 2026). **Not
+  tried, and let go** (kr37, 2 Jan 2027): a VPN (pCloud ties a download link to the address that asked;
   the shell asks and fetches in one go, so it should hold), Deny on the
   real page, the app unlinked in the account.
 

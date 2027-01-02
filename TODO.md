@@ -20,7 +20,7 @@ kr37 types anything here, in any form. The next session files it below and
 says where it went.
 
 
-## Right now (31 Dec 2026)
+## Right now (2 Jan 2027)
 
 Kept current, not added to. A conversation that starts work puts its line
 under "In progress" and pushes it to `dev` at once; it takes the line out
@@ -56,11 +56,10 @@ when it finishes, and brings the rest up to date.
   files arrived" (2 Jan): a library's files right for other players. Every
   picture goes into a file as a JPEG or PNG that says so; Check library has
   one artwork step and one for the tracks' own files. **Nothing more of it
-  is being worked on; .045 on is free.** Left, kr37's: split a track from a
-  shared library, copy a piece from Finder or Explorer into iTunes, and see
-  its picture; run the two steps on his own library. Left to build, if he
-  wants it: a button in the summary that settles a file that says
-  something else than the library (the library's, or the file's).
+  is being worked on; .045 on is free.** Tried by kr37, 2 Jan, on his
+  Surface: two pieces just split, Copy in Library, pasted into a playlist in
+  iTunes, came with picture, title, artist and album; and Check library run
+  ("31 files"). Left to build: its report (Next).
 - **Merged into `desktop`:** #97, shell 2.17.7, 1 Jan: the stability
   audit's shell fixes.
 - **Released** (docs/history/2.17.md): #100, page 2.17.037, 1 Jan: the
@@ -81,6 +80,18 @@ when it finishes, and brings the rest up to date.
 
 Agreed work. kr37 orders and numbers these.
 
+- **Check library: a complete report of what it changed** (kr37, 2 Jan
+  2027, after a run that said 31 files were made complete: "the answer is a
+  bit vague, so probably it fixed the artwork, but I wouldn't know").
+  Every track it changed, by name, and what: which detail was written in,
+  or that it was the picture, and why (missing, a wrong label, a kind other
+  players may not show, too big). Today `chkDetailsWritten` gives one number
+  for a lacking detail and a picture alike, most steps give only a number,
+  and the lists stop at 50. With it: the button that settles a file that
+  says something else than the library (the library's, or the file's). Once
+  it's there he runs Check library on another library, which likely has a
+  few bad pictures. [`checkLibrary`, `detailsLacking`; 2.17 · 2.17.040]
+
 - The page's background work (kr37, 26 Nov; desktop/AUDIT-timing.md): all
   fifteen fixes are built, the last on 12 Dec (2.9.055). **Left:** the
   notice board's safety net looks every 30 s while something waits and
@@ -95,144 +106,55 @@ Agreed work. kr37 orders and numbers these.
   phone had taken the sound?). Not found by reading; the net stays.
   [2.9 · 2.9.055; docs/notes/screens.md, "Redraws"]
 
-#1. **The App Store and Google Play** (kr37, 22 Dec): the iPhone and iPad app and the Android app, both built from `desktop` and on kr37's devices; the features that needed shell changes are in (shell 2.15). Store copies always follow Released, with no "Version to follow" (kr37, 29 Dec; shell 2.15.2). Next, kr37's: the Play account and its 14-day closed test (12+ testers), the App Store record, the export-compliance answer (the iOS app uses Apple's own encryption since shell 2.15.2), the listing's texts (desktop/STORE-LISTING.md), release signing, Play's certificate in assetlinks.json. [desktop/PLAN-stores.md]
+#1. **The App Store and Google Play** (kr37, 22 Dec): the iPhone and iPad app and the Android app, both built from `desktop` and on kr37's devices; the features that needed shell changes are in (shell 2.15). Store copies always follow Released, with no "Version to follow" (kr37, 29 Dec; shell 2.15.2). Next, kr37's: the Play account and its 14-day closed test (12+ testers), the App Store record, the export-compliance answer (the iOS app uses Apple's own encryption since shell 2.15.2), the listing's texts (desktop/STORE-LISTING.md), release signing, Play's certificate in assetlinks.json. At the closed test, see that a phone-to-phone copy and Google's backup carry a library's records (shell 2.14.5; `bmgr` did, 26 Dec) [2.14 · 2.14.017]. [desktop/PLAN-stores.md]
 
 (Not numbered yet.) **Offerings over local Wi-Fi ("Nearby"), what's left** (built and released, #84 and #93): "What it holds…" on its rows (the picker, as on a cloud offering's); giving while another library is open, a bigger job that would make a followed one much more often reachable (kr37 met it 28 Dec; his to decide, "not this moment"). [desktop/PLAN-nearby.md, "Step 2, as built", "Decided"]
 
-(Not numbered yet.) **A new audit: data safety first, then stability** (kr37, 26 and 30 Dec 2026): both parts are written (31 Dec), desktop/AUDIT-data-safety.md and desktop/AUDIT-stability.md. What's left: "For kr37", below. [2.17 · 31 Dec, both entries]
+(Not numbered yet.) **A new audit: data safety first, then stability** (kr37, 26 and 30 Dec 2026): both parts are written (31 Dec), desktop/AUDIT-data-safety.md and desktop/AUDIT-stability.md. Every fix kr37 agreed to is built but: part 1's 13 (the shell's), and 15's second half (old recordings' prints; a disagreement said and settled), once no device is on a page before 2.17.020. To try: "For kr37", below. [2.17 · 31 Dec, both entries]
 
 (Not numbered yet.) **Free up space, what's left** (kr37, 17 and 26 Dec 2026; Undo's kept files done in 2.14.022): converted tracks' kept originals and audio not in the library on the same page (both are on Library cleanup now); in a folder library, the files already on the waiting list (`FILES_GRACE_MS`). [docs/notes/history-and-undo.md]
 
-(Not numbered yet.) **Are the details inside the files, always?** (kr37, 30 Dec 2026: "with the aim to keep the files that people could pull from Explorer always up to date, but checking what the implications of that are, since we avoided that for certain circumstances"). Known places where a file's own details aren't the library's: a recording used in place (an edit to one says so and offers Copy or Move, 2.15.028); over 256 MB in WebKit's browser storage (`BIG_REWRITE_BYTES`; in the apps only an Ogg or a WebM, since 2.15.026); kinds with no writer (raw AAC). Look for others. For files that lack details already there is Check library's eleventh step (2.15.020), run by hand. Since 2.17.006 a folder library's files follow what other devices change, with no recording sent (desktop/PLAN-details-alone.md); not in a browser's storage, and not for files a device had before it joined (Check library's step). [docs/notes/import-and-files.md, "Tags"]
+(Not numbered yet.) **Are the details inside the files, always?** (kr37, 30 Dec 2026: "with the aim to keep the files that people could pull from Explorer always up to date, but checking what the implications of that are, since we avoided that for certain circumstances"). Known places where a file's own details aren't the library's: a recording used in place (an edit to one says so and offers Copy or Move, 2.15.028); over 256 MB in WebKit's browser storage (`BIG_REWRITE_BYTES`; in the apps only an Ogg or a WebM, since 2.15.026); kinds with no writer (raw AAC). Look for others. For files that lack details already there is Check library's last step (2.15.020, 2.17.040), run by hand. Since 2.17.006 a folder library's files follow what other devices change, with no recording sent (desktop/PLAN-details-alone.md); not in a browser's storage, and not for files a device had before it joined (Check library's step). [docs/notes/import-and-files.md, "Tags"]
 
 
 ## For kr37: to do, to try, to decide
 
-- **The data-safety audit, part 1** (31 Dec): desktop/AUDIT-data-safety.md.
-  Built: fixes 1 to 3 (`main`, #95), 4 (2.17.014), 8 to 11, 16, 5, 15
-  and 14 (2.17.015 to .021). Left: 13 (the shell's), and 15's second
-  half (old recordings' prints; a disagreement said and settled), once
-  no device is on a page before 2.17.020. Tried by kr37, 31 Dec, well.
-  [2.17 · 31 Dec, "The data-safety audit, part 1"]
-- **The audit, part 2: stability** (31 Dec): desktop/AUDIT-stability.md.
-  kr37, 1 Jan: build them all. Built: 1 to 4 in the shell (#97), 4 to
-  9 in the page (2.17.025, .026). Left from 6:
-  sending (.028) untried on a real host, Drive, the iPad. [2.17 · 31 Dec, "The stability audit, part 2"]
-- **Tests that fail on `dev`** (GitHub, 1 and 2 Jan): endwatch,
-  pausesync there, once; here `meet`, `dragout` now and then. On `main`
-  too: WebKit `importlog`, `detailsafe`, `playaddr`, `readagain`;
-  Firefox `drive`, `follow`. [2.17 · 2 Jan 2027, "Before #98"]
-- The Wi-Fi share audit's fixes (2.13.005 to 2.13.014; released, #83,
-  its big files and sync.php 2.13.012 tried by kr37 on 24 Dec).
-  To try (build 118d, F13): the Mac app left behind other windows for
-  an evening still syncs (its log has rounds all through).
-  [2.13 · 23 Dec, "The Wi-Fi share: the audit of the connection"]
+Gone through with kr37, 2 Jan 2027; the order is the one to do them in.
+What was settled, decided or let go that day: [2.17 · 2 Jan, "The list for
+kr37, gone through"].
 
-- To try, 2.15.024: Check library's last check alone, on a library of one's
-  own kept as files, then on a shared one (nothing is sent since 2.17.005:
-  each device runs its own). [2.15 · 2.15.020, 2.15.024]
-- Details travel alone (2.17.001 to .006, on `dev`; sync.php 2.17.005 on
-  both sites since 30 Dec, kr37).
-  Tried by kr37, 30 Dec, renames between the Mac app and an iPad in a
-  Drive library: only the details went, and the Mac wrote its file
-  (report 2026-12-31-025719-99d1ca). **To try** still: a picture; a recording over 48 MB sent
-  from two devices at once; Drive and pCloud, which no test reaches.
-  **To decide:** step 5, the other kinds' sound (nothing in sync would use
-  it: a shared library holds only MP3 and M4A); whether a device in a
-  browser's storage stops writing its own edits into its files too; the
-  folder search's 128 KB read per file found, on a slow line.
-  [desktop/PLAN-details-alone.md; 2.17 · 2.17.001 to 2.17.006]
-- To try, 2.15.028, an app: edit a track used in place, then OK, Copy and
-  Move in turn. And edit the track that's playing, close PujaPlayer, open it:
-  half a minute later its file has the edit, unless it's the current track
-  still. [2.15 · 2.15.028]
-- To try, 2.15.026, an app: rename a recording over 256 MB; a few seconds
-  later its file (Show in Finder or Explorer) has the new title. In a shared
-  library it's sent again whole. [2.15 · 2.15.026]
-- To try, 2.15.018, the Windows app on the test channel: split a track, then
-  Show in Explorer on a piece, and drag it into iTunes: its name, artist,
-  album, number and picture come with it. An MP3 first; iTunes may show
-  nothing for a WAV. [2.15 · 2.15.018]
-- To try, pCloud in the apps (it works on every kind of device he has,
-  28 Dec): PujaPlayer unlinked in the pCloud account (does signing in again
-  give the same folder?), Deny on pCloud's page (it shows again after the
-  unlink), a VPN. [desktop/PLAN-pcloud.md]
-- To try: "Version to follow"'s restart on the Mac, and its closing on the
-  iPad and Android (Windows works both ways, 28 Dec). [2.15 · 2.15.004]
-- To try, 2.15.015, the old iPad (Safari 16.6): the big .37p again, into a
-  new library. If it stops: the dialog, Reopen PujaPlayer, Carry on, or
-  Delete what came in. Its log now says how much each try got through. [2.15 · 2.15.013]
-- To try, 2.15.019: Duplicates, with a copy that has no audio on the
-  device: the one with audio is kept, and takes what it lacks from the
-  others; and with copies in different formats. [2.15 · 2.15.019, 2.15.023]
-- To try, 2.15.011 on the test site: three devices take one offering from
-  the real Google, and what their logs say of the waits. One device so
-  far (kr37's iPad, 30 Dec, 51 tracks): refused twice, everything in
-  after 52 minutes, a hold ending 13 to 17 minutes after it began. Still
-  to see: several devices at once, and the apps' artwork after 2.17.008.
-  [2.15 · 2.15.011; desktop/PLAN-sharing.md, "Open"]
-- To try, a phone or the iPad app: a track whose recording isn't there yet
-  is waited at, never passed by. [2.14 · 2.14.037]
-- To send, if wanted: docs/DRAFT-pcloud-request.md, a note to pCloud's
-  developers. The apps have pCloud without it (2.15.001), so it would now
-  be only for browsers, and says otherwise: to be reworded first.
-
-- To see at Play's closed test (shell 2.14.5; `bmgr` did, 26 Dec): a
-  phone-to-phone copy and Google's backup carry a library's records.
-  [2.14 · 2.14.017]
-- To try (2.14.011), the iPad app at 130%: a dialog in the middle, and
-  the text sharp. [2.14 · 2.14.011]
-- To try, the iPad and Android apps (2.13.020–021): a removed library's
-  folder shown in Files, and Find a library folder… there.
-  [2.13 · 2.13.020, 2.13.021]
-- To try: an https offering link opening the phone and tablet apps. On
-  27 Dec one tapped in WhatsApp on the iPad opened Safari, though
-  `.well-known/` names the app (report 2026-12-27-132506-9be549; pasted
-  into the app, it worked). And "Open in the PujaPlayer app", the app
-  closed and open. [2.12 · 2.12.001]
-- To try: an iPhone taking an offering from Google Drive. To decide:
-  whether to say when recordings stop coming. [2.11 · 2.11.037–2.11.044]
-
-- To try: in a shared library, a stick used in place, then out at a
-  start: asked once to fetch its tracks; Not now isn't asked again.
-  [2.9 · 2.9.080]
-- To try: Copy to another library from a Drive library with tracks still
-  coming: asked first (a Stop, take them out, or leave out those
-  playlists). [2.9 · 2.9.081]
-- To try: Move from a folder with copies of the library's tracks and a
-  file of yours: the review says what goes, the summary what went and
-  what stayed. With 2.14.042 too. [2.10 · 2.10.000, 2.10.004]
-
-- To try (2.9.060): nothing should look different. In a shared library, a
-  track deleted on one device is no longer kept by another just because
-  that one had measured its loudness or length meanwhile; a device that
-  leaves with tracks it never sent, the others stop waiting for them.
-  [2.9 · 2.9.060]
-- To try on Heruka's iPad (iPadOS 16.6; kr37 will): converting a long
-  recording, 3–4 hours, from Library cleanup, since 2.9.050 lets every
-  browser convert up to 4 hours by itself, on the strength of kr37's newer
-  iPad (report 2026-12-11-193853-433c16). [import-and-files.md, "Long
-  recordings"; 2.9 · 2.9.050]
-- To try (2.14.042): Import while another import is under way (looking
-  through, at its review, being brought in) says so, and Show it brings
-  it back. [2.14 · 2.14.042]
-
-- Copy to another library into the Drive library again: it
-  says how many were given their audio or artwork from here, and the Drive
-  library's sync log says they weren't downloaded. [2.9 · 2.9.001]
-
-- To try again, kp's iPhone (it failed on 2.13.034, report
-  2026-12-27-091221-44107f; kr37 has tried Personal with WhatsApp, 28 Dec): on 2.15.010,
-  set to Personal, WhatsApp plays and records messages while PujaPlayer is
-  paused. [2.15 · 2.15.002]
-- To try, an iPhone: the Home Screen app keeps the choices made in Safari.
-  [2.5 · 2.5.051]
-- To try, IKRC's old MacBook: converting while playing. Only if it shows
-  "the window didn't respond" is the audit's fix 17 needed.
-  [2.5 · 20 Nov, "The audit of every place"]
-- To decide: whether the old name ever changes on people's disks and
-  Drives ("37 Player's own files", "37 Player – …"; recommended: no). kr37's
-  own idea for the first was "Database". [2.11.006]
+1. To ask kp, his iPhone (it failed on 2.13.034, report
+   2026-12-27-091221-44107f; kr37 has tried Personal with WhatsApp, 28 Dec):
+   on 2.15.010 or later, set to Personal, WhatsApp plays and records
+   messages while PujaPlayer is paused. [2.15 · 2.15.002]
+2. The iPad app, then a phone's: a track whose recording isn't there yet is
+   waited at, never passed by. Put one between two that are there and play
+   into it, with the screen on and then locked. The Drive library "Teachings"
+   has some that haven't reached every device. [2.14 · 2.14.037]
+3. An https offering link opening the phone and tablet apps. On 27 Dec one
+   tapped in WhatsApp on the iPad opened Safari, though `.well-known/` names
+   the app (report 2026-12-27-132506-9be549; pasted into the app, it worked).
+   If it still does, to be mended before the App Store. And "Open in the
+   PujaPlayer app", the app closed and open. [2.12 · 2.12.001]
+4. The iPad app at 130%: a dialog in the middle, and the text sharp.
+   [2.14 · 2.14.011]
+5. The iPad and Android apps, with a throwaway library: Remove from list…,
+   Show its folder (in Files), then Find a library folder… brings it back.
+   [2.13 · 2.13.020, 2.13.021]
+6. A recording over 100 MB imported on the Mac into a Drive library reaches
+   the iPad; then one sent from the iPad (2.17.028, the stability audit's fix
+   6: not tried on a real host, Drive or the iPad). [2.17 · 2.17.028]
+7. An app: edit a track used in place, then OK, Copy and Move in turn (with
+   spare copies: Move takes the originals to the Trash). And edit the track
+   that's playing, close PujaPlayer, open it: half a minute later its file
+   has the edit, unless it's the current track still. [2.15 · 2.15.028]
+8. An app: rename a recording over 256 MB; a few seconds later its file (Show
+   in Finder or Explorer) has the new title. [2.15 · 2.15.026]
+9. Heruka's old iPad (iPadOS 16.6), when he's there: convert a recording of
+   3–4 hours from Library cleanup. The 4 hours rest on his newer iPad alone
+   (report 2026-12-11-193853-433c16). [import-and-files.md, "Long
+   recordings"; 2.9 · 2.9.050]
+10. Check library on another library, once its report is built (Next).
 
 ## Fixes and small changes
 
@@ -326,6 +248,10 @@ Agreed work. kr37 orders and numbers these.
   [desktop/PLAN-sync-cleanup.md, "Automatic remedies"]
 - Google Drive full: small changes should keep flowing when only big files
   can't go. [1.x · 1.4.140]
+- **Tests that fail on `dev`** (GitHub, 1 and 2 Jan): endwatch,
+  pausesync there, once; here `meet`, `dragout` now and then. On `main`
+  too: WebKit `importlog`, `detailsafe`, `playaddr`, `readagain`;
+  Firefox `drive`, `follow`. [2.17 · 2 Jan 2027, "Before #98"]
 - **Engine tests, not yet known** (each passes in Chrome; the whole run of
   28 Dec found no fault of the page's): silenceshell in WebKit; drive in
   Firefox; by chance, conv, stoplock and bridge3 in WebKit and sleptwatch

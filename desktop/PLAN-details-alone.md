@@ -244,10 +244,10 @@ in it, and from the change on each device keeps its own current.
    arrives behind the library, and what Undo put back (`detailsCameNote`,
    `detailsCameRun`): one at a time, while something plays only where the
    device's switch allows background work (2.17.007), the list kept for
-   the next start. Not built, for kr37: the editing device in a
+   the next start. Not built (kr37, 2 Jan 2027: leave it so): the editing device in a
    browser's storage still writes its own copy (the first question's "to
    consider").
-5. The other kinds' byte ranges. **Not built, for kr37 to say** (31 Dec):
+5. The other kinds' byte ranges. **Not built, and not to be** (looked at 31 Dec; kr37, 2 Jan 2027):
    read against the code, nothing would ask. The sound is compared at
    joining and by the folder search, against a shared library's copy,
    and a shared library holds only MP3 and M4A (`trackMatchesPolicy`,
