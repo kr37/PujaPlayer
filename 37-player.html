@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.17.032">
+<meta name="app-version" content="2.17.033">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">PujaPlayer</title>
@@ -2007,8 +2007,8 @@
     body.edit-mode header.topbar .brand{ display:none; }
   }
   /* A phone: "← Player" for short. Upright, the buttons have a row of their
-     own, so Player stays put from screen to screen (? goes up beside the
-     warnings), and a long language's Edit Playlists is cut with "…" before
+     own, with ? at its end, so Player stays put from screen to screen
+     whatever warnings stand above, and a long language's Edit Playlists is cut with "…" before
      anything leaves the screen; on its side, one row, which is all the
      height there is to spare. */
   @media (max-width:760px){
@@ -2021,8 +2021,8 @@
     body.edit-mode #tabPlaying{ margin-right:2px; }
   }
   @media (max-width:600px){
-    header.topbar #btnHelp{ order:2; }
-    header.topbar .top-tabs{ order:3; flex:1 1 100%; min-width:0; }
+    header.topbar .top-tabs{ order:3; flex:1 1 calc(100% - 44px); min-width:0; } /* the row less ? and the gap before it; too wide to share ☰'s row */
+    header.topbar #btnHelp{ order:4; }
     .top-tabs #tabLibrary{ flex-shrink:0; }
     body.edit-mode .top-tabs #tabEditing{ display:block; flex:0 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis; }
   }

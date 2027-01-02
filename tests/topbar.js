@@ -67,15 +67,18 @@ const clickText = (p, sel, src) => p.evaluate((sel, src)=>{ const re=new RegExp(
   ok(Object.values(words).every(v=> v.length === 9 && v.every(Boolean)), 'the five names are there in all nine languages');
   for(const w of [360, 390, 740, 820]){
     await p.setViewport({width:w, height:w === 740 ? 360 : 780}); await sleep(200);
+    // Warnings on the bar, as on kr37's Pixel: they wrap, the buttons' row doesn't.
+    await p.evaluate(()=>{ for(const [id, s] of [['btnSharedReview', '8 new in the shared library'], ['btnBackup', 'In sync']]){ const e = document.getElementById(id); e.style.display = ''; e.textContent = s; } });
     const bad = [], tops = new Set();
     for(let i = 0; i < 9; i++) for(const m of ['playing','editing','library']){
       await p.evaluate((words, i, m)=>{ document.querySelectorAll('#topTabs [data-i18n]').forEach(e=>{ e.textContent = words[e.dataset.i18n][i]; }); window.__dbg.setMode(m); }, words, i, m);
-      const r = await p.evaluate(()=>{ const bs = [...document.querySelectorAll('#topTabs button, #btnHelp, #railToggle')].filter(e=> e.getClientRects().length).map(e=> e.getBoundingClientRect()), pl = document.getElementById('tabPlaying').getBoundingClientRect(); return {right: Math.max(...bs.map(r=> r.right)), at: Math.round(pl.left) + ',' + Math.round(pl.top), txt: document.getElementById('tabPlaying').innerText.trim()}; });
+      const r = await p.evaluate(()=>{ const bs = [...document.querySelectorAll('#topTabs button, #btnHelp, #railToggle')].filter(e=> e.getClientRects().length).map(e=> e.getBoundingClientRect()), pl = document.getElementById('tabPlaying').getBoundingClientRect(); return {right: Math.max(...bs.map(r=> r.right)), at: Math.round(pl.left) + ',' + Math.round(pl.top), txt: document.getElementById('tabPlaying').innerText.trim(), help: (h=> h.top < pl.bottom && h.bottom > pl.top)(document.getElementById('btnHelp').getBoundingClientRect())}; });
       if(r.right > w) bad.push(i + m + ' ' + Math.round(r.right));
       if(w < 600) tops.add(r.at);
+      if(w < 600 && !r.help) bad.push('? not on the buttons\' row: ' + i + m);
       if(w < 760 && i === 0 && r.txt !== 'Player') bad.push('"' + r.txt + '" on a phone');
     }
-    ok(!bad.length && tops.size <= 1, w + ' px wide: all on the screen in nine languages' + (w < 600 ? ', Player in one place' : '') + (bad.length || tops.size > 1 ? ': ' + bad.join('; ') + ' ' + [...tops].join(' ') : ''));
+    ok(!bad.length && tops.size <= 1, w + ' px wide: all on the screen in nine languages' + (w < 600 ? ', Player in one place and ? on its row, with warnings above' : '') + (bad.length || tops.size > 1 ? ': ' + bad.join('; ') + ' ' + [...tops].join(' ') : ''));
   }
   await b.close();
   console.log(fails ? fails + ' FAILED' : 'ALL OK'); process.exit(fails ? 1 : 0);

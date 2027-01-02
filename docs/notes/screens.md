@@ -93,8 +93,8 @@ A change here can reach these; read the other file's part first.
   screen: **☰** at the far left (46×42), the name, the page
   buttons, ? (Help), and the indicator buttons (Not saving, Moved,
   Update, shared changes, the backup button that also reads In sync / In a
-  folder / Still saving, Install). On an upright phone, two rows: ☰,
-  the indicators and ?, then the page buttons. ↶ ↷ live in the toolbars.
+  folder / Still saving, Install). On an upright phone, two rows: ☰ and
+  the indicators, then the page buttons and ?. ↶ ↷ live in the toolbars.
 - **The bar says which kind of screen this is** (kr37 and kr62, 1 Jan
   2027): **plain green** on Player, with **Player** and **Manage** (a menu
   of the other two, `openRowMenu`); **blue with soft stripes** on those
