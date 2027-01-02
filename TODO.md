@@ -29,36 +29,40 @@ when it finishes, and brings the rest up to date.
 - **In progress:** the App Store (#1): the app's record is made in App
   Store Connect; the texts, privacy answers and screenshots are in
   desktop/STORE-LISTING.md. Left: kr37's answers there, a try on a real
-  device, then the upload (page 2.15.017 is on `main` since #94). Google Play is another
-  conversation's.
+  device, then the upload. Google Play is another conversation's.
 - **In progress:** "Other players don't interrupt the main player" (2 Jan,
   kr37): no other player stops Playing's. The page on `dev` (the Splitter,
   "Play it now", the previews in the phone and tablet apps); the apps'
   shell on a branch of its own, `previews-over`.
+- **In progress, on `dev`:** "Menus that closed as files arrived" (2 Jan,
+  kr37): a library's files complete and right for other players, to copy
+  from Finder. The page only. In this order:
+  1. the rule: any picture PujaPlayer writes into a file is a JPEG or PNG
+     with its own label (import, edit, Split, Stitch, from a shared
+     library). Touches `sniffImageMime`, `libraryArtworkFor`,
+     `effectiveTagMeta`, `tagMetaInFile`, `artworkToStore`,
+     `sharedFetchFileOnce`, and only the picture's lines in
+     `splitTrackInto` and `stitchTracks` (not the Splitter's playing);
+  2. Check library's "details" step: the file's picture too; files that
+     disagree with the library listed by name and left (`detailsLacking`,
+     `checkLibrary`);
+  3. its two artwork steps in one switch: missing, too big, wrong format.
+  New words in nine languages. **Where it's at:** 1 is being built.
 - **Merged into `desktop`:** #97, shell 2.17.7, 1 Jan: the stability
-  audit's shell fixes, tried well on the Pixel and the iPad.
-- **Released:** #100, page 2.17.037, 1 Jan: the page sticking while files
-  arrive (.035; tried on kr37's Surface and iPad), Play undone after a
-  stall (.036), receiving with no network (.037). Before it: #99, .034:
-  the top bar, open menus; #98, .031: the two audits' page fixes
-  (sync.php changed in .020); #96, page 2.17.014, 31 Dec: details travel alone
-  (2.17.003 to .007, desktop/PLAN-details-alone.md: a title, artist,
-  album, number or picture changed is no new revision, so no recording
-  is sent, and a folder library writes what comes into its own files),
-  a followed library let go of its offering (.013), and the data-safety
-  audit's fixes 1 to 4, after kr37's trial on his Mac and Surface.
+  audit's shell fixes.
+- **Released** (docs/history/2.17.md): #100, page 2.17.037, 1 Jan: the
+  page sticking, Play undone, no network. #99: the top bar, open menus.
+  #98: the two audits' page fixes (sync.php changed in .020).
+  #96, .014, 31 Dec: details travel alone (desktop/PLAN-details-alone.md).
 - **Builds** (Releases page): 127m (page 2.15.010, shell 2.15.1) follows
-  `main` and is on the public home page since 28 Dec; kr37, 29 Dec: "127m
-  works on all devices". 134m (page 2.17.002, shell 2.17.0, for dragging
-  out and Copy) was started 30 Dec at kr37's word; it isn't on the home
-  page until he runs "Desktop app on the home page". The test site offers 133d (shell
-  2.17.0). The
-  shell's log is docs/history/shell.md on `desktop`.
+  `main` and is on the public home page since 28 Dec ("127m works on all
+  devices"). 134m (shell 2.17.0, for dragging out and Copy) was started 30
+  Dec; kr37 puts it there with "Desktop app on the home page". The test
+  site offers 133d (shell 2.17.0). The shell's log: docs/history/shell.md.
 - **Branches not merged:** `wifitest`, `driveshare` (test pages), `chat`
-  and `ffmpeg-nosimd` (old); nothing waits on them. Wholly merged, so they
-  can be deleted: `gentler-fetch`, `site-move`, `pujaplayer` and the two
-  `claude/project-thread-…`. Tag `ios-archive` keeps the old `ios` step by
-  step.
+  and `ffmpeg-nosimd` (old); nothing waits on them. Merged:
+  `gentler-fetch`, `site-move`, `pujaplayer`, `menus-stay-open` and the two
+  `claude/project-thread-…`. Tag `ios-archive` keeps the old `ios`.
 
 ## Next
 
@@ -420,14 +424,6 @@ section above, or deletes it.
 
     ### <the conversation's name> (date)
     - …
-
-### Menus that closed as files arrived (1 Jan 2027)
-- **A picture's kind is lost in a shared library** (found in report
-  2027-01-02-012603-67d617; kr37: "don't do the artwork yet"): stored as
-  octet-stream, so Split and Stitch label it so and iTunes shows none.
-  Label it on arrival as the sound is (`typedAudioBlob`); Split and Stitch
-  look at the bytes (as `libraryArtworkFor`); Drive's uploads and sync.php
-  could say it too. Made pieces stay.
 
 ### Cleanup 9p (11 Dec 2026)
 - **Big files on a phone or tablet, the import's side** (agreed with kr37,
