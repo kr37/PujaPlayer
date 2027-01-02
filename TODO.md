@@ -31,6 +31,10 @@ when it finishes, and brings the rest up to date.
   desktop/STORE-LISTING.md. Left: kr37's answers there, a try on a real
   device, then the upload (page 2.15.017 is on `main` since #94). Google Play is another
   conversation's.
+- **In progress:** "Other players don't interrupt the main player" (2 Jan,
+  kr37): no other player stops Playing's. The page on `dev` (the Splitter,
+  "Play it now", the previews in the phone and tablet apps); the apps'
+  shell on a branch of its own, `previews-over`.
 - **Merged into `desktop`:** #97, shell 2.17.7, 1 Jan: the stability
   audit's shell fixes, tried well on the Pixel and the iPad.
 - **Released:** #100, page 2.17.037, 1 Jan: the page sticking while files
