@@ -398,7 +398,18 @@ installed from Chrome, Edge or Brave), or shared from Android
   question, or to the small player's list (`openedAsk`, `openedPlayer`).
   One opened more than 2 s after the last is played at once.
 - **Over another dialog:** they wait for it to close.
-  [2.17 · 2.17.038.1, 2.17.042]
+- **Offered only for what plays at once** (kr37, 2 Jan 2027: "if people,
+  for import, choose files or a folder containing any type that we can play
+  or convert, then we do it, but we only list ourself to the OS as a player
+  for files that we can play instantly, without converting"). Eleven types,
+  tried in Chrome: mp3, m4a, m4b, aac, wav, flac, ogg, oga, opus, weba,
+  mka; the Windows setup.exe's list (windows/hooks.nsh) and the browsers'
+  (manifest.webmanifest) are kept the same. Not .webm: it plays, but is
+  mostly video. An .m4a may hold Apple Lossless, which Chrome can't play:
+  the small player says so. The Mac app still says "any audio"
+  (`public.audio`), so macOS lists it for WMA too; narrowing that needs a
+  try on a Mac. Android's Share takes any audio: sharing is bringing in.
+  [2.17 · 2.17.038.1, 2.17.042, 2.17.044; shell · 2.17.8]
 
 ### Interruptions (a call, Siri, an alarm)
 

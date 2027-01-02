@@ -25,7 +25,9 @@ async function finishImport(p){
   // the manifest the installed app reads
   const man = await p.evaluate(async()=>{ const href = document.querySelector('link[rel=manifest]').href; const m = await (await fetch(href)).json(); return {href, id: m.id, fh: m.file_handlers && m.file_handlers[0], st: m.share_target}; });
   ok(/\/manifest\.webmanifest$/.test(man.href) && man.id === './37-player.html', 'on the website the manifest is the real file: ' + man.href);
-  ok(man.fh && man.fh.accept['audio/mpeg'].includes('.mp3') && man.fh.accept['audio/wav'].includes('.wav') && man.fh.accept['audio/x-ms-wma'].includes('.wma'), 'it offers 37 Player for audio files (Open with)');
+  // Only what plays as it is, without converting (kr37, 2 Jan 2027); the Windows installer's list is the same (windows/hooks.nsh on `desktop`).
+  const listed = [...new Set(Object.values((man.fh || {accept: {}}).accept).flat())].sort().join(' ');
+  ok(listed === '.aac .flac .m4a .m4b .mka .mp3 .oga .ogg .opus .wav .weba', 'it offers PujaPlayer under Open with for the types that play without converting: ' + listed);
   ok(man.st && man.st.method === 'POST' && man.st.params.files[0].name === 'audio', 'and to Android\'s Share menu');
   // a file opened during the welcome waits for it
   await give(p, 'ten.mp3', 'Opened talk.mp3'); await sleep(800);

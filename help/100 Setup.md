@@ -52,7 +52,7 @@ Browsers are more likely to mark an installed app's storage **persistent**, prot
 
 Installed as an app, PujaPlayer can open audio files from outside it:
 
-- **On a computer:** it's offered under **Open with** for MP3, M4A, WAV, FLAC and the other audio types, both the PujaPlayer app for Windows and Mac and a PujaPlayer installed from Chrome, Edge or Brave. It never makes itself the default. To make it the default for a type: on Windows, right-click a file → **Open with** → **Choose another app** → PujaPlayer → **Always**; on a Mac, Get Info → Open with → Change All; on Linux, the file manager's settings. Installed from a browser, the browser asks once, the first time, whether to allow it.
+- **On a computer:** it's offered under **Open with** for the audio files it can play as they are (MP3, M4A, AAC, WAV, FLAC, Ogg and Opus among them), both the PujaPlayer app for Windows and Mac and a PujaPlayer installed from Chrome, Edge or Brave. It never makes itself the default. To make it the default for a type: on Windows, right-click a file → **Open with** → **Choose another app** → PujaPlayer → **Always**; on a Mac, Get Info → Open with → Change All; on Linux, the file manager's settings. Installed from a browser, the browser asks once, the first time, whether to allow it.
 - **On Android:** it's in the **Share** menu, so a recording can be shared to it from Files, a chat, or a recorder app.
 
 What happens then depends on what the device is for (**Center or Personal**, in Settings → All settings):
@@ -60,7 +60,7 @@ What happens then depends on what the device is for (**Center or Personal**, in 
 - **Personal:** a file opened on a computer plays at once, in a little player of its own. The library stays as it is, and what was playing in PujaPlayer is paused until you press play again. To keep the file, press **Import** there.
 - **Center:** PujaPlayer asks first, so that a stray double-click never adds sound to a puja: **Play it now** (in the little player; the library stays as it is), **Import** (the usual import, behind the PIN), or **Import and play** (imported, then played in the little player). What was playing in PujaPlayer plays on.
 
-A recording shared on Android is always asked about. Several files opened together make one list. This isn't possible on an iPad or iPhone, in Safari on a Mac, or in Firefox.
+Other kinds, such as WMA and AIFF, need converting first: bring them in with **Import**, which takes anything PujaPlayer can play or convert. A recording shared on Android is always asked about. Several files opened together make one list. This isn't possible on an iPad or iPhone, in Safari on a Mac, or in Firefox.
 
 ### The new address
 

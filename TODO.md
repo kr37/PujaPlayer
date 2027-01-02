@@ -39,26 +39,24 @@ when it finishes, and brings the rest up to date.
     `splitPlayRange`, `openFilePlayer`, `iosNativeElement`, `iosNativeOver`
     (new), `iosNativeSync`, `iosNativeSnapshot`, `iosNativeTick`; Help's
     010 Cool stuff and 100 Setup; tests/mainplays.js (new), iosnative.js.
-  - **The apps need shell 2.17.8 too,** written and compiling, on the branch
-    `previews-over` (from `desktop`), not tried on a device. It isn't in
-    `desktop` until kr37 says, since that starts a build. On it too: the
-    Windows setup.exe offers PujaPlayer for audio files under Open with.
-  - **Left, kr37's:** the word for `desktop`, and whether other shell
-    changes go with it; then to try on the iPad and the Pixel: a playlist
+  - **Shell 2.17.8, merged into `desktop`** 2 Jan at kr37's word (build
+    d136): the phone and tablet apps' part, not yet tried on a device, and
+    the Windows setup.exe offering PujaPlayer under Open with.
+  - **Left, kr37's:** to try on the iPad and the Pixel (built on his Mac): a playlist
     playing, Library's and Edit Playlists' players over it, several in a
     row, the screen locked during one, and at a stop. On the Surface: Open
     with, and a file double-clicked while a playlist plays, both modes.
   - **Files opened from outside, 2.17.042 (and .alac taken, .043), on `dev`, whole:** one small
     player for them; a Personal device plays at once, a Center's is asked.
-    kr37 to try on the Surface. He is looking over the list of file types
-    PujaPlayer is offered for on each system before `previews-over` is merged.
-  - `check-previews-over` only compiled it on GitHub; can be deleted.
-  [2.17 · 2.17.038, .038.1, .041, .042; docs/history/shell.md there]
+    kr37 to try on the Surface. Offered only for what plays unconverted
+    (.044); the Mac app's "any audio" could be narrowed so, tried on his Mac.
+  - `check-previews-over` and `previews-over` can be deleted.
+  [2.17 · 2.17.038, .038.1, .041, .042; docs/history/shell.md]
 - **On `dev`, whole, to try:** 2.17.039 and .040, "Menus that closed as
   files arrived" (2 Jan): a library's files right for other players. Every
   picture goes into a file as a JPEG or PNG that says so; Check library has
   one artwork step and one for the tracks' own files. **Nothing more of it
-  is being worked on; .044 on is free.** Left, kr37's: split a track from a
+  is being worked on; .045 on is free.** Left, kr37's: split a track from a
   shared library, copy a piece from Finder or Explorer into iTunes, and see
   its picture; run the two steps on his own library. Left to build, if he
   wants it: a button in the summary that settles a file that says

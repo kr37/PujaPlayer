@@ -30,8 +30,7 @@
    "action": "./37-player.html",
    "accept": {
     "audio/mpeg": [
-     ".mp3",
-     ".mp2"
+     ".mp3"
     ],
     "audio/mp4": [
      ".m4a",
@@ -41,8 +40,7 @@
      ".aac"
     ],
     "audio/wav": [
-     ".wav",
-     ".w64"
+     ".wav"
     ],
     "audio/x-wav": [
      ".wav"
@@ -53,47 +51,13 @@
     "audio/ogg": [
      ".ogg",
      ".oga",
-     ".opus",
-     ".spx"
-    ],
-    "audio/aiff": [
-     ".aif",
-     ".aiff",
-     ".aifc"
-    ],
-    "audio/x-aiff": [
-     ".aif",
-     ".aiff",
-     ".aifc"
-    ],
-    "audio/x-ms-wma": [
-     ".wma"
+     ".opus"
     ],
     "audio/webm": [
-     ".webm"
-    ],
-    "audio/x-ape": [
-     ".ape"
-    ],
-    "audio/x-wavpack": [
-     ".wv"
-    ],
-    "audio/x-caf": [
-     ".caf"
-    ],
-    "audio/amr": [
-     ".amr"
+     ".weba"
     ],
     "audio/x-matroska": [
      ".mka"
-    ],
-    "audio/ac3": [
-     ".ac3",
-     ".eac3"
-    ],
-    "audio/basic": [
-     ".au",
-     ".snd"
     ]
    }
   },
