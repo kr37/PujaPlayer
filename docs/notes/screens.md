@@ -513,8 +513,8 @@ A change here can reach these; read the other file's part first.
   `libTableBreaks`). A row's waveform is a shape, never a picture
   (`rowWaveHtml`; platforms.md). ↑ ↓: its own order (`libTableIds`). View, sort and columns are kept per
   device (`37player.libTable`). **Path** (2.12.033, off until chosen): a
-  file's place on disk in a folder library (`libPathsWork`), else "In
-  this browser's storage" (`libPathText`). [1.x · 1.4.069, 1.4.097]
+  file's place on disk in a folder library (`libPathsWork`), else where
+  it's kept (`libPathText`). [1.x · 1.4.069, 1.4.097]
 - **Browse's track list** keeps an element for every track but fills only
   the rows within two screens of the view (`renderLibraryTracks`,
   `libBrowseFillInView`; an empty row is a `.lib-shell` at a filled row's
@@ -956,7 +956,7 @@ Run the ones for what you changed (tests/README.md).
 - Settings and Help: allsettings, helpabout.
 - Dialogs and the status bar: opbar, dialogq, dlgfast, feedback (a new dialog
   starts at its top), analyzebar, saveslow, endwatch, setup (questions'
-  buttons, the guide redrawn).
+  buttons).
 - Redraws: redrawgate, menuopen, tablelong, keepplace, browsefill, thumbs,
   hiddenwave, previewwait (Edit Playlists' preview's wait),
   startjobs (the start's list), housekeeping (its table: due and not
