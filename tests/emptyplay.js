@@ -12,7 +12,7 @@ const empty = p=> p.evaluate(()=> document.querySelector('.empty-state')?.innerT
   await p.goto('http://localhost:8861/37-player.html', {waitUntil:'networkidle0'}); await sleep(800); await settle(p);
   await p.evaluate(async()=>{ const r = window.__dbg.getRoot(); r.tree = []; delete r.settings.starterPlaylistId; r.session = {}; await window.__dbg.saveState(); window.__dbg.setMode('playing'); window.__dbg.render(); }); await sleep(400);
   let e = await empty(p);
-  ok(/Nothing playing yet/.test(e) && /First, make a playlist on “Edit Playlists”\./.test(e), 'no playlists: says to make one on “Edit Playlists” (' + e.replace(/\n+/g, ' / ') + ')');
+  ok(/Nothing playing yet/.test(e) && /First, make a playlist on “Manage → Edit Playlists”\./.test(e), 'no playlists: says to make one on “Edit Playlists” (' + e.replace(/\n+/g, ' / ') + ')');
   await p.evaluate(async()=>{ const r = window.__dbg.getRoot(); r.tree.push({id: 'pe1', kind: 'playlist', name: 'Morning', order: 0, items: []}); await window.__dbg.saveState(); window.__dbg.render(); }); await sleep(400);
   e = await empty(p);
   ok(!e || /Choose a playlist from the list to begin\./.test(e), 'with a playlist: no such line (' + e.replace(/\n+/g, ' / ') + ')');

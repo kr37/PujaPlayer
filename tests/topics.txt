@@ -274,6 +274,7 @@ board           screens
 railhide        screens
 phonetab        screens
 mainmenu        screens            quick
+topbar          screens            quick
 rowmenu         screens            chrome        # a mouse's hover from Blink's settings flag
 cleanrow        import-and-files
 orphanrow       import-and-files

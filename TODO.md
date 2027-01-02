@@ -31,6 +31,11 @@ when it finishes, and brings the rest up to date.
   desktop/STORE-LISTING.md. Left: kr37's answers there, a try on a real
   device, then the upload (page 2.15.017 is on `main` since #94). Google Play is another
   conversation's.
+- **In progress, on a branch of its own:** `top-bar-colours` (from `dev`
+  at 2.17.031; not in `dev` until kr37 says what's there has gone to
+  `main`, 1 Jan): the top bar green or striped blue, Manage, Back to
+  Player, Playing renamed Player (2.17.032). Built and tested alone, 1 Jan;
+  kr37 hasn't tried it. Left: the home page's screenshots show the old tabs.
 - **Waiting for kr37's merge:** the stability audit's shell fixes (2.17.1
   to .7, #97 into `desktop`), tried well on the Pixel, 1 Jan.
 - **Released:** #96, page 2.17.014, 31 Dec: details travel alone

@@ -37,7 +37,7 @@ For going back to how everything was at one point: say, after a muddle of change
 
 Choose a version on the left. The versions above it are struck through, under "above this line would be undone": that's what rolling back takes away, and whose changes they were. On the right, the box holds **the library then**, with the **Roll back to this** button, beside **the library now**. Both sides line up row for row, in two parts:
 
-- **Playlists:** the folders and playlists that differ, in their folders as on 'Playing'. Open a playlist to see its tracks, then and now. When the order in a folder changed, "Order then" and "Order now" list the whole folder both ways, with what moved in bold.
+- **Playlists:** the folders and playlists that differ, in their folders as on 'Player'. Open a playlist to see its tracks, then and now. When the order in a folder changed, "Order then" and "Order now" list the whole folder both ways, with what moved in bold.
 - **Tracks:** by artist, then album, then track. Every deleted track is listed, however many there are. An artist or album that was only renamed is one row with both names, and its unchanged albums are one grey line you can open.
 
 **Green** is what rolling back would bring back, **red** what would be lost, *blue italic* a new name; a tag beside each says "deleted since", "added since", "renamed" or "changed". Grey is unchanged. A space left blank means it isn't there on that side. As you move from version to version, anything that has been listed stays listed while History is open, in grey once both sides agree, so nothing seems to vanish. **Wrap** shows long names in full.

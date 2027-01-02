@@ -89,27 +89,30 @@ A change here can reach these; read the other file's part first.
 
 ### The frame: top bar, three tabs, the PIN
 
-- **The top bar** (never redrawn as a whole), the same on every tab and
-  screen: **☰** at the far left (46×42, for a thumb), the name, the tabs
-  **Playing**, **Edit Playlists**, **Library** (`.mode-tab`), ? (Help), and
-  the indicator buttons (Not saving, Moved, Update, shared changes, the
-  backup button that also reads In sync / In a folder / Still saving,
-  Install). On a phone, two rows: ☰ with the indicators at its right, then
-  the tabs and ?. ↶ ↷ live in the toolbars.
-- **The ☰ menu** (`toggleMainMenu`; kr37, 13 Dec 2026: "move other things
-  into it to clean up the top bar"): the version and where it runs from;
+- **The top bar** (never redrawn as a whole), the same on every
+  screen: **☰** at the far left (46×42), the name, the page
+  buttons, ? (Help), and the indicator buttons (Not saving, Moved,
+  Update, shared changes, the backup button that also reads In sync / In a
+  folder / Still saving, Install). On an upright phone, two rows: ☰,
+  the indicators and ?, then the page buttons. ↶ ↷ live in the toolbars.
+- **The bar says which kind of screen this is** (kr37 and kr62, 1 Jan
+  2027): **plain green** on Player, with **Player** and **Manage** (a menu
+  of the other two, `openRowMenu`); **blue with soft stripes** on those
+  (`body.edit-mode`), with **← Back to Player** ("← Player" at 760px and
+  under) and both (`#topTabs`). Filled is where you are, outlined where you
+  can go; nothing rests on colour alone. [2.17 · 2.17.032]
+- **The ☰ menu** (`toggleMainMenu`): the version and where it runs from;
   the open library (once there's more than one; opens the switcher);
   Display; Import / Export and Settings, which ask for the PIN on Playing
   (`withPin`); Help, About (Help's), Send feedback, Check for updates (or
   Update now, when a version waits), Refresh. Escape, ☰ again or a press
-  elsewhere closes it. The old top bar buttons (the version, the library's
-  name, Import / Export, ⚙, ◐) stay in the page, hidden (`topbar-retired`),
-  and the menu presses them, so each keeps its handler (on a test copy the
-  version shows again, right of ☰ at every size: `onTestChannel`, 2.9.071); the display
-  settings and the switcher open under ☰ (`displayAnchor`). ☰ no longer
-  opens the playlists on a phone (their tab does). ? and Settings close
-  their page when it's open. [2.9 · 2.9.063]
-- **The tabs:** `appMode` is "playing", "editing" or "library";
+  elsewhere closes it. Their old top bar buttons stay in the page, hidden
+  (`topbar-retired`), and the menu presses them, so each keeps its handler
+  (on a test copy the version shows, right of ☰: `onTestChannel`, 2.9.071);
+  the display settings and the switcher open under ☰ (`displayAnchor`).
+  ? and Settings close their page when it's open. [2.9 · 2.9.063]
+- **The screens:** Player was Playing until 2.17.032; the notes and the
+  code still say Playing. `appMode` is "playing", "editing" or "library";
   `applyAppMode` shows one screen and draws it; `editMode` is true on the
   two editing tabs. Leaving Playing ends the overlay; leaving Library stops
   its preview. Playing never lets anything be edited.
@@ -202,8 +205,8 @@ A change here can reach these; read the other file's part first.
   the Jump to target, and links (`a`, the bare element so a link with a
   class of its own keeps that; 2.9.053: the browser's blue was hard to read
   in dark mode). **Brown** (`--active-bg`) is the chosen option in a
-  toolbar or segmented group, the page tabs (`.mode-tabs`, also History's
-  and Library's Browse | Table) and Play: a rounded square with a white
+  toolbar or segmented group, the page tabs inside a screen (`.mode-tabs`:
+  History's and Library's Browse | Table) and Play: a rounded square with a white
   triangle, everywhere (Playing, Edit Playlists' preview, the overlay, the
   splitter). **Muted grey with a ✓** is already played.
 - A silence shows a clock and a stop a square, in the row's own text
