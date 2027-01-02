@@ -353,6 +353,10 @@ silence, or a track not routed, plays on. [2.6-2.7 · 2.7.012, 2.7.020]
     (`stopHold`), and for up to 30 minutes after a pause off screen
     (`pauseHold`), so the lock screen's play still works. The setting is
     "Keep the lock screen ready at stops and pauses (mobile devices)".
+    - The Android app's own player does without the loop: its service
+      stays in the foreground, and its session says "playing" for 0.3 s
+      every 9 minutes and when the screen comes on, or Android takes the
+      card away after ten minutes (shell 2.17.2, .6, .7).
   - It must be **made ready by a tap** (`primeSilentLoop()`): iPadOS lets
     a player start by itself only once a tap has started it.
     [2.6-2.7 · 2.7.029]
@@ -472,7 +476,11 @@ silence, or a track not routed, plays on. [2.6-2.7 · 2.7.012, 2.7.020]
   suspends the page once nothing of its own plays, so the app's own player
   (AVAudioEngine) is Playing's player all the time: the page's `audioEl` is
   a stand-in for it (`iosNativeElement`), and only it moves from one item
-  to the next; the page follows it (`iosNativeSync`, `iosNativeFollow`). A
+  to the next; the page follows it (`iosNativeSync`, `iosNativeFollow`:
+  twice a second on screen, but every 5 s while the player has nothing in
+  it, `iosNativeTick`, 2.17.025; a shell whose answers carry `events`
+  sends "p37-native-changed" at each change and is then looked at twice a
+  second only while it plays, `iosNativeChanged`; no shell does yet). A
   track's level and the slider go with the playlist in dB, so it turns
   tracks up without Web Audio. No silent loop, no Web Audio there, and the
   page's clocks for it start only there. Off screen, the 5 s save
@@ -488,7 +496,10 @@ silence, or a track not routed, plays on. [2.6-2.7 · 2.7.012, 2.7.020]
   The files' places are whole paths, so one moved is told too: a track's
   file after an edit (`renameRecordings`' `moved`), and the whole list
   when a page starts while the player plays on, since the start renames a
-  renamed library's folder (2.14.038).
+  renamed library's folder (2.14.038). Such a page takes up the player
+  where it is, paused or at a stop too (`putBack`, 2.17.023): what the
+  start puts back is the place last saved, which can be many items old
+  when the page's process had ended and the player went on alone.
   The page keeps the list
   until its key (`iosNativeKey`) changes, so whatever changes which file
   a track plays must be in the key. A recording arriving from the shared

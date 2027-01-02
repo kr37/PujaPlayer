@@ -58,7 +58,8 @@ questions; starting with question 3, nothing waits forever.
   - **S2. A stop, or a pause, of more than 10 minutes with the phone
     locked** leaves the app where Android may end it; the lock screen's
     Play then finds nothing. The iPad holds a stop without limit. From
-    the code and Media3's; not tried on the phone.
+    the code and Media3's. Tried 1 Jan 2027: the card itself leaves the
+    lock screen after ten minutes; mended, "The fixes, for kr37 to choose from" 2.
 - **The rest is small:** nothing on the iPad or Android records that the
   page's process ended (S3); the apps ask their player where it is twice
   a second whenever they're on screen (S4); the device's record is
@@ -142,7 +143,9 @@ Android player has no such hold.
   the background: Android freezes it, and ends it when it wants the
   memory. That it does end this app in that state is in the Pixel's
   record (28 Dec, 23:59: LOW_MEMORY, in the background).
-- **Not tried on the phone.** Frozen, the app wakes at the lock screen's
+- **Tried on the Pixel 6a, 1 Jan 2027** (shell 2.15.5): at the tenth
+  minute the card left the lock screen and the app was frozen, not
+  ended, its place kept. Before the trial this said: Frozen, the app wakes at the lock screen's
   Play and goes on. Ended, it can't: the notification's Play has no
   player behind it. Whether the notification stays, and what its button
   then does, I haven't seen.
@@ -233,6 +236,156 @@ Android player has no such hold.
   a conversion under way starts again. On Android it is S1.
 - **How likely.** Only with recordings of hours. kr37's teachings are
   that.
+- **Measured since, 1 Jan 2027** (fix 6): the Mac app built apart, under
+  an ID and folders of its own beside kr37's, page 2.17.024 and shell
+  2.17.0, a folder library, recordings of 255:47 (an MP3 of 368 MB, two
+  mono WAVs of 1,354 MB), each step driven by a script in the page and
+  the page's process sampled twice a second. In MB: the page before, at
+  its highest, a minute after; seconds.
+
+  | Step | Before | Highest | After | s |
+  |---|---|---|---|---|
+  | An empty library | 80 | 80 | 125 | 8 |
+  | Import the MP3, its waveform, loudness and print | 97 | 191 | 128 | 89 |
+  | Import the WAV, the same | 107 | 164 | 116 | 118 |
+  | Play, seek, play, stop | 116 | 140 | 125 | 68 |
+  | Title and album changed | 126 | 165 | 127 | 11 |
+  | Those written into the WAV | 127 | 146 | 128 | 20 |
+  | The WAV replaced with another | 129 | 405 | 160 | 79 |
+  | **Back up now (1.6 GB)** | 160 | **1,413** | 143 | 28 |
+  | **Shared, everything sent (1.7 GB)** | 102 | 394 | 90 | 33 |
+  | **The WAV converted to MP3** (measured again 1 Jan, below: 1,736) | 77 | **911** | about 100 | 620 |
+
+  The app's own process never passed 77 MB. WebKit's network process
+  stayed under 90 MB but in sending (18 to 889, and 888 a minute later)
+  and for 25 s at the end of converting (375). What holds it:
+  - **The backup:** `blobCrc32`, through the one stream of
+    `blobReadThrough`. WebKit doesn't let go of a stream's reads while
+    it runs, so the page grows to the recording's size (that call alone:
+    1,364 MB; `realBlob` alone: 236 MB). Freed some 44 s after. The same
+    checksum read in slices of 8 MB: 152 MB. A longer recording would go
+    higher, which may be kr37's 1.9 GB; not shown. **Fixed, 2.17.026,**
+    and measured again in the same app: 139 MB at its highest, the
+    backup's file whole byte for byte.
+  - **Sending:** each 16 MB piece handed to `fetchWithLimits` as a Blob
+    leaves about 8.4 MB in the network process, kept until the app is
+    quit. The same pieces sent by a plain `fetch` leave almost nothing,
+    and so does `fetchWithLimits` given bytes. It comes with the answer
+    that function wraps again; which line, not found. Against the tests'
+    server on the Mac, not a real host. **Not fixed.** 2.17.026 sent
+    each piece as bytes, on a trial of 40 pieces in 5 s that had stayed
+    at 96 MB. Measured whole, the same 1.7 GB then took the page itself
+    to 2,369 MB (the bytes aren't let go while the sending runs), the
+    network process at 108 MB at most and 8 MB after; everything arrived
+    whole. Worse for an iPad than what it replaced, so it was taken out
+    in 2.17.027. **Fixed, 2.17.028,** another way, each way first tried
+    on the whole 1.7 GB from a freshly started app (MB: before, highest,
+    a minute after, five minutes after):
+
+    | Way | Page | Network process |
+    |---|---|---|
+    | As it was (2.17.027) | 76 / 202 / 76 / 77 | 6 / 866 / 866 / 866 |
+    | Bytes (2.17.026) | 77 / 2,427 / 2,266 / – | 6 / 107 / 6 / – |
+    | The browser's own answer for a file sent | 77 / 203 / 76 / 76 | 6 / 141 / 6 / 6 |
+    | The wrapped answer read to its end, its reader cancelled | 77 / 203 / 76 / 76 | 6 / 921 / 891 / 890 |
+    | One 16 MB buffer used again for the bytes | 76 / 292 / 110 / 110 | 6 / 73 / 6 / 6 |
+    | **The answer read whole, handed on as a plain Response** | 77 / 203 / 76 / 76 | 6 / 174 / 18 / 18 |
+
+    The last is what 2.17.028 does in WebKit (`fetchWithLimits`, for a
+    file or piece sent): it keeps the 60 s limit on an answer that
+    stalls (tried in the app: given up after 60.2 s, said in the log),
+    which the browser's own answer would lose. With it in the page, the
+    1.7 GB shared for real: the page 89 / 145 / 91 / 91, the network
+    process 33 / 169 / 34 / 33. And files sent whole, 30 of 20 MB: the
+    network process 33 / 274 / 35 / 35, where 2.17.025 left 634 MB (all
+    of what was sent: so whole files were kept too, not only pieces).
+    Everything arrived byte for byte. The buffer used again is the only
+    way in which the network process writes nothing to the disk (a Blob
+    sent is written there once more, 1.7 GB for 1.7 GB, which bears on
+    the iPad's disk-writing reports); tried once, on pieces only, and it
+    still makes reads WebKit must collect: a later step, on the iPad.
+    Not tried: a real host over HTTPS, Google Drive's uploads (the same
+    branch), Safari, the iPad. Why the wrapped answer makes WebKit keep
+    the Blob isn't known.
+  - **Converting:** the converter keeps the whole MP3 as it grows,
+    `core.FS.readFile` then copies it out and the page makes a Blob of
+    it. It grows with the recording's length. **Built, 2.17.030: the
+    result past 16 MB is taken out in 8 MB pieces, as a Blob.** Measured
+    on the Mac before it went in (1 Jan, one run each, a fresh app each
+    time; A is 2.17.028, B the change, V1 and V2 two further ways tried
+    in a working copy and not built):
+
+    | The page, MB | A | B | V1 | V2 |
+    |---|---|---|---|---|
+    | before | 89 | 88 | 88 | 92 |
+    | highest while converting | 1,682 | 1,656 | 810 | 686 |
+    | the step as the result is taken out | +769 | +98 | +150 | +82 |
+    | highest while the MP3 is stored | 1,024 | 543 | 1,000 | 786 |
+    | highest after it is stored | 265 | 255 | 1,255 | 1,148 |
+    | **highest of all** | **1,736** | **1,758** | **1,255** | **1,148** |
+    | a minute after the job | 152 | 95 | 1,253 | 1,130 |
+    | five minutes after | 132 | 96 | 122 | 111 |
+    | the network process, highest | 407 | 146 | 269 | 55 |
+    | the whole job, s | 602 | 522 | 463 | 461 |
+
+    The MP3 is the same in all four, byte for byte (368,329,712 bytes,
+    one SHA-256), 255:47 long, and plays. So the change does what it
+    was written for, and no more: the step at the end is gone, **the
+    highest point is not lower.** Most of it builds up while converting:
+    the converter's output file is one array, and each time it is full
+    a new one an eighth larger is made and the whole file copied across
+    (`MEMFS.expandFileStorage`), the old ones staying until WebKit
+    collects them (1,385 of 1,603 MB near A's peak was that kind of
+    memory). That is also why A reached 1,736 MB here and 911 the night
+    before: the highest figure swings with when the old copies are
+    collected; the step at the end is the steady one. V1 keeps what
+    ffmpeg writes in 8 MB parts (the file's write and read taken over in
+    the worker), V2 also hands each finished part to the browser as a
+    Blob: both halve the converting part or better, with the same bytes,
+    but in both the page then sat at 1,100 to 1,250 MB for up to a
+    minute after the MP3 was stored and dropped by itself, which A and B
+    did not do (the details written into the new file and its sound
+    print happen around then). The diffs: docs/history/2.17.md,
+    "2.17.030".
+
+    **Built, 2.17.031: room for the result, once.** Simpler than V1 and
+    V2: where the page can say about how big the result will be (a
+    bitrate and a length), the converter's file is given that much right
+    after its first write, so it is one array from then on and is never
+    copied (`roomForOut`). Measured the same afternoon, the same job,
+    against five runs of the code as it was (B above, B twice more, and
+    two runs of a first version of this whose room was lost at once,
+    given before the first write, which the converter answers by putting
+    an array of its own in the file's place):
+
+    | The page, MB | as it was, five runs | **with the room, two runs** |
+    |---|---|---|
+    | highest while converting | 1,366 to 1,682 | **990, 1,097** |
+    | **highest of all** | **1,366 to 1,758** (the middle one 1,488) | **1,082, 1,097** |
+    | a minute after the job | 95 to 109 (one run 1,228) | 106, 107 |
+    | the converter's own run, s | 355 to 417 | 415, 416 |
+
+    The room given, 376,743,136 bytes, was the file's one array at the
+    end in both runs; the MP3 is the same byte for byte in every run of
+    the day, and an AAC of 15 minutes too. About a quarter off the
+    highest point, and the two groups don't overlap; two runs are few.
+    **The rise after the MP3 is stored is not V1's or V2's:** it came in
+    one run of the code as it was (1,248 MB, still there five minutes
+    later) and in one of the two runs with the room (830 MB for half a
+    minute), and not in the others. Something after storing sometimes
+    holds the whole MP3 for a while; what, isn't found. **Left as a
+    limit** (kr37, 1 Jan: "it's fine if people with limited devices
+    can't do certain things with ridiculously large files"): about
+    1.1 GB for a recording of four hours is still more than a phone or
+    tablet may give a page (docs/notes/platforms.md, "Memory and long
+    recordings").
+  - **Replacing** stayed under the mark (276 MB over its start): 8 MB
+    pieces waiting to be collected, by a look near the top.
+  - Importing, analysing, playing and writing details hold no recording.
+  How this differed from use: the window was hidden (the page told it
+  was seen; WebKit still slowed its timers, so the seconds are rough),
+  the player muted, and the app started again before sending and before
+  converting.
 
 ### S7. A details write that the shell never answers holds that track's file for good (question 3)
 
@@ -357,7 +510,8 @@ Android player has no such hold.
 
 ## What I couldn't settle
 
-- **The iPad's two reports of heavy disk writing** (iOS's own: 26 Dec,
+- **The iPad's two reports of heavy disk writing** (settled since, 1 Jan
+  2027: recordings being saved as they arrived; fix 9, below) (iOS's own: 26 Dec,
   1.08 GB in 8.6 hours; 28 Dec, 1.07 GB in 2.3 hours, all of it with the
   app in front; no action taken). They are about the app's own process,
   not WebKit's, and the stack is 13 unnamed frames of the app under a
@@ -405,7 +559,12 @@ Android player has no such hold.
 
 Marked **(store)** where a store would meet it.
 
-1. **Android: answer when the page's process ends** (S1). In the
+1. **Android: answer when the page's process ends** (S1). **Built, shell
+   2.17.1 and page 2.17.023** (kr37, 1 Jan 2027: "Please go ahead with
+   fix 1"): the second of the two below, but the page alone is made
+   again, not the app. Tried on the Pixel, 1 Jan (shell 2.17.6):
+   playing, at a stop, on and off screen, three in two minutes; the
+   sound went on each time. In the
    vendored wry's web view client, or the shell's activity:
    `onRenderProcessGone` answered, a line kept for the next start's log,
    and the app started afresh by its own hand when nothing plays (what
@@ -415,35 +574,80 @@ Marked **(store)** where a store would meet it.
    page and start afresh when it next pauses or the app is opened. The
    second keeps a puja going; it's the one I'd build. **(store: Google
    Play's crash numbers)**
-2. **Android: hold a stop as the iPad does** (S2): the player's service
+2. **Android: hold a stop as the iPad does** (S2). **Built, shell 2.17.2**
+   (kr37, 1 Jan 2027), **and 2.17.6 and .7,** since Android has a clock
+   of its own that takes a paused player's card away: a press of Play on
+   the lock screen worked at 1:48 PM, at the stop since 9:32 AM, on
+   battery (report 2027-01-01-204906-6337c7). The player's service
    kept in the foreground at a stop without limit, and 30 minutes after
    a pause or a playlist's end, by the plugin's own hand, since Media3
    won't for more than 10 minutes. Before building: the trial below, so
    it's known what the phone does today.
-3. **The iPad and Android: a record of the page's process ending** (S3):
+3. **The iPad and Android: a record of the page's process ending** (S3;
+   **built,** Android's in shell 2.17.1, the iPad's in 2.17.3; tried on
+   the Pixel and in the iPad Simulator, 1 Jan):
    a line for the next start's log ("the page's process ended at …; the
    page was reloaded"), and the iPad's "no loop" rule made to act (it
    needs only a list of the last ends kept where the watch isn't).
 4. **The app's player tells the page** (S4): an event from each player
    when its state changes, and the twice-a-second look kept only while
    something plays (for the time and the seekbar). Smaller: the look
-   every 5 s while nothing is queued.
+   every 5 s while nothing is queued. **The page's half built, 2.17.025**
+   (kr37, 1 Jan 2027: "I'm happy for you to build everything in the
+   stability audit"): the smaller one, and the page hears
+   "p37-native-changed" from a shell whose answers carry `events`. The
+   players' half (Swift, Kotlin): shell 2.17.4.
 5. **The device's record: the logs sent less often** (S5): a count
    changed in place sent at most every ten minutes and when the page is
-   left; a new line as now.
+   left; a new line as now. **Built, 2.17.025** (tests/devicequiet.js).
 6. **Measure the page's memory with a recording of hours** (S6):
    replacing it, its waveform and loudness, its details written, its
    sending, in WebKit and on the iPad; then a test with a ceiling, as
-   `tests/desktopmem.js` has for reads.
+   `tests/desktopmem.js` has for reads. **Measured in the Mac app,
+   1 Jan 2027** (S6, "Measured since"): the backup by hand is fixed in
+   2.17.026 and sending in 2.17.028 (a first fix, .026, made the page
+   grow instead and was taken out, .027), each measured again in the
+   app on the whole job. Converting: the result is taken out in pieces
+   (2.17.030: the step at the end gone) and its file is given its room
+   once (2.17.031: the highest point a quarter lower, about 1.1 GB;
+   left as a limit, above, under "Converting"). No ceiling in a test:
+   what was found is WebKit's own (a stream's reads kept, a Blob sent
+   kept by the network process, bytes read kept by the page) and
+   Chrome, which the tests run, does none of it; bigread and netlimits
+   check that WebKit's way round is the one taken. The iPad itself: not
+   measured. The measuring scripts: tests/timing/macmem.
 7. **A guard from the measuring script** (question 3; TODO.md's
    "perhaps a test that finds such waits"): `noanswer.js` with three
    commands and its table as checks (the save says so by 35 s, Play by
    12 s, everything picks up), in the suite. A new wait that says
-   nothing would fail it.
+   nothing would fail it. **Built, 2.17.025; in the suite since 1 Jan
+   2027 with all nine commands** (`noanswer`, `noanswer2`; kr37: the
+   whole of it, and the full run side by side on GitHub instead of a
+   shorter test).
 8. **A details write that has waited a minute says so by name** (S7), as
-   a wait for the lock does (`lockWait`).
+   a wait for the lock does (`lockWait`). **Built, 2.17.025**
+   (`detailsSlowWatch`; checked in `noanswer`).
 9. **The iPad's disk writing: name the frames** with the build's
    symbols. Ten minutes on the Mac that built 2.15.1; then it's known.
+   **Done, 1 Jan 2027: it was recordings being saved as they arrived.**
+   28 Dec (build 2.15.1, its own symbols still on the Mac, so certain):
+   `p37_pcloud_get`, `pcloud::get`, `write_all` (pcloud.rs, a recording
+   fetched by the shell and added to its file 256 KB at a time), 25 of
+   the 26 samples; the other is `p37_device_put` copying the device's
+   record to its backup (S5). The iPad's log has three recordings of 108
+   to 116 MB arriving as the sampling began, and about 520 MB more
+   received in those 2.3 hours. 26 Dec was another build than this
+   report said, 2.14.4 (UUID CB41E05E-132F-3942-A7E6-A4F48139DBF2), of
+   which no copy is left; the same commit built again has the shell's
+   calls at the same distances (five checked, to the byte), so by that
+   match and not by a direct reading: `fs_write`, `write_piece`,
+   `append_at`, `append`, `write_all` (files.rs: the page handing a file
+   over piece by piece), 87 of the 90 samples. Which files, the report
+   can't say, and the iPad's log no longer reaches that day. Nothing
+   writes without cause. Since 28 Dec the iPad has no new disk-writing,
+   crash or processor report of PujaPlayer's; four low-memory records,
+   in none of which PujaPlayer was ended or the largest (its page 87 to
+   112 MB then, 359 to 395 MB at its highest).
 
 Trials by hand, which no fix needs but 1 and 2 would be surer for:
 
@@ -454,6 +658,22 @@ Trials by hand, which no fix needs but 1 and 2 would be surer for:
   playing, `adb shell am kill` won't do it (the app is in use); ending
   the "sandboxed_process" of the app by its number does. Does the sound
   stop? Does the app come back by itself?
+  **Tried, 31 Dec 2026** (the Pixel 6a, Android 17, app 2.15.5, page
+  2.17.021, nothing playing: a Play key didn't start it). `kill` is
+  refused without root; the WebView's own `Page.crash`, by its DevTools
+  socket, ends the page's process. 28 ms later: "Render process's crash
+  wasn't handled by all associated webviews, triggering application
+  crash"; the app's process was gone within 0.7 s, the home screen in
+  front, no media session, and nothing of the app came back in two
+  minutes. Again with a track playing (its position moving, the audio
+  track started): the sound stopped 0.6 s after the page's process
+  ended, with the app's process; the lock screen's card went with it.
+  Android restarted the playback service 1.4 s later in a new process
+  ("Scheduling restart of crashed service … for start-requested"): a
+  media session with nothing loaded, no sound, no window; stopped after
+  a minute ("due to app idle") and the process frozen. So S1 is as
+  read, for a crash. Still untried: Android ending the page for memory,
+  which reports itself differently, and what Play does in that minute.
 - **The iPad, a recording of hours:** replace one, with Xcode's memory
   gauge or the low-memory records read after.
 

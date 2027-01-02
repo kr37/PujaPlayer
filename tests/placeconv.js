@@ -83,7 +83,7 @@ const closeModals = (p)=> p.evaluate(()=> document.querySelectorAll('.modal [dat
     try{ await H.apply(c.id, new Blob([bytes], {type: 'audio/mpeg'}), c.rec.blob, H.mp3()); }catch(err){ return 'failed: ' + err.message; }
     H.reading(null);
     return 'ok';
-  }, TONE);
+  }, STARTER); // (the track's own bytes as the result: since 2.17.016 a result shorter than its source, as the 12 s tone was, is refused)
   ok(applied === 'ok', 'the conversion\'s result is stored (' + applied + ')');
   const t0 = Date.now();
   await waitFor(p, async()=> (await window.__disk.libStore().placeRefs()).size === 0 && (await window.__disk.placeFolders()).length === 0, null, 30000);

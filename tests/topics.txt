@@ -88,6 +88,7 @@ quota           libraries
 full            libraries
 notloaded       libraries
 importstop      import-and-files
+replacefirst    import-and-files,backups
 interrupted     backups
 dlcrash         sync
 pieces          sync
@@ -295,6 +296,7 @@ saveout         desktop-app
 busy            desktop-app
 devicewords     screens
 leavesend       sync
+devicequiet     desktop-app
 dlgfast         screens
 emptyplay       screens
 fullowned       libraries
@@ -330,3 +332,11 @@ sentsize        sync
 samesound       sync
 detailscame     sync
 detailsafe      import-and-files
+received        sync
+convshort       import-and-files
+foundonce       libraries
+importfill      sync,import-and-files
+soundprint      sync,import-and-files
+newerdoc        sync
+noanswer        desktop-app
+noanswer2       desktop-app

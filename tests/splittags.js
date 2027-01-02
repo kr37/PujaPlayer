@@ -10,7 +10,7 @@
 // an export or the next edit writes is then the library's details.
 //   node splittags.js      (servers from serve.sh; www/ffmpeg/ from make-fixtures.sh)
 const puppeteer = require('puppeteer-core');
-const fs = require('fs'), path = require('path'), os = require('os'), {execFileSync} = require('child_process');
+const fs = require('fs'), path = require('path'), os = require('os'), {execFileSync, spawnSync} = require('child_process');
 const sleep = ms=> new Promise(r=> setTimeout(r, ms));
 const APP = process.env.APP || 'http://localhost:8861/37-player.html';
 const SHELL = fs.readFileSync(path.join(__dirname, 'fake-shell.js'), 'utf8');
@@ -29,7 +29,10 @@ ff(...SINE, '-ac', '2', '-c:a', 'flac', ...old, T('f.flac'));
 ff('-f', 'lavfi', '-i', 'testsrc=size=64x64:d=1', '-frames:v', '1', T('art.jpg'));
 const b64 = f=> fs.readFileSync(T(f)).toString('base64');
 const probe = f=>{ const j = JSON.parse(execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration:format_tags:stream=codec_type,codec_name', '-of', 'json', f])); const tags = {}; for(const k in j.format.tags || {}) tags[k.toLowerCase()] = j.format.tags[k]; return {tags, dur: +j.format.duration, art: j.streams.some(s=> s.codec_type === 'video'), codec: (j.streams.find(s=> s.codec_type === 'audio') || {}).codec_name}; };
-const decodes = f=>{ try{ return execFileSync('ffmpeg', ['-v', 'error', '-i', f, '-map', '0:a', '-f', 'null', '-'], {encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe']}).trim() === ''; }catch(e){ return false; } };
+// (ffmpeg says what's wrong on standard error, and still ends with 0: until
+// 2.17.018 this read standard output, where it writes nothing, so a file
+// full of decode errors passed. desktop/AUDIT-data-safety.md, F10 and fix 11.)
+const decodes = f=>{ const r = spawnSync('ffmpeg', ['-v', 'error', '-i', f, '-map', '0:a', '-f', 'null', '-'], {encoding: 'utf8'}); return r.status === 0 && String(r.stderr || '').trim() === ''; };
 
 async function start(b, how){
   const p = await (await b.createBrowserContext()).newPage(); await p.setViewport({width: 1200, height: 900});

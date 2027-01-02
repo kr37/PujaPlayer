@@ -151,7 +151,7 @@ window.__diskFree = {get: libraryDiskFree, html: partialOffHtml, root: ()=> desk
 // what WebKit stores as bytes of its own (webkitkeep.js)
 window.__wkKeep = {engine: ()=> WEBKIT_ENGINE};
 // A read WebKit refuses for its size alone (bigread.js; 2.13.005).
-window.__bigread = {readable: (b)=> blobReadableBytes(b), own: (b)=> webkitOwnBytes(b)};
+window.__bigread = {readable: (b)=> blobReadableBytes(b), own: (b)=> webkitOwnBytes(b), nativeZip: ()=> buildNativeZipBlob({type: "library"}), skipped: ()=> zipSkipped.slice()};
 // re-tagging on Safari (webkitstore.js)
 window.__wk = {rewrite: rewriteFileTagsIfPossible, stored: async (id)=>{ const r = await idbGet("audio", id); return r ? {size: r.blob.size, read: (await r.blob.arrayBuffer()).byteLength, type: r.blob.type} : null; }, tags: async (id)=>{ const r = await idbGet("audio", id); return parseAudioTags(r.blob); }};
 // damaged stored files (damaged.js)
@@ -196,7 +196,7 @@ Object.assign(window.__pieces, {m4a: (b)=> analyzeM4aInPieces(b), whole: (b)=> a
 window.__pieces.more = (b, k)=> analyzeInPieces(b, k);
 window.__idbDel = (store, id)=> idbDelete(store, id);
 // A recording arriving from the shared library: stored without a new revision (sharedFetchFile).
-window.__arrive = async (id, blob)=>{ syncWritingFiles = true; try{ await idbPut("audio", {id, blob}); } finally { syncWritingFiles = false; } };
+window.__arrive = (id, blob)=> idbPutReceived("audio", {id, blob});
 window.__stubComing = (coming, within)=>{ const was = window.__stubWas || (window.__stubWas = [sharedTrackComing, sharedEnsureAudioWithin]); [sharedTrackComing, sharedEnsureAudioWithin] = coming ? [coming, within] : was; }; // (a track on its way, without a shared library)
 window.__idbPut = (store, rec)=> idbPut(store, rec); window.__idbGet = (store, key)=> idbGet(store, key); // chkart.js
 window.__pieces.conv = (b)=> analyzeWithConverter(b); window.__pieces.getConverter = ()=> downloadConverter();
@@ -246,7 +246,9 @@ window.__big = {realBlob, sharedFetch, blobWithCurrentTags, convertTracks, track
 window.__rejoin = {idbDelete, storedAudioIds, absent: ()=> [...sharedAudioAbsent], revs: ()=> root.library.map(t=> [t.id.slice(0,6), t.audioRev, t.fileSize])}; // rejoin.js
 // the Playing volume (volume.js)
 window.__vol = {set: (v)=> setMainVolume(v), get: ()=> mainVolume, gain: ()=> mainVolumeGain()};
-// the converter reading a file by its address (lazyconv.js)
+// the converter reading a file by its address (lazyconv.js); and how each result came out of it: as bytes, or a Blob made of so many pieces (2.17.030)
+window.__convOuts = [];
+{ const _ca = converterAsk; converterAsk = async function(m){ const r = await _ca(m); if(m && m.outName) window.__convOuts.push((r && r.out ? (r.out instanceof Blob ? "blob of " + r.parts : "bytes") : "none") + (r && r.room ? ", room " + r.room + " for " + (r.out.size || r.out.byteLength) + ", held " + r.held : "")); return r; }; }
 window.__lazy = {start: ()=> converterStart(), convert: (b, n, f, t)=> converterConvert(b, n, f, t), input: (b, n)=> converterInput(b, n), off: ()=> converterLazyOff, setOff: (v)=>{ converterLazyOff = v; }, stop: ()=> converterStop(), log: ()=> (typeof PLAY_LOG !== "undefined" ? logLines(PLAY_LOG) : null)};
 // Settings → About → Check for updates (shellupd.js)
 window.__updates = {check: ()=> checkForUpdatesNow()};
@@ -635,3 +637,15 @@ window.__sound = {mark: soundMark, same: sameSound, parts: soundParts, reader: b
 window.__upmark = {mark: uploadMark, note: uploadMarkNote}; // piecesup.js
 window.__here = {size: trackSizeHere, tags: trackTagsHere, is: trackCopyIs}; // sizehere.js
 window.__came = {list: ()=> [...detailsCame], note: detailsCameNote, run: detailsCameRun}; // detailscame.js
+// The typing of a received recording made to take `ms` (received.js); 0 puts it back. window.__typing: how many are in it.
+window.__slowTyping = ms=>{ const real = window.__typingWas || (window.__typingWas = typedAudioBlob); window.__typing = 0; typedAudioBlob = ms ? async function(...a){ window.__typing++; try{ await new Promise(r=> setTimeout(r, ms)); return await real(...a); } finally { window.__typing--; } } : real; };
+// What a folder library's search offers a track that has no record (foundonce.js); forget: as if nothing had read the list of records yet.
+window.__findRecording = (id, size, ext, forget)=>{ if(forget) libStore.recordings = null; return libStore.findRecording(id, size, ext, {}).then(c=> c.map(x=> x.kind === "blob" ? "audio/" + x.name : x.path)); };
+window.__convertAsked = ids=> convertTracks(ids, {asked: true}); // as Library cleanup's Convert asks (convshort.js)
+// The shared library's list answered as if in form n (newerdoc.js); 0 puts it back.
+window.__stateFormat = n=>{ const real = window.__fetchWas || (window.__fetchWas = sharedFetch); sharedFetch = n ? async (cfg, q, o)=>{ const res = await real(cfg, q, o); if(!(q && q.op === "state" && res.ok && res.status !== 304)) return res; const doc = await res.json(); if(doc) doc.format = n; return new Response(JSON.stringify(doc), {status: res.status, headers: res.headers}); } : real; };
+// a recording's print (soundprint.js, 2.17.020): the print of a file, a track's, a track as it is copied to another library,
+// "the same as the shared library's?" as joining asks it, and how often the shared library's copy was read for it
+window.__sprint = {of: b=> soundPrintOf(b), track: id=> trackPrint(findLibraryTrack(id)), forCopy: id=> trackForCopy(findLibraryTrack(id)), heads: 0,
+  same: (id, blob, usePrint)=>{ const t = findLibraryTrack(id); return sharedSameAsServer(sharedConfig(), sharedAudioName(t), blob, null, usePrint ? t : null); }};
+{ const _h = sharedServerHead; sharedServerHead = function(){ window.__sprint.heads++; return _h.apply(this, arguments); }; }

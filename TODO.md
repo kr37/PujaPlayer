@@ -31,25 +31,21 @@ when it finishes, and brings the rest up to date.
   desktop/STORE-LISTING.md. Left: kr37's answers there, a try on a real
   device, then the upload (page 2.15.017 is on `main` since #94). Google Play is another
   conversation's.
-- **In progress:** the data-safety audit's other fixes (8 to 11, 16, 5,
-  14, 15; kr37, 31 Dec: "happy for all of the first audit's fixes to
-  proceed"), on `dev`: syncing's receive, the converter, the folder
-  search, import's fill, Replace, the shared document.
-- **Released:** #95, page 2.17.002.1, 31 Dec: the audit's fixes 1 to 3
-  alone, fitted to `main`. Before it: #94, page 2.17.002, 30 Dec, cut
-  from `dev` at 2.17.002: details travel alone's first step (2.17.001)
-  is in it, the rest not.
-- **On `dev`, not yet on `main`:** 2.17.003 to .007, details travel alone
-  (desktop/PLAN-details-alone.md, steps 2 to 4): a title, artist, album,
-  number or picture changed is no new revision, so no recording is sent,
-  and a folder library writes what comes into its own files. sync.php
-  2.17.005, which goes with it, is on `main` and both sites already.
-  kr37, 30 Dec: it stays on `dev` to be tried on his devices for a while
-  ("For kr37", below). The data-safety audit (31 Dec,
-  desktop/AUDIT-data-safety.md): not to `main` yet; its F1 fixed (done,
-  2.17.010 to .012, and on `main` as 2.17.002.1), its F2 decided and a trial on real
-  devices first. Until it's released, on `main` a title changed on
-  a big recording in an app sends it whole (2.15.026).
+- **Waiting for kr37's merge:** the stability audit's shell fixes (2.17.1
+  to .7, #97 into `desktop`), tried well on the Pixel, 1 Jan.
+- **Released:** #96, page 2.17.014, 31 Dec: details travel alone
+  (2.17.003 to .007, desktop/PLAN-details-alone.md: a title, artist,
+  album, number or picture changed is no new revision, so no recording
+  is sent, and a folder library writes what comes into its own files),
+  a followed library let go of its offering (.013), and the data-safety
+  audit's fixes 1 to 4, after kr37's trial on his Mac and Surface.
+  Before it: #95, page 2.17.002.1, the audit's fixes 1 to 3 alone.
+- **In a pull request to `main`** (1 Jan, for kr37's merge; #97 waits
+  for it): 2.17.015 to .021, the audit's other
+  fixes (kr37, 31 Dec: "happy for all of the first audit's fixes to
+  proceed"; sync.php changed in .020); .022, words; .023, a page made
+  again takes up the app's player; .024, an export past 100 MB in
+  WebKit; .025 to .031, the stability audit's page fixes, 4 to 8.
 - **Builds** (Releases page): 127m (page 2.15.010, shell 2.15.1) follows
   `main` and is on the public home page since 28 Dec; kr37, 29 Dec: "127m
   works on all devices". 134m (page 2.17.002, shell 2.17.0, for dragging
@@ -85,7 +81,7 @@ Agreed work. kr37 orders and numbers these.
 
 (Not numbered yet.) **Offerings over local Wi-Fi ("Nearby"), what's left** (built and released, #84 and #93): "What it holds…" on its rows (the picker, as on a cloud offering's); giving while another library is open, a bigger job that would make a followed one much more often reachable (kr37 met it 28 Dec; his to decide, "not this moment"). [desktop/PLAN-nearby.md, "Step 2, as built", "Decided"]
 
-(Not numbered yet.) **A new audit: data safety first, then stability** (kr37, 26 and 30 Dec 2026; in a conversation of its own, so that who reads the code didn't write it). **Both parts are written** (31 Dec): desktop/AUDIT-data-safety.md (sixteen fixes, 1 to 3 built and released) and desktop/AUDIT-stability.md (nine fixes); what a store would meet is marked. What's left is kr37's choice of fixes ("For kr37", below). [2.17 · 31 Dec, both entries]
+(Not numbered yet.) **A new audit: data safety first, then stability** (kr37, 26 and 30 Dec 2026): both parts are written (31 Dec), desktop/AUDIT-data-safety.md and desktop/AUDIT-stability.md. What's left: "For kr37", below. [2.17 · 31 Dec, both entries]
 
 (Not numbered yet.) **Free up space, what's left** (kr37, 17 and 26 Dec 2026; Undo's kept files done in 2.14.022): converted tracks' kept originals and audio not in the library on the same page (both are on Library cleanup now); in a folder library, the files already on the waiting list (`FILES_GRACE_MS`). [docs/notes/history-and-undo.md]
 
@@ -95,32 +91,25 @@ Agreed work. kr37 orders and numbers these.
 ## For kr37: to do, to try, to decide
 
 - **The data-safety audit, part 1** (31 Dec): desktop/AUDIT-data-safety.md.
-  Fixes 1 to 3 are built (2.17.010 to .012; on `main` as 2.17.002.1, #95).
-  Fix 4 too (2.17.014). To decide: which of the other twelve (kr37,
-  31 Dec, on 14: Replace is hardly used on a library that matters; if
-  built, the old library kept until the new one is in). kr37,
-  31 Dec: "I'd like to go ahead with Details only travel" (to `main`). To try: the trial it lists (begun 31 Dec, well: eight
-  68 MB recordings, through a followed offering). [2.17 · 31 Dec, "The data-safety audit, part 1"]
+  Built: fixes 1 to 3 (`main`, #95), 4 (2.17.014), 8 to 11, 16, 5, 15
+  and 14 (2.17.015 to .021). Left: 13 (the shell's), and 15's second
+  half (old recordings' prints; a disagreement said and settled), once
+  no device is on a page before 2.17.020. Tried by kr37, 31 Dec, well.
+  [2.17 · 31 Dec, "The data-safety audit, part 1"]
 - **The audit, part 2: stability** (31 Dec): desktop/AUDIT-stability.md.
-  The page and the three devices' logs are in good order. To decide:
-  which of its nine fixes; 1 and 2 are the Android app's, and matter
-  for a puja (the page's process ended by Android ends the app and its
-  player; a stop of over ten minutes with the phone locked). To try: its
-  three trials by hand. [2.17 · 31 Dec, "The stability audit, part 2"]
-- **Tests that fail on `dev`** (the full run of 31 Dec: 308 of 313):
-  `meet` (the by-hand connection, here); `dragout` now and then. `dbl`
-  and `offering` were the tests' own (2.17.014).
-  [2.17 · 2.17.012, "The full suite, once"]
+  kr37, 1 Jan: build them all. Built: 1 to 4 in the shell (#97), 4 to
+  9 in the page (2.17.025, .026). Left from 6:
+  sending (.028) untried on a real host, Drive, the iPad. [2.17 · 31 Dec, "The stability audit, part 2"]
+- **Tests that fail on `dev`** (GitHub, 1 and 2 Jan): endwatch,
+  pausesync there, once; here `meet`, `dragout` now and then. On `main`
+  too: WebKit `importlog`, `detailsafe`, `playaddr`, `readagain`;
+  Firefox `drive`, `follow`. [2.17 · 2 Jan 2027, "Before #98"]
 - The Wi-Fi share audit's fixes (2.13.005 to 2.13.014; released, #83,
   its big files and sync.php 2.13.012 tried by kr37 on 24 Dec).
   To try (build 118d, F13): the Mac app left behind other windows for
   an evening still syncs (its log has rounds all through).
   [2.13 · 23 Dec, "The Wi-Fi share: the audit of the connection"]
 
-- To try, 2.17.013: the Surface's followed library disconnected (Settings →
-  The offering), then joined to Drive: nothing already there should come
-  again. Then an offering turned off, and what its followers say. To decide
-  (asked 31 Dec): whether one that ran out lets go by itself too. [2.17 · 2.17.013]
 - To try, 2.15.024: Check library's last check alone, on a library of one's
   own kept as files, then on a shared one (nothing is sent since 2.17.005:
   each device runs its own). [2.15 · 2.15.020, 2.15.024]
@@ -229,6 +218,11 @@ Agreed work. kr37 orders and numbers these.
 
 ## Fixes and small changes
 
+- **A file save dialog for Settings → Backups → Back up now** (kr37,
+  1 Jan 2027). In the Mac app the file lands in Downloads unasked (a
+  download, `downloadBlob`; Exports too); kr37 took "Choose a folder…"
+  under Check my backup files for where it saves. The shell's to ask
+  (as `saveOutOnAndroid` does on Android). [backups.md, "Backups by hand"]
 - A report from a computer's app says "in a browser tab" and no shell
   version (`setupEnvironment` names only the phone and tablet apps; still
   so on 28 Dec, report 2026-12-29-054015-9ae0a1). kr37 sent one titled
@@ -257,8 +251,9 @@ Agreed work. kr37 orders and numbers these.
   that read a whole stored recording at once, which would fail the same
   way there for a file that size: measuring and analysing
   (`measureAudio`, `decodeBlobToBuffer`, `measureTrackLoudness`), the
-  Splitter (`splitByDecoding`, `splitFineAnalysis`), a .zip export
-  (`buildMusicEntries`, `buildZipBlob`), a repair (`repairDamagedAudio`),
+  Splitter (`splitByDecoding`, `splitFineAnalysis`), details written
+  into a music export's files (`buildMusicEntries`; the export's own
+  read is done, 2.17.024), a repair (`repairDamagedAudio`),
   and naming a format's fault (`describeFormatProblem`). Not looked at
   one by one: some may already be kept from big files by their own
   limits. [2.13 · 2.13.005]
@@ -402,6 +397,8 @@ Agreed work. kr37 orders and numbers these.
 
 ## Ideas, not decided
 
+- Converting a recording of hours with less memory. kr37, 1 Jan 2027:
+  no intention now. [platforms.md, "Memory and long recordings"]
 - From a .37p, only its recordings, waveforms and pictures, no playlists
   (Merge brings both). kr37, 18 Dec. [2.11.007]
 - **The apps first, the browser to try it out:** put aside until the
@@ -477,5 +474,9 @@ a device since. Delete what's done or no longer wanted; the rest moves up.
 
 ### Audit data safety, then stability (31 Dec)
 - Report 2026-12-31-194038-4b8468: a library header's ⋯ menu closes at
-  each redraw as files arrive; the look for files here held their
-  lock 117 s.
+  each redraw as files arrive.
+- Report 2026-12-31-213923-ec4edc: a library let go of its offering and
+  joined to the giver's shared library keeps both of each playlist the
+  offering had left tracks out of (those with no recording).
+- `conv` in WebKit hung once at its import (#96's first run, fine run
+  again): not explained.

@@ -39,7 +39,7 @@ A change here can reach these; read the other file's part first.
 - **Backups** (backups.md): a library kept as files is its own safe copy
   (`autoBackupActive`, `libraryNeedsBackup` false, `libraryProtected`
   true), with the "ordinary files" notice (`maybeFilesNotice`); a
-  restore's Replace clears the library first (`idbClearAll`,
+  restore's Replace clears the library (`idbClearAllBut`,
   `REPLACING_KEY`); deleting a library can delete its backup folder;
   Automatic restore remembers each library on the device.
 - **Files** (import-and-files.md): a recording's readable name follows its
@@ -635,9 +635,9 @@ one with a PIN is asked for it first (`askOtherLibraryPin`, 2.11.022).
   `audioRev` and `artRev` are this library's shared library's own, and
   mean nothing to another's; copied unmarked, a track never replaced
   matches the other shared library's (unmarked, the same size) and isn't
-  fetched again. Before, every track copied into a joined library that the
-  shared library had was fetched once more (kr37: "version marks should be
-  dropped during the copy"; report 2026-12-06-051533-253c0a).
+  fetched again (kr37: "version marks should be dropped during the
+  copy"; report 2026-12-06-051533-253c0a: each was fetched once more).
+  Its sound's print stays (2.17.020).
 - **Tracks keep their IDs:** one the other library already has is left as
   it is there, except that a recording or artwork it hasn't got yet (a
   shared library's details come before its files) is given this
@@ -767,9 +767,9 @@ one with a PIN is asked for it first (`askOtherLibraryPin`, 2.11.022).
   comes back empty"]
 - **A replace cut off** (1.4.154): a Replace restore and "Get the current
   shared library" write a marker first (`REPLACING_KEY`, kept through the
-  clear, `idbClearAll`); a start that finds it and no library record opens
+  clear: `idbClearAll`, `idbClearAllBut`); a start that finds it and no library record opens
   the library empty and says so (`interruptedReplace`). A new library's
-  name record is written the moment it's made (`createLibrary`).
+  name record is written as it's made (`createLibrary`).
   [1.x · 1.4.060]
 - **Storage that doesn't answer** for 8 seconds: "This device's storage
   isn't responding", naming the library, with Try again and, when there
@@ -927,7 +927,8 @@ leaves there for the active library is copied in (TODO #14 step 2; kr37,
   start after the page died takes the recordings out
   (`cleanUpDeadCopy`). Closing asks first (`closingWouldStop`).
 - **A track here with no recording here** is given the other library's
-  when it's the same file (`bringInFill`, 2.11.031), as Copy does.
+  when it's the same recording (by the prints, else the size:
+  `bringInFill`), as Copy does.
 
 ## Agreed, not built
 

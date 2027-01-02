@@ -42,20 +42,21 @@ const clickText = (p, sel, src) => p.evaluate((sel, src)=>{ const re=new RegExp(
     await inv('fs_write', bytes, {headers: {'p37-root': encodeURIComponent('lz'), 'p37-path': encodeURIComponent('talk.wav')}});
     return {size: bytes.length, secs};
   });
-  const conv = async (label)=> p.evaluate(async()=>{
+  const conv = async (target)=> p.evaluate(async(target)=>{
     const {DiskBlob} = window.__disk, L = window.__lazy;
     const st = await window.__TAURI_INTERNALS__.invoke('fs_stat', {root: 'lz', path: 'talk.wav'});
     const d = new DiskBlob('lz', 'talk.wav', st.size, 'audio/wav', 'talk.wav', Date.now(), 0); d.whole = true;
     window.__fakeShellPaths.length = 0;
     const t = performance.now();
     await L.start();
-    const out = await L.convert(d, 'talk.wav', null);
+    const out = await L.convert(d, 'talk.wav', null, target || undefined);
     const ms = performance.now() - t;
     const reads = window.__fakeShellPaths.filter(x=> x === 'fs_read talk.wav').length;
     const ctx = new OfflineAudioContext(2, 44100, 44100);
     const buf = await ctx.decodeAudioData(await out.blob.arrayBuffer());
-    return {reads, mp3: out.blob.size, type: out.blob.type, duration: Math.round(buf.duration * 10) / 10, ms: Math.round(ms), off: L.off(), log: window.__bglog().join('\n')};
-  });
+    const sum = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', await out.blob.arrayBuffer())), x=> x.toString(16).padStart(2, '0')).join('');
+    return {sum, outs: window.__convOuts.splice(0).join(', '), reads, mp3: out.blob.size, type: out.blob.type, duration: Math.round(buf.duration * 10) / 10, ms: Math.round(ms), off: L.off(), log: window.__bglog().join('\n')};
+  }, target || null);
 
   // 1. By its address.
   const a = await conv();
@@ -69,6 +70,27 @@ const clickText = (p, sel, src) => p.evaluate((sel, src)=>{ const re=new RegExp(
   ok(c.reads > 0 && c.off, 'when the address can\'t be read, the file is read whole first, as before (fs_read of it: ' + c.reads + ')');
   ok(Math.abs(c.duration - made.secs) < 0.3, 'and it still converts (' + c.duration + ' s)');
   ok(/can't read files from the disk as it goes here/.test(c.log), 'and the log says why (' + (c.log.split('\n').filter(l=> /disk as it goes/.test(l)).pop() || '').slice(0, 160) + ')');
+
+  // 3. A result past the size taken out whole (16 MB; 100,000 bytes here)
+  // comes out in pieces (8 MB; 30,000 here), as a Blob, the same bytes
+  // (2.17.030: a long recording's MP3 was in the page twice at the end).
+  ok(a.outs === 'bytes' && c.outs === 'bytes' && a.sum === c.sum, 'a small result comes out whole, as bytes (' + a.outs + '; ' + c.outs + ')');
+  await p.evaluate(()=>{ window.__convOutWholeMax = 100000; window.__convOutPart = 30000; });
+  const d = await conv();
+  ok(d.outs.startsWith('blob of ' + Math.ceil(d.mp3 / 30000)), 'a result past the limit is taken out in pieces, as a Blob (' + d.outs + ' for ' + d.mp3 + ' bytes)');
+  ok(d.sum === c.sum && d.mp3 === c.mp3 && /mpeg/.test(d.type) && Math.abs(d.duration - made.secs) < 0.3, 'and it is the same MP3, byte for byte (' + d.duration + ' s)');
+
+  // 4. Room for the result after its first write (2.17.031), where its size
+  // can be said beforehand: the converter's file never has to grow, so it
+  // is never copied. The room is the size and a little over; a small
+  // result (steps 1 and 2) is given none.
+  const room = (o)=> +((o.outs.match(/room (\d+) for (\d+)/) || [])[1] || 0);
+  ok(!room(a) && !room(c), 'a small result is given no room beforehand');
+  const held = (o)=> +((o.outs.match(/held (\d+)/) || [])[1] || 0);
+  ok(room(d) >= d.mp3 && room(d) < d.mp3 * 1.1 + 1100000, 'a result past the limit gets its room after the first write: ' + room(d) + ' bytes for ' + d.mp3);
+  ok(held(d) === room(d), 'and the file is still that one array at the end, so it never grew and was never copied (' + held(d) + ')');
+  const e = await conv({format: 'aac', kbps: 128});
+  ok(room(e) >= e.mp3 && held(e) === room(e) && /mp4/.test(e.type) && Math.abs(e.duration - made.secs) < 0.3, 'and so does an AAC, which ffmpeg writes and then moves about (' + e.outs + '; ' + e.duration + ' s, ' + e.type + ')');
 
   await b.close();
   console.log(fails ? fails + ' FAILED' : 'ALL OK');

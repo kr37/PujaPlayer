@@ -672,7 +672,7 @@ so each can become a test then.
   stand-in shell, a picture, two details writes one after the other,
   then both at once. Run on `dev` (ce7d0b1) and on `main` (1d4ff97):
   the same on both. About 40 s.
-- `arrivewindow.js` (F3): a picture and a recording put on one track
+- `arrivewindow.js` (F3; since 2.17.015 the test tests/received.js): a picture and a recording put on one track
   while another track's recording is being stored. The arrival is the
   tests' own stand-in (`window.__arrive`), which holds the flag as
   `sharedFetchFileOnce` does; the real one also awaits the file's
@@ -731,7 +731,8 @@ today (`main`), and whether a reviewer could meet it.
    written in, it says so first (`trackCopyIsRevision`), so what the
    shared library holds and what the document says agree, as old pages
    expect. Small.
-5. **Or: a shared library says what its pages must understand** (F2,
+5. **Built, 2.17.019** (the check; the number isn't raised. tests/newerdoc.js).
+   **Or: a shared library says what its pages must understand** (F2,
    and every later change of meaning). `SYNC_DOC_FORMAT` is written
    and never read: a page that meets a higher number than its own
    says "update PujaPlayer on this device" and doesn't sync. It only
@@ -747,17 +748,21 @@ today (`main`), and whether a reviewer could meet it.
 
 **Small and worth doing whenever**
 
-8. **`syncWritingFiles` only around the call** (F3), in
+8. **Built, 2.17.015** (`idbPutReceived`; tests/received.js).
+   **`syncWritingFiles` only around the call** (F3), in
    `sharedFetchFileOnce` and the copy from another library, as
    `fillTrackAudio` does it. A few lines. *Stores: in main; not a
    reviewer's.*
-9. **A conversion is refused when its length isn't its source's**
+9. **Built, 2.17.016** (shorter than the track's own length by over
+   2 s or 1%: `convertedCutShort`; tests/convshort.js).
+   **A conversion is refused when its length isn't its source's**
    (F5): the two lengths compared (half a second, or 1%), the original
    kept and the track marked as one that couldn't be converted.
    *Stores: in main; not a reviewer's.*
-10. **`findRecording` reads the list of records first** (F8), instead
+10. **Built, 2.17.017** (tests/foundonce.js). **`findRecording` reads the list of records first** (F8), instead
     of using it only if something else has.
-11. **The tests' "plays" check reads ffmpeg's errors** (F10), in
+11. **Done with 2.17.017** (and `arrivewindow.js` is the test
+    received.js since 2.17.015). **The tests' "plays" check reads ffmpeg's errors** (F10), in
     tagdisk.js and splittags.js; and the two measurements become tests
     once 1 and 8 are in.
 12. **A backup or an export holds its files against a details write**
@@ -771,12 +776,22 @@ today (`main`), and whether a reviewer could meet it.
     `fs_copy`. The shell's, so a new build of every app; it costs a
     little time per big write. *Stores: in the shell the stores would
     get; not a reviewer's.*
-14. **Replace brings the new library in before it clears the old**
-    (F7), as a shared library's Replace does (`idbPruneAllExcept`).
+14. **Built, 2.17.021** (`bringInBeside`, `idbClearAllBut`;
+    tests/replacefirst.js); with no room for both, the old way, logged.
+    **Replace brings the new library in before it clears the old**
+    (F7), as a shared library's Replace did (`idbPruneAllExcept`).
     It needs room for both for a while, which a phone may not have:
     then as now, and said. *Stores: in main. A reviewer who imports a
     file and chooses Replace meets the dialog, not the fault.*
-15. **A revision names its sound** (F9, and the cost 2.17.004 names).
+15. **Built, 2.17.020, for recordings made from now on**
+    (`soundPrintOf`, `printSays`; tests/soundprint.js): at import, and
+    for one replaced, converted, split or stitched. Joining, the
+    folder search, the import's fill and a fill from another library
+    go by it where a track has one. Not built: filling in the
+    recordings there are today, and what a disagreement between
+    devices does (below); those wait until no device is on a page
+    that takes the new field for a person's change (TODO.md).
+    **A revision names its sound** (F9, and the cost 2.17.004 names).
     The device that makes a revision hashes the sound once (it has the
     file) and the document carries it with the recording. "The same
     recording?" is then exact, costs no read of the shared library
@@ -800,7 +815,13 @@ today (`main`), and whether a reviewer could meet it.
 
 **Added after reading the builder's conversation**
 
-16. **An import's fill, and a copy between two libraries here, know a
+16. **Built, 2.17.018 and 2.17.020:** the import's fill compares with
+    the shared library's copy (`fillTrackAudio`; tests/importfill.js;
+    since 2.17.020 a track never replaced too, which .018 had left to
+    its size), and a details write that fails has said so in the log
+    since 2.17.010. The copy between two libraries here goes by the
+    prints where both tracks have one (2.17.020), else by the listed
+    size as before. **An import's fill, and a copy between two libraries here, know a
     recording as joining does** (F11): by the revision where both
     have one, else by `sharedSameAsServer` or `sameSound`, not by the
     listed size. And a details write that fails says so in the log

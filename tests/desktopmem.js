@@ -78,14 +78,25 @@ const corr = (x, y)=>{ const n = Math.min(x.length, y.length); let mx = 0, my = 
     await D.idbPut('audio', {id: 'bigsend', blob: new File([bytes], 'big.mp3', {type: 'audio/mpeg'})});
     await window.__dbg.saveState();
     const rec = await D.idbGet('audio', 'bigsend');
+    // And no print of its sound due (2.17.020: storing a recording makes
+    // one due, read through behind the scans): in WebKit that read landed
+    // in the count every time, 6,088,780 bytes for a file of 3,041,950
+    // (2 Jan 2027); in Chrome it came after.
+    const due = window.__dbg.getRoot().library.find(t=> t.id === 'bigsend'); window.__hadPrintDue = !!due.printDue; delete due.printDue;
     window.__fakeShellReadBytes = 0;
+    // (What each file sent to sync.php is handed to the request as: 2.17.027.)
+    window.__putBodies = []; const realFetch = window.fetch;
+    window.fetch = function(url, init){ if(init && init.method === 'PUT' && /[?&]op=file(&|$)/.test(String(url)) && /kind=audio/.test(String(url))) window.__putBodies.push(init.body instanceof ArrayBuffer ? 'bytes' : init.body instanceof Blob ? 'a Blob' : typeof init.body); return realFetch.apply(this, arguments); };
     await window.__dbg3.join(u, c, 'Mac');
     return {diskBlob: rec.blob instanceof D.DiskBlob};
   }, bytes.toString('base64'), CODE, URL_SYNC);
   await waitIdle(D); await sleep(2000); await waitIdle(D);
-  const after = await D.evaluate(()=> ({read: window.__fakeShellReadBytes, log: (JSON.parse(localStorage.getItem('37player.backgroundLog') || '[]').map(e=> e.l || e)).join('\n')}));
+  const after = await D.evaluate(()=> ({bodies: window.__putBodies, read: window.__fakeShellReadBytes, due: window.__hadPrintDue, print: !!(window.__dbg.getRoot().library.find(t=> t.id === 'bigsend') || {}).soundPrint, log: (JSON.parse(localStorage.getItem('37player.backgroundLog') || '[]').map(e=> e.l || e)).join('\n')}));
   ok(sent.diskBlob && /Big send/.test(after.log) && !/not sending/.test(after.log), 'the desktop app (as the Mac) sent the recording, read where it lies (' + after.log.split('\n').filter(l=> /Big send|sent|sending/.test(l)).slice(-3).join(' / ') + ')');
-  ok(after.read > bytes.length * 0.9 && after.read < bytes.length * 1.5, 'reading it through once to send it, not once more to check it (' + after.read + ' bytes read, file ' + bytes.length + ')');
+  ok(after.read > bytes.length * 0.9 && after.read < bytes.length * 1.5, 'reading it through once to send it, not once more to check it (' + after.read + ' bytes read, file ' + bytes.length + '; a print was due: ' + after.due + ', made meanwhile: ' + after.print + ')');
+
+  // Not as bytes (2.17.027): tried in 2.17.026 for what a Blob leaves in WebKit's network process, and the Mac app's page then kept the bytes itself, 2.4 GB for 1.7 GB sent.
+  ok(after.bodies.length > 0 && after.bodies.every(x=> x === 'a Blob'), 'as the Mac, a recording goes to the request as a Blob, not read into the page as bytes (' + JSON.stringify(after.bodies) + ')');
 
   fs.rmSync(tmp, {recursive: true, force: true});
   console.log(fails ? fails + ' FAILED' : 'ALL OK'); await b.close();

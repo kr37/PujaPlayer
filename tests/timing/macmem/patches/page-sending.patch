@@ -1,0 +1,26 @@
+diff --git a/37-player.html b/37-player.html
+index b45e47c..7faeeb9 100644
+--- a/37-player.html
++++ b/37-player.html
+@@ -67295,6 +67295,21 @@ async function fetchWithLimits(url, init, how){
+   if(sending) netUploads.delete(ctl);
+   if(!outside) sharedRoundProgress(); // (a round's progress, 2.9.024)
+   if(!res.body || typeof TransformStream !== "function" || [101, 103, 204, 205, 304].includes(res.status)) return res; // (no body to watch)
++  // In WebKit the answer to a file or a piece of one sent is read here,
++  // whole, and handed on as a plain Response (desktop/AUDIT-stability.md, S6
++  // and fix 6): a few words of JSON, under the same quiet limit. Given the
++  // re-wrapped stream below instead, WebKit's network process kept about 8 MB
++  // of every 16 MB piece sent until the app was quit (889 MB after 1.7 GB;
++  // measured in the Mac app, 1 Jan 2027). Which part of the wrapping does it
++  // wasn't found. The body stays a Blob: sent as bytes, the page kept those.
++  if(sending && WEBKIT_ENGINE){
++    const late = setTimeout(()=> giveUp("nothing more for " + Math.round(NET_QUIET_MS / 1000) + " s"), NET_QUIET_MS);
++    let text;
++    try{ text = await res.text(); }
++    catch(err){ throw given || err; }
++    finally{ clearTimeout(late); }
++    return new Response(text, {status: res.status, statusText: res.statusText, headers: res.headers});
++  }
+   // The quiet limit runs only while a read is waiting for the next piece
+   // (2.7.016): an answer nobody reads (many callers look only at the status)
+   // or one read slowly is never given up. Until then it was timed from the

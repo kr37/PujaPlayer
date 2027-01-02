@@ -20,7 +20,8 @@ A change here can reach these; read the other file's part first.
   error more readily (the `p37stuck` mark).
 - **Files** (import-and-files.md): WebKit's storage of slices
   (`webkitOwnBytes`, `putRewrittenAudio`) and the doubled files it made
-  (`looksDoubled`); the converter's build without SIMD; Apple Lossless
+  (`looksDoubled`); an export's read of each file (`blobCrc32`); the converter's build without SIMD, and what its result
+  holds in memory (`roomForOut`, `takeOut`); Apple Lossless
   converted at import; what this device can play (`checkPlayableHere`);
   the waveform and loudness made a piece at a time (below, Memory).
 - **Undo** (history-and-undo.md): in WebKit's browser storage a kept file
@@ -223,10 +224,27 @@ Safari on a Mac, iPads and iPhones, the Mac app; WebKitGTK too.
   carries on in slices of 32 MB from the byte it had reached (2.13.005):
   only on a refusal, so a file whose data is longer than it says is still
   found, and never in Chromium, where slices of stored recordings can end
-  the page. A slice is only read there, never stored. Other reads of a
-  whole stored recording (analysing and measuring, the Splitter, a .zip
-  export, a repair) are as they were: TODO.md. Not yet tried on an iPad,
-  which received 637 MB on 11 Dec.
+  the page. A slice is only read there, never stored. An export's and a
+  backup's file reads each recording for its checksum a piece at a time
+  (`blobCrc32` in `buildZipBlob`, 2.17.024: until then the Mac app and
+  Safari exported nothing from a library with one recording of 116 MB,
+  "Export failed: The I/O read operation failed.", report
+  2027-01-01-061815-c56d6d), and in WebKit 8 MB at a time, each slice
+  read by itself, not as one stream (2.17.026): WebKit doesn't let go of
+  a stream's reads while the stream runs, so a backup by hand took the
+  Mac app's page to the size of its biggest recording (1.4 GB for a WAV
+  of 255:47; 152 MB read in slices). Measured in the Mac app,
+  1 Jan 2027 (desktop/AUDIT-stability.md, S6), and again after: 139 MB.
+  A file or a piece sent (sync.php's, Drive's) left itself in WebKit's
+  network process until the app was quit, half of each 16 MB piece and
+  all of a file sent whole, when its answer was the stream
+  `fetchWithLimits` wraps again. So in WebKit that answer is read whole
+  there, under the same quiet limit, and handed on as a plain Response
+  (2.17.028; 1.7 GB sent: the network process back where it began, the
+  page at 145 MB). Sending the piece as bytes instead (2.17.026) made
+  the page keep them, 2.4 GB, and was taken out (2.17.027). Other reads of a whole stored recording
+  (analysing and measuring, the Splitter, a repair) are as they were:
+  TODO.md. Not yet tried on an iPad, which received 637 MB on 11 Dec.
   [2.13 · 23 Dec, "The Wi-Fi share: the audit of the connection"; 2.13.005]
 - **Its storage process can end under the page** (reports
   2026-12-15-221450-6e74ca and 2026-12-30-052620-61428f, -064709-653692: an
@@ -679,6 +697,42 @@ pair and its speeds, in desktop/PLAN-wifi-share.md's table).
   that tried (`loudness.tooLong`), so a device with a bigger budget tries
   again and the result syncs. [as-of, "Long recordings and memory" (1.4.108,
   1.4.114, 1.4.116); 2.5 · 2.5.035]
+- **Converting a long recording: a limit** (measured in the Mac app,
+  1 Jan 2027, a WAV of 255:47 to an MP3 of 368 MB; desktop/AUDIT-stability.md,
+  S6). The converter (ffmpeg.wasm) keeps its whole result in memory until
+  the end. Two things keep that to about one copy: the result's file is
+  given its expected size right after the converter's first write
+  (`roomForOut` in `converterWorkerMain`, 2.17.031: the converter's own
+  way is one array copied whole into one an eighth larger each time it
+  fills), where the page can say the size beforehand (a bitrate and a
+  length: MP3, AAC); and past 16 MB the result leaves the worker 8 MB at
+  a time as a Blob (`takeOut`, 2.17.030). The page still reached about
+  1.1 GB at its highest (1.4 to 1.8 GB before), so a recording of hours
+  may not convert on a phone or tablet: kr37, 1 Jan 2027, "it's fine if
+  people with limited devices can't do certain things with ridiculously
+  large files ... this doesn't need to be a high priority"; and the same
+  day, "I have no intention of doing anything further with this at all at
+  this point". Two things for whoever takes it up, neither built:
+  (a) the result kept out of memory as it is written. ffmpeg writes to a
+  file the converter keeps in memory, and the page may take over how
+  that file is stored (as `roomForOut` wraps its write). In a browser,
+  each finished 8 MB part handed to the browser as a Blob: tried in the
+  Mac app in a working copy (the converting stage 686 MB where it was
+  1,656, the same MP3), its diff in docs/history/2.17.md, "2.17.030",
+  as V2. In the apps, each part to the shell and onto the end of a real
+  file (`fs_write` as receiving uses it): memory flat whatever the
+  length; not tried. The care is in ffmpeg going back: it rewrites the
+  start at the end (an MP3's length, an AAC's index, and for an AAC the
+  whole file once to move the index to the front), so a part handed
+  away must be fetched back, changed and handed over again.
+  (b) Why the page sometimes holds the whole result for a while after it
+  is stored (one run in three or so, with and without any of these
+  changes: 830 to 1,250 MB for half a minute to over five). Not found;
+  the details written into the new file and its sound print happen
+  then. Until it is found, what (a) saves while converting can be lost
+  after. The figures: desktop/AUDIT-stability.md, S6; the scripts:
+  tests/timing/macmem. Also not built: a word to the person before a
+  conversion that is likely too big for the device.
 - **A background analysis that closed the page** is remembered
   (`guardedAnalysis`, localStorage `37player.analyzing`) and that track
   skipped by that version (`analysisCrashed`). A page that leaves in

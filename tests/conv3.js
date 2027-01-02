@@ -67,7 +67,10 @@ const import_ = (p, names)=> p.evaluate(async(names)=>{
   // B gets the MP3s through sync; the original stays on A.
   await A.evaluate(()=>window.__dbg3.sync()); await waitIdle(A); await sleep(1500); await waitIdle(A);
   await B.evaluate(()=>window.__dbg3.sync()); await waitIdle(B);
-  for(let k=0; k<40; k++){ if(!(await B.evaluate(()=> Object.keys((window.__dbg3.pending()||{audio:{}}).audio).length))) break; await sleep(500); }
+  // (Since 2.17.014 a recording converted here, its details written into the
+  // new file before it was sent, goes up with A's round after: B may meet the
+  // document first, and asks again at its next round.)
+  for(let k=0; k<80; k++){ if(!(await B.evaluate(()=> Object.keys((window.__dbg3.pending()||{audio:{}}).audio).length))) break; await sleep(500); if(k % 10 === 9){ await B.evaluate(()=>window.__dbg3.sync()); await waitIdle(B); } }
   const bt = (await tracks(B)).find(t=> t.id === talk.id);
   console.log('B:', JSON.stringify(bt));
   ok(bt && bt.file === 'talk.mp3' && !bt.nc && !bt.orig, 'on B the track is talk.mp3, unmarked, with no original');

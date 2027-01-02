@@ -17,8 +17,13 @@ const waitFor = async(p, fn, ms)=>{ for(let t=0; t<ms; t+=250){ if(await p.evalu
   p.on('pageerror', e=> console.log('PAGE ERROR:', e.message)); p.on('dialog', d=> d.dismiss());
   await p.evaluateOnNewDocument(()=>{ window.__noAutoConverter = true; window.__playableCheckMs = 600000;
     // The lock screen's buttons, to press them here.
-    window.__ms = {}; const set = navigator.mediaSession.setActionHandler.bind(navigator.mediaSession);
-    navigator.mediaSession.setActionHandler = (a, h)=>{ window.__ms[a] = h; return set(a, h); }; });
+    // On MediaSession itself, not on navigator.mediaSession: in WebKit a
+    // function put on that object was gone again by the time the page set
+    // its handlers, every time from 2.17.031 (2 Jan 2027: "it gave: ;
+    // setActionHandler is: function setActionHandler() { [native code] }"),
+    // as an object nothing holds is made anew when next asked for.
+    window.__ms = {}; const set = MediaSession.prototype.setActionHandler;
+    MediaSession.prototype.setActionHandler = function(a, h){ window.__ms[a] = h; return set.call(this, a, h); }; });
   await p.goto('http://localhost:8861/37-player.html', {waitUntil: 'networkidle0'}); await sleep(800);
   for(const x of ['^English$', '^Start a library on this device$', '^No, just start$', '^Skip for now$', '^Finish$', '^Close$']){ await clickText(p, '.modal button', x); await sleep(300); }
   await p.evaluate(()=> document.querySelectorAll('.modal [data-close]').forEach(x=> x.click()));
@@ -73,6 +78,9 @@ const waitFor = async(p, fn, ms)=>{ for(let t=0; t<ms; t+=250){ if(await p.evalu
   ok(await made() === before + 1, 'only once a page');
   // Back and forward 10 s (2.7.030): they move the track, not the silent loop.
   await p.evaluate(()=>{ document.getElementById('audioEl').currentTime = 6; }); await sleep(300);
+  // (What the page gave the lock screen, when back isn't among it.)
+  const has = await p.evaluate(()=> ({keys: Object.keys(window.__ms), set: String(navigator.mediaSession.setActionHandler).slice(0, 50), nav: (performance.getEntriesByType('navigation')[0] || {}).type}));
+  if(!has.keys.includes('seekbackward')) ok(false, 'the page gave the lock screen a "back 10 s" (it gave: ' + has.keys.join(', ') + '; setActionHandler is: ' + has.set + '; the page came by: ' + has.nav + ')');
   await p.evaluate(()=> window.__ms.seekbackward({action: 'seekbackward'})); await sleep(300);
   const back = await p.evaluate(()=> document.getElementById('audioEl').currentTime);
   ok(back < 1.5, 'back 10 s moves the track back (' + back.toFixed(1) + ' s)');

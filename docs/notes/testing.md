@@ -35,7 +35,10 @@ A change here can reach these; read the other file's part first.
   tests pass against a shell that no longer exists. The shell's watch
   writes into the playback log, and big files moved into the background
   log; a Mac crash is read with the build's
-  symbols (desktop-app.md, "Reading a Mac crash").
+  symbols (desktop-app.md, "Reading a Mac crash"). The logs' saving
+  (`deviceLogSave`) tells the device's record which saves are only a
+  count changed in place: those go to device.json ten minutes apart
+  (`deviceMirrorSoon`, 2.17.025).
 - **Sync** (sync.md): the merge engine's tests run on the block between
   `SYNC-MERGE:BEGIN` and `SYNC-MERGE:END`, pulled out of the page by
   `tests/engine/extract-engine.py`, which also names the functions it
@@ -181,7 +184,9 @@ A change here can reach these; read the other file's part first.
 
 - `CHROME=<Chrome or Chromium> LANG=C.UTF-8 ./run-all.sh name …` runs the
   named tests; `--topic sync` (or `sync,playback`) one topic's batch;
-  `--quick` the quick set; with no names, the whole list (the full run). It builds
+  `--quick` the quick set; `--part 3/10` every tenth test from the third
+  (GitHub runs the ten at once, "On GitHub" below; two fixed ports, so
+  never two runs on one machine); with no names, the whole list. It builds
   the test copy, starts both servers, runs the merge engine's eight tests
   in plain Node (filled-test, rev-test, part-test, part2, keepers-test,
   hist-test, brake-test, doc-test), then each browser test with two new join codes as
@@ -217,14 +222,18 @@ A change here can reach these; read the other file's part first.
   thing to run in a session after a change that reaches several areas.
   The full run stays for before a release, asked of kr37 first.
 - **The data-safety audit's measurements** (`tests/safety/`, 31 Dec 2026;
-  desktop/AUDIT-data-safety.md): `arrivewindow.js` (F3) ends with FAIL
-  lines while its fault is there, so it is in no run, and becomes a test
-  when its fix is in. `rewritetwice.js` and `renamequeued.js` (F1) failed
+  desktop/AUDIT-data-safety.md): `rewritetwice.js` and `renamequeued.js` (F1) failed
   until 2.17.010 and pass since; `detailsafe.js` is their test.
+  `arrivewindow.js` (F3) became the test `received.js` with 2.17.015.
 - **The stability audit's measurement** (`tests/safety/noanswer.js`,
   31 Dec 2026; desktop/AUDIT-stability.md): each of the shell's file
   commands made silent in turn, and what the page does and says. It
-  prints; it has no pass or fail, and is in no run.
+  prints; it has no pass or fail, and is in no run. Its table is also
+  two tests in the full run, `noanswer` and `noanswer2` (2.17.025; all
+  nine commands since 1 Jan 2027, kr37: the whole of it, and the run's
+  length is cured side by side, below). A wait that says nothing fails.
+- `tests/timing/macmem/`: a long recording's memory in the Mac app (the
+  stability audit's fix 6; its README).
 - **Measuring, not testing** (`tests/timing/`, 1 Dec 2026): `run.sh` there
   measures what the page does left alone (timers fired, the main thread's
   time, requests) and how long its library-wide work takes, on a made-up
@@ -247,7 +256,7 @@ A change here can reach these; read the other file's part first.
   on the system's WebKit and shows which reads of a big stored recording
   it refuses, and that `blobReadThrough` gets through them (2.13.005;
   desktop/AUDIT-wifi-share.md). `bigread` is the same in the suite, with
-  the refusal pretended.
+  the refusal pretended, and an export made under it (2.17.024).
 - **One file, one name space:** every function in 37-player.html is in the
   same scope, so a new helper with an existing name silently replaces the
   old one. `names` fails if the page declares a top-level name twice
@@ -322,7 +331,11 @@ does off screen has to be tried on the phone, with the playback log.
   batches of topics, each a job of its own, side by side, about 20–30
   minutes each (sync and google-drive; import-and-files and platforms;
   screens and playback; libraries and desktop-app; backups,
-  history-and-undo and testing); tests named by hand run as one job. Free on GitHub's
+  history-and-undo and testing); tests named by hand run as one job.
+  With engines: chrome the same workflow is **the full run in Chrome**, ten
+  parts side by side and a job that gathers them (1 Jan 2027, kr37:
+  "parallelizing the tests is what we should be doing"; one after another
+  it had passed two hours). Free on GitHub's
   standard Linux machines (a public repository). A sound device is made
   first (PulseAudio's null sink): without one, audio never left 0 s. The
   summary shows each test's line, and the log what each failing test said;
@@ -638,7 +651,10 @@ locks, backups and files in the background log.
   then "the lock “…” came after N s". The window's own holders are noted
   as they hold one (`lockHeld`, the skip-a-turn locks too). Nothing waits
   differently; what to do about a lock that shows up is decided from the
-  lines. [2.9 · 2.9.022]
+  lines. [2.9 · 2.9.022] A details write does the same (`detailsSlowWatch`,
+  2.17.025): "its details have been going into its file for 60 s so far
+  (the app's fs_rename for 60 s)", then "the write of its details ended
+  after N s"; and a write waiting behind another of its track.
 - **A slow press** (2.8.029; the timing audit's fix 3, finding 2.9: a
   browser had nothing like the shell's "didn't respond", so an iPad's
   report couldn't show Play taking 20 s). A press of Play, Pause, Next,

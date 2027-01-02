@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.17.014">
+<meta name="app-version" content="2.17.031">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">PujaPlayer</title>
@@ -2877,7 +2877,23 @@ let deviceMirrorTimer = null;
 // still held two log lines of 14 Nov). Such a key is left out and the rest
 // sent again.
 const deviceMirrorRefused = new Set();
+/* A log's count changed in place is sent at most every ten minutes
+   (2.17.025; desktop/AUDIT-stability.md, S5 and fix 5). "checked: nothing
+   new …, 24 times, the last at …" changes its count at every check of a
+   shared library, and each change sent all these values a second later:
+   device.json, 150 to 220 KB, written whole every three minutes by an
+   app nobody was using, about 100 MB a day (measured on kr37's MacBook
+   and Pixel). The browser's own storage has the count at once, as before;
+   only the copy in the app's data folder waits, and it goes at once with
+   any new line or any other value, and when the page is left
+   (deviceMirrorNow). So device.json can be one count and one "the last
+   at" behind, by ten minutes at most, and only if the page's own storage
+   is lost in those minutes. */
+const DEVICE_MIRROR_COUNT_MS = window.__deviceCountMs || 600000;
+let deviceMirrorCountOnly = false; // a log is saving nothing but a count changed in place (deviceLogSave)
+let deviceMirrorLast = 0, deviceMirrorHeld = false;
 function deviceMirrorSend(){
+  clearTimeout(deviceMirrorTimer); deviceMirrorTimer = null; deviceMirrorHeld = false; deviceMirrorLast = Date.now();
   const values = {};
   for(const k of DEVICE_MIRROR_KEYS){ if(deviceMirrorRefused.has(k)) continue; try{ const v = localStorage.getItem(k); if(v !== null) values[k] = v; }catch(err){} }
   window.__TAURI__.core.invoke("p37_device_put", {values}).catch(err=>{ // an older app has no device.json: nothing to do
@@ -2885,15 +2901,26 @@ function deviceMirrorSend(){
     if(m && DEVICE_MIRROR_KEYS.includes(m[1]) && !deviceMirrorRefused.has(m[1])){ deviceMirrorRefused.add(m[1]); deviceMirrorSend(); }
   });
 }
-function deviceMirrorSoon(){
+function deviceMirrorSoon(countOnly){
   if(!window.__TAURI__ || !window.__TAURI__.core) return;
-  clearTimeout(deviceMirrorTimer);
+  if(countOnly){
+    if(deviceMirrorTimer) return; // what is already on its way carries it
+    deviceMirrorHeld = true;
+    deviceMirrorTimer = setTimeout(deviceMirrorSend, Math.max(1000, deviceMirrorLast + DEVICE_MIRROR_COUNT_MS - Date.now()));
+    return;
+  }
+  clearTimeout(deviceMirrorTimer); deviceMirrorHeld = false;
   deviceMirrorTimer = setTimeout(deviceMirrorSend, 1000);
 }
+// The page is being left: a count held back goes now (its timer would
+// never run). Nothing else is sent here that wasn't before: a page left
+// with its storage just emptied under it must not write that over the
+// app's copy (tests/desktop.js, desktoplibs.js).
+function deviceMirrorNow(){ if(deviceMirrorTimer && deviceMirrorHeld) deviceMirrorSend(); }
 if(window.__TAURI_INTERNALS__){
   const set = Storage.prototype.setItem, remove = Storage.prototype.removeItem;
   // (And a library's own small values, into its folder: libraryMirrorKeys.)
-  const mirrored = (k)=>{ if(DEVICE_MIRROR_KEYS.includes(k)) deviceMirrorSoon(); else { try{ if(libraryMirrorKeys().includes(k)) libraryMirrorSoon(); }catch(err){} } };
+  const mirrored = (k)=>{ if(DEVICE_MIRROR_KEYS.includes(k)) deviceMirrorSoon(deviceMirrorCountOnly); else { try{ if(libraryMirrorKeys().includes(k)) libraryMirrorSoon(); }catch(err){} } };
   Storage.prototype.setItem = function(k, v){ set.call(this, k, v); if(this === window.localStorage) mirrored(k); };
   Storage.prototype.removeItem = function(k){ remove.call(this, k); if(this === window.localStorage) mirrored(k); };
   // An app that had none yet gets the current values: the start's list
@@ -3091,7 +3118,9 @@ const MOVED_TO = window.__p37MovedTo || OLD_HOSTS[location.hostname] || null;
                               {put: [...], del: [...], result}, all in one
                               step: nothing else can come in between
      clear(keep)              audio, artwork and state, except state keys in keep
-     pruneExcept(ids, keep)   the same, but audio and artwork in ids stay
+     pruneExcept(ids, keep, art)
+                              the same, but audio and artwork in ids stay
+                              (art: the artwork that stays, where it differs)
      writeRootIfCurrent(value, expectedRev, force)
                               {ok:true, rev} | {ok:false} | {ok:false, unreadable:true}
      close()
@@ -3494,17 +3523,19 @@ class IdbLibraryStore {
       settleTx(tx, resolve, reject);
     }));
   }
-  pruneExcept(keepIds, keep){
+  pruneExcept(keepIds, keep, keepArt){
     this.wavesCache = null;
     return this.run(d=> new Promise((resolve, reject)=>{
       const tx = d.transaction(["state", "audio", "artwork"], "readwrite");
       IdbLibraryStore.clearState(tx, keep || []);
       ["audio", "artwork"].forEach(storeName=>{
-        const req = tx.objectStore(storeName).openCursor();
+        // (By key alone: a cursor over the records would read every recording.)
+        const st = tx.objectStore(storeName), stay = storeName === "artwork" && keepArt ? keepArt : keepIds;
+        const req = st.openKeyCursor();
         req.onsuccess = ()=>{
           const cursor = req.result;
           if(!cursor) return;
-          if(!keepIds.has(cursor.key)) cursor.delete();
+          if(!stay.has(cursor.key)) st.delete(cursor.key);
           cursor.continue();
         };
       });
@@ -4028,12 +4059,13 @@ class FolderLibraryStore {
     });
   }
   // Everything goes but the state records in keep (and, for pruneExcept,
-  // the audio and artwork of keepIds).
-  async clearExcept(keepState, keepIds){
+  // the audio and artwork of keepIds; keepArt: the artwork, where it differs).
+  async clearExcept(keepState, keepIds, keepArt){
     let gone = [];
     for(const store of ["state", "audio", "artwork"]){
+      const stay = store === "artwork" && keepArt ? keepArt : keepIds;
       for(const k of await this.keys(store)){
-        if(store === "state" ? keepState.includes(k) : (keepIds && keepIds.has(k))) continue;
+        if(store === "state" ? keepState.includes(k) : (stay && stay.has(k))) continue;
         gone = gone.concat(await this.removeRecord(store, k));
       }
     }
@@ -4041,7 +4073,7 @@ class FolderLibraryStore {
     await this.addOrphans(gone);
   }
   clear(keep){ return this.locked(()=> this.clearExcept(keep || [], null)); }
-  pruneExcept(keepIds, keep){ return this.locked(()=> this.clearExcept(keep || [], keepIds)); }
+  pruneExcept(keepIds, keep, keepArt){ return this.locked(()=> this.clearExcept(keep || [], keepIds, keepArt)); }
   writeRootIfCurrent(value, expectedRev, force){
     return this.locked(async()=>{
       let rev = expectedRev + 1;
@@ -4198,11 +4230,17 @@ class FolderLibraryStore {
     await this.open();
     const fk = fileKeyOf(id), fileOf = async(dir, name)=>{ try{ return await (await dir.getFileHandle(name)).getFile(); }catch(err){ return null; } };
     // Not a file another track's record points at (two tracks of one name
-    // are "X.mp3" and "X (2).mp3"): by the list of records where it has been
-    // read already (recordingList; reading it for this could take a minute).
+    // are "X.mp3" and "X (2).mp3"): by the list of records, read for this
+    // where nothing has read it yet (recordingList, once a round: look.used.
+    // 2.17.017; desktop/AUDIT-data-safety.md, F8 and fix 10. Until then it
+    // was used only if something else had read it, and without it one file
+    // could be given to two tracks; removing either then took it from the
+    // other. The rename pass reads the same list 2.5 s after every save, so
+    // this is seldom the first to; a minute on an old Mac with 700 tracks,
+    // 2.5.018, in a look that compares files with the shared library's.)
     if(!look.used){
       look.used = new Set();
-      for(const [, ph] of this.recordings || []){ if(ph && typeof ph.$blob === "string") look.used.add("audio/" + ph.$blob.toLowerCase()); else if(ph && typeof ph.$path === "string") look.used.add("/" + ph.$path.toLowerCase()); }
+      for(const [, ph] of await this.recordingList()){ if(ph && typeof ph.$blob === "string") look.used.add("audio/" + ph.$blob.toLowerCase()); else if(ph && typeof ph.$path === "string") look.used.add("/" + ph.$path.toLowerCase()); }
     }
     const out = [], add = (f, c)=>{ if(f && f.size > 0 && !(look.used && look.used.has((c.kind === "blob" ? "audio/" + c.name : "/" + c.path).toLowerCase()))) out.push(Object.assign(c, {size: f.size, file: f})); };
     const sorted = ()=> out.filter(c=> c.size === size).concat(out.filter(c=> c.size !== size));
@@ -6726,6 +6764,14 @@ function idbGet(store, key){ return (store === "audio" || store === "artwork") &
 // sent. Each device writes them into its own copy.
 let syncWritingFiles = false, detailsWritingFiles = false;
 function idbPutDetails(value){ detailsWritingFiles = true; try{ return idbPut("audio", value); } finally { detailsWritingFiles = false; } }
+// A file that syncing received, stored. The mark is up for this one call
+// and no longer (2.17.015; desktop/AUDIT-data-safety.md, F3 and fix 8):
+// idbPut reads it before it first waits. Held across an await, as receiving
+// held it while the file was typed and stored, it covered whatever else was
+// stored meanwhile: a picture the person chose for another track got no new
+// revision and was never sent, and of two receives that overlapped, the
+// second's file was stored as this device's own and sent round again.
+function idbPutReceived(store, value){ syncWritingFiles = true; try{ return idbPut(store, value); } finally { syncWritingFiles = false; } }
 function newFileRev(){ return Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
 // How many times each recording was stored since the start. One arriving from
 // the shared library keeps its revision, so nothing on the track says it came:
@@ -6743,15 +6789,16 @@ function idbPut(store, value){
   if((store==="audio" || store==="artwork") && root && root.library && value && !syncWritingFiles && !detailsWritingFiles){
     const tr = root.library.find(t=> t.id===value.id);
     if(tr){
-      const id = value.id, before = {audioRev: tr.audioRev, audioFrom: tr.audioFrom, artRev: tr.artRev};
+      const id = value.id, before = {audioRev: tr.audioRev, audioFrom: tr.audioFrom, artRev: tr.artRev, printDue: tr.printDue};
       let unpended = null;
       undo = ()=>{
         const t2 = root.library.find(t=> t.id===id);
-        if(t2) ["audioRev", "audioFrom", "artRev"].forEach(k=>{ if(before[k] === undefined) delete t2[k]; else t2[k] = before[k]; });
+        if(t2) ["audioRev", "audioFrom", "artRev", "printDue"].forEach(k=>{ if(before[k] === undefined) delete t2[k]; else t2[k] = before[k]; });
         if(unpended && typeof sharedPending!=="undefined" && sharedPending){ (store==="audio" ? sharedPending.audio : sharedPending.art)[id] = unpended; setTimeout(()=> sharedSavePending(), 0); }
       };
       if(store==="audio"){
         tr.audioRev = newFileRev();
+        tr.printDue = tr.audioRev; // its sound's print, made behind the scans (soundPrintsDue, 2.17.020)
         // Which device has this audio, so the others can say who they're waiting for.
         const sc = typeof sharedConfig === "function" ? sharedConfig() : null;
         if(sc) tr.audioFrom = sc.deviceName || ""; else delete tr.audioFrom;
@@ -6833,7 +6880,8 @@ function idbDeleteMany(store, keys){
 // converter (see downloadConverter), which belongs to this browser too.
 // (STATE_KEPT_ON_CLEAR)
 // Wipes the whole library, including artwork — used only where the caller
-// writes the replacement content AFTERWARD (the local-file Replace). The
+// writes the replacement content AFTERWARD (a shared library joined again;
+// the local-file Replace brings its recordings in first, idbClearAllBut). The
 // artwork store used to be left out here, which left orphaned images behind
 // and could show a stale thumbnail if a new track happened to reuse an old id.
 // The library record is gone until the caller writes the new one, so a
@@ -6850,14 +6898,16 @@ async function idbClearAll(what){
   replacingMarked = true;
   return libStore.clear(STATE_KEPT_ON_CLEAR.concat([REPLACING_KEY]));
 }
-// For a Replace whose new content has ALREADY been written into storage
-// before the old library is removed (the server-library Replace downloads
-// first, so that cancelling partway leaves the existing library intact).
-// idbClearAll would destroy that just-downloaded audio — this instead
-// removes only the audio and artwork the incoming library doesn't use.
-function idbPruneAllExcept(keepIds){
+// For a Replace whose new recordings have ALREADY been written into storage
+// before the old library goes (2.17.021; the data-safety audit's F7): as
+// idbClearAll, marker and all, but the recordings of keepIds and the
+// artwork of keepArt stay (Sets): the new library's, here by now.
+async function idbClearAllBut(keepIds, keepArt, what){
   backupFullScanNeeded = true;
-  return libStore.pruneExcept(keepIds, STATE_KEPT_ON_CLEAR);
+  if(libraryNotLoaded) throw notLoadedError();
+  await libStore.put("state", {key: REPLACING_KEY, what: what || "restore", at: Date.now()});
+  replacingMarked = true;
+  return libStore.pruneExcept(keepIds, STATE_KEPT_ON_CLEAR.concat([REPLACING_KEY]), keepArt);
 }
 
 /* ===================== App state =====================
@@ -8495,6 +8545,7 @@ const STRINGS = {
     "tidyFailed": "Stopped: {error}",
     "sharedFailServer": "The shared library's server answered with an error ({code}). It will try again.",
     "sharedFailKind": "This shared library is kept somewhere this version of PujaPlayer doesn't know. Update PujaPlayer to sync it; nothing here was changed.",
+    "sharedFailNewer": "This shared library has been changed by a newer version of PujaPlayer than this one. Update PujaPlayer on this device to sync it; nothing here was changed.",
     "sharedFailWentBack": "The shared library's server says its newest version is {to}, but this device already had {from}: something is wrong on the server. Nothing was synced, and nothing here was changed. It will try again.",
     "sharedFailWentBackDrive": "Google Drive shows version {to} as the shared library’s newest, but this device already had {from}. Some of the library’s files may be in Drive’s trash (restore them from there), or Drive may not be listing them all just now. Nothing was synced, and nothing here was changed. It will try again.",
     "sharedFailDriveNoVersions": "Google Drive lists no versions of this shared library, though it has recordings, so nothing was synced (a new library would have neither). Drive may not be listing them just now (it will try again), or they may be in Drive’s trash (restore them from there). If they were deleted for good, a device that had synced this library can put its own library up.",
@@ -8833,6 +8884,7 @@ const STRINGS = {
     "importUnreadAgain": "Once they can be read, import from that folder again: what the library already has is skipped.",
     "importStoppedEarlyLine": "Stopped early — not everything was processed.",
     "importOutOfSpaceTitle": "Out of storage space",
+    "replaceNotYet": "Nothing was replaced yet: the library that was here is still whole.",
     "importOutOfSpaceShort": "This browser has no more room for the library, so the import stopped. A private (incognito) window gets only a little room; a normal window has much more.",
     "importOutOfSpaceBody": "This browser ran out of room for the library, so the import stopped after {n} of {total} files and no playlists were made. A private (incognito) window gets only a little room; a normal window, or more free disk space, gives much more.",
     "importFailedUnexpected": "The import stopped because of an error: {msg}",
@@ -9585,7 +9637,7 @@ const STRINGS = {
     "exportSaveFile": "Just the file",
     "exportSaveFolder": "Separate files, in a folder you choose",
     "videoFoundTitle": "{n} video file(s) found",
-    "videoFoundBody": "Take their sound as audio tracks? The video itself isn't kept.",
+    "videoFoundBody": "Take their sound as audio tracks? The video isn't imported, and the original file isn't touched.",
     "videoSkipBtn": "Skip them",
     "videoTakeBtn": "Take the audio",
     "videoProgress": "Taking the audio from {done} of {total}: {name}",
@@ -11443,6 +11495,7 @@ const STRINGS = {
     "tidyFailed": "Detenido: {error}",
     "sharedFailServer": "El servidor de la biblioteca compartida respondió con un error ({code}). Se volverá a intentar.",
     "sharedFailKind": "Esta biblioteca compartida se guarda en un lugar que esta versión de PujaPlayer no conoce. Actualiza PujaPlayer para sincronizarla; aquí no se cambió nada.",
+    "sharedFailNewer": "Esta biblioteca compartida ha sido modificada por una versión de PujaPlayer más nueva que esta. Actualiza PujaPlayer en este dispositivo para sincronizarla; aquí no se cambió nada.",
     "sharedFailWentBack": "El servidor de la biblioteca compartida dice que su versión más reciente es {to}, pero este dispositivo ya tenía la {from}: algo va mal en el servidor. No se sincronizó nada y aquí no se cambió nada. Se volverá a intentar.",
     "sharedFailWentBackDrive": "Google Drive muestra la versión {to} como la más reciente de la biblioteca compartida, pero este dispositivo ya tenía la {from}. Puede que algunos archivos de la biblioteca estén en la papelera de Drive (restáuralos desde allí), o que Drive no los esté mostrando todos ahora mismo. No se sincronizó nada y aquí no se cambió nada. Se volverá a intentar.",
     "sharedFailDriveNoVersions": "Google Drive no muestra ninguna versión de esta biblioteca compartida, aunque tiene grabaciones, así que no se sincronizó nada (una biblioteca nueva no tendría ni lo uno ni lo otro). Puede que Drive no las esté mostrando ahora mismo (se volverá a intentar) o que estén en la papelera de Drive (restáuralas desde allí). Si se borraron definitivamente, un dispositivo que ya había sincronizado esta biblioteca puede subir la suya.",
@@ -11781,6 +11834,7 @@ const STRINGS = {
     "importUnreadAgain": "Cuando se puedan leer, vuelve a importar desde esa carpeta: lo que la biblioteca ya tiene se omite.",
     "importStoppedEarlyLine": "Se detuvo antes de tiempo — no todo se procesó.",
     "importOutOfSpaceTitle": "Sin espacio de almacenamiento",
+    "replaceNotYet": "Aún no se ha reemplazado nada: la biblioteca que estaba aquí sigue completa.",
     "importOutOfSpaceShort": "Este navegador no tiene más espacio para la biblioteca, así que la importación se detuvo. Una ventana privada (incógnito) tiene poco espacio; una ventana normal tiene mucho más.",
     "importOutOfSpaceBody": "Este navegador se quedó sin espacio para la biblioteca, así que la importación se detuvo tras {n} de {total} archivos y no se crearon listas. Una ventana privada (incógnito) tiene poco espacio; una ventana normal, o más espacio libre en el disco, da mucho más.",
     "importFailedUnexpected": "La importación se detuvo por un error: {msg}",
@@ -12532,7 +12586,7 @@ const STRINGS = {
     "exportSaveFile": "Solo el archivo",
     "exportSaveFolder": "Archivos sueltos, en una carpeta que elijas",
     "videoFoundTitle": "Se encontraron {n} archivo(s) de vídeo",
-    "videoFoundBody": "¿Tomar su sonido como pistas de audio? El vídeo en sí no se guarda.",
+    "videoFoundBody": "¿Tomar su sonido como pistas de audio? El vídeo no se importa, y el archivo original no se toca.",
     "videoSkipBtn": "Omitirlos",
     "videoTakeBtn": "Tomar el audio",
     "videoProgress": "Tomando el audio de {done} de {total}: {name}",
@@ -14390,6 +14444,7 @@ const STRINGS = {
     "tidyFailed": "Arrêté : {error}",
     "sharedFailServer": "Le serveur de la bibliothèque partagée a répondu par une erreur ({code}). Un nouvel essai suivra.",
     "sharedFailKind": "Cette bibliothèque partagée est conservée à un endroit que cette version de PujaPlayer ne connaît pas. Mettez PujaPlayer à jour pour la synchroniser ; rien n'a été modifié ici.",
+    "sharedFailNewer": "Cette bibliothèque partagée a été modifiée par une version de PujaPlayer plus récente que celle-ci. Mettez PujaPlayer à jour sur cet appareil pour la synchroniser ; rien n'a été modifié ici.",
     "sharedFailWentBack": "Le serveur de la bibliothèque partagée dit que sa version la plus récente est la {to}, mais cet appareil avait déjà la {from} : quelque chose ne va pas sur le serveur. Rien n'a été synchronisé et rien n'a été changé ici. Un nouvel essai suivra.",
     "sharedFailWentBackDrive": "Google Drive indique la version {to} comme la plus récente de la bibliothèque partagée, mais cet appareil avait déjà la {from}. Certains fichiers de la bibliothèque sont peut-être dans la corbeille de Drive (restaurez-les depuis là), ou Drive ne les liste pas tous en ce moment. Rien n’a été synchronisé et rien n’a changé ici. Nouvel essai plus tard.",
     "sharedFailDriveNoVersions": "Google Drive n’indique aucune version de cette bibliothèque partagée, alors qu’elle a des enregistrements : rien n’a été synchronisé (une nouvelle bibliothèque n’aurait ni l’un ni l’autre). Drive ne les liste peut-être pas en ce moment (nouvel essai plus tard), ou elles sont dans la corbeille de Drive (restaurez-les depuis là). Si elles ont été supprimées définitivement, un appareil qui avait synchronisé cette bibliothèque peut mettre la sienne en ligne.",
@@ -14728,6 +14783,7 @@ const STRINGS = {
     "importUnreadAgain": "Une fois qu'ils peuvent être lus, importez à nouveau depuis ce dossier : ce que la bibliothèque possède déjà est ignoré.",
     "importStoppedEarlyLine": "Arrêté prématurément — tout n'a pas été traité.",
     "importOutOfSpaceTitle": "Plus d'espace de stockage",
+    "replaceNotYet": "Rien n'a encore été remplacé : la bibliothèque qui était ici est toujours entière.",
     "importOutOfSpaceShort": "Ce navigateur n'a plus de place pour la bibliothèque, l'importation s'est donc arrêtée. Une fenêtre privée (navigation privée) a peu de place ; une fenêtre normale en a bien plus.",
     "importOutOfSpaceBody": "Ce navigateur n'a plus eu de place pour la bibliothèque : l'importation s'est arrêtée après {n} fichiers sur {total} et aucune playlist n'a été créée. Une fenêtre privée a peu de place ; une fenêtre normale, ou plus d'espace libre sur le disque, en donne bien plus.",
     "importFailedUnexpected": "L'importation s'est arrêtée à cause d'une erreur : {msg}",
@@ -15479,7 +15535,7 @@ const STRINGS = {
     "exportSaveFile": "Le fichier seul",
     "exportSaveFolder": "Fichiers séparés, dans un dossier de votre choix",
     "videoFoundTitle": "{n} fichier(s) vidéo trouvé(s)",
-    "videoFoundBody": "Prendre leur son comme pistes audio ? La vidéo elle-même n'est pas gardée.",
+    "videoFoundBody": "Prendre leur son comme pistes audio ? La vidéo n'est pas importée, et le fichier d'origine n'est pas touché.",
     "videoSkipBtn": "Les ignorer",
     "videoTakeBtn": "Prendre le son",
     "videoProgress": "Extraction du son {done} sur {total} : {name}",
@@ -17337,6 +17393,7 @@ const STRINGS = {
     "tidyFailed": "Parado: {error}",
     "sharedFailServer": "O servidor da biblioteca compartilhada respondeu com um erro ({code}). Haverá nova tentativa.",
     "sharedFailKind": "Esta biblioteca compartilhada fica em um lugar que esta versão do PujaPlayer não conhece. Atualize o PujaPlayer para sincronizá-la; nada foi alterado aqui.",
+    "sharedFailNewer": "Esta biblioteca compartilhada foi alterada por uma versão do PujaPlayer mais nova que esta. Atualize o PujaPlayer neste dispositivo para sincronizá-la; nada foi alterado aqui.",
     "sharedFailWentBack": "O servidor da biblioteca compartilhada diz que a versão mais recente é a {to}, mas este dispositivo já tinha a {from}: algo está errado no servidor. Nada foi sincronizado e nada foi alterado aqui. Haverá nova tentativa.",
     "sharedFailWentBackDrive": "O Google Drive mostra a versão {to} como a mais recente da biblioteca compartilhada, mas este dispositivo já tinha a {from}. Alguns arquivos da biblioteca podem estar na lixeira do Drive (restaure-os de lá), ou o Drive pode não estar listando todos agora. Nada foi sincronizado e nada mudou aqui. Vai tentar de novo.",
     "sharedFailDriveNoVersions": "O Google Drive não mostra nenhuma versão desta biblioteca compartilhada, embora ela tenha gravações, então nada foi sincronizado (uma biblioteca nova não teria nenhum dos dois). Talvez o Drive não as esteja listando agora (vai tentar de novo), ou estejam na lixeira do Drive (restaure-as de lá). Se foram apagadas de vez, um dispositivo que já tinha sincronizado esta biblioteca pode enviar a sua.",
@@ -17675,6 +17732,7 @@ const STRINGS = {
     "importUnreadAgain": "Quando puderem ser lidos, importe dessa pasta de novo: o que a biblioteca já tem é ignorado.",
     "importStoppedEarlyLine": "Interrompido antes do fim — nem tudo foi processado.",
     "importOutOfSpaceTitle": "Sem espaço de armazenamento",
+    "replaceNotYet": "Nada foi substituído ainda: a biblioteca que estava aqui continua inteira.",
     "importOutOfSpaceShort": "Este navegador não tem mais espaço para a biblioteca, então a importação parou. Uma janela privada (anônima) tem pouco espaço; uma janela normal tem muito mais.",
     "importOutOfSpaceBody": "Este navegador ficou sem espaço para a biblioteca, então a importação parou após {n} de {total} arquivos e nenhuma lista foi criada. Uma janela privada (anônima) tem pouco espaço; uma janela normal, ou mais espaço livre no disco, dá muito mais.",
     "importFailedUnexpected": "A importação parou por causa de um erro: {msg}",
@@ -18426,7 +18484,7 @@ const STRINGS = {
     "exportSaveFile": "Só o ficheiro",
     "exportSaveFolder": "Ficheiros separados, numa pasta à sua escolha",
     "videoFoundTitle": "{n} arquivo(s) de vídeo encontrado(s)",
-    "videoFoundBody": "Usar o som deles como faixas de áudio? O vídeo em si não é guardado.",
+    "videoFoundBody": "Usar o som deles como faixas de áudio? O vídeo não é importado, e o arquivo original não é alterado.",
     "videoSkipBtn": "Ignorá-los",
     "videoTakeBtn": "Usar o áudio",
     "videoProgress": "Extraindo o áudio de {done} de {total}: {name}",
@@ -20284,6 +20342,7 @@ const STRINGS = {
     "tidyFailed": "Abgebrochen: {error}",
     "sharedFailServer": "Der Server der gemeinsamen Bibliothek hat mit einem Fehler geantwortet ({code}). Es wird erneut versucht.",
     "sharedFailKind": "Diese gemeinsame Bibliothek liegt an einem Ort, den diese Version von PujaPlayer nicht kennt. Aktualisieren Sie PujaPlayer, um sie zu synchronisieren; hier wurde nichts geändert.",
+    "sharedFailNewer": "Diese gemeinsame Bibliothek wurde von einer neueren Version von PujaPlayer geändert als dieser. Aktualisieren Sie PujaPlayer auf diesem Gerät, um sie zu synchronisieren; hier wurde nichts geändert.",
     "sharedFailWentBack": "Der Server der gemeinsamen Bibliothek nennt Version {to} als neueste, dieses Gerät hatte aber schon {from}: Auf dem Server stimmt etwas nicht. Nichts wurde abgeglichen, und hier wurde nichts geändert. Es wird erneut versucht.",
     "sharedFailWentBackDrive": "Google Drive zeigt Version {to} als neueste der gemeinsamen Bibliothek, aber dieses Gerät hatte schon {from}. Vielleicht liegen Dateien der Bibliothek im Papierkorb von Drive (dort wiederherstellen), oder Drive listet gerade nicht alle auf. Nichts wurde synchronisiert, hier hat sich nichts geändert. Es wird erneut versucht.",
     "sharedFailDriveNoVersions": "Google Drive zeigt keine Versionen dieser gemeinsamen Bibliothek, obwohl sie Aufnahmen hat; daher wurde nichts synchronisiert (eine neue Bibliothek hätte keins von beiden). Vielleicht listet Drive sie gerade nicht auf (es wird erneut versucht), oder sie liegen im Papierkorb von Drive (dort wiederherstellen). Wurden sie endgültig gelöscht, kann ein Gerät, das diese Bibliothek schon synchronisiert hatte, seine eigene Bibliothek hochladen.",
@@ -20622,6 +20681,7 @@ const STRINGS = {
     "importUnreadAgain": "Sobald sie gelesen werden können, importieren Sie erneut aus diesem Ordner: Was die Bibliothek schon hat, wird übersprungen.",
     "importStoppedEarlyLine": "Vorzeitig gestoppt — es wurde nicht alles verarbeitet.",
     "importOutOfSpaceTitle": "Kein Speicherplatz mehr",
+    "replaceNotYet": "Es wurde noch nichts ersetzt: Die Bibliothek, die hier war, ist noch vollständig.",
     "importOutOfSpaceShort": "Dieser Browser hat keinen Platz mehr für die Bibliothek, daher wurde der Import angehalten. Ein privates (Inkognito-)Fenster bekommt nur wenig Platz; ein normales Fenster viel mehr.",
     "importOutOfSpaceBody": "Diesem Browser ist der Platz für die Bibliothek ausgegangen: Der Import hielt nach {n} von {total} Dateien an, und es wurden keine Playlists angelegt. Ein privates (Inkognito-)Fenster bekommt nur wenig Platz; ein normales Fenster oder mehr freier Speicher auf dem Datenträger viel mehr.",
     "importFailedUnexpected": "Der Import wurde wegen eines Fehlers angehalten: {msg}",
@@ -21373,7 +21433,7 @@ const STRINGS = {
     "exportSaveFile": "Nur die Datei",
     "exportSaveFolder": "Einzelne Dateien, in einem Ordner deiner Wahl",
     "videoFoundTitle": "{n} Videodatei(en) gefunden",
-    "videoFoundBody": "Ihren Ton als Audiotitel übernehmen? Das Video selbst wird nicht gespeichert.",
+    "videoFoundBody": "Ihren Ton als Audiotitel übernehmen? Das Video wird nicht importiert, und die Originaldatei bleibt unberührt.",
     "videoSkipBtn": "Überspringen",
     "videoTakeBtn": "Ton übernehmen",
     "videoProgress": "Ton wird übernommen, {done} von {total}: {name}",
@@ -23231,6 +23291,7 @@ const STRINGS = {
     "tidyFailed": "已停止：{error}",
     "sharedFailServer": "共享曲库的服务器返回了错误（{code}）。稍后会再试。",
     "sharedFailKind": "此共享曲库保存在这个版本的 PujaPlayer 不认识的位置。请更新 PujaPlayer 以同步；此处未作任何更改。",
+    "sharedFailNewer": "此共享曲库已被比这个版本更新的 PujaPlayer 更改。请在此设备上更新 PujaPlayer 以同步；此处未作任何更改。",
     "sharedFailWentBack": "共享曲库的服务器说它最新的版本是 {to}，但本设备已经有版本 {from}：服务器出了问题。没有同步任何内容，这里也没有任何改动。稍后会再试。",
     "sharedFailWentBackDrive": "Google 云端硬盘显示共享曲库最新的版本是 {to}，但本设备已经有版本 {from}。曲库的部分文件可能在云端硬盘的回收站里（请从那里恢复），也可能是云端硬盘此刻没有列出全部文件。没有同步任何内容，这里也没有任何改动。稍后会再试。",
     "sharedFailDriveNoVersions": "Google 云端硬盘没有列出这个共享曲库的任何版本，但它有录音，因此没有同步任何内容（新的曲库两者都不会有）。可能是云端硬盘此刻没有列出它们（稍后会再试），也可能它们在云端硬盘的回收站里（请从那里恢复）。如果已被永久删除，曾经同步过这个曲库的设备可以把自己的曲库上传。",
@@ -23569,6 +23630,7 @@ const STRINGS = {
     "importUnreadAgain": "可以读取后，请再次从该文件夹导入：曲库中已有的会跳过。",
     "importStoppedEarlyLine": "已提前停止——并非所有内容都已处理。",
     "importOutOfSpaceTitle": "存储空间不足",
+    "replaceNotYet": "尚未替换任何内容：这里原有的资料库仍然完整。",
     "importOutOfSpaceShort": "这个浏览器已没有空间存放资料库，所以导入停止了。隐身（无痕）窗口只有很少的空间；普通窗口则多得多。",
     "importOutOfSpaceBody": "这个浏览器已没有空间存放资料库，所以导入在 {total} 个文件中的第 {n} 个后停止，也没有创建播放列表。隐身（无痕）窗口只有很少的空间；普通窗口或更多的磁盘可用空间会多得多。",
     "importFailedUnexpected": "导入因出错而停止：{msg}",
@@ -24320,7 +24382,7 @@ const STRINGS = {
     "exportSaveFile": "只要这个文件",
     "exportSaveFolder": "单独的文件，存到你选的文件夹",
     "videoFoundTitle": "发现 {n} 个视频文件",
-    "videoFoundBody": "要把它们的声音作为音频曲目导入吗？视频本身不会保留。",
+    "videoFoundBody": "要把它们的声音作为音频曲目导入吗？视频不会导入，原文件也不会被改动。",
     "videoSkipBtn": "跳过",
     "videoTakeBtn": "导入声音",
     "videoProgress": "正在提取第 {done} 个（共 {total} 个）的声音：{name}",
@@ -26178,6 +26240,7 @@ const STRINGS = {
     "tidyFailed": "Đã dừng: {error}",
     "sharedFailServer": "Máy chủ của thư viện dùng chung trả về lỗi ({code}). Sẽ thử lại sau.",
     "sharedFailKind": "Thư viện dùng chung này được lưu ở một nơi mà phiên bản PujaPlayer này không biết. Hãy cập nhật PujaPlayer để đồng bộ; không có gì ở đây bị thay đổi.",
+    "sharedFailNewer": "Thư viện dùng chung này đã được thay đổi bởi một phiên bản PujaPlayer mới hơn phiên bản này. Hãy cập nhật PujaPlayer trên thiết bị này để đồng bộ; không có gì ở đây bị thay đổi.",
     "sharedFailWentBack": "Máy chủ của thư viện dùng chung báo phiên bản mới nhất là {to}, nhưng thiết bị này đã có phiên bản {from}: máy chủ đang có vấn đề. Chưa đồng bộ gì, và ở đây không có gì bị thay đổi. Sẽ thử lại sau.",
     "sharedFailWentBackDrive": "Google Drive cho thấy phiên bản {to} là mới nhất của thư viện dùng chung, nhưng thiết bị này đã có phiên bản {from}. Có thể một số tệp của thư viện đang nằm trong thùng rác của Drive (hãy khôi phục từ đó), hoặc lúc này Drive chưa liệt kê đủ. Chưa đồng bộ gì, và ở đây không có gì bị thay đổi. Sẽ thử lại sau.",
     "sharedFailDriveNoVersions": "Google Drive không liệt kê phiên bản nào của thư viện dùng chung này, dù nó có bản ghi âm, nên chưa đồng bộ gì (một thư viện mới sẽ không có cả hai). Có thể lúc này Drive chưa liệt kê chúng (sẽ thử lại), hoặc chúng nằm trong thùng rác của Drive (hãy khôi phục từ đó). Nếu chúng đã bị xóa vĩnh viễn, một thiết bị đã từng đồng bộ thư viện này có thể đưa thư viện của nó lên.",
@@ -26516,6 +26579,7 @@ const STRINGS = {
     "importUnreadAgain": "Khi đã đọc được, hãy nhập lại từ thư mục đó: những gì thư viện đã có sẽ được bỏ qua.",
     "importStoppedEarlyLine": "Đã dừng sớm — không phải mọi thứ đều được xử lý.",
     "importOutOfSpaceTitle": "Hết dung lượng lưu trữ",
+    "replaceNotYet": "Chưa có gì bị thay thế: thư viện vốn có ở đây vẫn còn nguyên.",
     "importOutOfSpaceShort": "Trình duyệt này không còn chỗ cho thư viện nên việc nhập đã dừng. Cửa sổ ẩn danh chỉ có ít chỗ; cửa sổ thường có nhiều hơn nhiều.",
     "importOutOfSpaceBody": "Trình duyệt này đã hết chỗ cho thư viện nên việc nhập dừng sau {n} trên {total} tệp và không tạo danh sách phát nào. Cửa sổ ẩn danh chỉ có ít chỗ; cửa sổ thường, hoặc thêm dung lượng trống trên ổ đĩa, cho nhiều hơn nhiều.",
     "importFailedUnexpected": "Việc nhập đã dừng vì một lỗi: {msg}",
@@ -27267,7 +27331,7 @@ const STRINGS = {
     "exportSaveFile": "Chỉ tệp đó",
     "exportSaveFolder": "Các tệp riêng, vào thư mục bạn chọn",
     "videoFoundTitle": "Tìm thấy {n} tệp video",
-    "videoFoundBody": "Lấy âm thanh của chúng làm bài âm thanh? Bản thân video không được giữ lại.",
+    "videoFoundBody": "Lấy âm thanh của chúng làm bài âm thanh? Video không được nhập, và tệp gốc không bị đụng đến.",
     "videoSkipBtn": "Bỏ qua",
     "videoTakeBtn": "Lấy âm thanh",
     "videoProgress": "Đang lấy âm thanh {done} / {total}: {name}",
@@ -29125,6 +29189,7 @@ const STRINGS = {
     "tidyFailed": "Σταμάτησε: {error}",
     "sharedFailServer": "Ο διακομιστής της κοινόχρηστης βιβλιοθήκης απάντησε με σφάλμα ({code}). Θα γίνει νέα προσπάθεια.",
     "sharedFailKind": "Αυτή η κοινόχρηστη βιβλιοθήκη φυλάσσεται σε μέρος που αυτή η έκδοση του PujaPlayer δεν γνωρίζει. Ενημερώστε το PujaPlayer για να τη συγχρονίσετε· τίποτα δεν άλλαξε εδώ.",
+    "sharedFailNewer": "Αυτή η κοινόχρηστη βιβλιοθήκη έχει αλλάξει από νεότερη έκδοση του PujaPlayer από αυτήν εδώ. Ενημερώστε το PujaPlayer σε αυτήν τη συσκευή για να τη συγχρονίσετε· τίποτα δεν άλλαξε εδώ.",
     "sharedFailWentBack": "Ο διακομιστής της κοινόχρηστης βιβλιοθήκης λέει ότι η νεότερη έκδοσή του είναι η {to}, αλλά αυτή η συσκευή είχε ήδη την {from}: κάτι δεν πάει καλά στον διακομιστή. Δεν συγχρονίστηκε τίποτα και τίποτα δεν άλλαξε εδώ. Θα γίνει νέα προσπάθεια.",
     "sharedFailWentBackDrive": "Το Google Drive δείχνει την έκδοση {to} ως τη νεότερη της κοινόχρηστης βιβλιοθήκης, αλλά αυτή η συσκευή είχε ήδη την {from}. Ίσως κάποια αρχεία της βιβλιοθήκης είναι στον κάδο του Drive (επαναφέρετέ τα από εκεί) ή το Drive δεν τα εμφανίζει όλα αυτή τη στιγμή. Δεν συγχρονίστηκε τίποτα και τίποτα δεν άλλαξε εδώ. Θα γίνει νέα προσπάθεια.",
     "sharedFailDriveNoVersions": "Το Google Drive δεν δείχνει καμία έκδοση αυτής της κοινόχρηστης βιβλιοθήκης, αν και έχει ηχογραφήσεις, οπότε δεν συγχρονίστηκε τίποτα (μια νέα βιβλιοθήκη δεν θα είχε ούτε το ένα ούτε το άλλο). Ίσως το Drive δεν τις εμφανίζει αυτή τη στιγμή (θα γίνει νέα προσπάθεια) ή είναι στον κάδο του Drive (επαναφέρετέ τις από εκεί). Αν διαγράφηκαν οριστικά, μια συσκευή που είχε συγχρονίσει αυτή τη βιβλιοθήκη μπορεί να ανεβάσει τη δική της.",
@@ -29463,6 +29528,7 @@ const STRINGS = {
     "importUnreadAgain": "Μόλις μπορούν να διαβαστούν, κάντε ξανά εισαγωγή από αυτόν τον φάκελο: ό,τι έχει ήδη η βιβλιοθήκη παραλείπεται.",
     "importStoppedEarlyLine": "Διακόπηκε νωρίς — δεν επεξεργάστηκαν όλα.",
     "importOutOfSpaceTitle": "Δεν υπάρχει χώρος αποθήκευσης",
+    "replaceNotYet": "Δεν αντικαταστάθηκε τίποτα ακόμη: η βιβλιοθήκη που υπήρχε εδώ παραμένει ολόκληρη.",
     "importOutOfSpaceShort": "Αυτό το πρόγραμμα περιήγησης δεν έχει άλλο χώρο για τη βιβλιοθήκη, οπότε η εισαγωγή σταμάτησε. Ένα ιδιωτικό (ανώνυμο) παράθυρο έχει λίγο χώρο· ένα κανονικό πολύ περισσότερο.",
     "importOutOfSpaceBody": "Αυτό το πρόγραμμα περιήγησης έμεινε χωρίς χώρο για τη βιβλιοθήκη, οπότε η εισαγωγή σταμάτησε μετά από {n} από {total} αρχεία και δεν δημιουργήθηκαν λίστες. Ένα ιδιωτικό (ανώνυμο) παράθυρο έχει λίγο χώρο· ένα κανονικό, ή περισσότερος ελεύθερος χώρος στον δίσκο, δίνει πολύ περισσότερο.",
     "importFailedUnexpected": "Η εισαγωγή σταμάτησε λόγω σφάλματος: {msg}",
@@ -30214,7 +30280,7 @@ const STRINGS = {
     "exportSaveFile": "Μόνο το αρχείο",
     "exportSaveFolder": "Ξεχωριστά αρχεία, σε φάκελο της επιλογής σας",
     "videoFoundTitle": "Βρέθηκαν {n} αρχεία βίντεο",
-    "videoFoundBody": "Να ληφθεί ο ήχος τους ως κομμάτια ήχου; Το ίδιο το βίντεο δεν κρατιέται.",
+    "videoFoundBody": "Να ληφθεί ο ήχος τους ως κομμάτια ήχου; Το βίντεο δεν εισάγεται, και το αρχικό αρχείο δεν πειράζεται.",
     "videoSkipBtn": "Παράλειψη",
     "videoTakeBtn": "Λήψη του ήχου",
     "videoProgress": "Λήψη ήχου {done} από {total}: {name}",
@@ -32072,6 +32138,7 @@ const STRINGS = {
     "tidyFailed": "Interrotto: {error}",
     "sharedFailServer": "Il server della libreria condivisa ha risposto con un errore ({code}). Si riproverà.",
     "sharedFailKind": "Questa libreria condivisa è conservata in un posto che questa versione di PujaPlayer non conosce. Aggiorna PujaPlayer per sincronizzarla; qui non è stato cambiato nulla.",
+    "sharedFailNewer": "Questa libreria condivisa è stata modificata da una versione di PujaPlayer più recente di questa. Aggiorna PujaPlayer su questo dispositivo per sincronizzarla; qui non è stato cambiato nulla.",
     "sharedFailWentBack": "Il server della libreria condivisa dice che la sua versione più recente è la {to}, ma questo dispositivo aveva già la {from}: qualcosa non va sul server. Non è stato sincronizzato nulla e qui non è cambiato nulla. Si riproverà.",
     "sharedFailWentBackDrive": "Google Drive indica la versione {to} come la più recente della libreria condivisa, ma questo dispositivo aveva già la {from}. Alcuni file della libreria potrebbero essere nel cestino di Drive (ripristinali da lì), oppure Drive in questo momento non li elenca tutti. Non è stato sincronizzato nulla e qui non è cambiato nulla. Riproverà.",
     "sharedFailDriveNoVersions": "Google Drive non elenca nessuna versione di questa libreria condivisa, anche se ha delle registrazioni, quindi non è stato sincronizzato nulla (una libreria nuova non avrebbe né le une né le altre). Forse Drive in questo momento non le elenca (riproverà), oppure sono nel cestino di Drive (ripristinale da lì). Se sono state eliminate definitivamente, un dispositivo che aveva sincronizzato questa libreria può caricare la propria.",
@@ -32410,6 +32477,7 @@ const STRINGS = {
     "importUnreadAgain": "Quando potranno essere letti, importa di nuovo da quella cartella: ciò che la libreria ha già viene saltato.",
     "importStoppedEarlyLine": "Interrotto in anticipo — non tutto è stato elaborato.",
     "importOutOfSpaceTitle": "Spazio di archiviazione esaurito",
+    "replaceNotYet": "Non è stato ancora sostituito nulla: la libreria che era qui è ancora intera.",
     "importOutOfSpaceShort": "Questo browser non ha più spazio per la libreria, quindi l'importazione si è fermata. Una finestra privata (in incognito) ha poco spazio; una finestra normale molto di più.",
     "importOutOfSpaceBody": "Questo browser ha esaurito lo spazio per la libreria, quindi l'importazione si è fermata dopo {n} file su {total} e non è stata creata nessuna playlist. Una finestra privata (in incognito) ha poco spazio; una finestra normale, o più spazio libero sul disco, ne dà molto di più.",
     "importFailedUnexpected": "L'importazione si è fermata per un errore: {msg}",
@@ -33161,7 +33229,7 @@ const STRINGS = {
     "exportSaveFile": "Solo il file",
     "exportSaveFolder": "File separati, in una cartella a tua scelta",
     "videoFoundTitle": "Trovati {n} file video",
-    "videoFoundBody": "Prendere il loro audio come tracce? Il video in sé non viene tenuto.",
+    "videoFoundBody": "Prendere il loro audio come tracce? Il video non viene importato, e il file originale non viene toccato.",
     "videoSkipBtn": "Saltali",
     "videoTakeBtn": "Prendi l'audio",
     "videoProgress": "Estrazione dell'audio {done} di {total}: {name}",
@@ -33899,12 +33967,19 @@ let saveSlowTimer = null;
 const SAVE_SLOW_MS = 30000, SAVE_VERY_SLOW_MS = 120000;
 function saveWaitingOn(){
   let what = saveStep || "its turn";
+  const on = appCallWaitedOn();
+  if(on) what += "; " + on;
+  return what;
+}
+// The command of the app's shell that has gone longest without an answer,
+// as the logs name it ("the app's fs_rename for 41 s"); "" when none has.
+function appCallWaitedOn(){
   try{
     let oldest = null;
     for(const c of desktopCallsUnderWay) if(!oldest || c.at < oldest.at) oldest = c;
-    if(oldest) what += "; the app's " + oldest.cmd + " for " + Math.round((Date.now() - oldest.at) / 1000) + " s";
+    if(oldest) return "the app's " + oldest.cmd + " for " + Math.round((Date.now() - oldest.at) / 1000) + " s";
   }catch(err){}
-  return what;
+  return "";
 }
 function saveSlowCheck(){
   if(!saveAsked.length){ clearInterval(saveSlowTimer); saveSlowTimer = null; }
@@ -36743,20 +36818,19 @@ async function bringInFill(qids){
     for(const [q, p] of pairs){
       const tr = findLibraryTrack(p), o = otherLibOf(q), x = o && o.byId.get(q);
       if(!tr || !x) continue;
-      const sized = tr.fileSize > 0 && x.fileSize > 0;
-      if(!have.has(p) && (!o.here || o.here.has(p)) && (sized ? tr.fileSize === x.fileSize : sharedRev(tr.audioRev) === sharedRev(x.audioRev))){
+      // (Where both say their sound's print, by that: 2.17.020.)
+      const sized = tr.fileSize > 0 && x.fileSize > 0, pt = trackPrint(tr), px = trackPrint(x);
+      if(!have.has(p) && (!o.here || o.here.has(p)) && (pt && px ? pt === px : sized ? tr.fileSize === x.fileSize : sharedRev(tr.audioRev) === sharedRev(x.audioRev))){
         const a = late(await playReadWithin(otherStoreGet("audio", q), BRING_IN_READ_MS));
         if(a && a.blob && findLibraryTrack(p)){
-          syncWritingFiles = true;
-          try{ await idbPut("audio", {id: p, blob: bringInBlob(a.blob)}); } finally { syncWritingFiles = false; }
+          await idbPutReceived("audio", {id: p, blob: bringInBlob(a.blob)});
           filled.audio[p] = sharedRev(tr.audioRev); nAudio++;
         }
       }
       if(tr.hasArtwork && x.hasArtwork && !haveArt.has(p) && sharedRev(tr.artRev) === sharedRev(x.artRev)){
         const art = late(await playReadWithin(otherStoreGet("artwork", q), BRING_IN_READ_MS));
         if(art && art.blob && findLibraryTrack(p)){
-          syncWritingFiles = true;
-          try{ await idbPut("artwork", {id: p, blob: art.blob}); } finally { syncWritingFiles = false; }
+          await idbPutReceived("artwork", {id: p, blob: art.blob});
           filled.art[p] = sharedRev(tr.artRev); nArt++;
         }
       }
@@ -41615,6 +41689,146 @@ async function sameSound(r1, r2, kind){
   }catch(err){ return false; }
   return true;
 }
+/* A revision names its sound (2.17.020; desktop/AUDIT-data-safety.md, F9
+   and fix 15; kr37, 31 Dec 2026: "I do prefer that we're really checking
+   that the audio is the same"). sameSound compares three samples and a
+   length; a recording repaired in place passes it, and each comparison
+   reads the shared library's copy (128 KB a recording at joining). So the
+   device that makes a revision reads its sound once, whole, and the track
+   carries the result: soundPrint {rev, is}, an ordinary field that travels
+   with the track and counts as no person's change
+   (SYNC_MEANING_TRACK_SKIP). It is good only for the revision it names
+   (trackPrint): a page that replaces the recording without knowing the
+   field leaves a stale one, which is ignored. "The same recording?" is
+   then this device's file read whole and one comparison, with nothing
+   fetched (sharedSameAsServer).
+   - The print: the sound alone (soundParts: the same whatever details are
+     written into the file), its length and a 128-bit mix of all of it
+     (soundHasher, after MurmurHash3's x86_128; no cryptography is meant:
+     it tells copies and damage apart, not forgeries, and it runs in every
+     webview, which crypto.subtle doesn't). "1." begins it: a later way of
+     making one gets another number and is simply another print.
+   - And the very file: with the print goes a mark of everything else in
+     the file the revision was made as (rest: its details, artwork and
+     the like) and that file's size. A file with the same sound, the same
+     rest and the listed size is the revision's own file ("bytes", as
+     where the shared library's copy was read); with the same sound only,
+     a copy with other details, and the file itself is asked what it
+     holds (printSays). A copy that becomes the revision (its details
+     written before it was first sent, trackCopyIsRevision) drops the
+     rest: every copy is then asked.
+   - Made for MP3 and M4A (SOUND_KINDS), by the device that made the
+     revision, after the background scans (soundPrintsDue; printDue, this
+     device's own field, says which). Recordings from before 2.17.020 have
+     none and are compared as before; filling those in is for a later
+     release, once no device is on a page that takes the new field for a
+     person's change (TODO.md). */
+function soundHasher(){
+  let h1 = 0x9747b28c | 0, h2 = 0x2f6c1d43, h3 = 0x85ebca6b | 0, h4 = 0xc2b2ae35 | 0, n = 0;
+  const c1 = 0x239b961b, c2 = 0xab0e9789 | 0, c3 = 0x38b34ae5, c4 = 0xa1e38b93 | 0, im = Math.imul;
+  const fmix = h=>{ h ^= h >>> 16; h = im(h, 0x85ebca6b | 0); h ^= h >>> 13; h = im(h, 0xc2b2ae35 | 0); return h ^ (h >>> 16); };
+  return {
+    // Whole blocks of 16 bytes; fewer than 16 are left over only in the last call.
+    add(bytes){
+      const blocks = bytes.length >>> 4;
+      const words = (bytes.byteOffset & 3) ? new Uint32Array(bytes.slice(0, blocks << 4).buffer) : new Uint32Array(bytes.buffer, bytes.byteOffset, blocks << 2);
+      for(let i = 0; i < words.length; i += 4){
+        let k1 = words[i], k2 = words[i + 1], k3 = words[i + 2], k4 = words[i + 3];
+        k1 = im(k1, c1); k1 = (k1 << 15) | (k1 >>> 17); k1 = im(k1, c2); h1 ^= k1; h1 = (h1 << 19) | (h1 >>> 13); h1 = (h1 + h2) | 0; h1 = (im(h1, 5) + 0x561ccd1b) | 0;
+        k2 = im(k2, c2); k2 = (k2 << 16) | (k2 >>> 16); k2 = im(k2, c3); h2 ^= k2; h2 = (h2 << 17) | (h2 >>> 15); h2 = (h2 + h3) | 0; h2 = (im(h2, 5) + 0x0bcaa747) | 0;
+        k3 = im(k3, c3); k3 = (k3 << 17) | (k3 >>> 15); k3 = im(k3, c4); h3 ^= k3; h3 = (h3 << 15) | (h3 >>> 17); h3 = (h3 + h4) | 0; h3 = (im(h3, 5) + 0x96cd1c35) | 0;
+        k4 = im(k4, c4); k4 = (k4 << 18) | (k4 >>> 14); k4 = im(k4, c1); h4 ^= k4; h4 = (h4 << 13) | (h4 >>> 19); h4 = (h4 + h1) | 0; h4 = (im(h4, 5) + 0x32ac3b17) | 0;
+      }
+      for(let i = blocks << 4; i < bytes.length; i++){ h1 = im(h1 ^ bytes[i], 0x01000193); h2 = (h2 + h1) | 0; h3 ^= h2; h4 = (h4 + h3) | 0; }
+      n += bytes.length;
+    },
+    end(){
+      h1 ^= n; h2 ^= n; h3 ^= n; h4 ^= n;
+      h1 = (h1 + h2 + h3 + h4) | 0; h2 = (h2 + h1) | 0; h3 = (h3 + h1) | 0; h4 = (h4 + h1) | 0;
+      h1 = fmix(h1); h2 = fmix(h2); h3 = fmix(h3); h4 = fmix(h4);
+      h1 = (h1 + h2 + h3 + h4) | 0; h2 = (h2 + h1) | 0; h3 = (h3 + h1) | 0; h4 = (h4 + h1) | 0;
+      return [h1, h2, h3, h4].map(h=> (h >>> 0).toString(16).padStart(8, "0")).join("");
+    }
+  };
+}
+const SOUND_PRINT_PIECE = 4 * 1048576; // (a multiple of 16: soundHasher)
+const SOUND_PRINT_CAN = new Uint8Array(new Uint32Array([1]).buffer)[0] === 1; // (soundHasher reads four bytes as a number, lowest first, as every device this runs on keeps them)
+// A file's print (above) and the mark of the rest of it, {is, rest}, or
+// null: a kind soundParts doesn't know, or a file whose sound couldn't be
+// found. rest is null where there is more of it than SOUND_REST_MAX.
+// Throws what a read throws.
+// stop(): asked between pieces; true gives it up (undefined comes back).
+const SOUND_REST_MAX = 32 * 1048576;
+async function soundPrintsOf(blob, kind, stop){
+  if(!blob || !blob.size || !SOUND_PRINT_CAN) return null;
+  kind = kind || (await sniffAudioFormat(blob)).kind;
+  if(!SOUND_KINDS.has(kind)) return null;
+  const r = blobReader(blob), parts = await soundParts(r, kind);
+  if(!parts) return null;
+  const length = parts.reduce((n, x)=> n + (x.end - x.start), 0);
+  if(!(length > 0)) return null;
+  const h = soundHasher();
+  for(let at = 0; at < length; at += SOUND_PRINT_PIECE){
+    if(stop && at && stop()) return undefined;
+    const to = Math.min(length, at + SOUND_PRINT_PIECE), piece = await soundBytes(r, parts, at, to);
+    if(piece.length !== to - at) return null;
+    h.add(piece);
+  }
+  const is = "1." + length.toString(36) + "." + h.end();
+  // Everything that isn't the sound, in the file's order.
+  let rest = null;
+  if(blob.size - length <= SOUND_REST_MAX){
+    const gaps = []; let at = 0;
+    for(const x of parts.slice().sort((a, b)=> a.start - b.start)){ if(x.start > at) gaps.push(await r.read(at, x.start)); at = Math.max(at, x.end); }
+    if(blob.size > at) gaps.push(await r.read(at, blob.size));
+    const all = gaps.length === 1 ? gaps[0] : concatUint8(gaps), hr = soundHasher();
+    if(all.length === blob.size - length){ hr.add(all); rest = all.length.toString(36) + "." + hr.end(); }
+  }
+  return {is, rest};
+}
+async function soundPrintOf(blob, kind, stop){ const p = await soundPrintsOf(blob, kind, stop); return p ? p.is : p; }
+// What goes into a track for a file's prints, made as revision rev.
+// own: the file is the one the revision lists (its size, its details).
+function soundPrintFor(rev, p, size, own){ return Object.assign({rev: sharedRev(rev), is: p.is}, own && p.rest ? {rest: p.rest, size} : {}); }
+// The print a track carries for the revision it has now (null: none, or one left from another revision).
+function trackPrint(t){ return t && t.soundPrint && t.soundPrint.is && t.soundPrint.rev === sharedRev(t.audioRev) ? String(t.soundPrint.is) : null; }
+// What a track's print says of a file: "bytes" (the revision's own file:
+// its sound, its size and everything else in it), "sound" (the same sound,
+// other details around it), "" (another sound), or null (the track has no
+// print for its revision, or the file's couldn't be made: not known).
+async function printSays(tr, file){
+  const pr = trackPrint(tr) ? tr.soundPrint : null;
+  if(!pr) return null;
+  const p = await soundPrintsOf(file).catch(()=> null);
+  if(!p) return null;
+  if(p.is !== pr.is) return "";
+  return pr.rest && p.rest === pr.rest && file.size === pr.size && file.size === tr.fileSize ? "bytes" : "sound";
+}
+// The prints this device owes (printDue: it made the revision), made one
+// at a time behind the background scans, which wait for playing and for an
+// import to end. True: stopped part-way, more to do.
+async function soundPrintsDue(){
+  const due = (root.library || []).filter(t=> t.printDue);
+  let made = 0, seen = 0;
+  for(const tr of due){
+    if(!scansFree()) break;
+    seen++;
+    const id = tr.id, rev = tr.audioRev;
+    if(tr.printDue !== sharedRev(rev) || convertQueue.includes(id)){ if(tr.printDue !== sharedRev(rev)) delete tr.printDue; continue; }
+    let print = null, failed = null;
+    let size = 0;
+    try{ const rec = await idbGet("audio", id); size = rec && rec.blob ? rec.blob.size : 0; print = size ? await soundPrintsOf(rec.blob, null, ()=> !scansFree()) : null; }catch(err){ failed = err; }
+    const t2 = findLibraryTrack(id);
+    if(!t2 || t2.audioRev !== rev) continue; // replaced meanwhile: its new revision is due
+    if(print === undefined){ seen--; break; } // playing began part-way through a long one: next time
+    if(failed){ console.warn("A recording's print:", failed); continue; } // (its file being written just then: at the next scans)
+    delete t2.printDue;
+    if(print){ t2.soundPrint = soundPrintFor(rev, print, size, size === t2.fileSize && !t2.sizeHere && !t2.tagsHere); made++; }
+  }
+  if(seen) await saveState().catch(()=>{});
+  if(made) bgLog(made + " recording" + (made === 1 ? "" : "s") + " made on this device: " + (made === 1 ? "its sound's print noted" : "their sounds' prints noted") + ", for comparing copies without fetching them");
+  return seen < due.length;
+}
 // What a file itself says of its details, as a track's fileTags says it
 // (librarySnapshot): for a copy taken over by its sound, whose details may
 // be anything.
@@ -41718,6 +41932,7 @@ function trackCopyIsRevision(tr, size){
   if(size > 0) tr.fileSize = size; else if(tr.sizeHere > 0) tr.fileSize = tr.sizeHere;
   if(tr.tagsHere) tr.fileTags = tr.tagsHere;
   delete tr.sizeHere; delete tr.tagsHere;
+  if(tr.soundPrint){ delete tr.soundPrint.rest; delete tr.soundPrint.size; } // (the same sound, in another file: printSays)
 }
 function librarySnapshot(track, artworkSize){
   return {name: track.name || null, artist: track.artist || null, album: track.album || null, trackNo: track.trackNo != null ? track.trackNo : null, art: artworkSize || null};
@@ -42292,6 +42507,36 @@ const detailsWritingNow = new Map(); // track → a promise that ends with the w
    details not written, and only the console said so), or, where two
    tracks of one title had exchanged numbers, the other track's file. */
 let renamesHeldBack = false; // a rename pass left a track to its details write
+/* A details write that has taken a minute says so (2.17.025;
+   desktop/AUDIT-stability.md, S7 and fix 8). A save that waits shows
+   "Still saving" and names what it waits for, and a wait for a lock
+   writes a line (lockWait), but a details write whose read, copy or
+   rename got no answer from the app said nothing anywhere: its track's
+   file kept its old details, the sender waited behind it
+   (detailsWritingNow), and the logs had no word of either. Now, after a
+   minute awake, one line names the track and the app's command that has
+   gone longest unanswered, and a second says when it ended. The same for
+   a write that waits behind another of its track. Nothing waits
+   differently. One timer, and only while a write is under way. */
+const DETAILS_SLOW_MS = window.__detailsSlowMs || 60000;
+function detailsSlowWatch(libraryId, behind){
+  const began = awakeNow(), beganAt = Date.now();
+  let said = false, timer = null;
+  const named = ()=>{ const tr = findLibraryTrack(libraryId); return "“" + ((tr && tr.name) || "?") + "”: "; };
+  const look = ()=>{
+    timer = null;
+    const left = DETAILS_SLOW_MS - (awakeNow() - began);
+    if(left > 0){ timer = setTimeout(look, Math.min(15000, left + 50)); return; }
+    said = true;
+    const secs = Math.round(DETAILS_SLOW_MS / 1000), on = appCallWaitedOn();
+    try{ bgLog(named() + (behind ? "its new details have waited " + secs + " s so far for another write of its file to end" : "its details have been going into its file for " + secs + " s so far") + (on ? " (" + on + ")" : "")); }catch(err){}
+  };
+  timer = setTimeout(look, Math.min(15000, DETAILS_SLOW_MS));
+  return ()=>{
+    if(timer){ clearTimeout(timer); timer = null; }
+    if(said) try{ bgLog(named() + (behind ? "the other write of its file ended after " : "the write of its details ended after ") + Math.round((Date.now() - beganAt) / 1000) + " s"); }catch(err){}
+  };
+}
 async function rewriteFileTagsIfPossible(libraryId, opts){
   // Its file moved or replaced between the reading and the copy
   // (diskFileStill, 2.17.011): once more, after whatever holds the
@@ -42303,9 +42548,12 @@ async function rewriteFileTagsIfPossible(libraryId, opts){
 }
 // again: a file found changed is told as "changed", not as a failure.
 async function rewriteFileTagsOnce(libraryId, opts, again){
-  while(detailsWritingNow.has(libraryId)) await detailsWritingNow.get(libraryId);
+  if(detailsWritingNow.has(libraryId)){
+    const came = detailsSlowWatch(libraryId, true);
+    try{ while(detailsWritingNow.has(libraryId)) await detailsWritingNow.get(libraryId); }finally{ came(); }
+  }
   const save = ()=> opts && opts.noSave ? null : saveState();
-  let release = null; const gate = new Promise(res=>{ release = res; });
+  let release = null, ended = null; const gate = new Promise(res=>{ release = res; });
   try{
     const track = findLibraryTrack(libraryId);
     if(!track) return false;
@@ -42324,6 +42572,7 @@ async function rewriteFileTagsOnce(libraryId, opts, again){
     // And the sender doesn't begin reading a file while it's written
     // (detailsWritingNow: it waits for this to end).
     detailsWritingNow.set(libraryId, gate);
+    ended = detailsSlowWatch(libraryId, false);
     const rec = await idbGet("audio", libraryId);
     if(!rec) return false;
     const blob = rec.blob;
@@ -42409,6 +42658,7 @@ async function rewriteFileTagsOnce(libraryId, opts, again){
     try{ const tr = findLibraryTrack(libraryId); bgLog("“" + ((tr && tr.name) || "?") + "”: its new details weren't written into its file: " + ((err && err.message) || err)); }catch(e){}
     return false;
   }finally{
+    if(ended) ended();
     if(detailsWritingNow.get(libraryId) === gate) detailsWritingNow.delete(libraryId);
     release();
     // A file the rename pass left to this write, and nothing was written
@@ -43290,6 +43540,62 @@ function converterWorkerMain(){
       return c && c.p37ReadInto ? c.p37ReadInto(buffer, offset, length, position) : orig.apply(this, arguments);
     };
   }
+  // The result, out of the converter's own files (2.17.030; the stability
+  // audit's fix 6). FS.readFile copies the whole file, so a long
+  // recording's MP3 was here twice, and a third time while the page made
+  // its Blob of it: in the Mac app, a WAV of 255:47 (an MP3 of 368 MB),
+  // the page grew by 769 MB as the result was taken out. Past
+  // OUT_WHOLE_MAX it is read a piece at a time into a Blob, which the
+  // browser keeps, not this worker, and the page uses as it is: 98 MB, the
+  // same bytes. A caller that wants the bytes themselves (the pieces
+  // measured for a waveform) says `whole`. The memory while converting is
+  // roomForOut's, below (desktop/AUDIT-stability.md, S6).
+  const OUT_WHOLE_MAX = 16 * 1024 * 1024, OUT_PART = 8 * 1024 * 1024;
+  // Room for the result, once (2.17.031). The converter's own file is one
+  // array; each time it is full the converter makes one an eighth larger
+  // and copies the whole file across, and the old arrays stay until the
+  // browser collects them: in the Mac app a WAV of 255:47 took the page
+  // to between 1.4 and 1.8 GB (five runs) converting to an MP3 of 368 MB,
+  // and to 1.1 GB with this (two runs), the same bytes. When the page can
+  // say about how big the result will be (`outExpect`: a constant bitrate
+  // and a known length), the file gets that much after its first write, so
+  // nothing is copied as it grows. (After, not before: the converter's
+  // first write to an empty file puts an array of its own in the file's
+  // place, and room given before it is lost at once.) Too little, and it
+  // grows from there as before; no room to be had, the same. `held` in
+  // the answer is the file's array at the end: the room, if it was kept.
+  let outRoom = null, outRoomGiven = 0;
+  function roomForOut(){
+    if(roomForOut.done) return;
+    roomForOut.done = true;
+    core.FS.writeFile("/out/p37room", new Uint8Array(1));
+    const ops = core.FS.lookupPath("/out/p37room").node.stream_ops, write = ops.write, M = core.FS.filesystems.MEMFS;
+    core.FS.unlink("/out/p37room");
+    if(!M || !M.expandFileStorage) return;
+    ops.write = function(stream){
+      const n = write.apply(this, arguments), node = stream.node;
+      if(outRoom && node.name === outRoom.name && !node.p37room && node.usedBytes > 0 && node.parent && node.parent.name === "out"){
+        node.p37room = true;
+        try{ M.expandFileStorage(node, outRoom.bytes); outRoomGiven = node.contents ? node.contents.length : 0; }catch(e){}
+      }
+      return n;
+    };
+  }
+  function takeOut(path, data){
+    const size = core.FS.stat(path).size, max = data.outWholeMax || OUT_WHOLE_MAX;
+    if(data.whole || size <= max){ const bytes = core.FS.readFile(path); return {out: bytes.buffer.byteLength === bytes.byteLength ? bytes.buffer : bytes.slice().buffer, parts: 0}; }
+    const part = Math.min(OUT_PART, data.outPart || OUT_PART), buf = new Uint8Array(Math.min(part, size)), parts = [];
+    const s = core.FS.open(path, "r");
+    try{
+      for(let pos = 0; pos < size; ){
+        const n = core.FS.read(s, buf, 0, Math.min(buf.length, size - pos), pos);
+        if(!(n > 0)) throw new Error("the converter's result couldn't be read (at " + pos + " of " + size + " bytes)");
+        parts.push(new Blob([buf.subarray(0, n)])); // (a Blob copies what it is given, so buf is free for the next)
+        pos += n;
+      }
+    } finally { core.FS.close(s); }
+    return {out: new Blob(parts), parts: parts.length};
+  }
   self.onmessage = async ({data})=>{
     try{
       if(data.type === "load"){
@@ -43319,18 +43625,20 @@ function converterWorkerMain(){
         head = Array.from(b, x=> x.toString(16).padStart(2, "0")).join("");
       }catch(e){ head = "error " + (e && e.name || e); }
       readsFromAddress();
+      outRoom = data.outName && data.outExpect > (data.outWholeMax || OUT_WHOLE_MAX) ? {name: data.outName, bytes: data.outExpect} : null; outRoomGiven = 0;
+      if(outRoom) try{ roomForOut(); }catch(e){}
       core.FS.mount(core.FS.filesystems.WORKERFS, {files}, "/in");
-      let ret, out = null;
+      let ret, out = null, parts = 0, held = 0;
       try{
         core.exec(...data.args);
         ret = core.ret;
         core.reset();
         if(data.outName){
-          if(ret === 0){ const bytes = core.FS.readFile("/out/" + data.outName); out = bytes.buffer.byteLength === bytes.byteLength ? bytes.buffer : bytes.slice().buffer; }
-          try{ core.FS.unlink("/out/" + data.outName); }catch(e){}
+          try{ if(ret === 0){ try{ held = core.FS.lookupPath("/out/" + data.outName).node.contents.length; }catch(e){} ({out, parts} = takeOut("/out/" + data.outName, data)); } }
+          finally{ try{ core.FS.unlink("/out/" + data.outName); }catch(e){} }
         }
-      } finally { core.FS.unmount("/in"); }
-      self.postMessage({type: "done", ret, out, head, log: logLines.slice(-80)}, out ? [out] : []);
+      } finally { core.FS.unmount("/in"); outRoom = null; }
+      self.postMessage({type: "done", ret, out, parts, room: outRoomGiven, held, head, log: logLines.slice(-80)}, out instanceof ArrayBuffer ? [out] : []);
     }catch(err){
       self.postMessage({type: "error", message: String(err && err.message || err), log: logLines.slice(-80)});
     }
@@ -43395,6 +43703,7 @@ function converterAsk(msg){
     converterPending = {resolve, reject, watched: msg.type !== "load"};
     converterHeardAt = awakeNow();
     if(!converterWatchTimer) converterWatchTimer = setInterval(converterWatch, Math.min(5000, CONVERTER_SILENT_MS / 4));
+    if(window.__convOutWholeMax) msg = Object.assign({outWholeMax: window.__convOutWholeMax, outPart: window.__convOutPart}, msg); // (tests: convout in lazyconv.js)
     converterWorker.postMessage(msg);
   });
 }
@@ -43417,7 +43726,8 @@ function converterReadInput(log){
   const lm = layout.match(/^(\d+) channels/);
   const channels = /^mono/.test(layout) ? 1 : /^stereo/.test(layout) ? 2 : lm ? +lm[1] : /^(\d)\.(\d)/.test(layout) ? (+layout[0]) + (+layout[2]) : null;
   const cm = text.match(/Stream #\d+:\d+[^:]*: Audio: ([a-z0-9_]+)/i);
-  return {duration: d ? (+d[1]) * 3600 + (+d[2]) * 60 + parseFloat(d[3]) : null, rate: a ? +a[1] : null, layout, channels, codec: cm ? cm[1].toLowerCase() : "", hasPicture: /Stream #\d+:\d+[^:]*: Video:/.test(text), hasAudio: !!a};
+  // (estimated: ffmpeg worked the length out from the bit rate, which for an MP3 of varying rate can be far out.)
+  return {duration: d ? (+d[1]) * 3600 + (+d[2]) * 60 + parseFloat(d[3]) : null, estimated: /Estimating duration from bitrate/i.test(text), rate: a ? +a[1] : null, layout, channels, codec: cm ? cm[1].toLowerCase() : "", hasPicture: /Stream #\d+:\d+[^:]*: Video:/.test(text), hasAudio: !!a};
 }
 // "No audio found", with what ffmpeg said about the input when it said
 // something (an unreadable file reads differently from a file with no sound:
@@ -43468,20 +43778,37 @@ async function converterConvert(blob, sourceName, onFraction, target){
   const head = ["-hide_banner", "-nostdin", "-y", "-i", "/in/" + file.name, "-map_metadata", "0"];
   const shape = formatArgs(target, info);
   converterOnTime = (secs)=>{ if(onFraction && info.duration) onFraction(Math.min(0.99, secs / info.duration)); };
+  // About how big the result will be, where that can be said (a bitrate
+  // and a length): the worker gives its file that room at once (roomForOut).
+  const outExpect = kind.lossy && target.kbps && info.duration > 0 ? Math.ceil(info.duration * target.kbps * 125 * 1.02) + 1024 * 1024 : 0;
   try{
     let res = null;
     if(info.hasPicture){
-      res = await converterAsk({type: "run", file, outName, args: head.concat(["-map", "0:a:0", "-map", "0:v:0", "-c:v", "copy", "-disposition:v", "attached_pic"], shape, ["/out/" + outName])});
+      res = await converterAsk({type: "run", file, outName, outExpect, args: head.concat(["-map", "0:a:0", "-map", "0:v:0", "-c:v", "copy", "-disposition:v", "attached_pic"], shape, ["/out/" + outName])});
       if(res.ret !== 0) res = null; // a picture this format can't hold: without it
     }
-    if(!res) res = await converterAsk({type: "run", file, outName, args: head.concat(["-map", "0:a:0", "-vn"], shape, ["/out/" + outName])});
+    if(!res) res = await converterAsk({type: "run", file, outName, outExpect, args: head.concat(["-map", "0:a:0", "-vn"], shape, ["/out/" + outName])});
     if(res.ret !== 0 || !res.out){
       const last = (res.log || []).filter(l=> /error|invalid|unsupported|not/i.test(l)).slice(-1)[0];
       throw new Error(last ? last.trim().slice(0, 160) : "ffmpeg couldn't convert it");
     }
-    return {blob: new Blob([res.out], {type: kind.mime}), kind};
+    return {blob: new Blob([res.out], {type: kind.mime}), kind, sourceSecs: info.duration > 0 && !info.estimated ? info.duration : 0};
   } finally { converterOnTime = null; }
 }
+// A converted file that came out shorter than its source is not used
+// (2.17.016; desktop/AUDIT-data-safety.md, F5 and fix 9). ffmpeg can end
+// with 0 and a file after stopping early (a damaged frame in the middle of
+// the source is the usual cause), and a conversion is the one step that
+// puts another sound in a recording's place by itself, on every device.
+// The source's length is the track's own (what the library has shown and
+// played). Shorter by more than 2 s or 1% (aboutSameLength's measure):
+// refused, and the track stays as it was. A result that is longer is no
+// fault (an encoder's padding). A track with no length yet is one that
+// couldn't be played here, and converting is the only way to hear it: it
+// is converted whatever comes, and where the result is shorter than the
+// file itself says (the converter's reading, unless only worked out from
+// the bit rate) the log says so: a file cut off, or damaged part-way.
+function convertedCutShort(was, now){ return was > 0 && now > 0 && now < was - Math.max(2, was * 0.01); }
 
 /* ---- The notice board: "when it's free" (2.9.055) ----
    (Not sync.php's noticeboard, where a library's devices meet: that one is
@@ -43971,7 +44298,7 @@ async function runConvertQueue(){
         const wasBig = trackIsBigFile(tr);
         const out = await converterConvert(rec.blob, trackSourceName(tr), (f)=> setActiveOperationProgress(convertBarText(name, f), stopConverting, undefined, {links: convertBarLinks()}));
         convertWatchEnd();
-        await applyConvertedAudio(id, out.blob, rec.blob, out.kind);
+        await applyConvertedAudio(id, out.blob, rec.blob, out.kind, out.sourceSecs);
         convertQueue.shift(); convertDone++;
         convertKept.push(id);
         // After a big file, a fresh converter at once: the old one may still
@@ -44005,6 +44332,7 @@ async function runConvertQueue(){
         if(crashed){ converterStop(); sinceFresh = 0; } // a fresh converter for what comes next
         if(crashed && !retried.has(id)){ retried.add(id); console.warn("The converter crashed on", name, "- trying again with a fresh one:", err); continue; }
         console.warn("Couldn't convert", name, err);
+        if(err && err.cutShort) bgLog("“" + name + "”: " + err.message + "; it stays as it was");
         convertQueue.shift(); convertDone++;
         convertFailures.push({name: fileName, reason: err.message || String(err)});
       }
@@ -44269,13 +44597,15 @@ function showConvertFailuresNow(failures, bodyKey){
 // library's details are written into the new file. Details the library
 // never had (a WMA's artist and album weren't readable at import) are
 // taken from the new file, as is its picture when the track has none.
-async function applyConvertedAudio(id, blob, original, kind){
+async function applyConvertedAudio(id, blob, original, kind, sourceSecs){
   { const tr0 = findLibraryTrack(id); if(tr0) tr0.changedAt = Date.now(); } // a new sound is a change (row 21)
   kind = kind || FORMAT_KINDS.mp3;
   const tr = findLibraryTrack(id);
   if(!tr) return;
   const a = await analyzeAudio(blob);
   if(a.likelyUnplayable) throw new Error("the converted file doesn't play here either");
+  if(convertedCutShort(tr.duration, a.duration)){ const e = new Error("the converted file came out shorter than the original (" + fmtTimeLong(a.duration) + " instead of " + fmtTimeLong(tr.duration) + "): not used"); e.cutShort = true; throw e; }
+  if(!(tr.duration > 0) && convertedCutShort(sourceSecs, a.duration)) bgLog("“" + (tr.name || tr.filename || "?") + "” was converted and is " + fmtTimeLong(a.duration) + " long, where its file says " + fmtTimeLong(sourceSecs) + ": the file may be cut off, or damaged part-way");
   // The original is kept (for a later export) until asked about at the end
   // of the run: see showKeepOriginals.
   if(original && !tr.original){
@@ -44378,6 +44708,11 @@ async function importOneAudioFile(file, precomputedAnalysis, precomputedTags){
   }
   const named = await fileNameAndKind(file);
   const track = {id, name, artist, album, trackNo, duration, peaks, hasArtwork, filename: named.name, fileType: named.kind || undefined, fileSize: file.size, fileModified: file.lastModified||null, sampleRate, channels, loudness: loudness || undefined, standardizeAttempts:0};
+  // Its sound's print, made here so that the track first goes to a shared
+  // library with it (soundPrintOf, 2.17.020): added later, it would be a
+  // change of its own, which a device on an older page takes for a person's.
+  const print = await soundPrintsOf(file).catch(()=> null);
+  if(print) track.soundPrint = soundPrintFor(null, print, file.size, true);
   track.fileTags = librarySnapshot(track, hasArtwork ? tags.artwork.bytes.length : null); // see effectiveTagMeta
   if(convertedFromAiff) track.fileTags = librarySnapshot({}, null); // the new WAV has no tags yet — written just below
   root.library.push(track);
@@ -44402,22 +44737,41 @@ async function overwriteLibraryTrackAudio(track, file, precomputedAnalysis){
   if(objectUrlCache[track.id]){ URL.revokeObjectURL(objectUrlCache[track.id]); delete objectUrlCache[track.id]; }
   return {likelyUnplayable};
 }
-// A track with no recording here, given a file of exactly the size its
-// details say (2.13.035): taken as the same recording, as bringInFill does,
-// and written as sync writes what it received (no new version mark), so a
-// shared library doesn't send it round again, nor is it fetched. Its
-// details and waveform stay. False: not that file, or it has one by now.
+// A track with no recording here, given a file that is its recording
+// (2.13.035): written as sync writes what it received (no new version
+// mark), so a shared library doesn't send it round again, nor is it
+// fetched. Its details and waveform stay. False: not that file, or it has
+// one by now.
+// Which file is its recording: as joining knows it (2.17.018; desktop/
+// AUDIT-data-safety.md, F11 and fix 16). In a shared library that holds
+// this revision, the file is compared with the copy there
+// (sharedSameAsServer: the same file, or the same sound with other details
+// in it, which is what a file taken from another device's folder is since
+// 2.17.005; until now such a file went up whole as a new revision, and one
+// of exactly the listed size was taken with no look at all, the rule the
+// folder search had until 2.17.004). Where there is no copy to compare
+// with (a library that isn't shared, a revision nobody has sent yet, the
+// shared library out of reach), one of exactly the size the details say,
+// as before: nobody else may have it.
 async function fillTrackAudio(track, file){
-  if(!(track.fileSize > 0) || trackSizeHere(track) !== file.size) return false;
+  if(!(track.fileSize > 0)) return false;
   if(new Set(await storedAudioIds()).has(track.id)) return false;
+  const cfg = sharedConfig();
+  let how = null;
+  // (A track never replaced has no mark, and its copy there is "<id>.0": compared like any other, 2.17.020.)
+  if(cfg){ try{ how = await sharedSameAsServer(cfg, sharedAudioName(track), file, null, track); }catch(err){ how = null; } }
+  if(how === "") return false; // the shared library's copy is another recording
+  if(how === null && trackSizeHere(track) !== file.size) return false;
   await importReadCheck(file);
-  syncWritingFiles = true;
-  let put; try{ put = idbPut("audio", {id: track.id, blob: file}); } finally { syncWritingFiles = false; }
-  await put;
+  await idbPutReceived("audio", {id: track.id, blob: file});
+  // A copy that isn't the very file the revision was made as: its own
+  // size (idbPut noted it), and the details the file itself holds; in a
+  // folder library the library's details are then written into it.
+  if(how === "sound" || file.size !== track.fileSize){ trackCopyIs(track, file.size, await fileOwnSnapshot(file)); detailsCameWith("audio", track.id, file.size); }
   const pending = await sharedLoadPending();
   if(pending.audio[track.id] !== undefined && pending.audio[track.id] === sharedRev(track.audioRev)){ delete pending.audio[track.id]; await sharedSavePending(); }
   sharedAudioAbsent.delete(track.id);
-  bgLog("“" + (track.name || "?") + "”: its recording was missing here and came from an import (" + (file.size / 1e6).toFixed(1) + " MB); not sent or downloaded");
+  bgLog("“" + (track.name || "?") + "”: its recording was missing here and came from an import (" + (file.size / 1e6).toFixed(1) + " MB" + (how === "sound" ? ", the same recording as the shared library's by its sound" : how === "bytes" ? ", the same file as the shared library's" : "") + "); not sent or downloaded");
   return true;
 }
 /* ---- Splitting without decoding (1.4.079) ----
@@ -44935,7 +45289,7 @@ async function splitTrackInto(sourceTrack, cuts, pieces, opts){
       if(!peaks || isStandInPeaks(peaks)){ try{ peaks = (await analyzeAudio(m.blob)).peaks; }catch(err){ peaks = slicePeaks(sourceTrack.peaks, dur ? s.a / dur : 0, dur ? s.b / dur : 1); } }
       if(artworkBlob) await idbPut("artwork", {id, blob: artworkBlob});
       const track = {id, name: s.meta.name, artist: s.meta.artist, album: s.meta.album, trackNo: s.meta.trackNo,
-        duration: m.dur, peaks, hasArtwork: !!artworkBlob, filename: baseFilename + " - part " + (i + 1) + m.ext, fileSize: m.blob.size, fileModified: now,
+        duration: m.dur, peaks, hasArtwork: !!artworkBlob, filename: baseFilename + " - part " + (i + 1) + m.ext, fileSize: m.blob.size, fileModified: now, printDue: sharedRev(),
         sampleRate: m.sampleRate, channels: m.channels, standardizeAttempts: 0};
       // In step with its file, or, where they couldn't be written, a file with
       // none of its own: the library's are the ones (see effectiveTagMeta).
@@ -45157,7 +45511,7 @@ async function stitchTracks(job){
     let peaks = null;
     try{ const a = await analyzeAudio(made.blob); peaks = a && a.peaks; }catch(err){}
     const track = {id, name: f.name, artist: f.artist, album: f.album, trackNo: f.trackNo, duration: made.duration, peaks: peaks || slicePeaks(null, 0, 1), hasArtwork: !!art,
-      filename: sanitizeSegment(f.name) + made.ext, fileSize: made.blob.size, fileModified: Date.now(), sampleRate: made.rate, channels: made.channels, standardizeAttempts: 0};
+      filename: sanitizeSegment(f.name) + made.ext, fileSize: made.blob.size, fileModified: Date.now(), sampleRate: made.rate, channels: made.channels, standardizeAttempts: 0, printDue: sharedRev()};
     track.fileTags = tagged ? librarySnapshot(track, artBytes ? artBytes.length : null) : librarySnapshot({}, null); // (as a split's pieces)
     if(levels.volumeDb) track.volumeDb = levels.volumeDb;
     if(tracks.every(tr=> tr.bell)) track.bell = 1; // a double gong is a bell
@@ -49129,7 +49483,7 @@ async function analyzeWithConverter(blob){
     const ch = Math.min(2, info.channels || 2), rate = 48000, D = COARSE_POINTER ? 45 : 120;
     const an = makeAlignedAnalyzer();
     for(let s = 0; s < info.duration; s += D){
-      const res = await converterAsk({type: "run", file, outName: "piece.raw", args: ["-hide_banner", "-nostdin", "-y", "-ss", String(s), "-t", String(D), "-i", "/in/" + file.name, "-map", "0:a:0", "-vn", "-ac", String(ch), "-ar", String(rate), "-f", "s16le", "-acodec", "pcm_s16le", "/out/piece.raw"]});
+      const res = await converterAsk({type: "run", file, outName: "piece.raw", whole: true, args: ["-hide_banner", "-nostdin", "-y", "-ss", String(s), "-t", String(D), "-i", "/in/" + file.name, "-map", "0:a:0", "-vn", "-ac", String(ch), "-ar", String(rate), "-f", "s16le", "-acodec", "pcm_s16le", "/out/piece.raw"]});
       if(res.ret !== 0 || !res.out) throw new Error("the converter couldn't decode it");
       const i16 = new Int16Array(res.out), n = Math.floor(i16.length / ch);
       const chans = []; for(let c = 0; c < ch; c++) chans.push(new Float32Array(n));
@@ -51011,6 +51365,7 @@ async function scansRun(){
   let more = false;
   try{
     more = await measureMissingLoudness();
+    if(!more) more = await soundPrintsDue();
   }catch(err){ console.warn("The background scans:", err); }
   finally{ scans.running = false; }
   if(more) scans.wanted = true;
@@ -52280,7 +52635,7 @@ async function duplicateLibraryTrack(t){
   root.library.push({
     id:newId, name:(t.name||"Track")+" - copy", artist:t.artist||"", album:t.album||"",
     trackNo: t.trackNo!=null ? t.trackNo : null, duration:t.duration, peaks:t.peaks, hasArtwork:!!t.hasArtwork,
-    filename: t.filename || null, fileSize: rec.blob.size, sampleRate: t.sampleRate!=null?t.sampleRate:null, channels: t.channels!=null?t.channels:null, standardizeAttempts:0,
+    filename: t.filename || null, fileSize: rec.blob.size, sampleRate: t.sampleRate!=null?t.sampleRate:null, channels: t.channels!=null?t.channels:null, standardizeAttempts:0, printDue: sharedRev(),
     ...(t.loudness ? {loudness: {...t.loudness}} : {}), ...(t.volumeDb ? {volumeDb: t.volumeDb} : {}), ...(t.bell ? {bell: 1} : {})
   });
   await saveState();
@@ -61445,7 +61800,7 @@ async function rebuildFromStoredAudio(ids){
       const name = (tags && tags.title) || t("recoveredTrackName", {n: done});
       const track = {id, name, artist: (tags && tags.artist) || "", album: (tags && tags.album) || "", trackNo: tags && tags.trackNo!=null ? tags.trackNo : null,
         duration, peaks, hasArtwork, filename: (tags && tags.title ? sanitizeSegment(tags.title) : "recovered-" + id.slice(0, 8)) + "." + ext,
-        fileSize: rec.blob.size, fileModified: null, sampleRate, channels, loudness: loudness || undefined, standardizeAttempts: 0};
+        fileSize: rec.blob.size, fileModified: null, sampleRate, channels, loudness: loudness || undefined, standardizeAttempts: 0, printDue: sharedRev()};
       track.fileTags = librarySnapshot(track, null);
       root.library.push(track);
       added++;
@@ -63509,13 +63864,15 @@ async function importLeftAsk(){
 }
 // from: the picked file's name, "" for a folder's; done: recordings in;
 // listed: tracks in the library, as last saved. Never throws.
-async function importStoppedSay(err, from, done, listed, total){
+// beside: a Replace that hadn't yet touched the library here (bringInBeside).
+async function importStoppedSay(err, from, done, listed, total, beside){
   console.error("Import stopped:", err);
   const full = isQuotaError(err), gone = !full && await storageGone(err);
   bgLog("import: stopped with " + done + " of " + total + " recordings in: " + errText(err) + (gone ? " (the browser closed the storage)" : full ? " (device full)" : ""));
   document.getElementById("importFile").value = ""; // the same file chosen again is a change
   const lines = [];
   if(listed) lines.push(t("importLeftKept", {done: listed, total}));
+  if(beside) lines.push(t("replaceNotYet"));
   lines.push(full ? t("importOutOfSpaceShort") : gone ? t("importLeftStorage") : t("importLeftWhy", {error: errText(err)}));
   if(done) lines.push(t(from ? "importLeftSameFile" : "importLeftSameFolder"));
   const c = await askChoice(t("importStoppedTitle"), lines.map(l=> `<p>${escapeHtmlText(l)}</p>`).join(""),
@@ -63564,6 +63921,7 @@ function offerNativeImportNow(meta, audioMap, artworkMap, onDone, opts){
     </div>
   `);
   let audioKept = 0, audioIn = 0, listedIn = 0;
+  let beside = false; // a Replace still bringing the file's recordings in, the library here untouched (bringInBeside)
   // Tracks already here whose details or recording differ in the file, kept
   // as they are here when the person says so (1.4.187, kr37: merging an older
   // .37p put a renamed track's old name back).
@@ -63609,6 +63967,7 @@ function offerNativeImportNow(meta, audioMap, artworkMap, onDone, opts){
       await idbPut("state", {key: IMPORT_LEFT_IDS, ids, had: ids.filter(id=> was ? was.has(id) : !!findLibraryTrack(id))});
     }
     const note = ()=>{ if(!recovering && audioIn) importLeftNote({name: opts.from || "", done: audioIn, total: ids.length, at: Date.now()}); };
+    audioIn = 0;
     bgLog("import: " + (opts.from ? "“" + opts.from + "”" : "a library from a folder") + ", " + ids.length + " recordings, " + fmtBytes(ids.reduce((n, id)=> n + (audioMap[id].size || 0), 0)) + (carrying ? ", carried on" : ""));
     openModal(`<h3>${t(opts.backupRestore ? "restoringTitle" : "importingTitle")}</h3><p id="nativeCopyStatus"></p><p class="settings-note" id="nativeCopyHere"></p><p class="settings-note">${t("restoringKeepOpen")}</p>`);
     const status = document.getElementById("nativeCopyStatus"), here = document.getElementById("nativeCopyHere");
@@ -63637,6 +63996,64 @@ function offerNativeImportNow(meta, audioMap, artworkMap, onDone, opts){
       clearActiveOperation("restoreAudio");
     }
   }
+  /* A Replace brings the file's recordings in before the library here goes
+     (2.17.021; desktop/AUDIT-data-safety.md, F7 and fix 14; kr37, 31 Dec
+     2026: "keep the old library as long as we can until the new one
+     replaces it"). Until now everything was cleared first, and a file that
+     failed part-way, or the app closed, left neither library whole.
+     - First (here): every recording of the file that isn't stored yet is
+       written, under no track: the library here is whole, listed and
+       saved as it was. One that stops says so (importStoppedSay), and
+       what came in is asked about at the next start as any import's
+       leftover is (the note says a Replace was meant, so Carry on goes on
+       with that).
+     - Then the swap (the caller): everything goes but those recordings
+       (idbClearAllBut), and the import runs as it always did, finding
+       them here (storedAudioMatches). A recording here under an ID the
+       file has too stays until its own turn, and is written over then.
+     - No room for both: what came in goes again, the log says so, and the
+       library here is cleared first as before 2.17.021 (the person has
+       been told that everything here is replaced). */
+  async function bringInBeside(){
+    const have = new Set(await storedAudioIds()), ids = audioIds.filter(id=> !have.has(id));
+    if(!ids.length) return;
+    if(left && !carrying) before = {note: left, ids: beforeIds};
+    const was = carrying ? new Set(beforeIds.had) : null;
+    await idbPut("state", {key: IMPORT_LEFT_IDS, ids: audioIds, had: audioIds.filter(id=> was ? was.has(id) : !!findLibraryTrack(id))});
+    const brought = [], t0 = Date.now(), bytes = ids.reduce((n, id)=> n + (audioMap[id].size || 0), 0);
+    const note = ()=>{ if(brought.length) importLeftNote({name: opts.from || "", done: brought.length, total: audioIds.length, at: Date.now(), replace: true}); };
+    bgLog("import: replacing this library with " + (opts.from ? "“" + opts.from + "”" : "a library from a folder") + ": its " + ids.length + " recordings that aren't here (" + fmtBytes(bytes) + ") come in first, beside the library that is here");
+    openModal(`<h3>${t(opts.backupRestore ? "restoringTitle" : "importingTitle")}</h3><p id="nativeCopyStatus"></p><p class="settings-note">${t("restoringKeepOpen")}</p>`);
+    const status = document.getElementById("nativeCopyStatus");
+    rememberOperationDialog();
+    const wasStopped = standardizeShouldStop;
+    standardizeShouldStop = true;
+    beside = true;
+    try{
+      for(let i = 0; i < ids.length; i++){
+        if(i % 5 === 0 || i === ids.length - 1){
+          const text = t("restoringAudioProgress", {done: i + 1, total: ids.length});
+          if(status) status.textContent = text;
+          setActiveOperationProgress(text, null, "restoreAudio");
+          note();
+        }
+        await idbPut("audio", {id: ids[i], blob: audioMap[ids[i]]});
+        brought.push(ids[i]); audioIn = brought.length;
+      }
+      note();
+      bgLog("import: " + ids.length + " recordings in beside the library after " + Math.round((Date.now() - t0) / 1000) + " s; now the library that was here goes");
+    }catch(err){
+      note();
+      if(!isQuotaError(err)) throw err;
+      // No room for both. What came in goes, and the library here first, as it always did.
+      bgLog("import: no room on this device for both libraries (" + brought.length + " of " + ids.length + " recordings came in): they are removed again, and the library that is here goes first, as before 2.17.021");
+      for(const id of brought){ if(!findLibraryTrack(id)){ try{ await idbDelete("audio", id); }catch(e){} } }
+      audioIn = 0; importLeftNote((before && before.note) || null);
+    }finally{
+      standardizeShouldStop = wasStopped;
+      clearActiveOperation("restoreAudio");
+    }
+  }
   // Whatever goes wrong from here on is said (importStoppedSay).
   const run = async (steps)=>{
     if(left) beforeIds = await importLeftIds(); // (before a Replace clears them)
@@ -63648,11 +64065,12 @@ function offerNativeImportNow(meta, audioMap, artworkMap, onDone, opts){
       importingAudio = importStep = null;
       refreshCurrentView();
       if(!audioIn && before) await importLeftDone(before); // nothing of this one came in
-      await importStoppedSay(err, opts.from || "", audioIn, listedIn, audioIds.length);
+      await importStoppedSay(err, opts.from || "", audioIn, beside ? 0 : listedIn, audioIds.length, beside);
     }
     finally { importingAudio = importStep = null; scansSoon(); scheduleBackupCheck(); scheduleSharedSync(); } // what waited for it
   };
-  document.getElementById("mergeGo").addEventListener("click", ()=> run(async ()=>{
+  // (A Replace that stopped while its recordings were still coming in beside the library is carried on as that.)
+  document.getElementById("mergeGo").addEventListener("click", ()=> carrying && left.replace ? runReplace() : run(async ()=>{
     closeModal();
     if(!recovering){
       const changed = [];
@@ -63701,12 +64119,14 @@ function offerNativeImportNow(meta, audioMap, artworkMap, onDone, opts){
     if(opts.afterRestore) await opts.afterRestore();
     if(recovering){ updateBackupIndicator(); offerOrphanRebuild(); }
   }));
-  if(document.getElementById("replaceGo")) document.getElementById("replaceGo").addEventListener("click", ()=>{
-    const runReplace = ()=> run(async ()=>{
+  const runReplace = ()=> run(async ()=>{
       closeModal(); // the confirmation step used to close this dialog; a backup restore skips that step
       stopPlayback();
+      // The file's recordings first, beside the library here; then that one goes (bringInBeside).
+      if(!recovering) await bringInBeside();
       if(opts.beforeRestore) await opts.beforeRestore();
-      await idbClearAll();
+      await idbClearAllBut(new Set(audioIds), new Set(Object.keys(artworkMap)));
+      beside = false;
       objectUrlCache = {};
       artworkUrlCache = {}; clearArtworkThumbs();
       // Empty from here on, as its storage is; then the tracks as they
@@ -63733,6 +64153,7 @@ function offerNativeImportNow(meta, audioMap, artworkMap, onDone, opts){
       onDone();
       if(opts.afterRestore) await opts.afterRestore();
     });
+  if(document.getElementById("replaceGo")) document.getElementById("replaceGo").addEventListener("click", ()=>{
     if(opts.backupRestore) restoreReplaceOk(meta).then(ok=>{ if(ok) runReplace(); });
     else confirmDelete(t("replaceLibraryTitle"), t("replaceLibraryBody"), runReplace);
   });
@@ -64123,7 +64544,42 @@ function buildPlaylistEntries(playlistsForZip, pathMap, silencePathByKey, stopPa
 /* Minimal ZIP writer (store method, no compression — fine for already-compressed
    audio) so this works with zero external dependencies, same as the rest of the app. */
 const CRC_TABLE = (()=>{ const t=[]; for(let n=0;n<256;n++){ let c=n; for(let k=0;k<8;k++) c=(c&1)?(0xEDB88320^(c>>>1)):(c>>>1); t[n]=c; } return t; })();
-function crc32(bytes){ let crc=0^(-1); for(let i=0;i<bytes.length;i++) crc=(crc>>>8)^CRC_TABLE[(crc^bytes[i])&0xFF]; return (crc^(-1))>>>0; }
+function crc32Step(crc, bytes){ for(let i=0;i<bytes.length;i++) crc=(crc>>>8)^CRC_TABLE[(crc^bytes[i])&0xFF]; return crc; }
+function crc32(bytes){ return (crc32Step(0^(-1), bytes)^(-1))>>>0; }
+// A Blob's checksum, and how many bytes of it really read: read through as
+// a stream (blobReadThrough), a piece at a time, so a file is never in the
+// page whole for it, and WebKit's refusal of one read past about 100 MB
+// is gone round as a received file's is. Until 2.17.024 an export read
+// each file once more with arrayBuffer() for this: on a Mac (the app and
+// Safari) a library with one recording of 116 MB exported nothing, "Export
+// failed: The I/O read operation failed." (report
+// 2027-01-01-061815-c56d6d). (No stream(): an old browser, read whole as
+// before.)
+// In WebKit not as one stream but 8 MB at a time, each slice read by
+// itself (2.17.026; desktop/AUDIT-stability.md, S6 and fix 6). Measured
+// in the Mac app, 1 Jan 2027, a backup by hand of a library with a WAV
+// of 255:47 (1,354 MB): WebKit doesn't let go of a stream's reads while
+// the stream runs, so this one call took the page to 1,364 MB, the
+// recording's own size, and the backup to 1,413 MB (freed some 44 s
+// after). The same checksum read in slices of 8 MB: 152 MB. A file
+// shorter than it says is still found (a slice comes back short).
+const CRC_READ_PART = 8 * 1048576;
+async function blobCrc32(blob){
+  if(typeof blob.stream !== "function"){ const all = new Uint8Array(await blob.arrayBuffer()); return {crc: crc32(all), bytes: all.length}; }
+  let crc = 0^(-1);
+  if(WEBKIT_ENGINE){
+    const step = Math.min(CRC_READ_PART, WEBKIT_READ_PART);
+    let at = 0;
+    while(at < blob.size){
+      const want = Math.min(step, blob.size - at), part = new Uint8Array(await blob.slice(at, at + want).arrayBuffer());
+      crc = crc32Step(crc, part); at += part.length;
+      if(part.length < want) break;
+    }
+    return {crc: (crc^(-1))>>>0, bytes: at};
+  }
+  const bytes = await blobReadThrough(blob, value=>{ crc = crc32Step(crc, value); });
+  return {crc: (crc^(-1))>>>0, bytes};
+}
 function dosDateTime(date){
   const time = ((date.getHours()&0x1F)<<11) | ((date.getMinutes()&0x3F)<<5) | ((Math.floor(date.getSeconds()/2))&0x1F);
   const dosDate = (((date.getFullYear()-1980)&0x7F)<<9) | (((date.getMonth()+1)&0xF)<<5) | (date.getDate()&0x1F);
@@ -64175,11 +64631,11 @@ async function buildZipBlob(entries, onProgress){
     const nameBytes = new TextEncoder().encode(entry.name);
     const sourceBlob = entry.blob ? await realBlob(entry.blob) : new Blob([entry.data instanceof Uint8Array ? entry.data : new Uint8Array(entry.data)]);
     const size = sourceBlob.size;
-    // Materialized only long enough to checksum — this temporary copy is
-    // released once crc32 returns; the zip's actual content below uses
-    // sourceBlob directly, which for a `blob` entry is the original
-    // IndexedDB record's blob, not a second in-memory copy of it.
-    const bytesForCrc = new Uint8Array(await sourceBlob.arrayBuffer());
+    // Read through once for its checksum (blobCrc32: a piece at a time);
+    // the zip's actual content below uses sourceBlob directly, which for a
+    // `blob` entry is the original IndexedDB record's blob, not a second
+    // in-memory copy of it.
+    const read = await blobCrc32(sourceBlob);
     // If a blob's actual readable bytes don't match its own reported .size,
     // that blob itself is inconsistent at the source — writing a header
     // declaring one size while the real data is a different length is
@@ -64187,13 +64643,13 @@ async function buildZipBlob(entries, onProgress){
     // for every entry after it, however far downstream the actual gap ends
     // up landing. Surfacing this immediately, by name, beats discovering it
     // later as a cryptic "unexpected signature" from an external tool.
-    if(bytesForCrc.length !== size){
-      console.warn(`Export: "${entry.name}" says ${size} bytes but ${bytesForCrc.length} could be read; left out.`);
+    if(read.bytes !== size){
+      console.warn(`Export: "${entry.name}" says ${size} bytes but ${read.bytes} could be read; left out.`);
       zipSkipped.push(entry.name.split("/").pop());
       if(entry.trackId) damagedAudioNote(entry.trackId);
       continue;
     }
-    const crc = crc32(bytesForCrc);
+    const crc = read.crc;
     const localOffset = offset;
 
     const needsZip64Local = size >= ZIP64_THRESHOLD;
@@ -65286,6 +65742,7 @@ async function restoreSession(){
         const url = await getAudioUrl(ctx.item.refId);
         if(url){
           loadPlayerSource(audioEl, ctx.item.refId, await playerSourceFor(ctx.item.refId, url));
+          if(audioEl._p37native) audioEl._p37native.putBack = true;
           applySpeed();
           applyLevel(audioEl, ctx.item.refId, true);
           if(IN_DESKTOP_APP) playLog("put back “" + ((findLibraryTrack(ctx.item.refId) || {}).name || "?") + "”" + (isDesktopHttpUrl(url) ? ", from the app's local address" : /^blob:/.test(url) ? ", from memory" : isP37libUrl(url) ? ", from the app's file address" : ""), libOfId(sess.currentItemId));
@@ -65560,7 +66017,7 @@ async function fetchStarterTrack(){
 const SYNC_DOC_FORMAT = 1;
 // Kept on this device only: waveforms (fetched separately, per audio file)
 // and Standardize's own bookkeeping.
-const SYNC_LOCAL_TRACK_FIELDS = ["peaks", "peaksTried", "analysisCrashed", "standardizeAttempts", "standardizeLastError", "nativeRateChecked", "original", "sizeHere", "tagsHere"]; // (sizeHere, tagsHere: this device's own copy, trackSizeHere)
+const SYNC_LOCAL_TRACK_FIELDS = ["peaks", "peaksTried", "analysisCrashed", "standardizeAttempts", "standardizeLastError", "nativeRateChecked", "original", "sizeHere", "tagsHere", "printDue"]; // (sizeHere, tagsHere: this device's own copy, trackSizeHere; printDue: soundPrintsDue)
 // fileType (2.5.059): what kind of file was found inside, so it travels with
 // the file it describes.
 const SYNC_AUDIO_FIELDS = ["audioRev", "audioFrom", "filename", "fileType", "fileSize", "fileModified", "sampleRate", "channels", "duration", "loudness", "fileTags", "needsConvert"];
@@ -65596,7 +66053,7 @@ function syncEq(a, b){ return syncStable(a) === syncStable(b); }
 // without their order numbers. The same in sync.php (meaning_track,
 // meaning_node). Records made this way carry f: 2; older ones are treated
 // as not recorded, so Build list from history redoes them.
-const SYNC_MEANING_TRACK_SKIP = ["audioFrom", "loudness", "duration", "fileTags", "needsConvert", "fileModified", "sampleRate", "channels", "filename", "fileType", "fileSize", "addedAt", "changedAt"];
+const SYNC_MEANING_TRACK_SKIP = ["audioFrom", "loudness", "duration", "fileTags", "needsConvert", "fileModified", "sampleRate", "channels", "filename", "fileType", "fileSize", "addedAt", "changedAt", "soundPrint"];
 const SYNC_CHANGES_FORMAT = 2;
 function syncMeaningTrack(t){
   if(!t) return t;
@@ -66385,7 +66842,7 @@ function deviceLogMerge(log, stored){
   return all.length > log.max ? all.slice(-log.max) : all;
 }
 function deviceLog(key, max, elId){
-  const log = {key, max, elId, entries: [], pending: new Map(), timer: null};
+  const log = {key, max, elId, entries: [], pending: new Map(), timer: null, added: false};
   log.entries = deviceLogRead(log);
   return log;
 }
@@ -66398,9 +66855,13 @@ function deviceLogAdd(log, text, lib){
   log.entries.push(e);
   if(log.entries.length > log.max) log.entries.splice(0, log.entries.length - log.max);
   log.pending.set(e.i, e);
+  log.added = true;
   deviceLogLater(log);
   return e;
 }
+// A line changed in place (a count: bgLogCounted). A save of nothing but
+// such changes goes to the app's device.json at most every ten minutes
+// (deviceMirrorSoon).
 function deviceLogChanged(log, e){ log.pending.set(e.i, e); deviceLogLater(log); }
 // Saved 0.3 s later, so a burst of lines is one write.
 function deviceLogLater(log){
@@ -66412,7 +66873,9 @@ function deviceLogSave(log){
   if(log.pending.size){
     const merged = deviceLogMerge(log, deviceLogRead(log));
     const write = list=>{ try{ localStorage.setItem(log.key, JSON.stringify(list)); return true; }catch(err){ return false; } };
-    if(!write(merged)) write(merged.slice(-Math.floor(log.max / 2))); // storage nearly full: the newer half
+    deviceMirrorCountOnly = !log.added; log.added = false;
+    try{ if(!write(merged)) write(merged.slice(-Math.floor(log.max / 2))); } // storage nearly full: the newer half
+    finally{ deviceMirrorCountOnly = false; }
     log.pending.clear();
     log.entries = merged;
   }
@@ -66486,7 +66949,7 @@ function bgLogDevice(msg){ return deviceLogAdd(BG_LOG, msg + logMem()); }
   // before 2.9.016 the 0.3 s wait lost even "app left the screen", so a
   // session just stopped (kr62, 8 Dec). A page the browser keeps to come
   // back to (its back/forward cache) says so, and its return is logged.
-  window.addEventListener("pagehide", e=>{ playLog("the page was left: closed, reloaded, or the browser went to another page" + (e.persisted ? " (kept to come back to)" : "")); playLogFlush(); });
+  window.addEventListener("pagehide", e=>{ deviceMirrorNow(); playLog("the page was left: closed, reloaded, or the browser went to another page" + (e.persisted ? " (kept to come back to)" : "")); playLogFlush(); });
   window.addEventListener("pageshow", e=>{ if(e.persisted) playLog("the page came back as it was, by the browser's Back or Forward"); });
   // Chrome's Memory Saver throws away a tab left in the background and loads
   // it again when it's chosen: to the person, much like a crash (2.9.014).
@@ -66763,6 +67226,7 @@ document.addEventListener("click", async (e)=>{
 function sharedFailText(err){
   if(err && err.rejected) return sharedRejectedText();
   if(err && err.kindUnknown) return t("sharedFailKind"); // kept somewhere this page doesn't know (2.15.006)
+  if(err && err.newerFormat) return t("sharedFailNewer"); // its document is in a form this page doesn't know (2.17.019)
   if(err && err.needsApp) return t(IN_DESKTOP_APP ? "pcloudNeedsNewerApp" : "pcloudNeedsApp"); // a pCloud library where pCloud can't be reached: a browser, or an app before shell 2.15
   if(err && err.driveFull){ const cfg = sharedConfig(); return cloudT(cfg, "sharedFailDriveFull", {account: (cfg && cfg.account) || (cfg && cfg.kind === "pcloud" ? "pCloud" : "Google")}); }
   // With files still to come here, they're what fills the device: say so,
@@ -66893,6 +67357,24 @@ async function fetchWithLimits(url, init, how){
   if(sending) netUploads.delete(ctl);
   if(!outside) sharedRoundProgress(); // (a round's progress, 2.9.024)
   if(!res.body || typeof TransformStream !== "function" || [101, 103, 204, 205, 304].includes(res.status)) return res; // (no body to watch)
+  // In WebKit the answer to a file or a piece of one sent is read here,
+  // whole, and handed on as a plain Response (2.17.028;
+  // desktop/AUDIT-stability.md, S6 and fix 6): a few words of JSON, under
+  // the same quiet limit. Given the re-wrapped stream below instead,
+  // WebKit's network process kept about 8 MB of every 16 MB piece sent,
+  // and the whole of a file sent whole, until the app was quit (889 MB
+  // after 1.7 GB; measured in the Mac app, 1 Jan 2027, and with this:
+  // back to where it began). Which part of the wrapping does it wasn't
+  // found. The body stays a Blob: sent as bytes, the page kept those
+  // (2.17.026, taken out in .027).
+  if(sending && WEBKIT_ENGINE){
+    const late = setTimeout(()=> giveUp("nothing more for " + Math.round(NET_QUIET_MS / 1000) + " s"), NET_QUIET_MS);
+    let text;
+    try{ text = await res.text(); }
+    catch(err){ throw given || err; }
+    finally{ clearTimeout(late); }
+    return new Response(text, {status: res.status, statusText: res.statusText, headers: res.headers});
+  }
   // The quiet limit runs only while a read is waiting for the next piece
   // (2.7.016): an answer nobody reads (many callers look only at the status)
   // or one read slowly is never given up. Until then it was timed from the
@@ -66956,6 +67438,11 @@ async function sharedFetch(cfg, params, init){
   if(cfg.kind === "gdrive") return driveFetch(cfg, params, init || {});
   if(cfg.kind === "pcloud") return pcloudFetch(cfg, params, init || {}); // (by the shell; a file on disk stays there, 2.15.001)
   if(sharedKindUnknown(cfg)){ const e = new Error("the shared library is kept somewhere this version doesn't know (" + String(cfg.kind).slice(0, 40) + "): nothing asked, nothing synced"); e.kindUnknown = true; throw e; }
+  // (Tried and taken out, 2.17.026 to .027: in WebKit, a Blob body handed
+  // on as bytes, for what a Blob sent left in WebKit's network process.
+  // The page then kept the bytes itself while the sending ran: 2,369 MB
+  // for 1.7 GB sent, the Mac app, 1 Jan 2027. What does it instead is in
+  // fetchWithLimits, 2.17.028.)
   if(init && isDiskBlob(init.body)) init = Object.assign({}, init, {body: await realBlob(init.body)});
   init = init || {};
   // A join code that only reads (2.12.018): nothing that writes is sent at
@@ -69288,6 +69775,17 @@ async function sharedGetState(cfg, o){
   sharedServerGzip = res.headers.get("X-Accepts-Gzip") === "1";
   const name = decodeURIComponent(res.headers.get("X-Library-Name") || "");
   const doc = await res.json() || syncEmptyDoc();
+  // A document in a newer form than this page knows is not read, merged or
+  // answered (2.17.019; desktop/AUDIT-data-safety.md, F2 and fix 5): the
+  // number was written from the start and never read, so when 2.17.005
+  // changed what a recording's listed size means, older pages went on
+  // syncing and read it the old way. A page that changes what the document
+  // means raises SYNC_DOC_FORMAT; pages from this one on then say "update
+  // PujaPlayer on this device" and leave both sides as they are. It guards
+  // only against pages that have this check: raise the number no sooner
+  // than one release after every device can have had it. (Not kept in
+  // sharedStateCache, so every round asks and says so again.)
+  if((doc.format || 0) > SYNC_DOC_FORMAT){ const e = new Error("the shared library's list is in form " + doc.format + ", newer than this version of PujaPlayer knows (" + SYNC_DOC_FORMAT + "): nothing synced"); e.newerFormat = true; throw e; }
   // Fields each device keeps for itself never count as part of the shared
   // library, even if an older version of 37 Player (one that didn't know a
   // field was local) sent them. Otherwise this device would take them out
@@ -70485,7 +70983,12 @@ function sharedServerReader(cfg, name, total, head){
 // size, where the caller has read them. Throws when the server's copy
 // couldn't be read. Joining (sharedAdoptSameFiles, sharedReconcileAudio)
 // and a folder library's search (sharedLinkKeptRecordings) all ask here.
-async function sharedSameAsServer(cfg, name, mine, head){
+// rt: the track as the shared library's list has it. Where it carries
+// its revision's print, this device's file is read whole and compared
+// with that, exactly, and nothing is fetched (printSays, 2.17.020).
+async function sharedSameAsServer(cfg, name, mine, head, rt){
+  const says = rt ? await printSays(rt, mine) : null;
+  if(says !== null) return says;
   const n = Math.min(AUDIO_MATCH_BYTES, mine.size), part = async (from, to)=> new Uint8Array(await mine.slice(from, to).arrayBuffer());
   if(!head) head = await sharedServerHead(cfg, name, 0, AUDIO_MATCH_BYTES);
   if(head.total === mine.size && sameAudioBytes(head.bytes.subarray(0, n), await part(0, n))){
@@ -70533,7 +71036,7 @@ async function sharedReconcileAudio(cfg, remoteDoc){
       // 1. The same recording: the same file, or (2.17.004) the same sound
       // with other details around it. This device's file stays as it is,
       // and says so (trackCopyIs).
-      const how = await sharedSameAsServer(cfg, remoteName, mine, head);
+      const how = await sharedSameAsServer(cfg, remoteName, mine, head, rt);
       if(how){
         SYNC_AUDIO_FIELDS.forEach(k=>{ if(rt[k] === undefined) delete lt[k]; else lt[k] = syncClone(rt[k]); });
         // (The very file the revision was made as holds what the revision
@@ -71163,10 +71666,16 @@ async function sharedLinkKeptRecordings(pending, cfg, listed){
       job.found = null; job.how = ""; job.why = null; job.unread = false;
       const name = job.id + "." + job.rev, cands = job.cands.filter(c=> !look.used.has(keyOf(c)));
       if(!cands.length) return;
-      if(!on || !on.has(name)){ job.found = cands.find(c=> c.size === job.tr.fileSize) || null; return; }
+      // (With a print, a file is known without the shared library's copy.)
+      const print = trackPrint(job.tr);
+      if(!on || !on.has(name)){
+        const other = new Set(); // (those the print says are another sound)
+        if(print){ for(const c of cands){ const says = await printSays(job.tr, c.file); if(says){ job.found = c; job.how = says; return; } if(says === "") other.add(c); } }
+        job.found = cands.find(c=> c.size === job.tr.fileSize && !other.has(c)) || null; return;
+      }
       try{
-        if(!job.head) job.head = await sharedServerHead(cfg, name, 0, AUDIO_MATCH_BYTES);
-        for(const c of cands){ job.how = await sharedSameAsServer(cfg, name, c.file, job.head); if(job.how){ job.found = c; return; } }
+        if(!job.head && !print) job.head = await sharedServerHead(cfg, name, 0, AUDIO_MATCH_BYTES);
+        for(const c of cands){ job.how = await sharedSameAsServer(cfg, name, c.file, job.head, job.tr); if(job.how){ job.found = c; return; } }
       }catch(err){ job.unread = true; return; }
       job.why = {why: "sound", detail: (cands[0].kind === "blob" ? "audio/" + cands[0].name : cands[0].path) + ", " + fmtBytes(cands[0].size)};
     };
@@ -71297,7 +71806,7 @@ async function sharedDownloadPendingHere(cfg){
       if(!rec || !rec.blob || !rec.blob.size || await audioLooksWrong(rec.blob)) continue;
       if(pending.audio[id] === undefined){ notOn.delete(id); continue; } // it came while this pass was looking (2.11.041): nothing is waiting for it
       delete pending.audio[id]; notOn.delete(id);
-      tr.audioRev = newFileRev(); trackCopyIsRevision(tr, rec.blob.size); tr.audioFrom = cfg.deviceName;
+      tr.audioRev = newFileRev(); tr.printDue = tr.audioRev; trackCopyIsRevision(tr, rec.blob.size); tr.audioFrom = cfg.deviceName;
       bgLog("“" + (tr.name || id) + "”: the shared library was waiting for this device to send a copy that never came; this device's own copy is used and sent instead");
       recovered = true;
     }
@@ -71681,13 +72190,11 @@ async function sharedFetchFileOnce(cfg, kind, id){
     // this device for good (1.4.082, four files on kr37's iPad).
     const doubledAlready = pieces && pieces.length ? await looksDoubled(pieces[0]) : false;
     const before = got.pieceKeys || got.diskFile ? await idbGet(store, id).catch(()=> null) : null;
-    syncWritingFiles = true;
+    if(store === "audio") blob = await typedAudioBlob(blob, trackFileName(id)); // the server sends every file as application/octet-stream
     // Downloaded but not stored (a full device): marked, so the pass stops
     // instead of downloading it again every 30 seconds.
-    if(store === "audio") blob = await typedAudioBlob(blob, trackFileName(id)); // the server sends every file as application/octet-stream
-    try{ await idbPut(store, {id, blob}); }
+    try{ await idbPutReceived(store, {id, blob}); }
     catch(err){ const e = new Error("couldn't store it: " + errText(err)); e.storing = true; e.inner = err; throw e; }
-    finally { syncWritingFiles = false; }
     if(got.pieceKeys){
       // Safari has stored files put together from pieces wrongly before
       // (1.4.016): checked, and the old file put back if it came out wrong.
@@ -71695,9 +72202,7 @@ async function sharedFetchFileOnce(cfg, kind, id){
       const n = back && back.blob ? await blobReadableBytes(back.blob).catch(()=> -1) : -1;
       const doubled = WEBKIT_ENGINE && !doubledAlready && await looksDoubled(back.blob);
       if(n !== got.total || doubled){
-        syncWritingFiles = true;
-        try{ if(before && before.blob) await idbPut(store, before); else await idbDelete(store, id); }catch(err){}
-        finally { syncWritingFiles = false; }
+        try{ if(before && before.blob) await idbPutReceived(store, before); else await idbDelete(store, id); }catch(err){}
         idbDeleteMany("state", got.pieceKeys).catch(()=>{}); // not to be put together again: the next try starts afresh
         const e = new Error(n !== got.total ? "put together from pieces, it came out as " + n + " bytes instead of " + got.total : "put together from pieces, it came out with its start repeated");
         e.assembled = true; throw e;
@@ -71868,7 +72373,7 @@ async function sharedAdoptSameFiles(cfg, remoteDoc){
       if(!rt || !onServer.has(name)) return;
       const rec = await idbGet("audio", lid).catch(()=> null), mine = rec && rec.blob;
       if(!mine || !mine.size) return;
-      const how = await sharedSameAsServer(cfg, name, mine);
+      const how = await sharedSameAsServer(cfg, name, mine, null, rt);
       if(!how) return;
       same.set(lid, sid);
       sizes.set(lid, {size: mine.size, tags: how === "bytes" && mine.size === rt.fileSize ? null : await fileOwnSnapshot(mine)});
@@ -78721,10 +79226,11 @@ function countPlaylistsIn(nodes){
 // never replaced matches the other shared library's copy (unmarked too, at
 // the same size) and isn't fetched again (kr37, 5 Dec 2026: "version marks
 // should be dropped during the copy"; reports 2026-12-06-051533-253c0a).
-const COPY_DROP_TRACK_FIELDS = ["peaksTried", "analysisCrashed", "standardizeAttempts", "standardizeLastError", "nativeRateChecked", "original", "addedAt", "audioFrom", "audioRev", "artRev"];
+const COPY_DROP_TRACK_FIELDS = ["peaksTried", "analysisCrashed", "standardizeAttempts", "standardizeLastError", "nativeRateChecked", "original", "addedAt", "audioFrom", "audioRev", "artRev", "soundPrint", "printDue"];
 function trackForCopy(tr){
-  const c = JSON.parse(JSON.stringify(tr));
+  const c = JSON.parse(JSON.stringify(tr)), print = trackPrint(tr);
   COPY_DROP_TRACK_FIELDS.forEach(k=> delete c[k]);
+  if(print) c.soundPrint = {rev: sharedRev(), is: print}; // its sound is what it was, under no mark (trackPrint)
   return c;
 }
 async function copyToLibrary(scope, target){
@@ -78879,8 +79385,8 @@ async function copyToLibraryNow(scope, target){
     plan.tracks.forEach(x=>{
       const o = theirs.get(x.id);
       if(!o) return;
-      const sized = o.fileSize > 0 && x.fileSize > 0;
-      const audio = !haveAudio.has(x.id) && (sized ? o.fileSize === x.fileSize : sharedRev(o.audioRev) === sharedRev(x.audioRev));
+      const sized = o.fileSize > 0 && x.fileSize > 0, po = trackPrint(o), px = trackPrint(x); // (both prints, where they have them: 2.17.020)
+      const audio = !haveAudio.has(x.id) && (po && px ? po === px : sized ? o.fileSize === x.fileSize : sharedRev(o.audioRev) === sharedRev(x.audioRev));
       const art = !!(x.hasArtwork && o.hasArtwork) && !haveArt.has(x.id) && sharedRev(o.artRev) === sharedRev(x.artRev);
       if(audio || art) fill.push({tr: x, theirs: o, audio, art});
     });
@@ -80087,7 +80593,9 @@ function iosNativeElement(el){
     return Promise.race([iosNativeCmd("release").catch(()=>{}), new Promise(r=> setTimeout(r, 400))]).then(()=> protoPlay.apply(me, args));
   };
   // fresh: loaded here since the player last had it (a press to play it again from the start, say): Play starts it afresh, not resumes.
-  const st = {src: "", item: null, pos: 0, at: 0, dur: NaN, playing: false, ended: false, rs: 0, adopt: null, fresh: false};
+  // Cleared too when the player turns out to be playing it already (a page made again): then it's the player's own track.
+  // putBack: loaded by the start (restoreSession), not by anybody here.
+  const st = {src: "", item: null, pos: 0, at: 0, dur: NaN, playing: false, ended: false, rs: 0, adopt: null, fresh: false, putBack: false};
   el._p37native = st;
   const fire = type=> el.dispatchEvent(new Event(type));
   const def = (k, get, set)=> Object.defineProperty(el, k, {configurable: true, get, set: set || (()=>{})});
@@ -80097,7 +80605,7 @@ function iosNativeElement(el){
   let vol = 1, muted = false, rate = 1, co = null;
   def("src", ()=> st.src, v=>{
     st.src = String(v || ""); st.item = currentItemId != null ? String(currentItemId) : null;
-    st.playing = false; st.ended = false; st.rs = 0; st.pos = 0; st.at = performance.now();
+    st.playing = false; st.ended = false; st.rs = 0; st.pos = 0; st.at = performance.now(); st.putBack = false;
     const n = native();
     st.fresh = !(st.adopt && st.adopt === st.item);
     if(!st.fresh && n && n.id === st.item){ st.pos = n.position || 0; st.dur = n.duration || NaN; }
@@ -80175,7 +80683,7 @@ function iosNativeElement(el){
     const was = st.playing;
     st.pos = n.position || 0; st.at = performance.now();
     if(n.duration > 0 && n.duration !== st.dur){ st.dur = n.duration; fire("durationchange"); }
-    if(n.playing && !was){ mainWantsPlaying = true; st.playing = true; fire("play"); fire("playing"); }
+    if(n.playing && !was){ mainWantsPlaying = true; st.playing = true; st.fresh = false; fire("play"); fire("playing"); }
     else if(!n.playing && was){ mainWantsPlaying = false; st.playing = false; fire("pause"); }
     if(st.playing || was) fire("timeupdate");
   };
@@ -80243,7 +80751,7 @@ async function iosNativeSnapshot(){
 }
 async function iosNativeSync(){
   if(!iosNativeOn() || document.hidden || iosNative.busy || iosNative.pending) return; // (off screen: iosNativeSnapshot, every 5 s)
-  iosNative.busy = true;
+  iosNative.busy = true; iosNative.looked = Date.now();
   try{
     let n;
     try{ n = await iosNativeAnswer(iosNativeCmd("state", iosNative.logTo), "where it is"); }catch(err){ return; }
@@ -80263,7 +80771,9 @@ async function iosNativeSync(){
     iosNative.endSeen = false;
     // Something else queued here and not played yet: the player, paused where it
     // was, knows nothing of it until Play, and isn't followed back (2.14.021).
-    if(n.id !== String(currentItemId) && !n.playing && st.fresh && !st.playing && st.item === String(currentItemId)) return;
+    // But what only the start put back here (putBack) isn't somebody's choice: the player was going before
+    // this page was (the one before it ended), and where it is now is the place (2.17.023).
+    if(n.id !== String(currentItemId) && !n.playing && st.fresh && !st.putBack && !st.playing && st.item === String(currentItemId)) return;
     if(n.held){ await iosNativeTell(n.id); await iosNativeHeld(n); return; }
     if(n.playing) iosNative.heldTried = null;
     // (Also the track waited at, started from the lock screen once it had come: nothing is loaded here for it yet.)
@@ -80285,7 +80795,39 @@ async function iosNativeSync(){
       await iosNativeAnswer(iosNativeCmd("rate", v), "a speed").catch(()=>{});
     }
     await iosNativeTell(currentItemId);
-  } finally { iosNative.busy = false; }
+  } finally {
+    iosNative.busy = false;
+    if(iosNative.again){ iosNative.again = false; setTimeout(iosNativeSync, 0); } // (the player said it changed during this look)
+  }
+}
+/* How often the page looks at the app's player (2.17.025;
+   desktop/AUDIT-stability.md, S4 and fix 4). It looked twice a second
+   whenever the app was on screen, whether or not anything played or was
+   queued: on kr37's Pixel, in front with nothing pressed, that kept the
+   page's thread busy 2.6% of the time. Now:
+   - a player with nothing in it (`has` false) is looked at every 5 s.
+     Only this page gives it something (p37_native_play), and looks at
+     once when it does; a page made again beside a player that plays on
+     knows nothing of it yet (no state), so it looks as before.
+   - a shell whose player says when it changes (its answer carries
+     `events`, and it sends "p37-native-changed" at each change: play or
+     pause, another item, the end, a track waited at, a place moved to
+     from the lock screen) is looked at at once at each of those, and
+     between them twice a second only while it plays, for the time and
+     the seekbar; paused, every 5 s, in case a word was lost. No shell
+     says so yet (shell 2.17.3): until one does, a player with something
+     in it is looked at twice a second as before.
+   The clock itself is the one there was. */
+const IOS_NATIVE_IDLE_MS = 5000;
+function iosNativeTick(){
+  const s = iosNative.state;
+  const idle = !!s && (!s.has || (!!s.events && !s.playing && !s.held));
+  if(idle && Date.now() - (iosNative.looked || 0) < IOS_NATIVE_IDLE_MS) return;
+  iosNativeSync();
+}
+function iosNativeChanged(){
+  if(!iosNativeOn()) return;
+  if(iosNative.busy) iosNative.again = true; else iosNativeSync();
 }
 /* The app's player waits at a track it can't play (shell 2.14.10, `held`: a
    number, new each time it comes to wait): it has no recording here, or one
@@ -80334,8 +80876,9 @@ async function iosNativeTell(at){
 }
 // Only in the iOS app: a computer or a browser starts no clock for it (Stability #4).
 if(window.__p37NativeAudio){
-  setInterval(iosNativeSync, 500);
+  setInterval(iosNativeTick, 500);
   document.addEventListener("visibilitychange", ()=>{ if(!document.hidden) iosNativeSync(); });
+  try{ if(window.__TAURI__ && window.__TAURI__.event) window.__TAURI__.event.listen("p37-native-changed", iosNativeChanged); }catch(err){}
 }
 // The iOS app: kr37's iPad drew only its left half after the Google sign-in
 // dialog (16 Dec 2026), and later after each trip to another app. The log

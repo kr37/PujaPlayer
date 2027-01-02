@@ -10,7 +10,7 @@
 // copies the sound; left as it is by an older app, or with no room on the disk.
 //   node tagdisk.js
 const puppeteer = require('puppeteer-core'); const sleep = ms=>new Promise(r=>setTimeout(r,ms));
-const fs = require('fs'), path = require('path'), os = require('os'), {execFileSync} = require('child_process');
+const fs = require('fs'), path = require('path'), os = require('os'), {execFileSync, spawnSync} = require('child_process');
 const APP = process.env.APP || 'http://localhost:8861/37-player.html';
 const SHELL = fs.readFileSync(path.join(__dirname, 'fake-shell.js'), 'utf8');
 let fails = 0; const okAll=(c,m)=>{ console.log((c?'ok   ':'FAIL ')+m); if(!c) fails++; };
@@ -26,7 +26,10 @@ ff('-f', 'lavfi', '-i', 'sine=f=300:d=95', '-ac', '2', '-c:a', 'aac', '-b:a', '2
 ff('-f', 'lavfi', '-i', 'anoisesrc=d=30:a=0.3', '-ac', '2', '-c:a', 'flac', '-metadata', 'title=Old FLAC', path.join(tmp, 'long.flac'));
 ff('-f', 'lavfi', '-i', 'sine=f=300:d=30', '-ac', '2', '-c:a', 'pcm_s16le', '-metadata', 'title=Old WAV', path.join(tmp, 'long.wav'));
 const probe = f=> JSON.parse(execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration:format_tags=title,artist', '-of', 'json', f])).format;
-const decodes = f=>{ try{ return execFileSync('ffmpeg', ['-v', 'error', '-i', f, '-f', 'null', '-'], {encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe']}).trim() === ''; }catch(e){ return false; } };
+// (ffmpeg says what's wrong on standard error, and still ends with 0: until
+// 2.17.018 this read standard output, where it writes nothing, so a file
+// full of decode errors passed. desktop/AUDIT-data-safety.md, F10 and fix 11.)
+const decodes = f=>{ const r = spawnSync('ffmpeg', ['-v', 'error', '-i', f, '-f', 'null', '-'], {encoding: 'utf8'}); return r.status === 0 && String(r.stderr || '').trim() === ''; };
 const id3End = b=> b.slice(0, 3).toString('latin1') === 'ID3' ? 10 + ((b[6] << 21) | (b[7] << 14) | (b[8] << 7) | b[9]) + ((b[5] & 0x10) ? 10 : 0) : 0;
 
 (async()=>{

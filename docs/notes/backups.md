@@ -20,8 +20,9 @@ A change here can reach these; read the other file's part first.
   so it makes no backups and is never asked for one (`libraryIsFolder`:
   `autoBackupActive` and `libraryNeedsBackup` false, `libraryProtected`
   true; the "ordinary files" notice, `maybeFilesNotice`, runs from
-  `checkBackupState`). A Replace restore clears the library first
-  (`idbClearAll`, `REPLACING_KEY`, `interruptedReplace`); the backup record
+  `checkBackupState`). A Replace restore brings the file's recordings in beside the
+  library, then clears all but those (`bringInBeside`, `idbClearAllBut`,
+  `REPLACING_KEY`, `interruptedReplace`; 2.17.021); the backup record
   survives that clear (`STATE_KEPT_ON_CLEAR`). Storage that comes back
   empty (`libraryNotLoaded`) blocks the welcome and automatic restore.
   Deleting a library can delete its backup folder
@@ -308,7 +309,7 @@ that fits:
 - **Against the library here** (`checkRestoreAgainstLibrary`): the same
   content says it's up to date (and a folder can still be taken over);
   otherwise the choice below comes straight away.
-- **Restore exactly** (Replace: everything here goes first, Undo's steps
+- **Restore exactly** (Replace: everything here goes, Undo's steps
   and kept files with it, nothing is merged) or **Merge into the current
   library** (`offerNativeImportNow`). Only Restore exactly then asks, of
   a backup older than the library, **Revert to this backup?**, or of one
@@ -317,6 +318,21 @@ that fits:
   before the choice, declining it hid Merge (kr37, 18 Dec 2026). [2.11.007]
   Merging asks about tracks whose details or recording differ: **Keep this
   library's** (suggested) or **Take the file's**. [1.x · 1.4.187]
+- **A Replace brings the file in first** (2.17.021; the data-safety
+  audit's F7; kr37, 31 Dec 2026: "keep the old library as long as we can
+  until the new one replaces it"): every recording of the file that isn't
+  stored yet is written under no track, the library here whole and listed
+  meanwhile (`bringInBeside`); then everything goes but those
+  (`idbClearAllBut`) and the import runs as it did, finding them here
+  (`storedAudioMatches`). A recording here under an ID the file has too
+  is written over in that second part, and the artwork comes then. One
+  that stops in the first part says "Nothing was replaced yet"
+  (`replaceNotYet`), what came in is asked about at the next start like
+  any import's leftover, and Carry on carries on the Replace (the note's
+  `replace`). No room for both: what came in goes again, and the library
+  here is cleared first as before (logged). Until then a file that failed
+  part-way, or the app closed, left neither library whole.
+  [2.17 · 2.17.021]
 - **Tracks are listed as they arrive** (2.15.015, any .37p or backup, Merge
   or Replace; kr37, 30 Dec 2026: "I think tracks should appear as they
   arrive"): each once its recording and picture are here, the playlists

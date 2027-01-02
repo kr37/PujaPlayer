@@ -1,0 +1,1 @@
+{"identifier":"com.pujaplayer.audit","productName":"PujaPlayer Audit","build":{"beforeBuildCommand":""},"plugins":{"deep-link":{"desktop":{"schemes":[]}}},"bundle":{"fileAssociations":[],"createUpdaterArtifacts":false}}

@@ -4,18 +4,18 @@ How several devices keep one library alike: the shared library and its
 versions, a sync round, merging, joining, sending and receiving recordings,
 Everything or Only what I choose, Receive updates only and Review changes,
 leaving, the guards against losing a library, and sync.php on the droplet.
-Written 30 Nov 2026, kept true since. Google Drive as the place a
-shared library is kept, and what goes wrong only there, is google-drive.md.
+Written 30 Nov 2026. Google Drive as the place a
+shared library is kept, and what goes wrong only there: google-drive.md.
 The words in brackets say where the full entry is: a file in docs/history/
 and the version or date to search for; "as-of" is
 docs/history/as-of-2026-11-30.md, which has what NOTES.md said about sync
 until this file was written. The first plan and builds (1.3.000–1.3.013,
-2–3 Oct 2026) are older than docs/history/: they're in the claude.ai
-Project's doc `shared-library-sync.md`, not in this repository.
+2–3 Oct 2026) are older than docs/history/: in the claude.ai
+Project's doc `shared-library-sync.md`, not here.
 
 ## What this touches
 
-A change here can reach these; read the other file's part first.
+A change here can reach these; read that file's part first.
 
 - **Playback** (playback.md): sending and receiving wait while anything
   plays, by the switch that also holds converting and waveforms
@@ -44,8 +44,8 @@ A change here can reach these; read the other file's part first.
   is pcloud.md.
 - **Libraries** (libraries.md): only the open library syncs, with locks and
   keys of its own (`libScoped`); the others are peeked at ("The peek");
-  another library's track is not fetched (libraries.md, "Playing's own library");
-  joining from a library that has tracks offers a new library first; a folder library receives straight onto disk
+  another library's track isn't fetched ("Playing's own library");
+  joining from a library with tracks offers a new library first; a folder library receives straight onto disk
   (`sharedReceiveOnDisk`) and finds recordings already in its folder
   (`sharedLinkKeptRecordings`); a copied library folder arrives joined
   (`askSharedDeviceCopy`); a full device. Copy to another library can give
@@ -58,7 +58,7 @@ A change here can reach these; read the other file's part first.
   library, once asked (`placeFetchFromShared`, 2.9.080).
 - **Files** (import-and-files.md): a shared library holds only MP3 and M4A
   (`trackMatchesPolicy`, `shareCheckConvert`); what a file is travels with
-  it (`SYNC_AUDIO_FIELDS`); a damaged recording is never sent
+  it (`SYNC_AUDIO_FIELDS`), and its sound's print (`soundPrint`); a damaged recording is never sent
   (`audioLooksWrong`; platforms.md, "A slice of a blob read from
   IndexedDB"). Sync knows a recording by its revision and size
   (`sharedSameAudio`; one coming from an offering counts as the same:
@@ -71,7 +71,7 @@ A change here can reach these; read the other file's part first.
   (`rejoinSharedLibraryFresh`); the devices that keep backups travel in the
   document (`syncMergeKeepers`); a round that finds nothing new
   goes by the save's own hash of the library (`lastLibraryHash`), not the
-  backup's fingerprint, which leaves out much a sync carries (2.9.005).
+  backup's fingerprint (2.9.005).
 - **Screens** (screens.md): what a sync changes is redrawn through the gate
   (`redrawSoon`, `sharedRefreshSoon`); a round doesn't start while a dialog
   is open, and the questions a sync asks wait for the open dialog; the top
@@ -308,8 +308,9 @@ Comparing each with the base says who changed what.
   become one, otherwise this device's is kept as "Name (device)" ⚠. A
   matched track whose file, or its sound (`sharedSameAsServer`), is the
   same keeps this device's recording under the shared ID
-  (`sharedAdoptSameFiles`): nothing downloads.
-  [2.0-2.4 · 2.2.025; 2.17 · 2.17.004]
+  (`sharedAdoptSameFiles`): nothing downloads. With a print (`trackPrint`;
+  import-and-files.md), by that alone: nothing is read there.
+  [2.0-2.4 · 2.2.025; 2.17 · 2.17.004, 2.17.020]
 - **Two copies of one recording** (`sharedReconcileAudio`, with no base):
   (1) the same file or sound: take the shared revision, nothing moves; (2) the
   shared one never reached the server (`op=list`): this device's, sent;
@@ -320,7 +321,7 @@ Comparing each with the base says who changed what.
   can't be listed, the shared one. [1.x · 1.4.190]
 - **Other kinds converted first:** when this device's tracks will go up,
   any that aren't MP3 or M4A are offered for converting (`shareCheckConvert`),
-  and the join waits, so each goes up once, converted. [2.5 · 2.5.060]
+  and the join waits, so each goes up once. [2.5 · 2.5.060]
 - **Which device this is:** the join lists the installs that are this
   device (`cfg.installs`; each install's ID is `installId`, in localStorage
   and the desktop app's device.json). A library opened by another install
@@ -348,8 +349,7 @@ Comparing each with the base says who changed what.
   (`uploadMark`, 2.17.005), and answers how much it has, so a break
   carries on), to Drive by its resumable upload. A desktop recording is
   read from the disk a piece at a time, never held whole. The status bar
-  names the file, how much has gone and how much is left
-  ("12.34 GB to go.", `sharedBarToGo`: recordings only). [1.x · 1.4.187; 2.0-2.4 · 2.2.010, 2.2.011, 2.4.001;
+  names the file and how much is left (`sharedBarToGo`: recordings only). [1.x · 1.4.187; 2.0-2.4 · 2.2.010, 2.2.011, 2.4.001;
   2.9 · 2.9.003]
 - **Not sent:** a file the server refused as too big (413) until Sync now;
   a file this device can't read, said once in the log, the library
@@ -388,16 +388,16 @@ Comparing each with the base says who changed what.
   lists it and fetches it (`sharedTrackComing`), if the version last
   synced has the same recording. Bringing a version here
   (`sharedApplyDoc`) first takes off that list whatever has arrived since
-  the round made it, or a recording received meanwhile counts as a
-  different one and is fetched again (20 twice in a Choose, report
+  the round made it, or a recording received meanwhile is fetched again (report
   2026-12-04-040740-93ce86). [2.0-2.4 · 2.2.018; 2.8 · 2.8.020, 2.8.021]
 - **Recordings already here are used again:** a folder library first looks
   in its folder for each recording, by ID or by readable path, and links
-  one that matches the shared copy as joining does (with none there, one
-  of the size wanted: `sharedLinkKeptRecordings`); artwork too. Each is looked for once: what wasn't there
+  one that matches the shared copy or the print, as joining does (with
+  neither, one of that size: `sharedLinkKeptRecordings`), never one another
+  track's has (2.17.017); artwork too. Once: what wasn't there
   (`sharedDiskMisses`, by ID, revision and size) is looked for again only
   at Sync now or when the window is back on screen
-  (`sharedDiskLookAgain`). The log says why each one not found wasn't,
+  (`sharedDiskLookAgain`). The log says why one wasn't found,
   once for the same ones. A recording
   still waiting that already has a file here is taken as "a new revision
   is coming" and is downloaded, never compared with the file here. Left
@@ -409,7 +409,7 @@ Comparing each with the base says who changed what.
   Sync now, a press, a Choose or Review, the start: `sharedReceiveBrisk`),
   then every 3 minutes (`sharedReceiveDelay`), when the sync round runs
   one too; the log says so once. Nothing a
-  person asks for waits on this: a press, Get them now and a Choose fetch
+  person asks for waits: a press, Get them now and a Choose fetch
   at once (2.8.019, 2.8.020; kr37, 1 Dec 2026: joining a big library
   anywhere and playing a playlist within a minute must stay as it is). A
   file that becomes available after ten quiet minutes comes up to 3
@@ -422,12 +422,14 @@ Comparing each with the base says who changed what.
   it, `doubledAlready`). In the desktop app's folder libraries each piece
   is appended to `receiving/<id>.<rev>.part` and the finished file copied
   into place on disk (`sharedReceivePlace`, `sharedReceiveOnDisk`): one
-  piece in memory. A cut-off download carries on; pieces of files no
+  piece in memory. A cut-off download carries on; pieces no
   longer wanted go (`sharedDropStalePieces`). [1.x · 1.4.067, 1.4.082;
   2.5 · 2.5.035]
 - **A received file is typed by its content** (`typedAudioBlob`,
   `sniffAudioFormat`): sync.php sends everything as octet-stream, and
-  Safari won't play an untyped file it doesn't recognise. [1.x · 1.4.082]
+  Safari won't play an untyped one it doesn't know. [1.x · 1.4.082]
+  Stored as no new revision, said for that one call
+  (`idbPutReceived`). [2.17 · 2.17.015]
 - **When storing fails:** a full device stops the pass and waits 2, 4, 8
   … 30 minutes (`sharedStoreBackoff`) or for Sync now; one file that can't
   be stored for another reason is skipped till next time, and three in a
@@ -652,9 +654,9 @@ dialog.
 
 ### The guards against losing a library
 
-Built after report 2026-11-29-211719-bc7517 (desktop/PLAN-protections.md):
+After report 2026-11-29-211719-bc7517 (desktop/PLAN-protections.md):
 the droplet's disk filled, sync.php wrote `latest` empty, and kr37's Mac
-took version 0 for a shared library someone had emptied. Its merge removed
+took version 0 for an emptied shared library. Its merge removed
 2,790 of its 2,794 tracks.
 
 - **A shared library that goes back is never merged** (`sharedGetState`):
@@ -672,12 +674,12 @@ took version 0 for a shared library someone had emptied. Its merge removed
   `sharedBrakeCheck`): a round that would take more than 20 tracks from
   this device, or 5 or more that are a tenth of its tracks (playlists:
   more than 10, or 3 or more that are half), stops before anything is
-  applied or sent and asks (`askSharedBrake`), naming the version that
-  took them and the device that saved it: **Keep them, and put them back
+  applied or sent and asks (`askSharedBrake`), naming the version and
+  the device that saved it: **Keep them, and put them back
   in the shared library** (`syncBaseWithout`: merged as if this device had
   never known them), **Remove them here too** (an Undo step), or Decide
-  later (not syncing; "Not syncing" in the top bar). Never at joining, nor
-  for what a person deletes here. Held in memory only. [2.8 · 2.8.005]
+  later ("Not syncing" in the top bar). Never at joining or
+  for a person's own deleting. Held in memory only. [2.8 · 2.8.005]
 - **What a sync brings in is an Undo step** for 36 hours, a removed
   track's recording and artwork kept where they are (history-and-undo.md).
   Not on a device holding part or only receiving. [2.8 · 2.8.004]
@@ -730,10 +732,12 @@ shown paused (said again as the loop plays: 2.11.013); play resumes it.
 - **What Settings and the top bar say** fits the cause (`sharedFailText`):
   this device full; no answer ("Couldn't reach the shared library"); the
   server's error; Google Drive full, naming the account; went back; held by
-  the brake. A full device with files still to come from the shared library
-  says that's probably 37 Player's own doing and offers What's on this
-  device (`sharedStillToComeHere`, `storeFull`). [1.x · 1.4.064;
-  2.5 · 2.5.044]
+  the brake; a list in a newer form than this page knows
+  (`SYNC_DOC_FORMAT`: not synced; raised only a release after every
+  device checks, 2.17.019). A full
+  device with files still to come says that's probably 37 Player's own
+  doing and offers What's on this device (`sharedStillToComeHere`,
+  `storeFull`). [1.x · 1.4.064; 2.5 · 2.5.044]
 - **The background log** (`bgLog`, Settings → About; 2.9.052): sync's
   lines are in the device's background log, tagged with the library: each
   file sent or received, each save, errors, and a line every 10 minutes;
@@ -947,8 +951,7 @@ desktop/PLAN-nearby.md, step 4). Not on Drive.
 - **"Stop waiting"** for a sender that vanished (kr37, 13 Nov 2026):
   part of desktop/PLAN-sync-cleanup.md. [2.13 · 2.13.000,
   "Moved"]
-- **Housekeeping's lines still to come** (the rest of what was talked
-  through on 31 Oct 2026 is built): a daily Drive tidy by one device,
+- **Housekeeping's lines still to come:** a daily Drive tidy by one device,
   other Drive libraries included, and the shares' clean-up.
   [2.13 · 2.13.000, "Moved"]
 - **Each stored recording records the revision it is** (direction to
@@ -961,28 +964,27 @@ desktop/PLAN-nearby.md, step 4). Not on Drive.
   from the app. [2.0-2.4 · 7 Nov]
 - **Droplet shares behind a switch in All settings,** Google Drive the one
   offered (desktop/PLAN-protections.md, "Later").
-- Things to try on a device, and a QR join code (an idea): TODO.md.
+- To try on a device, and a QR join code (an idea): TODO.md.
 
 ## Tests
 
-Run the ones for what you changed (tests/README.md: most need sync.php
-served and a new library, `new-library.sh`).
+Run those for what you changed (tests/README.md: most need sync.php
+and a new library, `new-library.sh`).
 
 - The merge engine, in Node after `extract-engine.py`: tests/engine
   (part-test, part2, rev-test, hist-test, keepers-test, brake-test,
   doc-test).
 - Joining and two devices: share, e2e, fold, dup, emptyshared, reconcile,
-  samesound, sentsize, rejoin, copied, carry; readcode (a read-only join code;
-  the joining fixes).
+  samesound, sentsize, rejoin, copied, carry, importfill, newerdoc; readcode (a read-only join code).
 - Partial and review: part, choose, rev, rvopen.
 - Tracks not arrived: miss, missdel, missreplace, plmiss.
 - Leaving: leave, leaveunsent; engine/filled-test (a track deleted
   elsewhere isn't kept for its filled-in details).
-- Transfers: presscoming, receivepace, pieces, piecesup, piecesdisk, dlcrash, dbl, netlimits, outlimits,
+- Transfers: received, presscoming, receivepace, pieces, piecesup, piecesdisk, dlcrash, dbl, netlimits, outlimits,
   sendyield, relink, switchsend, bigfile, pickerhold.
 - A full device: full, fullowned.
 - The guards: latestgone, wentback, brake, undosync, twowin; earlyend
-  (a round with nothing new: one request, "not modified").
+  (a round with nothing new: one request).
 - Meeting another device: meet; a room: nearby; giving: nearby2.
 - What each version changed: changes, hist.
 - The screen off: pausesync. Logs: logs, sharedlogs, failline.

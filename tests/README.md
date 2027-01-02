@@ -23,7 +23,22 @@ CHROME=/usr/bin/google-chrome ./run-all.sh            # everything, over an hour
 CHROME=/usr/bin/google-chrome ./run-all.sh --quick    # the quick set, about 15 minutes
 CHROME=/usr/bin/google-chrome ./run-all.sh --topic sync   # one topic's batch (several: sync,playback)
 CHROME=/usr/bin/google-chrome ./run-all.sh miss play  # some
+CHROME=/usr/bin/google-chrome ./run-all.sh --part 3/10    # the third of ten even parts of everything
 ```
+
+**Everything, side by side** (1 Jan 2027): one test after another the
+full run takes over two hours. On GitHub it runs as ten parts at once, each
+every tenth test on a machine of its own, and a last job ("chrome · all
+the parts") says how many passed and names what didn't:
+
+```
+gh api -X POST repos/kr37/PujaPlayer/actions/workflows/tests-engines.yml/dispatches -f ref=dev -f 'inputs[engines]=chrome'
+```
+
+(or Actions, "Tests in WebKit and Firefox", Run workflow, engines:
+chrome; with `tests` filled in, those tests as one job). The tests use two
+fixed ports, so two runs can't share a machine: side by side means a
+machine each.
 
 `run-all.sh` builds the test copy, starts the two servers, makes a fresh
 shared library for each test and prints one line per test, with how long it
@@ -100,6 +115,7 @@ By the topic each guards (`topics.txt`, which `run-all.sh` reads; the topic file
 | playread | Play's read has a limit (2.9.023), 1.5 s here, with the recording's read held (hook `__pread`): a row pressed while another plays, the dialog after the limit and the track playing unchanged, the log's line, nothing started when the read answers later; a track's end with the next read held, the dialog and nothing started later; with the read answering, a press plays at once |
 | putbackgone | A track Playing was on whose file is gone from the disk can't stop the start (2.10.008): no page error, the theme applied, the desktop app told the page started |
 | iosnative | The iOS app's own player as Playing's player (2.10.003), with a fake app's player on the stand-in shell, the page as an iPad: Play hands it the playing playlist (each track's file and level in dB, silences, stops); pause, seek and play again are its buttons; it alone moves on and the page follows (an item's end, the lock screen, a silence, a stop, the playlist's end); an edit or the slider goes to it; a preview asks it to let go of the sound first; off screen the 5 s save takes its place and item; recordings that arrive while it plays are given to it, on screen and off; a track that can't be played is waited at, never passed by; no Web Audio, no silent loop |
+| devicequiet | The app's copy of the device's values (device.json) isn't written again for a count (2.17.025): through the stand-in shell, a new log line is sent within two seconds; counts changed in place ("checked: nothing new …, N times") are in the page's own storage at once but sent only once the time since the last sending is over (6 s here, ten minutes in use), in one sending; a new line takes a waiting count along; a count waiting as the page is left goes then; and three real checks of a shared library with nothing new change nothing else among the device's values. |
 | nativespeed | Speed in the iPhone, iPad and Android apps (2.14.026, shell 2.14.6), with a fake app's player that has a speed: no menu and no setting where the player has none; the playlist's speed given with Play; a change told at once, the page's clock at that speed; on through a silence (its length kept) untold; another playlist's speed with its Play; a lost speed told again; the setting off puts the player back to 1× |
 | mp3gain | Not a browser test: mp3gain-test.html's code (turning an MP3 up by changing each frame's global gain) checked against ffmpeg, on MP3s of every kind made by LAME and ffmpeg (MPEG-1, 2, 2.5; stereo, mono; CBR, VBR; checksums; ID3 tags): same size, nothing else changed, decodes with checksums checked, every sample exactly ×2 for +6 dB, one step +1.5 dB. Needs ffmpeg and lame; not in run-all's list. `node mp3gain.js` |
 | opusgain | The test page's Opus way (mp3gain-test.html): longfmt/x.opus (Ogg, stereo) and x.webm (mono) with their header gain raised 6.02 dB decode 6.02 dB louder in this browser's own decoder, keep their size, and play in an ordinary <audio>. Run in WebKit (Linux's GStreamer, not Apple's) and Firefox through the engines workflow. Not in run-all's list (the app isn't involved). Needs make-fixtures.sh |
@@ -266,6 +282,13 @@ By the topic each guards (`topics.txt`, which `run-all.sh` reads; the topic file
 | detailscame | Details travel alone (2.17.006): a title changed on one device reaches the others with no recording sent or received; a folder library (the stand-in shell) writes it into its own file, with no new revision, and a browser's storage leaves its file; a picture the same, once it has come; not while anything plays there where that device's switch says so (2.17.007), and after the next start if closed first; two devices changing one track; Undo on the folder's device; a device that joins later writes what the library says as recordings arrive |
 | sizehere | This device's own size of a recording in a shared library (2.17.003): a copy of another size, and Check library's size step, set `sizeHere` and leave the recorded size and the revision; the other device fetches nothing; kept through rounds, gone when another revision comes; not shared, the same rule (2.17.005) |
 | sentsize | The copy sent under a new revision's name is the size the document lists (2.17.014, the data-safety audit's fix 4): a recording made on one device with its details written into its file before it was sent goes up once, listed at the size it has; a details write after it was sent stays that device's own |
+| received | A received file's mark is up for the one call that stores it (2.17.015, the data-safety audit's fix 8): the page raises it in one place; while 40 MB arrives for one track, a picture and a recording put on another are new revisions, and two arrivals that overlap are both arrivals; two devices on sync.php, one made slow to type what it receives: a picture chosen there meanwhile is a new revision and reaches the other device |
+| convshort | A converted file that came out shorter than its source is not used (2.17.016, the audit's fix 9), with an M4A cut off after a fifth of its bytes, which ffmpeg converts to 7 of its 40 s and ends with 0: refused under a track known as 40 s (the track as it was; the summary and the log say why); converted under a track of no known length, with a line in the log. Needs ffmpeg |
+| foundonce | A folder library's search never offers a track a file another track's record points at (2.17.017, the audit's fix 10), through the stand-in shell: two recordings of one name, one record gone, the list of records not read yet |
+| importfill | An import that fills a track whose recording isn't here knows it as joining does (2.17.018, the audit's fix 16): two devices on sync.php, one has lost two recordings and imports a folder; the same sound with other details in the file is the track's recording (no new revision, nothing sent, the log says "by its sound"); another sound of exactly the listed size is not, and replaces it as a new revision the other device receives. Needs ffmpeg |
+| soundprint | A revision names its sound (2.17.020, the audit's fix 15): the print is the same for the same sound with other details and another for one byte changed where the three samples don't look (which take it for the same); an import gives the track its print, a replaced recording gets a new one behind the scans, both travel and what is owed stays on the device; with a print "the same as the shared library's?" reads nothing from it; an import for a lost recording takes the same sound and replaces with the changed file; a track copied to another library keeps its print. Two devices on sync.php; needs ffmpeg. |
+| replacefirst | A Replace brings the file's recordings in before the library here goes (2.17.021, the audit's fix 14): one that goes through leaves only the file's library, on the device too; storage lost while they come in leaves the library here whole, says "Nothing was replaced yet", and Carry on finishes the Replace; Delete what came in; no room for both clears first as before; storage lost after the swap asks to carry on. Needs only the page server. |
+| newerdoc | A shared library whose list is in a newer form than this page knows is not synced (2.17.019, the audit's fix 5): two devices on sync.php, the list answered to one as form 2: its round ends in "update PujaPlayer on this device", nothing comes and nothing of its own is sent, the next round says so again; in form 1 again, it syncs and both devices' changes are on both |
 | sound ⚡ | The sound inside a recording (2.17.001): copies that differ only by their details, written by the page or by another program, or by an M4A's index before or after its sound, are the same sound; another recording of the same length isn't, nor one different only in its middle; little is read of a long one |
 | id3read ⚡ | An import reads an MP3's details however it's tagged: ID3v2.2, v2.3, v2.4 with frame flags, an extended header, unsynchronised, UTF-16, album artist only, and ID3v1 for what's missing |
 | analyzebar | A folder import's looking-through, clicked away, goes on in the status bar; the bar brings it back; a dialog opened meanwhile isn't closed, and the review waits for it; Stop in the bar or the dialog imports nothing |
@@ -455,6 +478,20 @@ CHROME=/usr/bin/google-chrome ./joinprobe.sh 5   # does Chrome end the page afte
   rough stand-in for a slow device, not a model of one. Run again after a
   fix, the same numbers show what it changed.
 
+### A long recording's memory, in the Mac app (tests/timing/macmem/)
+
+The stability audit's fix 6 (desktop/AUDIT-stability.md, S6; 1 Jan 2027):
+what the page and WebKit's other processes hold while a recording of four
+and a quarter hours is imported, played, given new details, replaced,
+backed up, sent and converted, in a build of the desktop app with a name,
+an identifier and a home folder of its own beside the real one. Its
+README says how it is set up (in /tmp/pp-stab on a Mac with the desktop
+app's build tools; about 2 GB of recordings made by ffmpeg), what each
+script does, and the traps. Run again after a change to how a big file is
+read, sent or written: the figures to compare are in the report. Nothing
+here runs in the tests, and Chrome can't stand in: what it found was
+WebKit's own.
+
 ### Nearby, across real devices (tests/timing/nearby/)
 
 `node trial.js wk` (or `chrome`, `pixel`, `ipad`), with `CHROME` set: this
@@ -498,7 +535,6 @@ passes and can move up among the tests. With `./serve.sh` running:
 ```
 cd tests/safety
 CHROME=/usr/bin/google-chrome node rewritetwice.js   # F1, about 40 s
-CHROME=/usr/bin/google-chrome node arrivewindow.js   # F3, about 10 s
 CHROME=/usr/bin/google-chrome node renamequeued.js   # F1's second part, about 15 s
 ```
 
@@ -509,6 +545,16 @@ played, a title changed, Settings opened and a file's details written;
 it prints what came of each, what the screen and the logs said, and
 whether everything picked up when the answer came. About ten minutes
 for all nine; `CMDS=fs_write node noanswer.js` for one.
+
+The tests `noanswer` and `noanswer2` (in `tests/`) are the same with its
+table as checks, for all nine commands: Play gives up and says so by 12 s
+or starts, the save says "Still saving" by 35 s and the log names the
+command, a details write that waits says so by name, nothing piles up,
+and everything picks up within 8 s of the answer. `noanswer` is the four
+commands something waits on (fs_stat, fs_read, fs_write, fs_rename; four
+and a half minutes), `noanswer2` the five nothing waits on (five and a
+half): two tests, so each is under run-all.sh's ten minutes. Both are in
+the full run (kr37, 1 Jan 2027).
 
 `rewritetwice.js` and `renamequeued.js` failed until 2.17.010 (the audit's
 fix 1) and pass since; `../detailsafe.js` is the test that guards them,
@@ -529,8 +575,7 @@ with fixes 2 and 3.
   to the same details by five roads, as five devices might; it prints
   each file's size and hash. The same road gives the same bytes;
   another road may not. The sound is the same in all.
-- `arrivewindow.js`: a picture put on one track while another track's
-  recording is being stored as a received one gets no new revision.
+- `arrivewindow.js` (F3) is now the test `../received.js` (2.17.015).
 - `copyfill.js` (no pass or fail; about 20 s; 31 Dec, kr37's way from a
   followed offering to a joined library): a recording with details
   written into it on this device (another size than listed) is copied
