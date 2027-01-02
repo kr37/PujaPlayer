@@ -6,7 +6,7 @@
 // (a file opened with PujaPlayer). Not here: the import review's.
 // Playing's player must never pause, seek or start again, and its time must
 // run on; the other one must really play. On a Center's device and on a
-// Personal one. And the other way round, as before: Play on Playing stops
+// Personal one, where "Play it now" alone pauses Playing (2.17.038.1). And the other way round, as before: Play on Playing stops
 // Edit Playlists' preview.
 //   node mainplays.js
 const puppeteer = require('puppeteer-core'); const sleep = ms=>new Promise(r=>setTimeout(r,ms));
@@ -30,7 +30,7 @@ let fails = 0; const ok=(c,m)=>{ console.log((c?'ok   ':'FAIL ')+m); if(!c) fail
   await p.evaluate(async()=>{
     const r = window.__dbg.getRoot(); const blob = await (await fetch('ten.mp3')).blob();
     for(const [id, name] of [['tk', 'Ten'], ['tk2', 'Ten again'], ['tk3', 'Ten again']]){ r.library.push({id, name, artist: 'A', album: id === 'tk' ? 'B' : 'C', duration: 600, peaks: new Array(720).fill(0.5)}); await window.__dbg3.put('audio', {id, blob}); }
-    r.tree.push({id: 'pl', kind: 'playlist', name: 'Morning', items: [{id: 'a', kind: 'track', refId: 'tk', order: 0}, {id: 'b', kind: 'track', refId: 'tk2', order: 1}]});
+    r.tree.push({id: 'pl', kind: 'playlist', name: 'Morning', items: [{id: 'a', kind: 'track', refId: 'tk', order: 0}, {id: 'b', kind: 'track', refId: 'tk2', order: 1}, {id: 's', kind: 'silence', seconds: 300, name: 'Pause', order: 2}]});
     await window.__dbg.saveState();
     const a = document.getElementById('audioEl'); window.__ev = [];
     for(const e of ['pause', 'seeking', 'emptied', 'loadstart', 'ended', 'waiting']) a.addEventListener(e, ()=> window.__ev.push(e + '@' + a.currentTime.toFixed(1)));
@@ -68,8 +68,29 @@ let fails = 0; const ok=(c,m)=>{ console.log((c?'ok   ':'FAIL ')+m); if(!c) fail
     await over('a recording not in the library', ()=> p.evaluate(async()=>{ await window.__dbg3.put('audio', {id: 'lost', blob: await (await fetch('ten.mp3')).blob()}); await window.__playersTry.orphan('lost'); window.__playersTry.orphanPress(); }),
       ()=> p.evaluate(()=>{ window.__playersTry.orphanPress(); setTimeout(window.__playersTry.orphanGone, 200); }));
     await over('the duplicates page\'s', ()=> p.evaluate(async()=>{ window.__dup.open(); await window.__playersTry.duplicate('tk3'); }), ()=> p.evaluate(()=> window.__dup.close()));
-    await over('a file opened with PujaPlayer, "Play it now"', async()=>{ await p.evaluate(async()=>{ const bl = await (await fetch('ten.mp3')).blob(); window.__playersTry.file(new File([bl], 'Opened.mp3', {type: 'audio/mpeg'})); }); },
-      ()=> clickText(p, '.modal button', '^Close$'));
+    const openFile = ()=> p.evaluate(async()=>{ const bl = await (await fetch('ten.mp3')).blob(); window.__playersTry.file(new File([bl], 'Opened.mp3', {type: 'audio/mpeg'})); });
+    const closeFile = ()=> clickText(p, '.modal button', '^Close$');
+    if(use === 'center') await over('a file opened with PujaPlayer, "Play it now"', openFile, closeFile);
+    else {
+      // The one exception (2.17.038.1; kr37, 2 Jan 2027): on a Personal device it pauses Playing, which keeps its place.
+      const t0 = (await main()).t; await openFile(); await sleep(1500);
+      let m = await main(); const at = m.t;
+      ok(m.paused && at >= t0 && at < t0 + 1.5 && await others() === 1, '"Play it now" on a Personal device: it plays, and Playing is paused where it was (' + t0.toFixed(1) + ', ' + at.toFixed(1) + ')');
+      await closeFile(); await sleep(1200); m = await main();
+      ok(m.paused && Math.abs(m.t - at) < 0.05 && await others() === 0, 'closed: Playing stays paused, at its place');
+      // Only the Library's player going: Playing, paused, isn't started by it.
+      await p.evaluate(()=> window.__playersTry.library('tk2')); await sleep(1000); await openFile(); await sleep(1200); m = await main();
+      ok(m.paused && await others() === 1, 'opened over the Library\'s player: that one stops, and Playing isn\'t started');
+      await closeFile(); await sleep(400);
+      await p.evaluate(()=> document.getElementById('audioEl').play()); await sleep(900); m = await main();
+      ok(!m.paused && m.t > at && m.t < at + 2, 'Play goes on from there (' + m.t.toFixed(1) + ')');
+      // A silence.
+      await p.evaluate(()=> window.__play('s')); await sleep(900);
+      const sil = ()=> p.evaluate(()=>{ const s = window.__st(); return !!s.sil; });
+      const was = await sil(); await openFile(); await sleep(1000);
+      ok(was && !(await sil()), 'a silence is paused too'); await closeFile(); await sleep(400);
+      await p.evaluate(()=> window.__play('a')); await sleep(800);
+    }
 
     await mode('editing'); await sleep(500);
     await over('Edit Playlists\' player', ()=> p.evaluate(()=> window.__edPrev('tk2')), ()=> p.evaluate(()=> document.getElementById('edPreviewAudio').pause()));

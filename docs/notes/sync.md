@@ -424,8 +424,8 @@ Comparing each with the base says who changed what.
   piece in memory. A cut-off download carries on; pieces no
   longer wanted go (`sharedDropStalePieces`). [1.x · 1.4.067, 1.4.082;
   2.5 · 2.5.035]
-- **A received file is typed by its content** (`typedAudioBlob`,
-  `sniffAudioFormat`; `typedArtworkBlob`): sync.php sends all as octet-stream, and
+- **A received file is typed by its content** (`typedAudioBlob`;
+  `typedArtworkBlob`): sync.php sends all as octet-stream, and
   Safari won't play an untyped one it doesn't know. [1.x · 1.4.082]
   Stored as no new revision, said for that one call
   (`idbPutReceived`). [2.17 · 2.17.015]
