@@ -100,10 +100,10 @@ Agreed work. kr37 orders and numbers these.
   kr37, 1 Jan: build them all. Built: 1 to 4 in the shell (#97), 4 to
   9 in the page (2.17.025, .026). Left from 6:
   sending (.028) untried on a real host, Drive, the iPad. [2.17 · 31 Dec, "The stability audit, part 2"]
-- **Tests that fail on `dev`** (GitHub's run of 1 Jan, side by side):
-  endwatch, pausesync there, once; here `meet`, `dragout` now and then.
-  Firefox: `drive`, on `main` too (1 Jan).
-  [2.17 · 2.17.012, "The full suite, once"]
+- **Tests that fail on `dev`** (GitHub, 1 and 2 Jan): endwatch,
+  pausesync there, once; here `meet`, `dragout` now and then. On `main`
+  too: WebKit `importlog`, `detailsafe`, `playaddr`, `readagain`;
+  Firefox `drive`, `follow`. [2.17 · 2 Jan 2027, "Before #98"]
 - The Wi-Fi share audit's fixes (2.13.005 to 2.13.014; released, #83,
   its big files and sync.php 2.13.012 tried by kr37 on 24 Dec).
   To try (build 118d, F13): the Mac app left behind other windows for
